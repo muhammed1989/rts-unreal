@@ -1,6 +1,6 @@
 # Sources de la scène
 
-Les huit modèles du dossier `SourceArt` sont des exportations statiques de la scène ottomane de l’âge IV des Marches d'Ambre, version Godot M8, commit local `f645408`. Le jeu d’origine conserve son historique et l’exporteur `tests/export_vers_unreal.gd`. Les maillages de l'architecture, des fantassins, du villageois et de l'artillerie ainsi que leurs variantes de matériaux ont été réalisés dans le projet. Les planches de textures du jeu incluent des images originales créées avec OpenAI ImageGen.
+Les huit modèles du dossier `SourceArt` sont des exportations statiques de la scène ottomane de l’âge IV des Royaumes du Seuil, version Godot M8, commit local `f645408`. Le jeu d’origine conserve son historique et l’exporteur `tests/export_vers_unreal.gd`. Les maillages de l'architecture, des fantassins, du villageois et de l'artillerie ainsi que leurs variantes de matériaux ont été réalisés dans le projet. Les planches de textures du jeu incluent des images originales créées avec OpenAI ImageGen.
 
 Le cavalier réutilise deux modèles de **Quaternius**, adaptés et réunis avec le harnachement et l’équipement du jeu. Les sources sont [LowPoly Animated Knight](https://opengameart.org/content/lowpoly-animated-knight) et [LowPoly Animated Farm Animal Pack](https://opengameart.org/content/lowpoly-animated-farm-animal-pack), sous [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 

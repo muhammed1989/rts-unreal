@@ -2,7 +2,7 @@
   "FileVersion": 3,
   "EngineAssociation": "5.9",
   "Category": "Games",
-  "Description": "Les Marches d'Ambre - Etude de Constantinople",
+  "Description": "Les Royaumes du Seuil - Etude de Constantinople",
   "Plugins": [
     {
       "Name": "PythonScriptPlugin",
@@ -21,6 +21,10 @@
     {
       "Name": "Interchange",
       "Enabled": true
+    },
+    {
+      "Name": "AndroidFileServer",
+      "Enabled": false
     }
   ]
 }

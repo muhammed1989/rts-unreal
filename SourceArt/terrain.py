@@ -415,7 +415,7 @@ class Coast:
     def __init__(self):
         self.binary = bytearray()
         self.parts = []
-        self.doc = {"asset":{"version":"2.0","generator":"Les Marches d'Ambre | coast"},
+        self.doc = {"asset":{"version":"2.0","generator":"Les Royaumes du Seuil | coast"},
                     "scene":0,"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0,"name":"Coast"}],
                     "meshes":[{"name":"Coast","primitives":self.parts}],
                     "materials":[],"textures":[],"images":[],"accessors":[],"bufferViews":[]}

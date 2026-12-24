@@ -43,8 +43,11 @@ def check(path):
 
 
 def run():
-    config=json.loads((ROOT/"MarchesAmbre.uproject").read_text(encoding="utf-8"))
+    config=json.loads((ROOT/"RoyaumesDuSeuil.uproject").read_text(encoding="utf-8"))
     assert config["EngineAssociation"]=="5.9"
+    game=(ROOT/"Config/DefaultGame.ini").read_text(encoding="utf-8")
+    assert "ProjectName=Les Royaumes du Seuil" in game.splitlines()
+    assert "Les Royaumes du Seuil" in config["Description"]
     scene=json.loads((art/"scene.json").read_text(encoding="utf-8"))
     manifest=json.loads((art/"manifest.json").read_text(encoding="utf-8"))
     expected={m["name"]:m["triangles"] for m in manifest["models"]}

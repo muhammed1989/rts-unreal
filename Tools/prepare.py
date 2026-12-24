@@ -9,10 +9,10 @@ import unreal as ue
 ROOT = Path(ue.Paths.convert_relative_path_to_full(ue.Paths.project_dir()))
 ART = ROOT / "SourceArt"
 SCENE = json.loads((ART / "scene.json").read_text(encoding="utf-8"))
-SAVE = ROOT / "Saved" / "Ambre"
+SAVE = ROOT / "Saved" / "Seuil"
 SAVE.mkdir(parents=True, exist_ok=True)
 REPORT = SAVE / "import.json"
-CONTENT = "/Game/Ambre"
+CONTENT = "/Game/Seuil"
 LEVEL = ue.get_editor_subsystem(ue.LevelEditorSubsystem)
 ACTORS = ue.get_editor_subsystem(ue.EditorActorSubsystem)
 ASSETS = ue.get_editor_subsystem(ue.EditorAssetSubsystem)
@@ -41,6 +41,19 @@ def calibration():
     return path
 
 
+def foundation(path):
+    # Le feuillage déborde sous la semelle. Rechercher la dalle dans le GLB
+    # au lieu de poser le point le plus bas du buisson sur le terrain.
+    with path.open('rb') as f:
+        length = struct.unpack('<4sIII4s', f.read(20))[3]
+        doc = json.loads(f.read(length))
+    for part in doc["meshes"][0]["primitives"]:
+        if doc["materials"][part["material"]]["name"].endswith("_Paving"):
+            position = doc["accessors"][part["attributes"]["POSITION"]]
+            return -float(position["min"][1]) - .025
+    return 0.0
+
+
 def model(path):
     dest = CONTENT + "/Modeles/" + path.stem
     meshes = []
@@ -48,7 +61,7 @@ def model(path):
         meshes = [a for a in map(ASSETS.load_asset, ASSETS.list_assets(dest))
                   if isinstance(a, ue.StaticMesh)]
     if not meshes:
-        ue.log("AMBRE Import " + str(path.name))
+        ue.log("SEUIL Import " + str(path.name))
         task = ue.AssetImportTask()
         for key, value in {"filename": str(path), "destination_path": dest, "automated": True,
                            "save": True, "replace_existing": False}.items():
@@ -98,7 +111,7 @@ def light():
     sky = actor(ue.SkyLight, "Ciel", V(0,0,1900), R())
     sl = sky.get_component_by_class(ue.SkyLightComponent)
     sl.set_mobility(ue.ComponentMobility.MOVABLE)
-    sl.set_intensity(1.15)
+    sl.set_intensity(1.82)
     sl.set_editor_property("real_time_capture", True)
 
 
@@ -108,15 +121,17 @@ def run():
     project, factor, orientation = basis()
     report.update(axes=orientation, factor=factor)
     meshes = {}
+    floors = {}
     manifest = json.loads((ART/"manifest.json").read_text(encoding="utf-8"))
     heights = {item["name"]: item["size_m"][1] for item in manifest["models"]}
     for name in sorted({p[0] for p in SCENE["actors"]}):
         m = model(ART/(name+".glb"))
         meshes[name] = m
+        floors[name] = foundation(ART/(name+".glb"))
         metres = m.get_bounds().box_extent.z * factor * .02
         if name in heights and abs(metres-heights[name]) > .05:
             raise RuntimeError(f"Échelle invalide pour {name} ({metres:.3f} m)")
-        report["models"][name] = {"height": metres, "asset": m.get_path_name()}
+        report["models"][name] = {"height": metres, "asset": m.get_path_name(), "floor_m": floors[name]}
     for key, (position, aim, fov) in SCENE["cameras"].items():
         path = CONTENT+"/"+key
         if ASSETS.does_asset_exist(path):
@@ -124,10 +139,12 @@ def run():
         if not LEVEL.new_level(path):
             raise RuntimeError("Création impossible " + path)
         for i, (name, x, z, degrees) in enumerate(SCENE["actors"]):
-            node = actor(ue.StaticMeshActor, f"{name}_{i:02}", project(x,0,z), R(yaw=degrees))
+            node = actor(ue.StaticMeshActor, f"{name}_{i:02}", project(x,floors[name],z), R(yaw=degrees))
             comp = node.get_component_by_class(ue.StaticMeshComponent)
             comp.set_static_mesh(meshes[name])
-            node.set_actor_scale3d(V(factor,factor,factor))
+            size = factor * (1.0+.037*math.sin(1.717*i) if name in ("Guard","Worker") else 1.0)
+            node.set_actor_scale3d(V(size,size,size))
+        actor(ue.PlayerStart, 'Depart', project(-40, 4, -39), R())
         light()
         pos, target = project(*position), project(*aim)
         rot = ue.MathLibrary.find_look_at_rotation(pos, target)
@@ -137,7 +154,7 @@ def run():
         lens.set_field_of_view(fov)
         post = lens.get_editor_property("post_process_settings")
         for prop, value in {"auto_exposure_min_brightness": 0.0, "auto_exposure_max_brightness": 0.0,
-                            "auto_exposure_bias": 0.0, "bloom_intensity": .17,
+                            "auto_exposure_bias": .21, "bloom_intensity": .17,
                             "vignette_intensity": .21, "motion_blur_amount": 0.0}.items():
             post.set_editor_property("override_"+prop, True)
             post.set_editor_property(prop, value)
@@ -146,10 +163,10 @@ def run():
         if not LEVEL.save_current_level():
             raise RuntimeError("Sauvegarde impossible " + path)
         report["maps"].append(path)
-        ue.log("AMBRE carte sauvegardée " + path)
+        ue.log("SEUIL carte sauvegardée " + path)
     report["ready"] = True
     REPORT.write_text(json.dumps(report,indent=2),encoding="utf-8")
-    ue.log("AMBRE_READY")
+    ue.log("SEUIL_READY")
 
 
 try:
