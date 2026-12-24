@@ -26,5 +26,12 @@
       "Name": "AndroidFileServer",
       "Enabled": false
     }
+  ],
+  "Modules": [
+    {
+      "Name": "Seuil",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
   ]
 }

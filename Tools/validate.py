@@ -52,7 +52,7 @@ def run():
     manifest=json.loads((art/"manifest.json").read_text(encoding="utf-8"))
     expected={m["name"]:m["triangles"] for m in manifest["models"]}
     expected["Coast"]=93677
-    assert len(expected)==9
+    assert len(expected)==13
     assert set(expected)=={row[0] for row in scene["actors"]}
     assert len(scene["cameras"])==4
     for name in sorted(expected):

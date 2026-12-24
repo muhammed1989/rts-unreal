@@ -9,10 +9,10 @@ import unreal as ue
 ROOT = Path(ue.Paths.convert_relative_path_to_full(ue.Paths.project_dir()))
 ART = ROOT / "SourceArt"
 SCENE = json.loads((ART / "scene.json").read_text(encoding="utf-8"))
-SAVE = ROOT / "Saved" / "Seuil"
+SAVE = ROOT / "Saved" / "SeuilU2"
 SAVE.mkdir(parents=True, exist_ok=True)
 REPORT = SAVE / "import.json"
-CONTENT = "/Game/Seuil"
+CONTENT = "/Game/SeuilU2"
 LEVEL = ue.get_editor_subsystem(ue.LevelEditorSubsystem)
 ACTORS = ue.get_editor_subsystem(ue.EditorActorSubsystem)
 ASSETS = ue.get_editor_subsystem(ue.EditorAssetSubsystem)
@@ -101,17 +101,17 @@ def actor(cls, name, location, rotation):
 
 def light():
     actor(ue.SkyAtmosphere, "Atmosphere", V(0,0,0), R())
-    sun = actor(ue.DirectionalLight, "Soleil", V(0,0,3000), R(pitch=-42, yaw=-42))
+    sun = actor(ue.DirectionalLight, "Soleil", V(0,0,3000), R(pitch=-39, yaw=-54))
     dl = sun.get_component_by_class(ue.DirectionalLightComponent)
     dl.set_mobility(ue.ComponentMobility.MOVABLE)
     dl.set_editor_property("atmosphere_sun_light", True)
-    dl.set_editor_property("light_source_angle", 1.65)
-    dl.set_intensity(6.7)
-    dl.set_light_color(ue.LinearColor(1.0, .856, .686, 1.0))
+    dl.set_editor_property("light_source_angle", 2.7)
+    dl.set_intensity(5.9)
+    dl.set_light_color(ue.LinearColor(1.0, .894, .764, 1.0))
     sky = actor(ue.SkyLight, "Ciel", V(0,0,1900), R())
     sl = sky.get_component_by_class(ue.SkyLightComponent)
     sl.set_mobility(ue.ComponentMobility.MOVABLE)
-    sl.set_intensity(1.82)
+    sl.set_intensity(2.15)
     sl.set_editor_property("real_time_capture", True)
 
 
@@ -133,7 +133,7 @@ def run():
             raise RuntimeError(f"Échelle invalide pour {name} ({metres:.3f} m)")
         report["models"][name] = {"height": metres, "asset": m.get_path_name(), "floor_m": floors[name]}
     for key, (position, aim, fov) in SCENE["cameras"].items():
-        path = CONTENT+"/"+key
+        path = CONTENT+"/Cartes/"+key
         if ASSETS.does_asset_exist(path):
             raise RuntimeError("La carte existe déjà. Conservation de " + path)
         if not LEVEL.new_level(path):
@@ -142,7 +142,10 @@ def run():
             node = actor(ue.StaticMeshActor, f"{name}_{i:02}", project(x,floors[name],z), R(yaw=degrees))
             comp = node.get_component_by_class(ue.StaticMeshComponent)
             comp.set_static_mesh(meshes[name])
-            size = factor * (1.0+.037*math.sin(1.717*i) if name in ("Guard","Worker") else 1.0)
+            node.set_editor_property("tags", [ue.Name(name), ue.Name(f"Unit{i:03}")])
+            if name in ("Guard","GuardB","GuardC","Worker","Cannon","Rider"):
+                comp.set_mobility(ue.ComponentMobility.MOVABLE)
+            size = factor * (1.0+.037*math.sin(1.717*i) if name.startswith("Guard") or name=="Worker" else (0.75+.39*abs(math.sin(i*12.3)) if name=="Cypress" else 1.0))
             node.set_actor_scale3d(V(size,size,size))
         actor(ue.PlayerStart, 'Depart', project(-40, 4, -39), R())
         light()
@@ -154,8 +157,8 @@ def run():
         lens.set_field_of_view(fov)
         post = lens.get_editor_property("post_process_settings")
         for prop, value in {"auto_exposure_min_brightness": 0.0, "auto_exposure_max_brightness": 0.0,
-                            "auto_exposure_bias": .21, "bloom_intensity": .17,
-                            "vignette_intensity": .21, "motion_blur_amount": 0.0}.items():
+                            "auto_exposure_bias": .09, "bloom_intensity": .17,
+                            "vignette_intensity": .29, "motion_blur_amount": 0.0}.items():
             post.set_editor_property("override_"+prop, True)
             post.set_editor_property(prop, value)
         lens.set_editor_property("post_process_settings", post)
