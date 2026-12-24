@@ -1,0 +1,49 @@
+#pragma once
+#include "CoreMinimal.h"
+#include "GameFramework/GameModeBase.h"
+#include "GameFramework/HUD.h"
+#include "Regles.h"
+#include "Paysage.h"
+#include "Frontiere.generated.h"
+
+UCLASS()
+class AFrontMode : public AGameModeBase
+{
+    GENERATED_BODY()
+public:
+    AFrontMode();
+    virtual void InitGame(const FString& MapName,const FString& Options,FString& ErrorMessage) override;
+};
+
+UCLASS()
+class AFrontHUD : public AHUD
+{
+    GENERATED_BODY()
+public:
+    virtual void BeginPlay() override;
+    virtual void Tick(float DeltaSeconds) override;
+    virtual void DrawHUD() override;
+private:
+    FEmpire Jeu;
+    FPaysage Paysage;
+    TArray<int32> Sel, Groupes[10];
+    TArray<AActor*> Corps;
+    TArray<FVector> Affiches;
+    UPROPERTY() TMap<FString,TObjectPtr<UStaticMesh>> Modeles;
+    AActor* Vue=nullptr;
+    FVector Centre=FVector(3000,7200,0);
+    double Zoom=3850, Reste=0, Vitesse=1, DebutMesure=0;
+    int32 Civ=0,Carte=0,Pose=-1,Image=0,Survol=-1,Mesure=0;
+    float K=1,H=900,L=1600;
+    FVector2D Souris,Origine;
+    bool Partie=false,Pause=false,Cadre=false,Test=false,Charge=false,Aide=false;
+    FString Rapport,Photo;
+    TArray<TPair<FBox2D,int32>> Boutons;
+    void Demarrer();
+    void Actualiser(float Delta);
+    void Entree(float Delta);
+    void Action(int32 Id);
+    FVector Position(const FVector2D& P) const;
+    int32 Viser() const;
+    void Cadrer();
+};

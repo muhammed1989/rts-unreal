@@ -25,6 +25,10 @@
     {
       "Name": "AndroidFileServer",
       "Enabled": false
+    },
+    {
+      "Enabled": true,
+      "Name": "ProceduralMeshComponent"
     }
   ],
   "Modules": [

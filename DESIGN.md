@@ -1,0 +1,5 @@
+# Les Royaumes du Seuil | Les marches frontières
+Référence de genre [Age of Empires IV](https://www.ageofempires.com/games/age-of-empires-iv/). Retenir les choix entre investissement, montée en âge et pression militaire. Aucune reprise de contenu.
+U3. Une vallée ottomane. Grille de relief partagée par le rendu et la recherche de chemin. Les récolteurs exploitent quatre ressources. Le joueur réserve des coûts, développe la cité et choisit ses priorités de production à travers quatre âges. Les foires accélèrent une filière au prix d’une autre.
+U4. Choix de trois peuples et trois terrains, IA symétrique, destruction du centre adverse. Les données de règles et de cartes sont séparées de la simulation. Les commandes du HUD et des scénarios passent par les mêmes fonctions.
+Contrôles de livraison. Tester les deux issues, le coût des âges, les verrous, le franchissement et la charge en mode jeu, puis sur Windows autonome.

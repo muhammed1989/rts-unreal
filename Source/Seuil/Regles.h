@@ -1,0 +1,90 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Engine/DataTable.h"
+#include "Regles.generated.h"
+
+USTRUCT()
+struct FRegleEmpire : public FTableRowBase
+{
+    GENERATED_BODY()
+
+    UPROPERTY() FString Nom;
+    UPROPERTY() FString Modele;
+    UPROPERTY() FString Genre;
+    UPROPERTY() int32 Age = 1;
+    UPROPERTY() int32 Vivres = 0;
+    UPROPERTY() int32 Bois = 0;
+    UPROPERTY() int32 Or = 0;
+    UPROPERTY() int32 Pierre = 0;
+    UPROPERTY() int32 Temps = 1;
+    UPROPERTY() FString Requis;
+    UPROPERTY() int32 PV = 0;
+    UPROPERTY() int32 Force = 0;
+};
+
+struct FPion
+{
+    int32 Camp = 0, PV = 0, MaxPV = 0, CaseIndex = INDEX_NONE;
+    FString Modele, Nom;
+    bool Batiment = false, Ouvrier = false;
+    FVector2D Pos = FVector2D::ZeroVector;
+
+    int32 Force = 0, Destination = INDEX_NONE, Horloge = 0, Cible = INDEX_NONE;
+    int32 Charge = 0, TypeCharge = INDEX_NONE, Ressource = INDEX_NONE;
+    bool Retour = false;
+    TArray<int32> Chemin;
+    int32 Prochain = 0;
+};
+
+class FEmpire
+{
+public:
+    bool Init(int32 Civ, const TArray<int32>& Sol, const TArray<int32>& Hauteur);
+    void Commander(int32 Action, int32 CaseIndex);
+    void Ordre(const TArray<int32>& Selection, int32 CaseIndex);
+    void Pas(bool AutoJoueur = false);
+    static bool Tester();
+
+    TArray<FPion> Pions;
+    int32 Age = 1, Pop = 0, Limite = 0, Fin = -1;
+    TArray<int32> Stock;
+    FString Alerte, FileInfo;
+    TArray<FString> Actions;
+
+private:
+    struct FCommande
+    {
+        int32 Action, CaseIndex, Temps;
+    };
+
+    struct FCamp
+    {
+        int32 Age = 1, Foire = 0, Centre = INDEX_NONE;
+        bool Acier = false;
+        TArray<int32> Stock;
+        TArray<FCommande> Files[3];
+    };
+
+    FCamp Camps[2];
+    TArray<int32> Sol, Hauteur, Reserve;
+    TMap<FName, FRegleEmpire> Regles;
+    int32 Tour = 0;
+
+    static const TArray<FName>& Commandes();
+    const FRegleEmpire* Regle(int32 Action, int32 Camp) const;
+    FString Blocage(int32 Camp, const FRegleEmpire& Donnee) const;
+    int32 Compter(int32 Camp, const FString& Modele) const;
+    int32 Population(int32 Camp) const;
+    int32 Capacite(int32 Camp) const;
+    bool Bloquee(int32 CaseIndex) const;
+    int32 TrouverPlace(int32 Origine, int32 Rayon) const;
+    int32 ChercherRessource(int32 Origine, int32 Type) const;
+    int32 Creer(int32 Camp, const FRegleEmpire& Donnee, int32 CaseIndex);
+    bool Planifier(int32 Camp, int32 Action, int32 CaseIndex);
+    void MajInterface();
+    void IA(int32 Camp);
+    void Produire(int32 Camp);
+    void Bouger(FPion& Pion, int32 Destination);
+    void Agir(int32 Index);
+};

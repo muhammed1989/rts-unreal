@@ -1,0 +1,777 @@
+#include "Regles.h"
+#include "Algo/Count.h"
+
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+
+namespace
+{
+    constexpr int32 Largeur = 64;
+    constexpr int32 HauteurGrille = 48;
+    constexpr int32 NombreCases = Largeur * HauteurGrille;
+    const TCHAR* Ressources[] = {TEXT("vivres"), TEXT("bois"), TEXT("or"), TEXT("pierre")};
+    const TCHAR* Ages[] = {TEXT("Village"), TEXT("Bourgs"), TEXT("Forteresses"), TEXT("Empires")};
+
+    bool Valide(int32 Index)
+    {
+        return Index >= 0 && Index < NombreCases;
+    }
+
+    FVector2D Position(int32 Index)
+    {
+        return FVector2D(Index % Largeur, Index / Largeur);
+    }
+
+    int32 Distance(int32 A, int32 B)
+    {
+        return FMath::Abs(A % Largeur - B % Largeur) + FMath::Abs(A / Largeur - B / Largeur);
+    }
+
+    int32 Cout(const FRegleEmpire& Donnee, int32 Index)
+    {
+        const int32 Couts[] = {Donnee.Vivres, Donnee.Bois, Donnee.Or, Donnee.Pierre};
+        return Couts[Index];
+    }
+
+    int32 Ressource(int32 Terrain)
+    {
+        switch (Terrain)
+        {
+        case 4: return 1;
+        case 5: return 0;
+        case 6: return 2;
+        case 7: return 3;
+        default: return INDEX_NONE;
+        }
+    }
+
+    int32 TypeFile(const FRegleEmpire& Donnee)
+    {
+        if (Donnee.Genre == TEXT("Batiment")) return 0;
+        if (Donnee.Genre == TEXT("Unite")) return 1;
+        return 2;
+    }
+}
+
+const TArray<FName>& FEmpire::Commandes()
+{
+    static const TArray<FName> Liste = {
+        TEXT("Age2"), TEXT("Worker"), TEXT("Guard"), TEXT("Foire"), TEXT("House"),
+        TEXT("Barracks"), TEXT("Bazaar"), TEXT("Keep"), TEXT("Janissaire"), TEXT("Rider"),
+        TEXT("Cannon"), TEXT("Acier"), TEXT("Monument")
+    };
+    return Liste;
+}
+
+bool FEmpire::Init(int32 Civ, const TArray<int32>& InSol, const TArray<int32>& InHauteur)
+{
+    *this = FEmpire{};
+    if (InSol.Num() != NombreCases || InHauteur.Num() != NombreCases)
+    {
+        Alerte = TEXT("Grille invalide");
+        return false;
+    }
+
+    FString Csv;
+    if (!FFileHelper::LoadFileToString(Csv, *(FPaths::ProjectContentDir() / TEXT("Rules/Empire.csv"))))
+    {
+        Alerte = TEXT("Règles ottomanes introuvables");
+        return false;
+    }
+
+    UDataTable* Table = NewObject<UDataTable>();
+    Table->RowStruct = FRegleEmpire::StaticStruct();
+    const TArray<FString> Erreurs = Table->CreateTableFromCSVString(Csv);
+    if (!Erreurs.IsEmpty())
+    {
+        Alerte = FString::Join(Erreurs, TEXT(" / "));
+        return false;
+    }
+    Table->ForeachRow<FRegleEmpire>(TEXT("Empire"), [this](const FName& Cle, const FRegleEmpire& Donnee)
+    {
+        Regles.Add(Cle, Donnee);
+    });
+    if (Regles.Num() != 16)
+    {
+        Alerte = TEXT("Table des règles incomplète");
+        return false;
+    }
+
+    Sol = InSol;
+    Hauteur = InHauteur;
+    Reserve.Init(0, NombreCases);
+    for (int32 Index = 0; Index < NombreCases; ++Index)
+    {
+        if (Ressource(Sol[Index]) != INDEX_NONE) Reserve[Index] = 900;
+    }
+
+    for (int32 Camp = 0; Camp < 2; ++Camp)
+    {
+        FCamp& Etat = Camps[Camp];
+        Etat.Stock = {140, 180, 35, 40};
+        const int32 Base = 24 * Largeur + (Camp == 0 ? 9 : 54);
+        if (Bloquee(Base))
+        {
+            Alerte = TEXT("Centre du village sur une case bloquée");
+            return false;
+        }
+        Etat.Centre = Creer(Camp, Regles.FindChecked(TEXT("Hall")), Base);
+        for (int32 Ouvrier = 0; Ouvrier < 4; ++Ouvrier)
+        {
+            const int32 Place = TrouverPlace(Base + Ouvrier - 1 + Largeur, 3);
+            if (Place == INDEX_NONE)
+            {
+                Alerte = TEXT("Place insuffisante autour du centre");
+                return false;
+            }
+            Creer(Camp, Regles.FindChecked(TEXT("Worker")), Place);
+        }
+    }
+    Alerte = TEXT("Ottomans · récolte d’or bonifiée de 25 %");
+    MajInterface();
+    return true;
+}
+
+const FRegleEmpire* FEmpire::Regle(int32 Action, int32 Camp) const
+{
+    if (!Commandes().IsValidIndex(Action)) return nullptr;
+    if (Action == 0)
+    {
+        if (Camps[Camp].Age >= 4) return nullptr;
+        return Regles.Find(FName(*FString::Printf(TEXT("Age%d"), Camps[Camp].Age + 1)));
+    }
+    return Regles.Find(Commandes()[Action]);
+}
+
+int32 FEmpire::Compter(int32 Camp, const FString& Modele) const
+{
+    return Algo::CountIf(Pions, [Camp, &Modele](const FPion& Pion)
+    {
+        return Pion.PV > 0 && Pion.Camp == Camp && Pion.Modele == Modele;
+    });
+}
+
+int32 FEmpire::Population(int32 Camp) const
+{
+    return Algo::CountIf(Pions, [Camp](const FPion& Pion)
+    {
+        return Pion.PV > 0 && Pion.Camp == Camp && !Pion.Batiment;
+    });
+}
+
+int32 FEmpire::Capacite(int32 Camp) const
+{
+    return 8 + 5 * Compter(Camp, TEXT("House"));
+}
+
+FString FEmpire::Blocage(int32 Camp, const FRegleEmpire& Donnee) const
+{
+    const FCamp& Etat = Camps[Camp];
+    TArray<FString> Manques;
+    if (Etat.Age < Donnee.Age) Manques.Add(FString::Printf(TEXT("âge %s"), Ages[Donnee.Age - 1]));
+    if (!Donnee.Requis.IsEmpty() && Compter(Camp, Donnee.Requis) == 0)
+    {
+        const FRegleEmpire* Requis = Regles.Find(FName(*Donnee.Requis));
+        Manques.Add(Requis ? Requis->Nom : Donnee.Requis);
+    }
+    for (int32 Index = 0; Index < 4; ++Index)
+    {
+        const int32 Manque = Cout(Donnee, Index) - Etat.Stock[Index];
+        if (Manque > 0) Manques.Add(FString::Printf(TEXT("%d %s"), Manque, Ressources[Index]));
+    }
+    const int32 File = TypeFile(Donnee);
+    if (Etat.Files[File].Num() >= 4) Manques.Add(TEXT("file pleine"));
+    if (File == 1 && Population(Camp) + Etat.Files[1].Num() >= Capacite(Camp))
+    {
+        Manques.Add(TEXT("place en population"));
+    }
+    return FString::Join(Manques, TEXT(", "));
+}
+
+bool FEmpire::Bloquee(int32 Index) const
+{
+    if (!Valide(Index) || Sol[Index] == 1 || Sol[Index] == 2 || Sol[Index] >= 4) return true;
+    return Pions.ContainsByPredicate([Index](const FPion& Pion)
+    {
+        return Pion.PV > 0 && Pion.Batiment && Pion.CaseIndex == Index;
+    });
+}
+
+int32 FEmpire::TrouverPlace(int32 Origine, int32 Rayon) const
+{
+    if (!Valide(Origine)) return INDEX_NONE;
+    const int32 X = Origine % Largeur;
+    const int32 Y = Origine / Largeur;
+    int32 Meilleur = INDEX_NONE;
+    int32 Note = Rayon + 1;
+    for (int32 Ligne = FMath::Max(0, Y - Rayon); Ligne <= FMath::Min(HauteurGrille - 1, Y + Rayon); ++Ligne)
+    {
+        for (int32 Col = FMath::Max(0, X - Rayon); Col <= FMath::Min(Largeur - 1, X + Rayon); ++Col)
+        {
+            const int32 Case = Ligne * Largeur + Col;
+            const int32 Ecart = Distance(Case, Origine);
+            if (Ecart < Note && !Bloquee(Case))
+            {
+                Meilleur = Case;
+                Note = Ecart;
+            }
+        }
+    }
+    return Meilleur;
+}
+
+int32 FEmpire::ChercherRessource(int32 Origine, int32 Type) const
+{
+    int32 Trouvee = INDEX_NONE;
+    int32 Meilleure = MAX_int32;
+    for (int32 Case = 0; Case < NombreCases; ++Case)
+    {
+        if (Reserve[Case] <= 0 || Ressource(Sol[Case]) != Type) continue;
+        const int32 Ecart = Distance(Origine, Case);
+        if (Ecart >= Meilleure || TrouverPlace(Case, 1) == INDEX_NONE) continue;
+        Trouvee = Case;
+        Meilleure = Ecart;
+    }
+    return Trouvee;
+}
+
+int32 FEmpire::Creer(int32 Camp, const FRegleEmpire& Donnee, int32 CaseIndex)
+{
+    FPion Pion;
+    Pion.Camp = Camp;
+    Pion.PV = Pion.MaxPV = Donnee.PV;
+    Pion.CaseIndex = CaseIndex;
+    Pion.Pos = Position(CaseIndex);
+    Pion.Modele = Donnee.Modele;
+    Pion.Nom = Donnee.Nom;
+    Pion.Batiment = Donnee.Genre == TEXT("Batiment");
+    Pion.Ouvrier = Donnee.Modele == TEXT("Worker");
+    Pion.Force = Donnee.Force;
+    return Pions.Add(MoveTemp(Pion));
+}
+
+bool FEmpire::Planifier(int32 Camp, int32 Action, int32 CaseIndex)
+{
+    if (Fin >= 0) return false;
+    const FRegleEmpire* Donnee = Regle(Action, Camp);
+    if (!Donnee)
+    {
+        if (Camp == 0 && Action == 0) Alerte = TEXT("Âge des Empires atteint");
+        return false;
+    }
+    FCamp& Etat = Camps[Camp];
+    const int32 File = TypeFile(*Donnee);
+    FString Manque = Blocage(Camp, *Donnee);
+    if (Manque.IsEmpty())
+    {
+        if (File == 0)
+        {
+            if (Bloquee(CaseIndex) || Sol[CaseIndex] != 0 ||
+                Etat.Files[0].ContainsByPredicate([CaseIndex](const FCommande& Entree)
+                {
+                    return Entree.CaseIndex == CaseIndex;
+                }))
+            {
+                Manque = TEXT("une case de terre constructible");
+            }
+        }
+        if (File == 2 && Etat.Files[2].ContainsByPredicate([Action](const FCommande& Entree)
+        {
+            return Entree.Action == Action;
+        }))
+        {
+            Manque = TEXT("recherche déjà en file");
+        }
+        if (Action == 3 && Etat.Foire > 0) Manque = TEXT("foire déjà active");
+        if (Action == 11 && Etat.Acier) Manque = TEXT("recherche terminée");
+        if (Action == 12 && Pions.ContainsByPredicate([Camp](const FPion& Pion)
+        {
+            return Pion.PV > 0 && Pion.Camp == Camp && Pion.Nom == TEXT("Monument impérial");
+        })) Manque = TEXT("monument déjà construit");
+    }
+    if (!Manque.IsEmpty())
+    {
+        if (Camp == 0) Alerte = FString::Printf(TEXT("%s · %s"), *Donnee->Nom, *Manque);
+        return false;
+    }
+    for (int32 Index = 0; Index < 4; ++Index) Etat.Stock[Index] -= Cout(*Donnee, Index);
+    Etat.Files[File].Add({Action, CaseIndex, FMath::Max(1, Donnee->Temps)});
+    if (Camp == 0) Alerte = Donnee->Nom + TEXT(" en file");
+    return true;
+}
+
+void FEmpire::Commander(int32 Action, int32 CaseIndex)
+{
+    Planifier(0, Action, CaseIndex);
+    MajInterface();
+}
+
+void FEmpire::Produire(int32 Camp)
+{
+    FCamp& Etat = Camps[Camp];
+    for (int32 Type = 0; Type < 3; ++Type)
+    {
+        TArray<FCommande>& File = Etat.Files[Type];
+        if (File.IsEmpty() || --File[0].Temps > 0) continue;
+        const FCommande Entree = File[0];
+        File.RemoveAt(0);
+        const FRegleEmpire* Donnee = Regle(Entree.Action, Camp);
+        if (!Donnee) continue;
+        bool Termine = true;
+        if (Type == 0)
+        {
+            if (Bloquee(Entree.CaseIndex)) Termine = false;
+            else Creer(Camp, *Donnee, Entree.CaseIndex);
+        }
+        else if (Type == 1)
+        {
+            const FPion* Lieu = Pions.FindByPredicate([Camp, Donnee](const FPion& Pion)
+            {
+                return Pion.PV > 0 && Pion.Camp == Camp && Pion.Modele == Donnee->Requis;
+            });
+            const int32 Place = Lieu ? TrouverPlace(Lieu->CaseIndex, 4) : INDEX_NONE;
+            if (Place == INDEX_NONE) Termine = false;
+            else Creer(Camp, *Donnee, Place);
+        }
+        else if (Entree.Action == 0) ++Etat.Age;
+        else if (Entree.Action == 3) Etat.Foire = 300;
+        else if (Entree.Action == 11) Etat.Acier = true;
+
+        if (!Termine)
+        {
+            for (int32 Index = 0; Index < 4; ++Index) Etat.Stock[Index] += Cout(*Donnee, Index);
+        }
+        if (Camp == 0)
+        {
+            Alerte = Donnee->Nom + (Termine ? TEXT(" · terminé") : TEXT(" · production annulée et remboursée"));
+        }
+    }
+}
+
+void FEmpire::Bouger(FPion& Pion, int32 Destination)
+{
+    Pion.Destination = Destination;
+    Pion.Chemin.Reset();
+    Pion.Prochain = 0;
+    if (!Valide(Destination) || !Valide(Pion.CaseIndex)) return;
+    const bool Adjacent = Bloquee(Destination);
+    const int32 Depart = Pion.CaseIndex;
+    Pion.Pos = Position(Depart);
+
+    TArray<int32> CoutCase, Parent, Ouvert;
+    TBitArray<> Marquee(false, NombreCases);
+    CoutCase.Init(MAX_int32, NombreCases);
+    Parent.Init(INDEX_NONE, NombreCases);
+    CoutCase[Depart] = 0;
+    Ouvert.Add(Depart);
+    Marquee[Depart] = true;
+
+    int32 Arrivee = INDEX_NONE;
+    while (!Ouvert.IsEmpty())
+    {
+        int32 Meilleur = 0;
+        int32 Priorite = MAX_int32;
+        for (int32 Index = 0; Index < Ouvert.Num(); ++Index)
+        {
+            const int32 Case = Ouvert[Index];
+            const int32 Note = CoutCase[Case] + 10 * Distance(Case, Destination);
+            if (Note < Priorite)
+            {
+                Priorite = Note;
+                Meilleur = Index;
+            }
+        }
+        const int32 Case = Ouvert[Meilleur];
+        Ouvert.RemoveAtSwap(Meilleur, 1, EAllowShrinking::No);
+        Marquee[Case] = false;
+        if (Distance(Case, Destination) <= (Adjacent ? 1 : 0))
+        {
+            Arrivee = Case;
+            break;
+        }
+
+        const int32 Voisins[] = {Case - 1, Case + 1, Case - Largeur, Case + Largeur};
+        for (const int32 Voisin : Voisins)
+        {
+            if (!Valide(Voisin) || Distance(Case, Voisin) != 1 || Bloquee(Voisin)) continue;
+            const int32 Difficulte = 10 + FMath::Abs(Hauteur[Voisin] - Hauteur[Case]) / 30;
+            const int32 Nouveau = CoutCase[Case] + Difficulte + (Sol[Voisin] == 3 ? 4 : 0);
+            if (Nouveau >= CoutCase[Voisin]) continue;
+            CoutCase[Voisin] = Nouveau;
+            Parent[Voisin] = Case;
+            if (!Marquee[Voisin])
+            {
+                Ouvert.Add(Voisin);
+                Marquee[Voisin] = true;
+            }
+        }
+    }
+
+    for (int32 Case = Arrivee; Case != INDEX_NONE && Case != Depart; Case = Parent[Case])
+    {
+        Pion.Chemin.Insert(Case, 0);
+    }
+}
+
+void FEmpire::Ordre(const TArray<int32>& Selection, int32 CaseIndex)
+{
+    if (!Valide(CaseIndex) || Fin >= 0) return;
+    int32 Cible = INDEX_NONE;
+    for (int32 Index = 0; Index < Pions.Num(); ++Index)
+    {
+        const FPion& Pion = Pions[Index];
+        if (Pion.PV > 0 && Pion.Camp == 1 && Pion.CaseIndex == CaseIndex)
+        {
+            Cible = Index;
+            break;
+        }
+    }
+    for (const int32 Index : Selection)
+    {
+        if (!Pions.IsValidIndex(Index)) continue;
+        FPion& Pion = Pions[Index];
+        if (Pion.Camp != 0 || Pion.PV <= 0 || Pion.Batiment) continue;
+        Pion.Cible = Cible;
+        Pion.Ressource = Pion.Ouvrier && Reserve[CaseIndex] > 0 ? CaseIndex : INDEX_NONE;
+        Pion.Retour = false;
+        if (Pion.Ouvrier && Pion.Charge > 0 && Cible == INDEX_NONE && Pion.Ressource != INDEX_NONE)
+        {
+            Pion.Retour = true;
+            Bouger(Pion, Pions[Camps[0].Centre].CaseIndex);
+        }
+        else Bouger(Pion, CaseIndex);
+    }
+}
+
+void FEmpire::Agir(int32 Index)
+{
+    FPion& Pion = Pions[Index];
+    if (Pion.PV <= 0) return;
+    FCamp& Etat = Camps[Pion.Camp];
+    if (Pion.Horloge > 0) --Pion.Horloge;
+    const int32 Portee = Pion.Modele == TEXT("Cannon") ? 4 :
+        (Pion.Modele == TEXT("GuardB") || Pion.Batiment ? 3 : 1);
+
+    if (Pion.Force > 0 && (!Pion.Ouvrier || Pion.Cible != INDEX_NONE))
+    {
+        int32 Cible = Pion.Cible;
+        if (!Pions.IsValidIndex(Cible) || Pions[Cible].PV <= 0)
+        {
+            Cible = INDEX_NONE;
+            Pion.Cible = INDEX_NONE;
+        }
+        int32 Proximite = Cible != INDEX_NONE && Distance(Pion.CaseIndex, Pions[Cible].CaseIndex) <= Portee
+            ? 0 : Portee + 1;
+        for (int32 Ennemi = 0; Ennemi < Pions.Num(); ++Ennemi)
+        {
+            const FPion& Adversaire = Pions[Ennemi];
+            if (Adversaire.PV <= 0 || Adversaire.Camp == Pion.Camp) continue;
+            const int32 Ecart = Distance(Pion.CaseIndex, Adversaire.CaseIndex);
+            if (Ecart < Proximite)
+            {
+                Proximite = Ecart;
+                Cible = Ennemi;
+            }
+        }
+        if (Cible != INDEX_NONE)
+        {
+            FPion& Adversaire = Pions[Cible];
+            if (Distance(Pion.CaseIndex, Adversaire.CaseIndex) <= Portee)
+            {
+                if (Pion.Horloge == 0)
+                {
+                    Adversaire.PV = FMath::Max(0, Adversaire.PV - Pion.Force - (Etat.Acier ? 5 : 0));
+                    Pion.Horloge = Pion.Modele == TEXT("Cannon") ? 11 : 6;
+                }
+                return;
+            }
+            if (!Pion.Batiment && (Pion.Destination != Adversaire.CaseIndex ||
+                (Pion.Prochain >= Pion.Chemin.Num() && Tour % 19 == Index % 19)))
+            {
+                Bouger(Pion, Adversaire.CaseIndex);
+            }
+        }
+    }
+    if (Pion.Batiment) return;
+
+    if (Pion.Chemin.IsValidIndex(Pion.Prochain))
+    {
+        const int32 CaseSuivante = Pion.Chemin[Pion.Prochain];
+        if (Bloquee(CaseSuivante))
+        {
+            Bouger(Pion, Pion.Destination);
+            return;
+        }
+        const FVector2D But = Position(CaseSuivante);
+        const double Denivele = FMath::Abs(Hauteur[CaseSuivante] - Hauteur[Pion.CaseIndex]);
+        const double Vitesse = (Pion.Modele == TEXT("Rider") ? 0.30 : 0.20) /
+            (1.0 + Denivele / 190.0 + (Sol[CaseSuivante] == 3 ? 0.3 : 0.0));
+        const FVector2D Ecart = But - Pion.Pos;
+        if (Ecart.Size() <= Vitesse)
+        {
+            Pion.Pos = But;
+            Pion.CaseIndex = CaseSuivante;
+            ++Pion.Prochain;
+        }
+        else Pion.Pos += Ecart.GetSafeNormal() * Vitesse;
+        return;
+    }
+
+    if (!Pion.Ouvrier || Pion.Ressource == INDEX_NONE) return;
+    const int32 Centre = Pions[Etat.Centre].CaseIndex;
+    if (Pion.Retour)
+    {
+        if (Distance(Pion.CaseIndex, Centre) > 1)
+        {
+            if (Tour % 37 == Index % 37) Bouger(Pion, Centre);
+            return;
+        }
+        const int32 Type = Pion.TypeCharge;
+        if (Pion.Charge > 0 && Type != INDEX_NONE)
+        {
+            Etat.Stock[Type] += Pion.Charge + (Type == 2 ? Pion.Charge / 4 : 0)
+                + (Etat.Foire > 0 ? Pion.Charge / 2 : 0);
+        }
+        Pion.Charge = 0;
+        Pion.TypeCharge = INDEX_NONE;
+        Pion.Retour = false;
+        if (Reserve[Pion.Ressource] > 0) Bouger(Pion, Pion.Ressource);
+        else Pion.Ressource = INDEX_NONE;
+        return;
+    }
+
+    if (Distance(Pion.CaseIndex, Pion.Ressource) > 1)
+    {
+        if (Tour % 41 == Index % 41) Bouger(Pion, Pion.Ressource);
+        return;
+    }
+    if (Pion.Horloge > 0) return;
+    const int32 Recolte = FMath::Min(6, Reserve[Pion.Ressource]);
+    Reserve[Pion.Ressource] -= Recolte;
+    Pion.Charge += Recolte;
+    Pion.TypeCharge = Ressource(Sol[Pion.Ressource]);
+    Pion.Horloge = 5;
+    if (Pion.Charge >= 24 || Reserve[Pion.Ressource] == 0)
+    {
+        Pion.Retour = true;
+        Bouger(Pion, Centre);
+    }
+}
+
+void FEmpire::IA(int32 Camp)
+{
+    FCamp& Etat = Camps[Camp];
+    const int32 Base = Pions[Etat.Centre].CaseIndex;
+    const int32 NombreOuvriers = Compter(Camp, TEXT("Worker"));
+    const int32 Soldats = Population(Camp) - NombreOuvriers;
+    int32 Menace = INDEX_NONE;
+    int32 Proximite = 11;
+    int32 Ouvrier = 0;
+    for (int32 Index = 0; Index < Pions.Num(); ++Index)
+    {
+        FPion& Pion = Pions[Index];
+        if (Pion.PV <= 0) continue;
+        if (Pion.Camp != Camp)
+        {
+            const int32 Ecart = Distance(Pion.CaseIndex, Base);
+            if (!Pion.Batiment && !Pion.Ouvrier && Ecart < Proximite)
+            {
+                Menace = Index;
+                Proximite = Ecart;
+            }
+            continue;
+        }
+        if (!Pion.Ouvrier) continue;
+        const int32 Type = Ouvrier % 6 == 4 ? 0 : (Ouvrier % 6 == 5 ? 1 : Ouvrier % 6);
+        ++Ouvrier;
+        if (Pion.Ressource != INDEX_NONE || Pion.Retour) continue;
+        Pion.Ressource = ChercherRessource(Base, Type);
+        if (Pion.Ressource != INDEX_NONE) Bouger(Pion, Pion.Ressource);
+    }
+
+    auto Construire = [this, Camp, Base](int32 Action)
+    {
+        if (!Camps[Camp].Files[0].IsEmpty()) return;
+        const int32 Rayon = 2 + (Action * 7 % 4);
+        for (int32 Index = 0; Index < NombreCases; ++Index)
+        {
+            if (Distance(Index, Base) < Rayon || Distance(Index, Base) > Rayon + 2 ||
+                Sol[Index] != 0 || Bloquee(Index)) continue;
+            Planifier(Camp, Action, Index);
+            return;
+        }
+    };
+
+    if (Compter(Camp, TEXT("House")) == 0 || Population(Camp) + 2 >= Capacite(Camp))
+        Construire(4);
+    if (Compter(Camp, TEXT("Barracks")) == 0) Construire(5);
+    if (Etat.Age >= 2 && Compter(Camp, TEXT("Bazaar")) == 0) Construire(6);
+    if (Etat.Age >= 3 && Compter(Camp, TEXT("Keep")) == 0) Construire(7);
+    if (Etat.Age >= 4 && Etat.Stock[1] > 300) Construire(12);
+
+    if (Etat.Age < 4)
+    {
+        if (Etat.Files[2].IsEmpty()) Planifier(Camp, 0, INDEX_NONE);
+    }
+    else if (Etat.Files[2].IsEmpty())
+    {
+        if (!Etat.Acier) Planifier(Camp, 11, INDEX_NONE);
+        else if (Etat.Foire == 0) Planifier(Camp, 3, INDEX_NONE);
+    }
+    if (Etat.Age == 2 && Etat.Files[2].IsEmpty() && Etat.Foire == 0 && Etat.Stock[2] >= 100)
+    {
+        Planifier(Camp, 3, INDEX_NONE);
+    }
+
+    if (Etat.Files[1].IsEmpty())
+    {
+        if (NombreOuvriers < 6 && (NombreOuvriers < 4 || Etat.Stock[0] >= 85))
+        {
+            Planifier(Camp, 1, INDEX_NONE);
+        }
+        else if (Etat.Age == 4 || Menace != INDEX_NONE || (Soldats < 2 && Etat.Stock[0] >= 125))
+        {
+            const int32 Arme = Etat.Age == 4 && Compter(Camp, TEXT("Cannon")) < 4 ? 10 :
+                (Etat.Age >= 2 ? 8 : 2);
+            if (!Planifier(Camp, Arme, INDEX_NONE)) Planifier(Camp, 2, INDEX_NONE);
+        }
+    }
+
+    const bool Offensive = Etat.Age == 4 && (Soldats >= 4 || (Soldats > 0 && Tour > 5000));
+    for (int32 Index = 0; Index < Pions.Num(); ++Index)
+    {
+        FPion& Pion = Pions[Index];
+        if (Pion.Camp != Camp || Pion.PV <= 0 || Pion.Ouvrier || Pion.Batiment) continue;
+        if (Menace != INDEX_NONE || Offensive)
+        {
+            const int32 Cible = Menace != INDEX_NONE ? Menace : Camps[1 - Camp].Centre;
+            if (Pion.Cible != Cible)
+            {
+                Pion.Cible = Cible;
+                Bouger(Pion, Pions[Cible].CaseIndex);
+            }
+        }
+        else if (Pion.Cible != INDEX_NONE && Distance(Pion.CaseIndex, Base) > 5)
+        {
+            Pion.Cible = INDEX_NONE;
+            Bouger(Pion, Base);
+        }
+        else if (Pion.Cible != INDEX_NONE && !Offensive && Menace == INDEX_NONE)
+        {
+            Pion.Cible = INDEX_NONE;
+        }
+    }
+}
+
+void FEmpire::MajInterface()
+{
+    const FCamp& Etat = Camps[0];
+    Age = Etat.Age;
+    Stock = Etat.Stock;
+    Pop = Population(0);
+    Limite = Capacite(0);
+    Actions.Reset();
+    for (int32 Action = 0; Action < Commandes().Num(); ++Action)
+    {
+        const FRegleEmpire* Donnee = Regle(Action, 0);
+        if (!Donnee)
+        {
+            Actions.Add(TEXT("Âge des Empires atteint"));
+            continue;
+        }
+
+        TArray<FString> Detail;
+        for (int32 Index = 0; Index < 4; ++Index)
+        {
+            const int32 Prix = Cout(*Donnee, Index);
+            if (Prix > 0) Detail.Add(FString::Printf(TEXT("%d %s"), Prix, Ressources[Index]));
+        }
+        Detail.Add(FString::Printf(TEXT("%d s"), (Donnee->Temps + 4) / 5));
+        FString Libelle = Donnee->Nom + TEXT(" · ") + FString::Join(Detail, TEXT(", "));
+        const FString Manque = Blocage(0, *Donnee);
+        if (!Manque.IsEmpty()) Libelle += TEXT(" · manque ") + Manque;
+        if (Action == 3 && Etat.Foire > 0) Libelle += TEXT(" · en cours");
+        if (Action == 11 && Etat.Acier) Libelle += TEXT(" · acquis");
+        Actions.Add(MoveTemp(Libelle));
+    }
+
+    TArray<FString> Files;
+    for (const TArray<FCommande>& File : Etat.Files)
+    {
+        if (File.IsEmpty()) continue;
+        if (const FRegleEmpire* Donnee = Regle(File[0].Action, 0))
+        {
+            Files.Add(FString::Printf(TEXT("%s %d s (%d)"),
+                *Donnee->Nom, (File[0].Temps + 4) / 5, File.Num()));
+        }
+    }
+    if (Etat.Foire > 0)
+    {
+        Files.Add(FString::Printf(TEXT("Foire +50 %% · %d s"), (Etat.Foire + 4) / 5));
+    }
+    FileInfo = Files.IsEmpty() ? TEXT("Aucune commande en cours") : FString::Join(Files, TEXT("  /  "));
+}
+
+void FEmpire::Pas(bool AutoJoueur)
+{
+    if (Fin >= 0 || !Pions.IsValidIndex(Camps[1].Centre)) return;
+    ++Tour;
+    for (int32 Camp = 0; Camp < 2; ++Camp)
+    {
+        if (Camps[Camp].Foire > 0) --Camps[Camp].Foire;
+        Produire(Camp);
+        if ((Camp == 1 || AutoJoueur) && Tour % 17 == Camp * 3) IA(Camp);
+    }
+    for (int32 Index = 0; Index < Pions.Num(); ++Index) Agir(Index);
+    if (Pions[Camps[0].Centre].PV <= 0)
+    {
+        Fin = 1;
+        Alerte = TEXT("Défaite · votre centre a été détruit");
+    }
+    else if (Pions[Camps[1].Centre].PV <= 0)
+    {
+        Fin = 0;
+        Alerte = TEXT("Victoire · le centre adverse a été détruit");
+    }
+    MajInterface();
+}
+
+bool FEmpire::Tester()
+{
+    TArray<int32> Terrain, Altitude;
+    Terrain.Init(0, NombreCases);
+    Altitude.Init(0, NombreCases);
+    for (const int32 X : {9, 54})
+    {
+        for (int32 Type = 0; Type < 4; ++Type)
+        {
+            Terrain[(20 + Type * 3) * Largeur + X - 4] = Type + 4;
+            Terrain[(20 + Type * 3) * Largeur + X + 4] = Type + 4;
+        }
+    }
+
+    for (int32 Gagnant = 0; Gagnant < 2; ++Gagnant)
+    {
+        FEmpire Partie;
+        if (!Partie.Init(0, Terrain, Altitude)) return false;
+        for (int32 Etape = 0; Etape < 4800 && Partie.Fin < 0; ++Etape)
+        {
+            Partie.Pas(true);
+            if (Partie.Camps[0].Age == 4 && Partie.Camps[1].Age == 4) break;
+        }
+        if (Partie.Camps[0].Age != 4 || Partie.Camps[1].Age != 4 || Partie.Fin >= 0) return false;
+
+        // Isoler la résolution du combat après la progression autonome des deux villages.
+        const int32 Perdant = 1 - Gagnant;
+        const int32 Centre = Partie.Camps[Perdant].Centre;
+        Partie.Pions[Centre].PV = 1;
+        const int32 Place = Partie.TrouverPlace(Partie.Pions[Centre].CaseIndex, 1);
+        if (Place == INDEX_NONE) return false;
+        const int32 Canon = Partie.Creer(Gagnant, Partie.Regles.FindChecked(TEXT("Cannon")), Place);
+        Partie.Pions[Canon].Cible = Centre;
+        Partie.Pas(true);
+        if (Partie.Fin != Gagnant) return false;
+    }
+    return true;
+}
+

@@ -1,0 +1,4 @@
+# Les Royaumes du Seuil | Audit U2 · 4655ab4
+Unreal 5.9, module C++ Seuil. Le quartier de Constantinople dispose de 13 modèles, quatre vues, d’une grille locale plane et de tests de récolte accélérés. Sélection, déplacements, vivres, bois, caserne et deux foires fonctionnent. Les modèles statiques et la caméra sont réutilisables.
+Quartier.cpp couple commandes, règles et HUD. Deux ressources et une seule unité recrutable y sont codées en dur. Ni adversaire ni âge ni victoire. Les vues montrent le même terrain. Le lancement dépend de l’éditeur.
+Risque principal pour le jeu autonome, la cuisson des contenus importés localement. Le plus gros GLB est Hall, 16,8 Mo. Aucun fichier proche de 100 Mo. Conserver U2 et isoler la partie stratégique.

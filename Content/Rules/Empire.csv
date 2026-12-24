@@ -1,0 +1,17 @@
+Name,Nom,Modele,Genre,Age,Vivres,Bois,Or,Pierre,Temps,Requis,PV,Force
+Age2,Âge des Bourgs,,Recherche,1,145,65,0,0,100,House,0,0
+Age3,Âge des Forteresses,,Recherche,2,245,0,100,0,160,Barracks,0,0
+Age4,Âge des Empires,,Recherche,3,320,0,190,90,220,Keep,0,0
+Hall,Centre du village,Hall,Batiment,1,0,0,0,0,0,,1100,0
+Worker,Villageois,Worker,Unite,1,40,0,0,0,45,Hall,70,4
+Guard,Garde,Guard,Unite,1,50,25,0,0,55,Barracks,120,14
+Foire,Foire impériale,,Recherche,2,0,30,35,0,30,Bazaar,0,0
+House,Maison,House,Batiment,1,0,65,0,0,60,Hall,260,0
+Barracks,Caserne,Barracks,Batiment,1,0,110,0,0,85,Hall,410,0
+Bazaar,Marché,Bazaar,Batiment,2,0,100,0,0,90,Hall,370,0
+Keep,Fort,Keep,Batiment,3,0,90,0,100,120,Barracks,675,16
+Janissaire,Janissaire,GuardB,Unite,2,60,0,40,0,60,Barracks,155,22
+Rider,Cavalier,Rider,Unite,3,75,0,55,0,70,Barracks,210,29
+Cannon,Bombardier,Cannon,Unite,4,0,80,100,0,100,Keep,190,60
+Acier,Acier renforcé,,Recherche,3,0,0,100,35,105,Barracks,0,0
+Monument,Monument impérial,Keep,Batiment,4,0,220,150,180,220,Keep,1350,28

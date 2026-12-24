@@ -1,0 +1,4 @@
+# Les Royaumes du Seuil
+## U3 · Vallée des Cyprès
+Branche u3/royaumes, Unreal 5.9. Le quartier U2 reste accessible par Ouvrir.ps1. Tools/vallee.py crée Frontiere et son matériau. Lancer la carte par défaut en mode jeu. F sélectionne les villageois, G l’armée, clic droit pour commander. Les constructions se placent au clic suivant.
+Test -EssaiRTS dans UnrealEditor -game. Sur la carte CSV, les deux camps pilotés ont atteint la victoire du joueur à l’âge IV en 2495 pas avec foire. Sans ordre du joueur, défaite à 2012 pas. Tester() vérifie aussi la progression et les deux fins sur grille témoin. Capture Saved/U3b.png. Cuisson Windows initiale en cours, non validée à ce jalon.

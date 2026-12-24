@@ -1,0 +1,361 @@
+#include "Frontiere.h"
+#include "Quartier.h"
+#include "Camera/CameraActor.h"
+#include "Camera/CameraComponent.h"
+#include "Engine/Canvas.h"
+#include "Engine/Engine.h"
+#include "Engine/StaticMeshActor.h"
+#include "Components/StaticMeshComponent.h"
+#include "GameFramework/PlayerController.h"
+#include "Kismet/GameplayStatics.h"
+#include "UnrealClient.h"
+#include "Misc/FileHelper.h"
+
+namespace {
+const TArray<FString> Peuples={TEXT("Ottomans")};
+const TArray<FString> Cartes={TEXT("Vallée des Cyprès")};
+const FLinearColor Fond(.006f,.026f,.032f,.95f), Turquoise(.11f,.79f,.68f), OrFin(.92f,.61f,.21f), Blanc(.97f,.93f,.8f), Rouge(1,.23f,.12f);
+const FLinearColor Couleurs[]={FLinearColor(.15f,.23f,.11f),FLinearColor(.02f,.23f,.36f),FLinearColor(.27f,.22f,.21f),FLinearColor(.33f,.56f,.58f),FLinearColor(.02f,.085f,.03f),Rouge,OrFin,Blanc};
+const FKey Chiffres[]={EKeys::Zero,EKeys::One,EKeys::Two,EKeys::Three,EKeys::Four,EKeys::Five,EKeys::Six,EKeys::Seven,EKeys::Eight,EKeys::Nine};
+}
+
+AFrontMode::AFrontMode(){DefaultPawnClass=nullptr; HUDClass=AFrontHUD::StaticClass();}
+void AFrontMode::InitGame(const FString& MapName,const FString& Options,FString& ErrorMessage)
+{
+    Super::InitGame(MapName,Options,ErrorMessage);
+    if(!MapName.Contains(TEXT("Frontiere"))) HUDClass=ASeuilHUD::StaticClass();
+}
+void AFrontHUD::BeginPlay()
+{
+    Super::BeginPlay();
+    auto* PC=GetOwningPlayerController();
+    PC->bShowMouseCursor=true;
+    PC->SetInputMode(FInputModeGameAndUI().SetHideCursorDuringCapture(false));
+    auto* Cam=GetWorld()->SpawnActor<ACameraActor>();
+    Vue=Cam;
+    auto* Lens=Cam->GetCameraComponent();
+    Lens->SetFieldOfView(56);
+    Lens->bConstrainAspectRatio=false;
+    auto& Post=Lens->PostProcessSettings;
+    Post.bOverride_AutoExposureMinBrightness=Post.bOverride_AutoExposureMaxBrightness=true;
+    Post.AutoExposureMinBrightness=Post.AutoExposureMaxBrightness=0;
+    Post.bOverride_AutoExposureBias=true; Post.AutoExposureBias=-.52f;
+    Cadrer();
+    PC->SetViewTarget(Cam);
+    const auto* Args=FCommandLine::Get();
+    Test=FParse::Param(Args,TEXT("EssaiRTS"));
+    Charge=FParse::Param(Args,TEXT("ChargeRTS"));
+    FParse::Value(Args,TEXT("PhotoRTS="),Photo);
+    FParse::Value(Args,TEXT("Peuple="),Civ);
+    FParse::Value(Args,TEXT("Vallee="),Carte);
+    if(!Peuples.IsValidIndex(Civ)) Civ=0;
+    if(!Cartes.IsValidIndex(Carte)) Carte=0;
+    if(Test || Charge) Demarrer();
+}
+void AFrontHUD::Cadrer()
+{
+    Centre.X=FMath::Clamp(Centre.X,Zoom*.83f,18900.-Zoom*.83f);
+    Centre.Y=FMath::Clamp(Centre.Y,Zoom*.68f,14100.-Zoom*.68f);
+    Vue->SetActorLocationAndRotation(Centre+FVector(0,Zoom*.78f,Zoom),FRotator(-52.05,-90,0));
+}
+void AFrontHUD::Demarrer()
+{
+    Partie=Paysage.Creer(GetWorld(),Carte) && Paysage.BasesConnectees() && Jeu.Init(Civ,Paysage.Sol,Paysage.Hauteur);
+    if(!Partie){Rapport=TEXT("Échec du chargement des données"); UE_LOG(LogTemp,Error,TEXT("RTS_INIT_FAIL"));return;}
+    if(Test)
+    {
+        const bool Ok=FEmpire::Tester();
+        FEmpire Essai=Jeu;
+        int32 T=0;
+        bool Festival=false;
+        for(;T<6500 && Essai.Fin<0;++T)
+        {
+            Essai.Pas(true);
+            Festival|=Essai.FileInfo.Contains(TEXT("Foire +"));
+        }
+        UE_LOG(LogTemp,Display,TEXT("RTS_DUEL age=%d end=%d ticks=%d pop=%d fair=%d"),Essai.Age,Essai.Fin,T,Essai.Pop,Festival);
+        FEmpire Attente=Jeu;
+        for(T=0;T<6500 && Attente.Fin<0;++T) Attente.Pas(false);
+        UE_LOG(LogTemp,Display,TEXT("RTS_IDLE end=%d ticks=%d"),Attente.Fin,T);
+        Rapport=Ok?TEXT("Simulation validée"):TEXT("Simulation en échec");
+        UE_LOG(LogTemp,Display,TEXT("RTS_TEST %d civ=%d map=%d"),Ok,Civ,Carte);
+    }
+    if(Charge)
+    {
+        const FPion* Unite=Jeu.Pions.FindByPredicate([](const FPion& P){return !P.Batiment;});
+        if(Unite)
+        {
+            FPion P=*Unite;
+            P.Modele=TEXT("Guard");
+            for(int32 I=0;I<160;++I)
+            {
+                P.Pos=FVector2D(3+I%20*.77f,21+I/20*.82f);
+                Jeu.Pions.Add(P);
+            }
+        }
+        Centre.X=3600; Zoom=7500; Cadrer();
+    }
+    Actualiser(1);
+}
+FVector AFrontHUD::Position(const FVector2D& P) const
+{
+    int32 I=FMath::Clamp(FMath::RoundToInt(P.Y),0,47)*64+FMath::Clamp(FMath::RoundToInt(P.X),0,63);
+    return FVector(P*300.,Paysage.Hauteur[I]);
+}
+void AFrontHUD::Actualiser(float Delta)
+{
+    while(Corps.Num()<Jeu.Pions.Num())
+    {
+        const FPion& P=Jeu.Pions[Corps.Num()];
+        FString Nom=P.Modele;
+        if(Nom=="Guard" && P.Camp==1) Nom="GuardC";
+        auto& Mesh=Modeles.FindOrAdd(Nom);
+        if(!Mesh)
+        {
+            const FString Path=FString::Printf(TEXT("/Game/SeuilU2/Modeles/%s/%s/StaticMeshes/%s.%s"),*Nom,*Nom,*Nom,*Nom);
+            Mesh=LoadObject<UStaticMesh>(nullptr,*Path);
+            if(!Mesh) UE_LOG(LogTemp,Error,TEXT("RTS_MESH %s"),*Nom);
+        }
+        auto* A=GetWorld()->SpawnActor<AStaticMeshActor>();
+        auto* M=A->GetStaticMeshComponent();
+        M->SetMobility(EComponentMobility::Movable);
+        M->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        M->SetStaticMesh(Mesh);
+        const double Scale=P.Batiment?(Nom=="Keep"?.37:Nom=="Hall"?.58:.62f):1.16;
+        A->SetActorScale3D(FVector(Scale));
+        A->SetActorRotation(FRotator(0,P.Batiment?0:P.Camp?68:-68,0));
+        Corps.Add(A); Affiches.Add(Position(P.Pos));
+    }
+    for(int32 I=0;I<Corps.Num();++I)
+    {
+        auto& P=Jeu.Pions[I]; auto* A=Corps[I];
+        if(P.PV<=0){if(!A->IsHidden())A->SetActorHiddenInGame(true);continue;}
+        FVector But=Position(P.Pos);
+        if(P.Batiment && P.Modele!="Bazaar") But.Z-=33;
+        if(Charge && I>=Corps.Num()-160) But.X+=105*FMath::Sin(Image*.045+I*.2f);
+        FVector V=But-Affiches[I];
+        if(V.Size2D()>12 && !P.Batiment) A->SetActorRotation(FRotator(0,V.Rotation().Yaw-90,0));
+        Affiches[I]=FMath::VInterpTo(Affiches[I],But,Delta,12);
+        A->SetActorLocation(Affiches[I]);
+    }
+}
+int32 AFrontHUD::Viser() const
+{
+    FVector R,D;
+    if(!GetOwningPlayerController()->DeprojectMousePositionToWorld(R,D)||D.Z>=0) return -1;
+    double Z=0;
+    int32 I=-1;
+    for(int32 J=0;J<3;++J)
+    {
+        FVector P=R+D*((Z-R.Z)/D.Z);
+        int32 X=FMath::RoundToInt(P.X/300), Y=FMath::RoundToInt(P.Y/300);
+        if(X<0||Y<0||X>=64||Y>=48) return -1;
+        I=X+Y*64; Z=Paysage.Hauteur[I];
+    }
+    return I;
+}
+
+void AFrontHUD::Action(int32 Id)
+{
+    if(Id==100){Demarrer();return;}
+    if(Id==101){Civ=(Civ+1)%Peuples.Num();return;}
+    if(Id==102){Carte=(Carte+1)%Cartes.Num();return;}
+    if(Id==103){UGameplayStatics::OpenLevel(this,TEXT("/Game/SeuilU2/Frontiere"));return;}
+    if(Id==104){Pause=!Pause;return;}
+    if(Id==105){Vitesse=Vitesse>=4?.5:Vitesse*2;return;}
+    if(Id==106){Aide=!Aide;return;}
+    if(Id==107){GetOwningPlayerController()->ConsoleCommand(TEXT("quit"));return;}
+    if(Pause||Jeu.Fin!=-1) return;
+    if(Id==4||Id==5||Id==6||Id==7||Id==12){Pose=Id;return;}
+    Pose=-1;
+    Jeu.Commander(Id,24*64+9);
+}
+void AFrontHUD::Entree(float Delta)
+{
+    auto* PC=GetOwningPlayerController();
+    auto Touche=[PC](FKey T){return PC->WasInputKeyJustPressed(T);};
+    float X=0,Y=0;
+    PC->GetMousePosition(X,Y);
+    Souris=FVector2D(X/K,Y/K);
+    if(Touche(EKeys::LeftMouseButton))
+        for(const auto& B:Boutons) if(B.Key.IsInsideOrOn(Souris)){Action(B.Value);return;}
+    if(!Partie)
+    {
+        if(Touche(EKeys::Left)||Touche(EKeys::Right)) Action(101);
+        if(Touche(EKeys::Up)||Touche(EKeys::Down)) Action(102);
+        if(Touche(EKeys::Enter)) Action(100);
+        return;
+    }
+    if(Jeu.Fin!=-1){if(Touche(EKeys::Enter)) Action(103);return;}
+    if(Touche(EKeys::SpaceBar)) Action(104);
+    if(Touche(EKeys::Tab)) Action(105);
+    if(Touche(EKeys::Escape)){if(Pose>=0) Pose=-1; else Action(104);}
+    if(Pause)return;
+    const FVector D(PC->IsInputKeyDown(EKeys::Right)-PC->IsInputKeyDown(EKeys::Left),
+                    PC->IsInputKeyDown(EKeys::Down)-PC->IsInputKeyDown(EKeys::Up),0);
+    Centre+=D*Zoom*.82*Delta;
+    Zoom=FMath::Clamp(Zoom*(1-PC->GetInputAnalogKeyState(EKeys::MouseWheelAxis)*.12f),2100.,10500.);
+    if(Touche(EKeys::Home)) Centre=FVector(2700,7200,0);
+    Cadrer();
+    Sel.RemoveAll([&](int32 I){return Jeu.Pions[I].PV<=0;});
+    for(int32 I=0;I<10;++I) if(Touche(Chiffres[I]))
+    {
+        if(PC->IsInputKeyDown(EKeys::LeftControl)||PC->IsInputKeyDown(EKeys::RightControl)) Groupes[I]=Sel;
+        else Sel=Groupes[I];
+    }
+    if(Touche(EKeys::F)||Touche(EKeys::G))
+    {
+        Sel.Reset();
+        for(int32 I=0;I<Jeu.Pions.Num();++I)
+        {
+            auto& P=Jeu.Pions[I];
+            if(P.PV>0&&!P.Camp&&!P.Batiment&&P.Ouvrier==Touche(EKeys::F)) Sel.Add(I);
+        }
+    }
+    Survol=Viser();
+    bool Mini=Souris.X>=20 && Souris.X<276 && Souris.Y>=H-212 && Souris.Y<H-20;
+    if(Mini) Survol=int32((Souris.X-20)/4)+64*int32((Souris.Y-H+212)/4);
+    if(Touche(EKeys::RightMouseButton))
+    {
+        if(Pose>=0)Pose=-1;
+        else if(Survol>=0)Jeu.Ordre(Sel,Survol);
+    }
+    if(Touche(EKeys::LeftMouseButton))
+    {
+        if(Mini) {Centre=FVector(Survol%64*300,Survol/64*300,0); Cadrer();}
+        else if(Pose>=0 && Survol>=0){Jeu.Commander(Pose,Survol);Pose=-1;}
+        else {Origine=Souris;Cadre=true;}
+    }
+    if(Cadre && PC->WasInputKeyJustReleased(EKeys::LeftMouseButton))
+    {
+        Cadre=false;
+        FBox2D R(ForceInit); R+=Souris;R+=Origine;
+        Sel.Reset();
+        double Min=62;
+        const bool Glisse=(Souris-Origine).Size()>9;
+        for(int32 I=0;I<Corps.Num();++I)
+        {
+            auto& P=Jeu.Pions[I];
+            if(P.PV<=0 || P.Camp)continue;
+            FVector2D E;
+            if(!PC->ProjectWorldLocationToScreen(Affiches[I]+FVector(0,0,P.Batiment?250:85),E))continue;
+            E/=K;
+            if(Glisse){if(!P.Batiment && R.IsInsideOrOn(E))Sel.Add(I);}
+            else if((Souris-E).Size()<Min){Min=(Souris-E).Size();Sel={I};}
+        }
+    }
+}
+void AFrontHUD::Tick(float Delta)
+{
+    Super::Tick(Delta);
+    ++Image;
+    if(!Test&&!Charge)Entree(Delta);
+    if(Partie&&!Pause && Jeu.Fin<0)
+    {
+        if(!Charge)
+        {
+            Reste+=FMath::Min(.25f,Delta)*Vitesse;
+            while(Reste>=.2 && Jeu.Fin<0){Jeu.Pas(Test);Reste-=.2;}
+        }
+        Actualiser(Delta);
+    }
+    if(Image==85 && !Photo.IsEmpty())FScreenshotRequest::RequestScreenshot(Photo,true,false);
+    if(Charge && Image==80) DebutMesure=FPlatformTime::Seconds();
+    if(Charge && Image==280)
+    {
+        UE_LOG(LogTemp,Display,TEXT("RTS_PERF 160 moving %.2f fps"),200/(FPlatformTime::Seconds()-DebutMesure));
+        GetOwningPlayerController()->ConsoleCommand(TEXT("quit"));
+    }
+}
+
+void AFrontHUD::DrawHUD()
+{
+    Super::DrawHUD();
+    if(!Canvas)return;
+    K=FMath::Min(Canvas->SizeX/1600.f,Canvas->SizeY/900.f);L=Canvas->SizeX/K;H=Canvas->SizeY/K;
+    Boutons.Reset();
+    auto Rect=[&](float X,float Y,float W,float D,FLinearColor C){DrawRect(C,X*K,Y*K,W*K,D*K);};
+    auto Txt=[&](float X,float Y,const FString& S,FLinearColor C,float Taille=1.f,float Max=1600.f)
+    {
+        float W,D;
+        GetTextSize(S,W,D,GEngine->GetLargeFont(),1);
+        DrawText(S,C,X*K,Y*K,GEngine->GetLargeFont(),K*FMath::Min(Taille,Max/FMath::Max(W,1.f)));
+    };
+    auto Bouton=[&](int32 Id,float X,float Y,float W,float D,const FString& S)
+    {
+        FBox2D R(FVector2D(X,Y),FVector2D(X+W,Y+D));
+        Boutons.Emplace(R,Id);
+        bool On=R.IsInsideOrOn(Souris)||Pose==Id;
+        Rect(X,Y,W,D,On?FLinearColor(.028f,.19f,.175f):FLinearColor(.018f,.062f,.07f,.98f));
+        Rect(X,Y,3,D,On?OrFin:Turquoise);
+        Txt(X+12,Y+D*.5-10,S,On?Blanc:OrFin,.95f,W-23);
+    };
+    if(!Partie)
+    {
+        Rect(0,0,L,H,Fond);
+        float X=L/2-330,Y=H/2-270;
+        Rect(X,Y,660,2,OrFin);
+        Txt(X,Y+30,TEXT("LES ROYAUMES DU SEUIL"),OrFin,2,660);
+        Txt(X,Y+103,TEXT("ESCARMOUCHE     /     1 CONTRE 1     /     ADVERSAIRE IA"),Turquoise,.9f);
+        Txt(X,Y+179,TEXT("Civilisation     ·     flèches gauche et droite"),Blanc);
+        Bouton(101,X,Y+214,660,55,Peuples[Civ]);
+        Txt(X,Y+294,TEXT("Champ de bataille     ·     flèches haut et bas"),Blanc);
+        Bouton(102,X,Y+329,660,55,Cartes[Carte]);
+        Bouton(100,X,Y+449,484,60,TEXT("Entrée     •     Déployer la cité"));
+        Bouton(107,X+504,Y+449,156,60,TEXT("Quitter"));
+        Txt(X,Y+525,Rapport,Rouge);
+        return;
+    }
+    auto* PC=GetOwningPlayerController();
+    for(int32 I=0;I<Corps.Num();++I)
+    {
+        const auto& P=Jeu.Pions[I];if(P.PV<=0)continue;
+        FVector2D E;
+        if(!PC->ProjectWorldLocationToScreen(Affiches[I]+FVector(0,0,P.Batiment?745:258),E))continue;
+        E/=K;
+        const bool Choisi=Sel.Contains(I);
+        const float W=Choisi||P.PV<P.MaxPV?40:14;
+        Rect(E.X-W/2-1,E.Y-1,W+2,6,Fond);
+        Rect(E.X-W/2,E.Y,W*P.PV/FMath::Max(1,P.MaxPV),4,P.Camp?Rouge:Choisi?Blanc:Turquoise);
+        if(Choisi)Rect(E.X-3,E.Y-9,6,6,OrFin);
+    }
+    if(Cadre)Rect(Origine.X,Origine.Y,Souris.X-Origine.X,Souris.Y-Origine.Y,FLinearColor(.08f,.72f,.67f,.23f));
+    Rect(0,0,L,65,Fond);Rect(0,64,L,1,OrFin);
+    Txt(20,18,FString::Printf(TEXT("%s   /   Âge %d"),*Peuples[Civ],Jeu.Age),OrFin,1.08,244);
+    const TCHAR* Noms[]={TEXT("Vivres"),TEXT("Bois"),TEXT("Or"),TEXT("Pierre")};
+    for(int32 I=0;I<4;++I)Txt(280+I*149,20,FString::Printf(TEXT("%s   %d"),Noms[I],Jeu.Stock[I]),Blanc,1,140);
+    Txt(892,20,FString::Printf(TEXT("Population  %d / %d"),Jeu.Pop,Jeu.Limite),Turquoise,1,220);
+    Bouton(106,L-420,10,112,43,TEXT("Aide"));Bouton(105,L-300,10,110,43,FString::Printf(TEXT("× %g"),Vitesse));
+    Bouton(104,L-182,10,165,43,TEXT("Pause  [Espace]"));
+    Rect(12,H-220,272,208,Fond);
+    for(int32 I=0;I<Paysage.Sol.Num();++I)Rect(20+I%64*4,H-212+I/64*4,4.2,4.2,Couleurs[Paysage.Sol[I]]);
+    for(auto& P:Jeu.Pions)if(P.PV>0)Rect(19+P.Pos.X*4,H-213+P.Pos.Y*4,P.Batiment?7:4,P.Batiment?7:4,P.Camp?Rouge:Turquoise);
+    Rect(17+Centre.X/75,H-215+Centre.Y/75,6,6,Blanc);
+    Rect(296,H-160,L-800,148,Fond);
+    FString Nom=Sel.Num()?Jeu.Pions[Sel[0]].Nom:TEXT("Conseil de la cité");
+    Txt(314,H-147,FString::Printf(TEXT("%s     /     %d sélectionnés"),*Nom,Sel.Num()),Turquoise,1,465);
+    Txt(314,H-113,Jeu.FileInfo,Blanc,.94f,L-842);
+    Txt(314,H-80,Pose>=0?TEXT("Choisir un emplacement • Clic droit pour annuler"):Jeu.Alerte,OrFin,.95f,L-842);
+    Txt(314,H-45,TEXT("[F] Ouvriers    [G] Armée    Clic droit pour donner un ordre    Ctrl + chiffre pour grouper"),Blanc,.78f,L-842);
+    Rect(L-490,H-525,478,513,Fond);
+    Txt(L-474,H-515,Sel.IsEmpty()?TEXT("DÉVELOPPEMENT"):Jeu.Pions[Sel[0]].Ouvrier?TEXT("CHANTIERS  /  Clic droit sur une ressource"):TEXT("ORDRES  /  Clic droit pour avancer"),Turquoise,.87f,440);
+    for(int32 I=0;I<Jeu.Actions.Num();++I)Bouton(I,L-476,H-484+I*36,450,33,Jeu.Actions[I]);
+    if(Aide)
+    {
+        Rect(16,90,600,202,Fond);
+        Txt(32,106,TEXT("Détruire la halle adverse à l’est. Protéger la vôtre."),OrFin);
+        Txt(32,146,TEXT("Rouge : vivres     Vert : bois     Jaune : or     Blanc : pierre"),Blanc,.9f);
+        Txt(32,183,TEXT("Flèches et molette • Début recentre • Tab change la vitesse"),Blanc,.9f);
+        Txt(32,220,TEXT("Traversez aux gués. La montée ralentit les troupes."),Blanc,.9f);
+        Txt(32,257,TEXT("La foire accélère temporairement l’économie."),Turquoise,.9f);
+    }
+    if(Pause||Jeu.Fin>=0)
+    {
+        Boutons.Reset();Rect(0,0,L,H,FLinearColor(.003f,.011f,.013f,.78f));
+        float X=L/2-228,Y=H/2-125;
+        Txt(X,Y,Jeu.Fin==0?TEXT("VICTOIRE"):Jeu.Fin==1?TEXT("DÉFAITE"):TEXT("PAUSE"),OrFin,2);
+        if(Jeu.Fin<0)Bouton(104,X,Y+72,456,48,TEXT("Reprendre"));
+        Bouton(103,X,Y+132,456,48,TEXT("Retour au choix de la partie"));
+        Bouton(107,X,Y+192,456,48,TEXT("Quitter"));
+    }
+}
