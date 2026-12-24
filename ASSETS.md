@@ -10,3 +10,6 @@ Le dépôt ne contient aucun binaire du moteur Unreal Engine ni contenu extrait 
 
 U2 remplace les gardes et l'ouvrier par des variantes originales pour Les Royaumes du Seuil, avec trois équipements de garde et des atlas de 1536 pixels. Le cyprès a été construit pour cette scène. La géométrie des étals, les fruits, les vases, les ajouts au fort et les textures de relief dérivées des matériaux du jeu sont produits par `SourceArt/quartier.py`. Aucune photographie aérienne ni donnée Google Earth n'a été intégrée.
 Le relief, les ressources et les brins d’herbe de Frontiere sont générés par Paysage.cpp avec un matériau local créé par Tools/vallee.py. Les cartes sont originales.
+
+## U5
+Textures Terre et Terre_N de 1024 pixels générées par Tools/sol.py avec NumPy et Pillow. Parvis.glb est créé par SourceArt/parvis.py et les fonctions de géométrie existantes de quartier.py. Les textures et le maillage sont autonomes. La déformation des personnages est originale, dans Tools/Mouvement.hlsl et Tools/atelier.py. Aucune ressource externe ou d’un autre jeu n’a été importée pour ce jalon.

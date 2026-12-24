@@ -1,4 +1,15 @@
 # Les Royaumes du Seuil
+## U5 · Terres vivantes
+
+Le titre est **Les Royaumes du Seuil**. Lancer `Builds/U5/Windows/RoyaumesDuSeuil.exe`. Garder le dossier Windows complet. U4 est conservé séparément. Les commandes et les données de partie décrites en U4 s’appliquent toujours.
+
+- Le terrain utilise une surface continue, des dégradés de sol et des berges calculées par intersection avec le plan d’eau. Les quatre tables de carte restent identiques. Les ombres portées des bâtiments, des arbres et des petites armées sont dynamiques. Le terrain reçoit les ombres sans en projeter sur ses propres berges.
+- Les entrées des centres et monuments reçoivent un parvis avec arcades, murets et pavés. Ce décor est sans collision. Les constructions et leurs emprises logiques restent celles d’U4.
+- L’animation de marche, les gestes de récolte et l’impulsion d’attaque sont calculés dans le matériau à partir de la distance parcourue et des actions. Les personnages n’ont pas de squelette articulé. Les mouvements de groupe peuvent encore produire des glissements ou des croisements, et les accessoires suivent des déformations approximatives. Au-dessus de 85 pions, une pose sur deux est mise à jour par image et les unités mobiles cessent de projeter des ombres.
+- Sur un clone neuf, utiliser `./Escarmouche.ps1 -Exporter -Tester`. Le script installe les matériaux depuis les sources versionnées dans le contenu local généré. En cas de modification des expressions, rejouer Tools/atelier.py dans Unreal. L’option `-EssaiRTS -Avance=1300 -Bourg -SansHUD` avance la simulation automatique puis cadre le centre depuis une caméra de contrôle. `-Suivi -SeriePas` suit le premier villageois et enregistre 19 vues si -PhotoRTS indique un fichier PNG. Ces réglages ne changent pas la partie normale.
+
+Vérification U5. Les 9 duels de l’exécutable Windows ont atteint le quatrième âge, déclenché la foire et terminé sur une victoire ou une défaite. Mesure hors écran à 1600 × 900 sur 200 images avec 160 gardes, 37,62 images/s sur RTX 2070 SUPER. Même scène U4, 57,57 images/s sans animation des membres. Le scénario de charge ne simule pas de combat. Captures Windows dans Saved, BourgFinal, FortFinal, RiveFinal et InterfaceFinal. MarcheU5.gif est une séquence de 19 prises de vue du mode jeu dans UnrealEditor avant optimisation des ombres du terrain.
+
 ## U4 · Escarmouche des deux rives
 
 Lancer **Builds/U4/Windows/RoyaumesDuSeuil.exe**. Garder tout le dossier Windows. Choisir le peuple et la carte par clic ou avec les flèches puis Entrée. L'adversaire est le peuple suivant dans la table. Le but est de détruire sa halle.

@@ -30,7 +30,8 @@ private:
     FPaysage Paysage;
     TArray<int32> Sel, Groupes[10];
     TArray<AActor*> Corps;
-    TArray<FVector> Affiches;
+    TArray<FVector> Affiches,Cycles;
+    bool PhotoSeule=false;
     UPROPERTY() TMap<FString,TObjectPtr<UStaticMesh>> Modeles;
     AActor* Vue=nullptr;
     FVector Centre=FVector(3000,7200,0);

@@ -52,6 +52,9 @@ def run():
     manifest=json.loads((art/"manifest.json").read_text(encoding="utf-8"))
     expected={m["name"]:m["triangles"] for m in manifest["models"]}
     expected["Coast"]=93677
+    assert check(art/"Parvis.glb")==9312
+    for name in ("Terre","Terre_N"):
+        assert (art/(name+".png")).read_bytes()[:8]==b"\x89PNG\r\n\x1a\n"
     assert len(expected)==13
     assert set(expected)=={row[0] for row in scene["actors"]}
     assert len(scene["cameras"])==4

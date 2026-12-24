@@ -105,17 +105,47 @@ bool Munir(TArray<int32>& Sol, TArray<int32>& Hauteur, const FString& Fichier)
     return true;
 }
 
+double CourbeMonotone(double A, double B, double C, double D, double T)
+{
+    const auto Pente = [](double Gauche, double Droite)
+    {
+        return Gauche * Droite > 0.0 ? 2.0 * Gauche * Droite / (Gauche + Droite) : 0.0;
+    };
+    return FMath::CubicInterp(B, Pente(B - A, C - B), C, Pente(C - B, D - C), T);
+}
+
 double Altitude(const TArray<int32>& Hauteur, double X, double Y)
 {
     X = FMath::Clamp(X, 0.0, double(Largeur - 1));
     Y = FMath::Clamp(Y, 0.0, double(Profondeur - 1));
     const int32 Gauche = FMath::FloorToInt(X);
     const int32 Haut = FMath::FloorToInt(Y);
-    const int32 Droite = FMath::Min(Gauche + 1, Largeur - 1);
-    const int32 Bas = FMath::Min(Haut + 1, Profondeur - 1);
-    return FMath::Lerp(
-        FMath::Lerp(double(Hauteur[Index(Gauche, Haut)]), double(Hauteur[Index(Droite, Haut)]), X - Gauche),
-        FMath::Lerp(double(Hauteur[Index(Gauche, Bas)]), double(Hauteur[Index(Droite, Bas)]), X - Gauche), Y - Haut);
+    double Lignes[4];
+    for (int32 I = 0; I < 4; ++I)
+    {
+        const int32 Debut = FMath::Clamp(Haut + I - 1, 0, Profondeur - 1) * Largeur;
+        const auto Z = [&](int32 Decalage) { return Hauteur[Debut + FMath::Clamp(Gauche + Decalage, 0, Largeur - 1)]; };
+        Lignes[I] = CourbeMonotone(Z(-1), Z(0), Z(1), Z(2), X - Gauche);
+    }
+    return CourbeMonotone(Lignes[0], Lignes[1], Lignes[2], Lignes[3], Y - Haut);
+}
+
+double AxeSentier(double X, EAspect Aspect)
+{
+    const double Courbe = FMath::Sin((X - 9.0) * PI / 45.0);
+    if (Aspect == EAspect::Plateaux) return 24.0 - 7.0 * Courbe;
+    if (Aspect == EAspect::Salines) return 24.0 + 5.0 * Courbe;
+    return 24.0 + 2.2 * FMath::Sin((X - 10.0) * PI / 44.0);
+}
+
+float TraceSentier(const FVector2D& Q, EAspect Aspect)
+{
+    if (Q.X < 8.0 || Q.X > 55.0) return 0.f;
+    const double Irregularite = .21 * FMath::PerlinNoise2D(Q * 1.22);
+    const double Distance = FMath::Abs(Q.Y - AxeSentier(Q.X, Aspect) + Irregularite);
+    const float Bord = FMath::SmoothStep(.34, .91, Distance);
+    const float Extremite = FMath::SmoothStep(8.0, 9.6, Q.X) * (1.0 - FMath::SmoothStep(53.4, 55.0, Q.X));
+    return (1.f - Bord) * Extremite;
 }
 
 struct FGeometrie
@@ -124,6 +154,7 @@ struct FGeometrie
     TArray<int32> Triangles;
     TArray<FVector> Normales;
     TArray<FLinearColor> Couleurs;
+    TArray<FVector2D> UV0;
 
     int32 Ajouter(const FVector& Position, const FVector& Normale, const FLinearColor& Couleur)
     {
@@ -134,17 +165,19 @@ struct FGeometrie
 
     void Triangle(int32 A, int32 B, int32 C)
     {
-        Triangles.Append({A, C, B});
+        Triangles.Add(A);
+        Triangles.Add(C);
+        Triangles.Add(B);
     }
 
     void Envoyer(UProceduralMeshComponent& Composant, int32 Section, UMaterialInterface* Materiau, bool Collision) const
     {
-        Composant.CreateMeshSection_LinearColor(Section, Sommets, Triangles, Normales, {}, Couleurs, {}, Collision, false);
+        Composant.CreateMeshSection_LinearColor(Section, Sommets, Triangles, Normales, UV0, Couleurs, {}, Collision, false);
         Composant.SetMaterial(Section, Materiau);
     }
 };
 
-FLinearColor Teinte(int32 Type, int32 Z, bool Sentier, float Variation, EAspect Aspect)
+FLinearColor Teinte(int32 Type, int32 Z, float Variation, EAspect Aspect)
 {
     FLinearColor Prairie = FMath::Lerp(FLinearColor(.13f, .19f, .052f), FLinearColor(.30f, .29f, .10f), Variation);
     FLinearColor Roche(.27f, .24f, .20f);
@@ -159,62 +192,164 @@ FLinearColor Teinte(int32 Type, int32 Z, bool Sentier, float Variation, EAspect 
         Roche = FLinearColor(.42f, .38f, .30f);
     }
     FLinearColor Couleur = FMath::Lerp(Prairie, Roche, FMath::Clamp((Z - 550) / 1350.f, 0.f, 1.f));
-    if (Type == Eau || Type == Gue) Couleur = FLinearColor(0.23f, 0.22f, 0.15f);
+    if (Type == Eau || Type == Gue) Couleur = FLinearColor(.24f, .22f, .15f);
     if (Type == Falaise) Couleur = Roche * (0.76f + 0.42f * Variation);
-    if (Type == Bois) Couleur = FLinearColor(0.095f, 0.126f, 0.041f) * (0.80f + 0.4f * Variation);
-    if (Type == Vivres) Couleur = FLinearColor(0.30f, 0.23f, 0.081f);
-    if (Type == Or || Type == Pierre) Couleur = Roche;
-    if (Sentier && Type == Libre) Couleur = FMath::Lerp(Couleur, FLinearColor(0.29f, 0.205f, 0.111f), 0.8f);
+    if (Type == Bois) Couleur = FMath::Lerp(Couleur, FLinearColor(.10f, .14f, .045f), .62f);
+    if (Type == Vivres) Couleur = FMath::Lerp(Couleur, FLinearColor(.30f, .23f, .081f), .39f);
+    if (Type == Or || Type == Pierre) Couleur = FMath::Lerp(Couleur, Roche, .47f);
     Couleur.A = 1.f;
     return Couleur;
 }
 
-void Tuile(FGeometrie& Terrain, const TArray<int32>& Hauteur, int32 X, int32 Y, const FLinearColor& Couleur)
+template <typename T>
+T Fondre(const TArray<T>& Champ, FVector2D Q)
 {
-    const int32 Premier = Terrain.Sommets.Num();
-    constexpr int32 N=8;
-    for (int32 DY = -4; DY <= 4; ++DY)
-    for (int32 DX = -4; DX <= 4; ++DX)
+    Q.X = FMath::Clamp(Q.X, 0.0, double(Largeur - 1));
+    Q.Y = FMath::Clamp(Q.Y, 0.0, double(Profondeur - 1));
+    const int32 X = FMath::FloorToInt(Q.X);
+    const int32 Y = FMath::FloorToInt(Q.Y);
+    const int32 Droite = FMath::Min(X + 1, Largeur - 1);
+    const int32 Bas = FMath::Min(Y + 1, Profondeur - 1);
+    const float U = FMath::SmoothStep(0.0, 1.0, Q.X - X);
+    const float V = FMath::SmoothStep(0.0, 1.0, Q.Y - Y);
+    return FMath::Lerp(FMath::Lerp(Champ[Index(X, Y)], Champ[Index(Droite, Y)], U),
+        FMath::Lerp(Champ[Index(X, Bas)], Champ[Index(Droite, Bas)], U), V);
+}
+
+double Relief(const TArray<int32>& Hauteur, const FVector2D& Q)
+{
+    const double Z = Altitude(Hauteur, Q.X, Q.Y);
+    const double DistanceBase = FMath::Min(FVector2D::Distance(Q, FVector2D(9, 24)),
+        FVector2D::Distance(Q, FVector2D(54, 24)));
+    const double Agitation = FMath::SmoothStep(4.0, 6.0, DistanceBase);
+    const double Ancrage = FMath::Abs(FMath::Sin(PI * Q.X) * FMath::Sin(PI * Q.Y));
+    return Z + 21.0 * Ancrage * Agitation * FMath::PerlinNoise2D(Q * .81);
+}
+
+void TriangleEau(FGeometrie& Riviere, const FVector& A, const FVector& B, const FVector& C,
+    const float (&Immersion)[3], EAspect Aspect)
+{
+    const FVector Sommets[] = {A, B, C};
+    FVector Contour[4];
+    float Bord[4];
+    int32 Nombre = 0;
+    for (int32 I = 0; I < 3; ++I)
     {
-        const double U = X + DX / 8.;
-        const double V = Y + DY / 8.;
-        const FVector Normale(
-            Altitude(Hauteur, U - .25, V) - Altitude(Hauteur, U + .25, V),
-            Altitude(Hauteur, U, V - .25) - Altitude(Hauteur, U, V + .25),
-            Pas * .5);
-        const FVector2D Q(U,V);
-        float Bruit=FMath::PerlinNoise2D(Q*2.7)+.62f*FMath::PerlinNoise2D(Q*7.33);
-        const float Route=FMath::Abs(V-24.-2.2*FMath::Sin((U-10.)*PI/44.)+.23*Bruit);
-        FLinearColor C=Couleur;
-        if(U>8 && U<55 && Route<.85f) C=FMath::Lerp(C,FLinearColor(.32f,.19f,.094f),FMath::Clamp((.85f-Route)*2.8f,0.f,1.f));
-        const float Ombre=FMath::Clamp(FMath::Min((Q-FVector2D(9,24)).Size(),(Q-FVector2D(54,24)).Size())*.42+.22,.28,1.);
-        C*=Ombre*(.76f+.49f*Bruit+.19f*FMath::PerlinNoise2D(Q*.9));
-        Terrain.Ajouter({U * Pas, V * Pas, Altitude(Hauteur, U, V)+Bruit*4}, Normale.GetSafeNormal(), C);
+        const FVector& P = Sommets[I];
+        const FVector& Q = Sommets[(I + 1) % 3];
+        const float Projet = Immersion[I];
+        const float Voisin = Immersion[(I + 1) % 3];
+        const bool DansEau = Projet > 0.f;
+        if (DansEau)
+        {
+            Bord[Nombre] = Projet;
+            Contour[Nombre++] = P;
+        }
+        if (DansEau != (Voisin > 0.f))
+        {
+            Bord[Nombre] = 0.f;
+            Contour[Nombre++] = FMath::Lerp(P, Q, Projet / (Projet - Voisin));
+        }
     }
-    for (int32 DY = 0; DY < N; ++DY)
-    for (int32 DX = 0; DX < N; ++DX)
+    if (Nombre < 3) return;
+
+    const int32 Premier = Riviere.Sommets.Num();
+    for (int32 I = 0; I < Nombre; ++I)
     {
-        const int32 A = Premier + DX + DY * (N+1);
-        Terrain.Triangle(A, A + 1, A + N+2);
-        Terrain.Triangle(A, A + N+2, A + N+1);
+        const FVector& P = Contour[I];
+        const FVector2D Q(P.X / Pas, P.Y / Pas);
+        const float ProfondeurLocale = FMath::SmoothStep(0.f, 95.f, Bord[I]);
+        const float Ondes = FMath::Sin(Q.Y * 12.3 + Q.X * 3.45 + FMath::PerlinNoise2D(Q * 2.73) * 8.3);
+        const float Reflet = FMath::SmoothStep(.63f, 1.f, Ondes) * (.016f + .044f * ProfondeurLocale);
+        const FLinearColor Fond = Aspect == EAspect::Salines ? FLinearColor(.017f, .14f, .17f) : FLinearColor(.022f, .105f, .13f);
+        const FLinearColor Lisiere(.22f, .24f, .16f);
+        const FLinearColor Couleur = FMath::Lerp(FMath::Lerp(Lisiere, Fond, ProfondeurLocale),
+            FLinearColor(.31f, .43f, .45f), Reflet);
+        const FVector Normale(FMath::PerlinNoise2D(Q * 2.8) * .17, Ondes * .055, 1.0);
+        const double Surface = NiveauEau;
+        Riviere.Ajouter({P.X, P.Y, Surface + .35}, Normale.GetSafeNormal(), Couleur);
+    }
+    for (int32 I = 1; I + 1 < Nombre; ++I)
+    {
+        Riviere.Triangle(Premier, Premier + I, Premier + I + 1);
     }
 }
 
-void SurfaceEau(FGeometrie& Riviere, int32 X, int32 Y, int32 Type)
+void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, EAspect Aspect, FGeometrie& Terrain, FGeometrie& Riviere)
 {
-    const int32 Premier = Riviere.Sommets.Num();
-    for (const FIntPoint Coin : {FIntPoint(-1, -1), FIntPoint(1, -1), FIntPoint(1, 1), FIntPoint(-1, 1)})
+    TArray<FLinearColor> Couleurs;
+    TArray<float> Lit;
+    Couleurs.Reserve(Total);
+    Lit.Reserve(Total);
+    for (int32 I = 0; I < Total; ++I)
     {
-        const double U = X + Coin.X * .5;
-        const double V = Y + Coin.Y * .5;
-        const float Onde = 0.5f + 0.5f * FMath::Sin(U * 1.7 + V * 2.4 + FMath::Sin(V * 3.2));
-        const FLinearColor Profond(0.019f, 0.126f, 0.147f);
-        const FLinearColor PeuProfond(0.078f, 0.244f, 0.208f);
-        const FLinearColor Couleur = FMath::Lerp(Profond, PeuProfond, (Type == Gue ? .53f : .06f) + Onde * .28f);
-        Riviere.Ajouter({U * Pas + 82.*FMath::Sin(2.4*V+U), V * Pas + 62.*FMath::Cos(1.7*U+V), NiveauEau}, FVector::UpVector, Couleur);
+        const FVector2D Q(I % Largeur, I / Largeur);
+        const float Nuance = .5f + .5f * FMath::PerlinNoise2D(Q * .37);
+        Couleurs.Add(Teinte(Sol[I], Hauteur[I], Nuance, Aspect));
+        Lit.Add(Sol[I] == Eau || Sol[I] == Gue ? 1.f : 0.f);
     }
-    Riviere.Triangle(Premier, Premier + 1, Premier + 2);
-    Riviere.Triangle(Premier, Premier + 2, Premier + 3);
+
+    constexpr int32 Resolution = 6;
+    constexpr int32 Colonnes = (Largeur+10) * Resolution + 1;
+    constexpr int32 Lignes = (Profondeur+10) * Resolution + 1;
+    constexpr double Ecart = Pas / Resolution;
+    TArray<float> Immersion;
+    Immersion.Reserve(Colonnes * Lignes);
+    Terrain.Sommets.Reserve(Colonnes * Lignes);
+    Terrain.Normales.SetNumUninitialized(Colonnes * Lignes);
+    Terrain.Couleurs.Reserve(Colonnes * Lignes);
+    Terrain.UV0.Reserve(Colonnes * Lignes);
+    Terrain.Triangles.Reserve((Colonnes - 1) * (Lignes - 1) * 6);
+
+    for (int32 Y = 0; Y < Lignes; ++Y)
+    for (int32 X = 0; X < Colonnes; ++X)
+    {
+        const FVector2D Q(X / double(Resolution) - 5.5, Y / double(Resolution) - 5.5);
+        const double Z = Relief(Hauteur, Q);
+        const FVector2D Distorsion(FMath::PerlinNoise2D(Q * 1.37), FMath::PerlinNoise2D(Q * 1.37 + FVector2D(8.7, 3.1)));
+        FLinearColor Couleur = Fondre(Couleurs, Q + Distorsion * .42);
+        const float Source = Fondre(Lit, Q + Distorsion * .17);
+        const float ProfondeurRendue = float(NiveauEau-Z);
+        Immersion.Add(ProfondeurRendue);
+        const float Rive = FMath::SmoothStep(.015f, .31f, Source)
+            * (1.0 - FMath::SmoothStep(8.0, 142.0, FMath::Abs(Z - NiveauEau)));
+        const FLinearColor Sediment = Aspect == EAspect::Salines ? FLinearColor(.39f, .34f, .22f) : FLinearColor(.24f, .19f, .114f);
+        Couleur = FMath::Lerp(Couleur, Sediment, Rive * .76f);
+        Couleur = FMath::Lerp(Couleur, FLinearColor(.30f, .18f, .088f),
+            TraceSentier(Q, Aspect) * .81f * (1.f - Rive));
+        const float Patine = 1.f + .18f * FMath::PerlinNoise2D(Q * 1.81)
+            + .09f * FMath::PerlinNoise2D(Q * 8.3);
+        Couleur *= Patine;
+        Couleur.A = 1.f;
+        Terrain.Sommets.Add(FVector(Q.X * Pas, Q.Y * Pas, Z));
+        Terrain.Couleurs.Add(Couleur);
+        Terrain.UV0.Add(Q * (Pas / 1150.0));
+    }
+
+    for (int32 Y = 0; Y < Lignes; ++Y)
+    for (int32 X = 0; X < Colonnes; ++X)
+    {
+        const int32 I = Y * Colonnes + X;
+        const FVector& A = Terrain.Sommets[I];
+        const double Ouest = Terrain.Sommets[X > 0 ? I - 1 : I].Z;
+        const double Est = Terrain.Sommets[X + 1 < Colonnes ? I + 1 : I].Z;
+        const double Nord = Terrain.Sommets[Y > 0 ? I - Colonnes : I].Z;
+        const double Sud = Terrain.Sommets[Y + 1 < Lignes ? I + Colonnes : I].Z;
+        Terrain.Normales[I] = FVector(Ouest - Est, Nord - Sud, 2 * Ecart).GetSafeNormal();
+        if (X + 1 == Colonnes || Y + 1 == Lignes) continue;
+        const int32 B = I + 1;
+        const int32 C = I + Colonnes + 1;
+        const int32 D = I + Colonnes;
+        Terrain.Triangle(I, B, C);
+        Terrain.Triangle(I, C, D);
+        if (Immersion[I] > 0.f || Immersion[B] > 0.f || Immersion[C] > 0.f || Immersion[D] > 0.f)
+        {
+            const float PartieEst[] = {Immersion[I], Immersion[B], Immersion[C]};
+            const float PartieOuest[] = {Immersion[I], Immersion[C], Immersion[D]};
+            TriangleEau(Riviere, A, Terrain.Sommets[B], Terrain.Sommets[C], PartieEst, Aspect);
+            TriangleEau(Riviere, A, Terrain.Sommets[C], Terrain.Sommets[D], PartieOuest, Aspect);
+        }
+    }
 }
 
 void Facette(FGeometrie& Decor, const FVector& A, const FVector& B, const FVector& C, FLinearColor Couleur)
@@ -228,7 +363,7 @@ void Facette(FGeometrie& Decor, const FVector& A, const FVector& B, const FVecto
 
 void Bloc(FGeometrie& Decor, FRandomStream& Alea, const FVector& Centre, double Rayon, double Taille, FLinearColor Couleur)
 {
-    constexpr int32 Cotes = 6;
+    constexpr int32 Cotes = 8;
     FVector Base[Cotes];
     FVector Epaule[Cotes];
     const double Rotation = Alea.FRandRange(0, 2 * PI);
@@ -257,9 +392,20 @@ void Planter(UInstancedStaticMeshComponent& Cypress, FGeometrie& Decor, const TA
 {
     if (Type == Bois)
     {
-        const double Taille = Alea.FRandRange(.38f, .83f);
-        const FVector Position(X * Pas, Y * Pas, Hauteur[Index(X, Y)]);
-        Cypress.AddInstance(FTransform(FRotator(0, Alea.FRandRange(0, 360), 0), Position, FVector(Taille)));
+        const FVector2D Centre(X, Y);
+        const float Masse = FMath::PerlinNoise2D(Centre * .46);
+        const int32 Arbres = Masse > .11f ? 3 : 2;
+        const double Angle = Alea.FRandRange(0.f, 2.f * PI);
+        for (int32 I = 0; I < Arbres; ++I)
+        {
+            const double Direction = Angle + 2.4 * I;
+            const double Rayon = Alea.FRandRange(.17f, .37f);
+            const FVector2D Q = Centre + FVector2D(FMath::Cos(Direction), FMath::Sin(Direction)) * Rayon;
+            const FVector Position(Q.X * Pas, Q.Y * Pas, Relief(Hauteur, Q) - 7.0);
+            const double Taille = I == 0 ? Alea.FRandRange(.54f, .99f) : Alea.FRandRange(.20f, .55f);
+            const FRotator Rotation(Alea.FRandRange(-4.f, 4.f), Alea.FRandRange(0.f, 360.f), Alea.FRandRange(-3.f, 3.f));
+            Cypress.AddInstance(FTransform(Rotation, Position, FVector(Taille, Taille, Taille * Alea.FRandRange(.8f, 1.2f))));
+        }
         return;
     }
     if (Type != Vivres && Type != Or && Type != Pierre && Type != Falaise)
@@ -272,7 +418,7 @@ void Planter(UInstancedStaticMeshComponent& Cypress, FGeometrie& Decor, const TA
     }
 
     const int32 Nombre = Type == Vivres ? 4 : (Type == Falaise ? 2 : 3);
-    FLinearColor TeinteBloc = Type == Or ? FLinearColor(.51f, .31f, .055f)
+    FLinearColor TeinteBloc = Type == Or ? FLinearColor(.31f, .24f, .147f)
         : Type == Vivres ? FLinearColor(.16f, .27f, .055f) : FLinearColor(.29f, .30f, .30f);
     if (Type == Falaise || Type == Pierre)
     {
@@ -284,14 +430,60 @@ void Planter(UInstancedStaticMeshComponent& Cypress, FGeometrie& Decor, const TA
     {
         const double U = X + Alea.FRandRange(-.30f, .30f);
         const double V = Y + Alea.FRandRange(-.30f, .30f);
-        const FVector Centre(U * Pas, V * Pas, Altitude(Hauteur, U, V));
-        const double Rayon = Alea.FRandRange(34, 69) * (Type == Falaise ? 1.75 : 1.0);
+        const FVector Centre(U * Pas, V * Pas, Relief(Hauteur, FVector2D(U, V)) - 3.0);
+        const double Rayon = Alea.FRandRange(30, 66) * (Type == Falaise || I == 0 ? 1.48 : .88);
         const double Profil = Type == Falaise ? Alea.FRandRange(.65f, 2.35f) : Alea.FRandRange(.57f, 1.45f);
-        Bloc(Decor, Alea, Centre, Rayon, Rayon * Profil, TeinteBloc);
+        if(Type!=Vivres) Bloc(Decor, Alea, Centre, Rayon, Rayon * Profil, TeinteBloc);
+        if (Type == Or)
+        {
+            Bloc(Decor, Alea, Centre + FVector(Rayon * -.36, Rayon * .20, Rayon * Profil * .56),
+                Rayon * .32, Rayon * .47, FLinearColor(.57f, .35f, .064f));
+        }
         if (Type == Vivres)
         {
-            Bloc(Decor, Alea, Centre + FVector(Rayon * .28, 0, Rayon * .75), Rayon * .26, Rayon * .36,
-                FLinearColor(.52f, .093f, .051f));
+            FRandomStream Feuillage(X*991+Y*83+I);
+            for (int32 J=0;J<160;++J)
+            {
+                const float A=J*2.39996f;
+                const float R=FMath::Sqrt(J/160.f);
+                const FVector Direction(FMath::Cos(A),FMath::Sin(A),0);
+                const FVector Tangente(-Direction.Y,Direction.X,0);
+                const float Z=FMath::Sqrt(1.f-R*R);
+                const FVector P=Centre+(Direction*R+FVector(0,0,Z*.84))*Rayon*Feuillage.FRandRange(.48f,1.08f);
+                const float Taille=Feuillage.FRandRange(8.f,18.f);
+                const FLinearColor C=FMath::Lerp(FLinearColor(.025f,.047f,.005f),FLinearColor(.29f,.35f,.036f),Feuillage.FRandRange(.04f,.93f)*Z);
+                Facette(Decor,P-Tangente*Taille,P+Tangente*Taille,P+Direction*Taille*1.6+FVector(0,0,Taille),C);
+                if(J%13==0) Bloc(Decor,Feuillage,P+FVector(0,0,6),5,8,FLinearColor(.62f,.042f,.013f));
+            }
+        }
+    }
+}
+
+void Touffes(FGeometrie& Decor, const TArray<int32>& Hauteur, int32 X, int32 Y, EAspect Aspect)
+{
+    const FVector2D Case(X, Y);
+    const float Densite = FMath::PerlinNoise2D(Case * .42);
+    const int32 Nombre = FMath::RoundToInt(11.f + 9.f * Densite);
+    FRandomStream Herbe(Index(X, Y) + 441);
+    for (int32 I = 0; I < Nombre; ++I)
+    {
+        const FVector2D Q = Case + FVector2D(Herbe.FRand(), Herbe.FRand()) - FVector2D(.5, .5);
+        if (TraceSentier(Q, Aspect) > .3f) continue;
+        const double Z = Relief(Hauteur, Q);
+        if (Z < NiveauEau + 11.0) continue;
+        const FVector Base(Q.X * Pas, Q.Y * Pas, Z - 5.0);
+        const FVector Normale(.12, .06, .99);
+        const FLinearColor Pointe = Aspect == EAspect::Plateaux
+            ? FLinearColor(.36f, .28f, .105f) : FLinearColor(.29f, .34f, .091f);
+        for (int32 Brin = 0; Brin < 4; ++Brin)
+        {
+            const double Angle = Herbe.FRandRange(0.f, 2.f * PI);
+            const FVector Direction(FMath::Cos(Angle), FMath::Sin(Angle), 0);
+            const FVector P = Base + Direction * Herbe.FRandRange(2.f, 16.f);
+            const int32 A = Decor.Ajouter(P, Normale, FLinearColor(.065f, .085f, .022f));
+            Decor.Ajouter(P + FVector(-Direction.Y, Direction.X, 0) * 5, Normale, FLinearColor(.113f, .13f, .033f));
+            Decor.Ajouter(P + Direction * 11 + FVector(0, 0, Herbe.FRandRange(12.f, 36.f)), Normale, Pointe);
+            Decor.Triangle(A, A + 1, A + 2);
         }
     }
 }
@@ -306,12 +498,15 @@ void Eclairer(UWorld* Monde, TArray<TWeakObjectPtr<AActor>>& Acteurs)
             Acteurs.Add(Soleil);
             UDirectionalLightComponent* Lumiere = Soleil->FindComponentByClass<UDirectionalLightComponent>();
             Lumiere->SetMobility(EComponentMobility::Movable);
-            Lumiere->SetIntensity(4.f);
+            Lumiere->SetWorldRotation(FRotator(-36,-49,0));
+            Lumiere->SetCastShadows(true);
+            Lumiere->SetDynamicShadowDistanceMovableLight(30000);
+            Lumiere->SetIntensity(6.6f);
             Lumiere->SetLightColor(FLinearColor(1.f, .88f, .71f));
             Lumiere->SetAtmosphereSunLight(true);
         }
 
-        // L'appoint représente la lumière diffuse renvoyée par le ciel et le terrain.
+        // L'appoint reprÃƒÂ©sente la lumiÃƒÂ¨re diffuse renvoyÃƒÂ©e par le ciel et le terrain.
         ADirectionalLight* Appoint = Monde->SpawnActor<ADirectionalLight>(FVector::ZeroVector, FRotator(-28, 143, 0));
         if (Appoint)
         {
@@ -320,7 +515,8 @@ void Eclairer(UWorld* Monde, TArray<TWeakObjectPtr<AActor>>& Acteurs)
             Lumiere->SetMobility(EComponentMobility::Movable);
             Lumiere->SetAtmosphereSunLight(false);
             Lumiere->SetCastShadows(false);
-            Lumiere->SetIntensity(.88f);
+            Lumiere->SetWorldRotation(FRotator(-25,142,0));
+            Lumiere->SetIntensity(1.45f);
             Lumiere->SetLightColor(FLinearColor(.72f, .84f, 1.f));
         }
     }
@@ -339,7 +535,7 @@ void Eclairer(UWorld* Monde, TArray<TWeakObjectPtr<AActor>>& Acteurs)
             Acteurs.Add(Ciel);
             USkyLightComponent* Lumiere = Ciel->GetLightComponent();
             Lumiere->SetMobility(EComponentMobility::Movable);
-            Lumiere->SetIntensity(1.35f);
+            Lumiere->SetIntensity(2.f);
             Lumiere->SetLowerHemisphereColor(FLinearColor(.28f, .30f, .34f));
             Lumiere->SetLightColor(FLinearColor(.64f, .78f, 1.f));
             Lumiere->SetRealTimeCaptureEnabled(true);
@@ -421,6 +617,8 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte)
         return false;
     }
 
+    UMaterialInterface* Terres = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/SeuilU2/Atelier/M_Terres.M_Terres"));
+
     AActor* Support = Monde->SpawnActor<AActor>();
     if (!Support)
     {
@@ -438,6 +636,8 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte)
     UProceduralMeshComponent* Maillage = NewObject<UProceduralMeshComponent>(Support, TEXT("Terrain"));
     Support->SetRootComponent(Maillage);
     Support->AddInstanceComponent(Maillage);
+    // Le sol reçoit les ombres. Éviter les auto-ombres sur l'eau et les brins.
+    Maillage->SetCastShadow(false);
     Maillage->RegisterComponent();
 
     UInstancedStaticMeshComponent* Cypress = NewObject<UInstancedStaticMeshComponent>(Support, TEXT("Cypress"));
@@ -449,43 +649,16 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte)
 
     const EAspect Aspect = Atlas[Carte].Aspect;
     FGeometrie Terrain, Riviere, Decor;
+    Modeler(Sol, Hauteur, Aspect, Terrain, Riviere);
     FRandomStream Alea(11939 + Carte);
     for (int32 Y = 0; Y < Profondeur; ++Y)
     for (int32 X = 0; X < Largeur; ++X)
     {
-        const int32 I = Index(X, Y);
-        const int32 Type = Sol[I];
-        const double Courbe = FMath::Sin((X - 9.0) * PI / 45.0);
-        const double Axe = Aspect == EAspect::Plateaux ? 24.0 - 7.0 * Courbe
-            : Aspect == EAspect::Salines ? 24.0 + 5.0 * Courbe : 24.0 + 2.2 * FMath::Sin((X - 10.0) * PI / 44.0);
-        const bool Sentier = X >= 9 && X <= 54 && FMath::Abs(Y - Axe) < 0.76;
-        const float Nuance = .5f + .38f * FMath::Sin(X * .43 + FMath::Sin(Y * .51)) + Alea.FRandRange(-.10f, .10f);
-        Tuile(Terrain, Hauteur, X, Y, Teinte(Type, Hauteur[I], Sentier && Aspect != EAspect::Vallee, Nuance, Aspect));
-        if(!Sentier && Type==Libre)
-        {
-            FRandomStream Herbe(I+441);
-            for(int32 J=0;J<17;++J)
-            {
-                double U=X+Herbe.FRand()-.5,V=Y+Herbe.FRand()-.5;
-                const FVector Base(U*Pas,V*Pas,Altitude(Hauteur,U,V)-3);
-                const FVector N(.12,.06,.99);
-                for(int32 Brin=0;Brin<4;++Brin)
-                {
-                    FVector P=Base+FVector(Herbe.FRandRange(-17.f,17.f),Herbe.FRandRange(-17.f,17.f),0.);
-                    int32 A=Decor.Ajouter(P,N,FLinearColor(.04f,.05f,.012f));
-                    Decor.Ajouter(P+FVector(5,2,0),N,FLinearColor(.12f,.12f,.03f));
-                    Decor.Ajouter(P+FVector(Herbe.FRandRange(-8.f,9.f),4,Herbe.FRandRange(10.f,29.f)),N,FLinearColor(.41f,.39f,.102f));
-                    Decor.Triangle(A,A+1,A+2);
-                }
-            }
-        }
-        if (Type == Eau || Type == Gue)
-        {
-            SurfaceEau(Riviere, X, Y, Type);
-        }
+        const int32 Type = Sol[Index(X, Y)];
+        if (Type == Libre) Touffes(Decor, Hauteur, X, Y, Aspect);
         Planter(*Cypress, Decor, Hauteur, X, Y, Type, Alea, Aspect);
     }
-    Terrain.Envoyer(*Maillage, 0, Materiau, false);
+    Terrain.Envoyer(*Maillage, 0, Terres ? Terres : Materiau, false);
     Riviere.Envoyer(*Maillage, 1, Materiau, false);
     Decor.Envoyer(*Maillage, 2, Materiau, false);
     Eclairer(Monde, Acteurs);

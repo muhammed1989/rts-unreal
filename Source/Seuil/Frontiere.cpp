@@ -1,4 +1,6 @@
 #include "Frontiere.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Engine/Texture2D.h"
 #include "Quartier.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
@@ -115,6 +117,18 @@ void AFrontHUD::Demarrer()
         }
         Centre.X=3600; Zoom=7500; Cadrer();
     }
+    PhotoSeule=FParse::Param(FCommandLine::Get(),TEXT("SansHUD"));
+    int32 Avance=0;
+    FParse::Value(FCommandLine::Get(),TEXT("Avance="),Avance);
+    for(int32 I=0;I<Avance && Jeu.Fin<0;++I) Jeu.Pas(true);
+    if(FParse::Param(FCommandLine::Get(),TEXT("Bourg")))
+    {
+        Vue->SetActorLocationAndRotation(FVector(3710,9600,2240),FRotator(-39,-112,0));
+    }
+    if(FParse::Param(FCommandLine::Get(),TEXT("Rive")))
+    {
+        Vue->SetActorLocationAndRotation(FVector(11400,11100,4070),FRotator(-42,-114,0));
+    }
     Actualiser(1);
 }
 FVector AFrontHUD::Position(const FVector2D& P) const
@@ -168,6 +182,39 @@ void AFrontHUD::Actualiser(float Delta)
                 Aile->RegisterComponent();
             }
         }
+        if(Siege || P.Modele=="RoyalKeep" || P.Modele=="ImperialPalace")
+        {
+            auto* Cour=NewObject<UStaticMeshComponent>(A);
+            Cour->SetupAttachment(M);
+            Cour->SetMobility(EComponentMobility::Movable);
+            Cour->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Cour->SetStaticMesh(LoadObject<UStaticMesh>(nullptr,TEXT("/Game/SeuilU2/Atelier/Parvis/StaticMeshes/Parvis.Parvis")));
+            Cour->SetRelativeScale3D(FVector(1./Scale));
+            Cour->SetRelativeLocation(FVector(0,0,(Nom=="Barracks"?65:37)/Scale));
+            Cour->RegisterComponent();
+        }
+        auto& Cycle=Cycles.AddDefaulted_GetRef();
+        Cycle.X=Corps.Num()*1.97;
+        if(!P.Batiment && Nom!="Cannon")
+        {
+            const FString Cle=FString::Printf(TEXT("/Game/SeuilU2/Modeles/%s/%s/Textures/%s_Palette.%s_Palette"),*Nom,*Nom,*Nom,*Nom);
+            auto* Texture=LoadObject<UTexture2D>(nullptr,*Cle);
+            auto* Peau=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SeuilU2/Atelier/M_Mouvement.M_Mouvement"));
+            if(Texture && Peau)
+            {
+                M->SetBoundsScale(1.62f);
+                for(int32 J=0;J<M->GetNumMaterials();++J)
+                {
+                    const FString Slot=M->GetMaterial(J)->GetName();
+                    const bool Metal=Slot.Contains(TEXT("Steel")) || Slot.Contains(TEXT("Copper"));
+                    auto* Anim=M->CreateDynamicMaterialInstance(J,Peau);
+                    Anim->SetTextureParameterValue(TEXT("Palette"),Texture);
+                    Anim->SetScalarParameterValue(TEXT("Roughness"),Metal?.39f:.81f);
+                    Anim->SetScalarParameterValue(TEXT("Metallic"),Metal?.57f:0.f);
+                    Anim->SetScalarParameterValue(TEXT("TypeCorps"),P.Ouvrier?1:Nom=="Rider"?2:0);
+                }
+            }
+        }
         Corps.Add(A); Affiches.Add(Position(P.Pos));
     }
     for(int32 I=0;I<Corps.Num();++I)
@@ -176,15 +223,40 @@ void AFrontHUD::Actualiser(float Delta)
         if(P.PV<=0){if(!A->IsHidden())A->SetActorHiddenInGame(true);continue;}
         FVector But=Position(P.Pos);
         if(P.Batiment && P.Modele!="Bazaar") But.Z-=P.Modele=="Hall"&&Civ==2?62:33;
-        if(!P.Batiment && Jeu.Pions.Num()>85)
-        {
-            auto* M=CastChecked<AStaticMeshActor>(A)->GetStaticMeshComponent();
-            if(M->CastShadow) M->SetCastShadow(false);
-        }
         if(Charge && I>=Corps.Num()-160) But.X+=105*FMath::Sin(Image*.045+I*.2f);
         FVector V=But-Affiches[I];
-        if(V.Size2D()>12 && !P.Batiment) A->SetActorRotation(FRotator(0,V.Rotation().Yaw-90,0));
-        Affiches[I]=FMath::VInterpTo(Affiches[I],But,Delta,12);
+        const FVector Avant=Affiches[I];
+        Affiches[I]=FMath::VInterpTo(Avant,But,Delta,8);
+        if(!P.Batiment)
+        {
+            const bool Bouge=V.Size2D()>8;
+            bool Outil=P.Ouvrier && P.Ressource>=0 && !P.Retour && !P.Chemin.IsValidIndex(P.Prochain);
+            FVector Cap=V;
+            if(!Bouge && Outil)Cap=Position(FVector2D(P.Ressource%64,P.Ressource/64))-But;
+            if(!Bouge && Jeu.Pions.IsValidIndex(P.Cible))Cap=Position(Jeu.Pions[P.Cible].Pos)-But;
+            if(Cap.Size2D()>8) A->SetActorRotation(FMath::RInterpTo(A->GetActorRotation(),FRotator(0,Cap.Rotation().Yaw-90,0),Delta,11));
+            auto& C=Cycles[I];
+            const double Parcours=(Affiches[I]-Avant).Size2D();
+            // En bataille dense, échelonner les mises à jour de la pose sur deux trames.
+            const bool Differer=Corps.Num()>85 && ((I+Image)%2==1);
+            C.X+=Parcours*(P.Modele=="Rider"?.027:.044)+Delta*Vitesse*(Bouge?0:Outil?5.4:2.1);
+            C.Y=FMath::FInterpTo(C.Y,Bouge?1.:0.,Delta,14.);
+            C.Z=FMath::FInterpTo(C.Z,Outil?1.:0.,Delta,9.);
+            const float Attaque=!P.Ouvrier && P.Horloge>0 ? FMath::Clamp((P.Horloge-3)*.33f,0.f,1.f):0.f;
+            if(P.Modele=="Cannon") Affiches[I]-=A->GetActorRightVector()*Attaque*14;
+            auto* M=CastChecked<AStaticMeshActor>(A)->GetStaticMeshComponent();
+            if(Corps.Num()>85 && M->CastShadow) M->SetCastShadow(false);
+            for(int32 J=0;!Differer && J<M->GetNumMaterials();++J)
+            {
+                if(auto* Anim=Cast<UMaterialInstanceDynamic>(M->GetMaterial(J)))
+                {
+                    Anim->SetScalarParameterValue(TEXT("Phase"),C.X);
+                    Anim->SetScalarParameterValue(TEXT("Vitesse"),C.Y);
+                    Anim->SetScalarParameterValue(TEXT("Geste"),C.Z);
+                    Anim->SetScalarParameterValue(TEXT("Choc"),Attaque);
+                }
+            }
+        }
         A->SetActorLocation(Affiches[I]);
     }
 }
@@ -308,7 +380,16 @@ void AFrontHUD::Tick(float Delta)
         }
         Actualiser(Delta);
     }
-    if(Image==85 && !Photo.IsEmpty())FScreenshotRequest::RequestScreenshot(Photo,true,false);
+    if(Test && Affiches.Num()>1 && FParse::Param(FCommandLine::Get(),TEXT("Suivi")))
+    {
+        const FVector C=Affiches[1];
+        Vue->SetActorLocationAndRotation(C+FVector(495,755,446),FRotator(-22,-123,0));
+    }
+    if(!Photo.IsEmpty() && (Image==85 || (Image>=94 && Image<=148 && (Image-94)%3==0 && FParse::Param(FCommandLine::Get(),TEXT("SeriePas")))))
+    {
+        const FString Cliche=Image==85?Photo:Photo.Replace(TEXT(".png"),*FString::Printf(TEXT("-%03d.png"),Image));
+        FScreenshotRequest::RequestScreenshot(Cliche,true,false);
+    }
     if(Charge && Image==80) DebutMesure=FPlatformTime::Seconds();
     if(Charge && Image==280)
     {
@@ -320,7 +401,7 @@ void AFrontHUD::Tick(float Delta)
 void AFrontHUD::DrawHUD()
 {
     Super::DrawHUD();
-    if(!Canvas)return;
+    if(!Canvas || PhotoSeule)return;
     K=FMath::Min(Canvas->SizeX/1600.f,Canvas->SizeY/900.f);L=Canvas->SizeX/K;H=Canvas->SizeY/K;
     Boutons.Reset();
     auto Rect=[&](float X,float Y,float W,float D,FLinearColor C){DrawRect(C,X*K,Y*K,W*K,D*K);};
