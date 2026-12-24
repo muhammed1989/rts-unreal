@@ -19,3 +19,4 @@ ChevalierRoyal,Chevalier royal,Rider,Unite,2,80,0,40,0,70,Barracks,205,27
 DonjonRoyal,Donjon royal,RoyalKeep,Batiment,4,0,160,130,220,210,Keep,1450,26
 Hallebardier,Hallebardier impérial,GuardC,Unite,2,55,35,20,0,60,Barracks,175,25
 PalaisImperial,Palais impérial,ImperialPalace,Batiment,4,0,210,105,205,235,Keep,1300,30
+Scout,Éclaireur,Rider,Unite,1,0,0,0,0,0,,110,10

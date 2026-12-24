@@ -130,7 +130,7 @@ bool FEmpire::Init(int32 Civ, const TArray<int32>& InSol, const TArray<int32>& I
     {
         Regles.Add(Cle, Donnee);
     });
-    if (Regles.Num() < 16)
+    if (Regles.Num() < 16 || !Regles.Contains(TEXT("Scout")))
     {
         Alerte = TEXT("Table des règles incomplète");
         return false;
@@ -182,6 +182,10 @@ bool FEmpire::Init(int32 Civ, const TArray<int32>& InSol, const TArray<int32>& I
             }
             Creer(Camp, Regles.FindChecked(TEXT("Worker")), Place);
         }
+        const int32 Depart = TrouverPlace(Base + (Camp==0?4:-4), 3);
+        if(Depart==INDEX_NONE){Alerte=TEXT("Départ de l’éclaireur bloqué");return false;}
+        const int32 Cavalier=Creer(Camp,Regles.FindChecked(TEXT("Scout")),Depart);
+        Pions[Cavalier].Eclaireur=true;
     }
     Alerte = Camps[0].Peuple.Nom + TEXT(" · ") + Camps[0].Peuple.Bonus;
     MajInterface();
@@ -571,11 +575,11 @@ void FEmpire::Agir(int32 Index)
         const FVector2D But = Position(CaseSuivante);
         const double Denivele = FMath::Abs(Hauteur[CaseSuivante] - Hauteur[Pion.CaseIndex]);
         const double VitesseBase = Pion.Modele == TEXT("Rider") ?
-            0.30 * (1.0 + Etat.Peuple.BonusCavalerie / 100.0) : (Pion.Ouvrier ? 0.25 : 0.20);
+            (Pion.Eclaireur ? .50 : .36) * (1.0 + Etat.Peuple.BonusCavalerie / 100.0) : (Pion.Ouvrier ? 1.0/3.0 : 0.20);
         const double Vitesse = VitesseBase /
             (1.0 + Denivele / 190.0 + (Sol[CaseSuivante] == 3 ? 0.3 : 0.0));
         const FVector2D Ecart = But - Pion.Pos;
-        if (Ecart.Size() <= Vitesse)
+        if (Ecart.Size() <= Vitesse + 1.e-6)
         {
             Pion.Pos = But;
             Pion.CaseIndex = CaseSuivante;
@@ -837,7 +841,7 @@ bool FEmpire::Tester()
     const int32 Villageois = Camp.Centre + 1;
     const int32 Bois = 20 * Largeur + 5;
     const int32 PlaceMarche = Base + 2;
-    // Deux cases planes en huit pas, même avec une réévaluation économique.
+    // Deux cases planes en six pas, même avec une réévaluation économique.
     {
         FEmpire Marche=Commerce;
         auto& Pieton=Marche.Pions[Villageois];
@@ -846,8 +850,14 @@ bool FEmpire::Tester()
         Marche.Ordre({Villageois},Base+3);
         Marche.IA(0);
         if(Pieton.Destination!=Base+3)return false;
-        for(int32 I=0;I<8;++I)Marche.Agir(Villageois);
+        for(int32 I=0;I<6;++I)Marche.Agir(Villageois);
         if(Pieton.CaseIndex!=Base+3)return false;
+        int32 E=Marche.Pions.IndexOfByPredicate([](const FPion& P){return P.Eclaireur && P.Camp==0;});
+        if(E<0 || Marche.Pions[E].Modele!=TEXT("Rider"))return false;
+        const int32 But=Marche.Pions[E].CaseIndex+2;
+        Marche.Ordre({E},But);
+        for(int32 I=0;I<4;++I)Marche.Agir(E);
+        if(Marche.Pions[E].CaseIndex!=But)return false;
     }
     Commerce.Creer(0, Commerce.Regles.FindChecked(TEXT("Bazaar")), PlaceMarche);
     if (!Commerce.Planifier(0, 3, INDEX_NONE)) return false;

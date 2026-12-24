@@ -47,7 +47,7 @@ struct FPion
 {
     int32 Camp = 0, PV = 0, MaxPV = 0, CaseIndex = INDEX_NONE;
     FString Modele, Nom;
-    bool Batiment = false, Ouvrier = false;
+    bool Batiment = false, Ouvrier = false, Eclaireur = false;
     FVector2D Pos = FVector2D::ZeroVector;
 
     int32 Force = 0, Destination = INDEX_NONE, Horloge = 0, Cible = INDEX_NONE;

@@ -136,6 +136,11 @@ void AFrontHUD::Demarrer()
         Vue->SetActorLocationAndRotation(FVector(11400,11100,4070),FRotator(-42,-114,0));
     }
     Actualiser(1);
+    if(Test && FParse::Param(FCommandLine::Get(),TEXT("Eclaireur")))Action(115);
+    if(Test && FParse::Param(FCommandLine::Get(),TEXT("Trajet")))
+    {
+        Jeu.Ordre({1,2,3,4},34*64+9);
+    }
     if(Test && FParse::Param(FCommandLine::Get(),TEXT("Chantier"))){Sel={1};Catalogue=true;Onglet=1;}
     if(Test && FParse::Param(FCommandLine::Get(),TEXT("Ouvriers")))Sel={1,2,3,4};
     if(Test && FParse::Param(FCommandLine::Get(),TEXT("SansCarte"))) MiniVisible=false;
@@ -249,7 +254,7 @@ void AFrontHUD::Actualiser(float Delta)
                 }
             }
         }
-        Corps.Add(A); Affiches.Add(Position(P.Pos));
+        Corps.Add(A); Affiches.Add(Position(P.Pos));Decalages.Add(FVector::ZeroVector);
     }
     // Les unités empruntant exactement la même route se répartissent en rangs.
     TMap<FIntPoint,int32> Rangs;
@@ -257,38 +262,44 @@ void AFrontHUD::Actualiser(float Delta)
     {
         auto& P=Jeu.Pions[I]; auto* A=Corps[I];
         if(P.PV<=0){if(!A->IsHidden()){A->SetActorHiddenInGame(true);if(Silhouettes[I].Peau)Silhouettes[I].Peau->SetComponentTickEnabled(false);}continue;}
-        FVector But=Position(P.Pos);
+        // Interpolation temporelle entre deux états, indépendante de la fréquence du rendu.
+        const bool Interpole=!P.Batiment && PositionsAvantPas.IsValidIndex(I);
+        const FVector2D Q=Interpole?FMath::Lerp(PositionsAvantPas[I],P.Pos,FMath::Clamp(Reste*5.,0.,1.)):P.Pos;
+        FVector But=Position(Q);
         if(P.Batiment && P.Modele!="Bazaar") But.Z-=P.Modele=="Hall"&&Civ==2?62:33;
         if(Charge && I>=Corps.Num()-160) But.X+=105*FMath::Sin(Image*.045+I*.2f);
         if(!P.Batiment)
         {
             FIntPoint Cle(FMath::RoundToInt(But.X/36.),FMath::RoundToInt(But.Y/36.));
             const int32 Rang=Rangs.FindOrAdd(Cle)++;
+            FVector RangCible=FVector::ZeroVector;
             if(Rang>0)
             {
                 static const FIntPoint Places[]={{1,0},{-1,0},{0,1},{1,1},{-1,1},{0,-1},{1,-1},{-1,-1}};
                 const auto Place=Places[(Rang-1)%8];
                 const double Pas=101.*(1+(Rang-1)/8);
-                But+=FVector(Place.X*Pas,Place.Y*Pas,0);
+                RangCible=FVector(Place.X*Pas,Place.Y*Pas,0);
             }
+            Decalages[I]=FMath::VInterpTo(Decalages[I],RangCible,Delta,9);
+            But+=Decalages[I];
             But.Z=Paysage.AltitudeVisuelle(FVector2D(But)/300.);
         }
         FVector V=But-Affiches[I];
         const FVector Avant=Affiches[I];
-        Affiches[I]=FMath::VInterpTo(Avant,But,Delta,8);
+        Affiches[I]=Interpole?But:FMath::VInterpTo(Avant,But,Delta,8);
         if(!P.Batiment)
         {
-            const bool Bouge=V.Size2D()>8;
+            const bool Bouge=V.Size2D()>Delta*12.;
             bool Outil=P.Ouvrier && P.Ressource>=0 && !P.Retour && !P.Chemin.IsValidIndex(P.Prochain);
             FVector Cap=V;
             if(!Bouge && Outil)Cap=Position(FVector2D(P.Ressource%64,P.Ressource/64))-But;
             if(!Bouge && Jeu.Pions.IsValidIndex(P.Cible))Cap=Position(Jeu.Pions[P.Cible].Pos)-But;
-            if(Cap.Size2D()>8) A->SetActorRotation(FMath::RInterpTo(A->GetActorRotation(),FRotator(0,Cap.Rotation().Yaw-90,0),Delta,11));
+            if(Cap.Size2D()>Delta*12.) A->SetActorRotation(FMath::RInterpTo(A->GetActorRotation(),FRotator(0,Cap.Rotation().Yaw-90,0),Delta,11));
             auto& C=Cycles[I];
             const double Parcours=(Affiches[I]-Avant).Size2D();
             // En bataille dense, échelonner les mises à jour de la pose sur deux trames.
             const bool Differer=Corps.Num()>85 && ((I+Image)%2==1);
-            C.X+=Parcours*(P.Modele=="Rider"?.027:.044)+Delta*Vitesse*(Bouge?0:Outil?5.4:2.1);
+            C.X+=Parcours*(P.Modele=="Rider"?.018:P.Ouvrier?.031:.039)+Delta*Vitesse*(Bouge?0:Outil?5.4:2.1);
             C.Y=FMath::FInterpTo(C.Y,Bouge?1.:0.,Delta,14.);
             C.Z=FMath::FInterpTo(C.Z,Outil?1.:0.,Delta,9.);
             const float Attaque=!P.Ouvrier && P.Horloge>0 ? FMath::Clamp((P.Horloge-3)*.33f,0.f,1.f):0.f;
@@ -333,6 +344,19 @@ int32 AFrontHUD::Viser() const
 
 void AFrontHUD::Action(int32 Id)
 {
+    if(Id==115)
+    {
+        for(int i=0;i<Corps.Num();++i)
+        {
+            const FPion& P=Jeu.Pions[i];
+            if(!P.Camp && P.Eclaireur && P.PV>0)
+            {
+                Sel={i};Centre=Affiches[i];Centre.Z=0;Cadrer();Catalogue=false;Pose=-1;
+                return;
+            }
+        }
+        return;
+    }
     if(Id==114){
         Sel.Reset();
         for(int i=0;i<Jeu.Pions.Num();++i){
@@ -381,6 +405,7 @@ void AFrontHUD::Entree(float Delta)
     if(Touche(EKeys::Tab)) Action(105);
     if(Touche(EKeys::Escape)){if(Pause)Action(104);else if(Pose>=0)Pose=-1;else if(Catalogue)Catalogue=false;else if(Aide)Aide=false;else if(Sel.Num())Sel.Reset();else Action(104);}
     if(Pause)return;
+    if(Touche(EKeys::E))Action(115);
     if(Touche(EKeys::M))Action(108);
     if(Touche(EKeys::B))Action(109);
     if(Touche(EKeys::H)||Touche(EKeys::Home))Action(113);
@@ -485,11 +510,11 @@ void AFrontHUD::Tick(float Delta)
                     FInputDeviceId::CreateFromInternalId(0),T,Image==Debut?IE_Pressed:IE_Released,
                     Image==Debut?1.f:0.f,false,FPlatformTime::Cycles64()));
         };
-        Appui(EKeys::Enter,10,12);Appui(EKeys::Enter,21,23);
+        Appui(EKeys::Enter,10,12);if(!FParse::Param(FCommandLine::Get(),TEXT("Fiche")))Appui(EKeys::Enter,21,23);
         Appui(EKeys::D,32,49);Appui(EKeys::Z,35,44);
         Appui(EKeys::M,52,54);Appui(EKeys::F,56,58);
-        Appui(EKeys::H,68,70);
-        if(Image==62 || Image==78)
+        Appui(EKeys::H,68,70);Appui(EKeys::E,91,93);
+        if(Image==62 || Image==78 || Image==100)
             UE_LOG(LogTemp,Display,TEXT("RTS_INPUT frame=%d game=%d x=%.0f y=%.0f map=%d selected=%d"),Image,Partie,Centre.X,Centre.Y,MiniVisible,Sel.Num());
     }
 
@@ -499,7 +524,12 @@ void AFrontHUD::Tick(float Delta)
         if(!Charge)
         {
             Reste+=FMath::Min(.25f,Delta)*Vitesse;
-            while(Reste>=.2 && Jeu.Fin<0){Jeu.Pas(Test);Reste-=.2;}
+            while(Reste>=.2 && Jeu.Fin<0)
+            {
+                PositionsAvantPas.Reset(Jeu.Pions.Num());
+                for(const auto& P:Jeu.Pions)PositionsAvantPas.Add(P.Pos);
+                Jeu.Pas(Test);Reste-=.2;
+            }
         }
         Actualiser(Delta);
     }
@@ -697,6 +727,8 @@ void AFrontHUD::DrawHUD()
     const float Ligne=MiniVisible?H-255:H-50;
     Bouton(108,L-141,Ligne,129,35,MiniVisible?TEXT("Masquer [M]"):TEXT("Carte [M]"));
     Bouton(113,L-284,Ligne,139,35,TEXT("Ma cité [H]"));
+    if(Jeu.Pions.ContainsByPredicate([](const FPion& P){return P.Eclaireur && P.Camp==0 && P.PV>0;}))
+        Bouton(115,L-284,Ligne-40,272,35,TEXT("Éclaireur   [E]"));
     Bouton(109,220,H-55,182,43,Catalogue?TEXT("Fermer    [B]"):TEXT("Développer   [B]"));
     const bool Selection=Sel.Num() && Jeu.Pions.IsValidIndex(Sel[0]);
     if(Selection || !Jeu.FileInfo.StartsWith(TEXT("Aucune"))){

@@ -19,3 +19,6 @@ Artisan et Fantassin sont des créations originales réalisées avec Blender 5.3
 
 ## U7
 Illustration estuaire.png et planche armoiries.png reprises du portail Godot de ce projet (assets/portail, crédits OpenAI ImageGen). Police Cinzel des auteurs du projet Cinzel, SIL OFL 1.1, licence dans Content/Portail/OFL.txt. Les pictogrammes de partie et la mini-carte sont dessinés par le code Unreal du projet.
+
+## U8
+Tools/rivage.py utilise Terre.png et Terre_N.png produits par le projet. Source/Seuil/Paysage.cpp génère chaque arbre, les détails des prairies et les reflets des gués. Le cavalier de départ réutilise Rider. La consultation des pages officielles Age of Empires IV (Français, Ottomans et Saint-Empire) a servi de référence visuelle et stratégique. Aucun fichier du jeu tiers incorporé.

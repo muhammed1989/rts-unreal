@@ -33,7 +33,8 @@ private:
     TArray<int32> Sel, Groupes[10];
     TArray<AActor*> Corps;
     TArray<FSilhouette> Silhouettes;
-    TArray<FVector> Affiches,Cycles;
+    TArray<FVector> Affiches,Cycles,Decalages;
+    TArray<FVector2D> PositionsAvantPas;
     bool PhotoSeule=false;
     UPROPERTY() TMap<FString,TObjectPtr<UStaticMesh>> Modeles;
     AActor* Vue=nullptr;

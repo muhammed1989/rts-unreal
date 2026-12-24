@@ -151,9 +151,33 @@ void FSeuilPortal::Draw(AHUD* Hud,UCanvas* Canvas,FVector2D Mouse,float L,float 
         }
         if(Peoples.IsValidIndex(Civ)){
             const auto& P=Peoples[Civ];
-            Text(428,181,TEXT("BONUS"),14,Gold);Text(428,210,P.Bonus,17,Ivory);
-            Text(428,270,TEXT("UNITÉ"),14,Gold);Text(428,300,FName::NameToDisplayString(P.Speciale.ToString(),false),21,Ivory,true);
-            Text(428,362,TEXT("BÂTIMENT"),14,Gold);Text(428,392,FName::NameToDisplayString(P.Monument.ToString(),false),21,Ivory,true);
+            const auto Accent=FLinearColor::FromSRGBColor(FColor::FromHex(P.Couleur));
+            const bool Mines=P.BonusOr>0, Raid=P.BonusCavalerie>0;
+            const FString Style=Mines?TEXT("Or et infanterie"):Raid?TEXT("Cavalerie mobile"):TEXT("Défense des passages");
+            Box(428,169,4,62,Accent);
+            Text(446,166,Style,22,Ivory,true);
+            Text(446,202,P.Bonus,16,Muted);
+            Text(428,260,TEXT("UNITÉ DISTINCTIVE"),13,Gold);
+            Text(428,283,FName::NameToDisplayString(P.Speciale.ToString(),false),20,Ivory,true);
+            Text(428,337,TEXT("MONUMENT"),13,Gold);
+            Text(428,360,FName::NameToDisplayString(P.Monument.ToString(),false),20,Ivory,true);
+
+            // Le conseil suit le bonus du peuple, même si le catalogue est réordonné.
+            Box(55,429,745,105,Deep);
+            Box(55,429,4,105,Accent);
+            Text(76,441,TEXT("PREMIERS ORDRES"),14,Gold);
+            Text(76,469,Mines?TEXT("Récoltez d’abord des vivres et du bois. Repérez un filon proche."):
+                Raid?TEXT("Envoyez votre cavalier repérer deux chemins vers le camp adverse."):
+                TEXT("Repérez un passage étroit et récoltez du bois pour la caserne."),17,Ivory);
+            Text(76,496,Mines?TEXT("À l’âge II, utilisez l’or de la mine pour recruter des janissaires."):
+                Raid?TEXT("À l’âge II, lancez vos chevaliers sur le flanc le moins défendu."):
+                TEXT("Placez-la en retrait et postez vos gardes à l’entrée du passage."),17,Muted);
+            Box(844,429,380,105,Teal);
+            Box(860,445,29,29,Gold);
+            Text(869,447,TEXT("E"),17,Deep,true);
+            Text(902,449,TEXT("CAVALIER ÉCLAIREUR"),15,Ivory);
+            Text(860,481,TEXT("Dès le départ, E sélectionne le cavalier"),16,Ivory);
+            Text(860,505,TEXT("et centre la vue. Clic droit pour explorer."),16,Ivory);
         }
         for(int I=0;I<Maps.Num();I++)Button(40+I,844,161+57*I,380,52,Maps[I],I==Map);
         Text(250,637,TEXT("← →   Peuple         ↑ ↓   Carte         Entrée   Jouer"),16,Muted);

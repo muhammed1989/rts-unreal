@@ -13,20 +13,20 @@ if(!(Test-Path 'Content/SeuilU2/Frontiere.umap')){
     $p=Start-Process -FilePath "$bin/UnrealEditor-Cmd.exe" -WindowStyle Hidden -PassThru -Wait -ArgumentList @(('"' + $project + '"'),'/Engine/Maps/Entry',('-ExecutePythonScript="' + $PSScriptRoot + '/Tools/vallee.py"'),'-unattended','-nosound','-nop4','-RenderOffscreen','-NoLiveCoding')
     if($p.ExitCode -or !(Test-Path 'Content/SeuilU2/Frontiere.umap')){throw 'Import du niveau'}
 }
-foreach($script in @('atelier','parvis','armatures')){
-    $cible=if($script -eq 'atelier'){'Atelier/M_Mouvement.uasset'}elseif($script -eq 'armatures'){'Armatures/M_Habit.uasset'}else{'Atelier/Parvis/StaticMeshes/Parvis.uasset'}
+foreach($script in @('atelier','parvis','armatures','rivage')){
+    $cible=if($script -eq 'atelier'){'Atelier/M_Mouvement.uasset'}elseif($script -eq 'armatures'){'Armatures/M_Habit.uasset'}elseif($script -eq 'rivage'){'Atelier/M_Courant.uasset'}else{'Atelier/Parvis/StaticMeshes/Parvis.uasset'}
     if(!(Test-Path "Content/SeuilU2/$cible")){
         $p=Start-Process -FilePath "$bin/UnrealEditor-Cmd.exe" -WindowStyle Hidden -PassThru -Wait -ArgumentList @(('"'+$project+'"'),'/Engine/Maps/Entry',('-ExecutePythonScript="'+$PSScriptRoot+'/Tools/'+$script+'.py"'),'-unattended','-nosound','-nop4','-RenderOffscreen','-NoLiveCoding')
         if($p.ExitCode -or !(Test-Path "Content/SeuilU2/$cible")){throw "Import de $script"}
     }
 }
 if($Exporter){
-    & "$Moteur/Engine/Build/BatchFiles/RunUAT.bat" BuildCookRun "-project=$project" -noP4 -platform=Win64 -clientconfig=Development -build -cook -map=/Game/SeuilU2/Frontiere -stage -pak -archive "-archivedirectory=$PSScriptRoot/Builds/U7" -unattended -utf8output -noeditorcompile -nocompileeditor -iterative
+    & "$Moteur/Engine/Build/BatchFiles/RunUAT.bat" BuildCookRun "-project=$project" -noP4 -platform=Win64 -clientconfig=Development -build -cook -map=/Game/SeuilU2/Frontiere -stage -pak -archive "-archivedirectory=$PSScriptRoot/Builds/U8" -unattended -utf8output -noeditorcompile -nocompileeditor -iterative
     if($LASTEXITCODE){throw 'Export Windows'}
-    Copy-Item Tools/Fluide.cmd Builds/U7/Windows/Fluide.cmd
+    Copy-Item Tools/Fluide.cmd Builds/U8/Windows/Fluide.cmd
 }
 if($Tester){
-    $exe="$PSScriptRoot/Builds/U7/Windows/RoyaumesDuSeuil.exe"
+    $exe="$PSScriptRoot/Builds/U8/Windows/RoyaumesDuSeuil.exe"
     foreach($n in 0..2){
         $log="$PSScriptRoot/Saved/Controle$n.log"
         $p=Start-Process -FilePath $exe -ArgumentList @('-EssaiRTS','-Serie',"-Peuple=$n","-Vallee=$n",('-abslog="'+$log+'"'),'-nosound','-unattended','-windowed','-RenderOffscreen','-benchmark','-fps=30','-benchmarkseconds=5') -WindowStyle Hidden -Wait -PassThru

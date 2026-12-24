@@ -1,4 +1,16 @@
 # Les Royaumes du Seuil
+## U8 · Éclaireur et paysages
+
+La version Windows se lance avec `Builds/U8/Windows/RoyaumesDuSeuil.exe`. Garder le dossier Windows complet avec son mode Fluide. U7 est conservé. Pour reconstruire, utiliser `./Escarmouche.ps1 -Exporter -Tester`. Les changements du graphe des matériaux exigent de rejouer Tools/rivage.py depuis Unreal si M_Courant est déjà présent.
+
+- Les deux camps commencent avec quatre villageois et un éclaireur à cheval. E sélectionne et cadre le cavalier initial. Clic droit pour explorer. L’éclaireur occupe une place et réutilise le cavalier existant. Le terrain est visible dès le début, sans brouillard de guerre.
+- Les villageois parcourent deux cases planes en six pas au lieu de huit à vitesse normale. Les positions affichées sont interpolées entre deux états de simulation. Les décalages de formation restent visuels. L’interpolation ajoute jusqu’à un pas de décalage et les croisements de groupes restent possibles.
+- La fiche avant le départ indique les priorités par peuple. Les ressources et âges restent définis dans Content/Rules. Les trois peuples conservent leurs coûts et leurs bonus propres.
+- Les arbres sont générés avec des branches, des couronnes irrégulières et des ombres. Les textures de terre sont échantillonnées à plusieurs échelles. Les ondulations de la rivière sont visuelles et les zones de gué restent les seules traversées. Aucun changement de taille des cartes.
+- Branche locale u8/eclaireur. Pour la suite nocturne, conserver la branche et le dernier export fonctionnel. Priorités courtes convenues pour la nuit du 25 décembre 2026, aide économique par âge puis vérification de la marche et des ressources. Pas de nouvelle planification au-delà du matin.
+
+Validation U8 dans l’export Windows. Les neuf duels atteignent l’âge IV, activent la foire et se terminent. Les trois simulations inactives sont perdues. Pilotage confirme une sélection avec E. Test à 160 gardes animés hors combat en 1600 × 900 sur 200 images, U7 à 34,97 i/s et U8 à 77,09 puis 75,22 i/s. Captures dans Saved/Patrouille8.png, Rives8.png, Fiche8.png, Foret8.png et extrait de marche Course8.gif. La caméra de diagnostic Suivi peut traverser les arbres ou le relief en gros plan. Le journal signale des avertissements de matériaux Nanite sur certains bâtiments existants.
+
 ## U7 · Navigation et accueil
 
 Ouvrir `Builds/U7/Windows/RoyaumesDuSeuil.exe`, puis **Partie libre** pour choisir son peuple et sa carte ou **Partie rapide** pour entrer directement en jeu. Garder le dossier Windows complet. U6 est conservé. Pour reconstruire et tester, lancer `./Escarmouche.ps1 -Exporter -Tester`.
