@@ -1,0 +1,177 @@
+{
+	"age": 4,
+	"axes": "glTF XYZ, Y up",
+	"civilization": "ottomans",
+	"models": [
+		{
+			"file": "Hall.glb",
+			"materials": 9,
+			"max_m": [
+				7.4825,
+				16.0746,
+				5.9456
+			],
+			"min_m": [
+				-7.4825,
+				0.0,
+				-5.9456
+			],
+			"name": "Hall",
+			"size_m": [
+				14.965,
+				16.0746,
+				11.8911
+			],
+			"triangles": 57866
+		},
+		{
+			"file": "House.glb",
+			"materials": 8,
+			"max_m": [
+				3.4077,
+				10.4383,
+				3.5978
+			],
+			"min_m": [
+				-3.4077,
+				0.0,
+				-3.5978
+			],
+			"name": "House",
+			"size_m": [
+				6.8154,
+				10.4383,
+				7.1955
+			],
+			"triangles": 6524
+		},
+		{
+			"file": "Barracks.glb",
+			"materials": 9,
+			"max_m": [
+				4.1454,
+				8.3476,
+				3.9535
+			],
+			"min_m": [
+				-4.1454,
+				0.0,
+				-3.9535
+			],
+			"name": "Barracks",
+			"size_m": [
+				8.2907,
+				8.3476,
+				7.907
+			],
+			"triangles": 11050
+		},
+		{
+			"file": "Keep.glb",
+			"materials": 10,
+			"max_m": [
+				9.5668,
+				19.9317,
+				9.4153
+			],
+			"min_m": [
+				-9.5668,
+				0.0,
+				-9.4153
+			],
+			"name": "Keep",
+			"size_m": [
+				19.1336,
+				19.9317,
+				18.8305
+			],
+			"triangles": 23408
+		},
+		{
+			"file": "Guard.glb",
+			"materials": 3,
+			"max_m": [
+				0.5704,
+				2.5917,
+				0.4147
+			],
+			"min_m": [
+				-0.5704,
+				0.0,
+				-0.4147
+			],
+			"name": "Guard",
+			"size_m": [
+				1.1408,
+				2.5917,
+				0.8294
+			],
+			"triangles": 8072
+		},
+		{
+			"file": "Worker.glb",
+			"materials": 3,
+			"max_m": [
+				0.3594,
+				1.7764,
+				0.4336
+			],
+			"min_m": [
+				-0.3594,
+				0.0,
+				-0.4336
+			],
+			"name": "Worker",
+			"size_m": [
+				0.7189,
+				1.7764,
+				0.8671
+			],
+			"triangles": 5304
+		},
+		{
+			"file": "Cannon.glb",
+			"materials": 2,
+			"max_m": [
+				0.8349,
+				1.6718,
+				1.5635
+			],
+			"min_m": [
+				-0.8349,
+				0.0,
+				-1.5635
+			],
+			"name": "Cannon",
+			"size_m": [
+				1.6698,
+				1.6718,
+				3.127
+			],
+			"triangles": 8288
+		},
+		{
+			"file": "Rider.glb",
+			"materials": 3,
+			"max_m": [
+				0.6539,
+				3.3116,
+				1.3437
+			],
+			"min_m": [
+				-0.6539,
+				0.0,
+				-1.3437
+			],
+			"name": "Rider",
+			"size_m": [
+				1.3077,
+				3.3116,
+				2.6874
+			],
+			"triangles": 4526
+		}
+	],
+	"pivot": "ground center",
+	"units": "m"
+}
