@@ -1,0 +1,71 @@
+#pragma once
+#include "Components/PoseableMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
+
+// Les axes des os Blender varient. Ramener chaque rotation de l'espace
+// du personnage dans le repère du parent en pose de référence.
+struct FSilhouette
+{
+    UPoseableMeshComponent* Peau=nullptr;
+    struct FJoint { int32 Index; FQuat Parent,Repos; };
+    TArray<FJoint> Os;
+    FVector Bassin;
+    double Impact=0;
+    void Lier(UPoseableMeshComponent* Mesh,USkeletalMesh* Asset)
+    {
+        const auto& S=Asset->GetRefSkeleton();
+        TArray<FTransform> Monde=S.GetRefBonePose();
+        for(int i=1;i<Monde.Num();++i) Monde[i]*=Monde[S.GetParentIndex(i)];
+        for(const TCHAR* Nom:{TEXT("pelvis"),TEXT("chest"),TEXT("head"),TEXT("spine"),
+            TEXT("thigh_l"),TEXT("calf_l"),TEXT("foot_l"),TEXT("upperarm_l"),TEXT("lowerarm_l"),
+            TEXT("thigh_r"),TEXT("calf_r"),TEXT("foot_r"),TEXT("upperarm_r"),TEXT("lowerarm_r")})
+        {
+            int32 i=S.FindBoneIndex(Nom);
+            if(i<=0){UE_LOG(LogTemp,Error,TEXT("RTS_NO_BONE %s"),Nom);return;}
+            Os.Add({i,Monde[S.GetParentIndex(i)].GetRotation(),S.GetRefBonePose()[i].GetRotation()});
+        }
+        Bassin=S.GetRefBonePose()[Os[0].Index].GetLocation();
+        Peau=Mesh;
+        static TSet<FName> Lus;
+        if(!Lus.Contains(Asset->GetFName()))
+        {
+            Lus.Add(Asset->GetFName());
+            UE_LOG(LogTemp,Display,TEXT("RTS_SKIN %s bones=%d head=%s foot=%s"),*Asset->GetName(),Monde.Num(),
+                *Monde[Os[2].Index].GetLocation().ToString(),*Monde[Os[6].Index].GetLocation().ToString());
+        }
+    }
+    void Animer(const FVector& C,double Cible,bool Civil,double Dt)
+    {
+        auto& Pose=Peau->BoneSpaceTransforms;
+        if(!Pose.Num())return;
+        auto Tourner=[&](int i,double Flexion,double Torsion=0.,double Lateral=0.)
+        {
+            const auto& J=Os[i];
+            const FQuat Q=FRotator(-Lateral,Torsion,-Flexion).Quaternion();
+            Pose[J.Index].SetRotation(J.Parent.Inverse()*Q*J.Parent*J.Repos);
+        };
+        double s=FMath::Sin(C.X),c=FMath::Cos(C.X),m=C.Y;
+        double Outil=Civil?C.Z*(1-m):0, Levee=Outil*(.5+.5*s);
+        Impact=FMath::FInterpTo(Impact,Cible,Dt,13.);
+        const double Choc=Impact;
+        double Frappe=Choc*(1-Choc)*4;
+        Pose[Os[0].Index].SetTranslation(Bassin+Os[0].Parent.UnrotateVector(FVector(1.7*c*m,0,-6.8*s*s*m-1.6*Outil)));
+        Tourner(0,0,6*s*m,2*c*m);
+        Tourner(1,-3*m-8*Frappe,-13*s*m+17*Levee-15*Frappe);
+        Tourner(2,3*m+7*Levee+2*c*(1-m),6*s*m+4*c*(1-m));
+        Tourner(3,1.4*s*(1-m)-16*(Outil-Levee),0,3*Levee);
+        for(int k=0;k<2;++k)
+        {
+            int j=4+5*k;
+            double Sens=k?-1:1, Pas=Sens*s*m;
+            double Genou=m*(5+35*FMath::Max(0.,Sens*c));
+            Tourner(j,26*Pas+.52*Genou);
+            Tourner(j+1,-Genou);
+            Tourner(j+2,-19*Pas+.34*Genou);
+            double Bras=k?60*Levee+28*Frappe-14*Choc:10*Frappe+12*Outil;
+            Tourner(j+3,Bras-(Civil?17:9)*Pas+2*c*(1-m),0,Sens*2*s);
+            Tourner(j+4,k?25*Levee-22*Frappe+3*s:4*c+7*m);
+        }
+        Peau->MarkRefreshTransformDirty();
+    }
+};

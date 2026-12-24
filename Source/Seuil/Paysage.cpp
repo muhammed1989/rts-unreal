@@ -289,7 +289,7 @@ void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, EAspect Asp
         Lit.Add(Sol[I] == Eau || Sol[I] == Gue ? 1.f : 0.f);
     }
 
-    constexpr int32 Resolution = 6;
+    constexpr int32 Resolution = 4;
     constexpr int32 Colonnes = (Largeur+10) * Resolution + 1;
     constexpr int32 Lignes = (Profondeur+10) * Resolution + 1;
     constexpr double Ecart = Pas / Resolution;
@@ -463,7 +463,7 @@ void Touffes(FGeometrie& Decor, const TArray<int32>& Hauteur, int32 X, int32 Y, 
 {
     const FVector2D Case(X, Y);
     const float Densite = FMath::PerlinNoise2D(Case * .42);
-    const int32 Nombre = FMath::RoundToInt(11.f + 9.f * Densite);
+    const int32 Nombre = FMath::RoundToInt(7.f + 7.f * Densite);
     FRandomStream Herbe(Index(X, Y) + 441);
     for (int32 I = 0; I < Nombre; ++I)
     {
@@ -482,8 +482,10 @@ void Touffes(FGeometrie& Decor, const TArray<int32>& Hauteur, int32 X, int32 Y, 
             const FVector P = Base + Direction * Herbe.FRandRange(2.f, 16.f);
             const int32 A = Decor.Ajouter(P, Normale, FLinearColor(.065f, .085f, .022f));
             Decor.Ajouter(P + FVector(-Direction.Y, Direction.X, 0) * 5, Normale, FLinearColor(.113f, .13f, .033f));
-            Decor.Ajouter(P + Direction * 11 + FVector(0, 0, Herbe.FRandRange(12.f, 36.f)), Normale, Pointe);
-            Decor.Triangle(A, A + 1, A + 2);
+            Decor.Ajouter(P + Direction * 11 + FVector(0, 0, Herbe.FRandRange(10.f, 26.f)), Normale, Pointe);
+            // Conserver la normale éclairée sur la face visible depuis la caméra sud.
+            if(Direction.Y * 26. > 11.) Decor.Triangle(A,A+1,A+2);
+            else Decor.Triangle(A,A+2,A+1);
         }
     }
 }
@@ -516,7 +518,7 @@ void Eclairer(UWorld* Monde, TArray<TWeakObjectPtr<AActor>>& Acteurs)
             Lumiere->SetAtmosphereSunLight(false);
             Lumiere->SetCastShadows(false);
             Lumiere->SetWorldRotation(FRotator(-25,142,0));
-            Lumiere->SetIntensity(1.45f);
+            Lumiere->SetIntensity(2.05f);
             Lumiere->SetLightColor(FLinearColor(.72f, .84f, 1.f));
         }
     }
@@ -542,6 +544,11 @@ void Eclairer(UWorld* Monde, TArray<TWeakObjectPtr<AActor>>& Acteurs)
         }
     }
 }
+}
+
+double FPaysage::AltitudeVisuelle(const FVector2D& Q) const
+{
+    return FMath::Max(NiveauEau-9.,Relief(Hauteur,Q));
 }
 
 TArray<FString> FPaysage::Cartes()

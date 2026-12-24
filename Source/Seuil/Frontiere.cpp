@@ -151,7 +151,8 @@ void AFrontHUD::Actualiser(float Delta)
         if(Nom=="Guard" && !P.Camp) Nom=StyleData.Garde;
         if(Nom=="Guard" && P.Camp==1) Nom="GuardC";
         auto& Mesh=Modeles.FindOrAdd(Nom);
-        if(!Mesh)
+        const bool Humain=Nom.StartsWith("Guard") || Nom=="Worker";
+        if(!Humain && !Mesh)
         {
             const FString Path=FString::Printf(TEXT("/Game/SeuilU2/Modeles/%s/%s/StaticMeshes/%s.%s"),*Nom,*Nom,*Nom,*Nom);
             Mesh=LoadObject<UStaticMesh>(nullptr,*Path);
@@ -162,6 +163,30 @@ void AFrontHUD::Actualiser(float Delta)
         M->SetMobility(EComponentMobility::Movable);
         M->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         M->SetStaticMesh(Mesh);
+        auto& Rig=Silhouettes.AddDefaulted_GetRef();
+        if(Humain)
+        {
+            const FString Cle=Nom=="Worker"?TEXT("Artisan"):TEXT("Fantassin");
+            const FString Chemin=FString::Printf(TEXT("/Game/SeuilU2/Armatures/%s/SkeletalMeshes/%s.%s"),*Cle,*Cle,*Cle);
+            if(auto* Asset=LoadObject<USkeletalMesh>(nullptr,*Chemin))
+            {
+                auto* B=NewObject<UPoseableMeshComponent>(A);
+                B->SetupAttachment(M);
+                B->SetCanEverAffectNavigation(false);
+                B->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+                B->SetSkinnedAssetAndUpdate(Asset);
+                B->SetBoundsScale(1.25f);
+                B->RegisterComponent();
+                Rig.Lier(B,Asset);
+                auto* Tissu=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SeuilU2/Armatures/M_Habit.M_Habit"));
+                if(auto* Mat=B->CreateDynamicMaterialInstance(0,Tissu))
+                {
+                    const FLinearColor Livrees[]={{.018f,.38f,.43f},{.06f,.19f,.8f},{.65f,.34f,.03f}};
+                    Mat->SetVectorParameterValue(TEXT("Livree"),P.Camp?FLinearColor(.73f,.045f,.022f):Livrees[Style%3]);
+                }
+            }
+            else UE_LOG(LogTemp,Error,TEXT("RTS_NO_SKIN %s"),*Chemin);
+        }
         const double Scale=P.Modele=="RoyalKeep"?1.38:P.Modele=="ImperialPalace"?.78:Siege ? StyleData.Echelle : P.Batiment?(Nom=="Keep"?.37:Nom=="Hall"?.58:.62f):1.16;
         A->SetActorScale3D(FVector(Scale));
         A->SetActorRotation(FRotator(0,P.Batiment?0:P.Camp?68:-68,0));
@@ -195,7 +220,7 @@ void AFrontHUD::Actualiser(float Delta)
         }
         auto& Cycle=Cycles.AddDefaulted_GetRef();
         Cycle.X=Corps.Num()*1.97;
-        if(!P.Batiment && Nom!="Cannon")
+        if(!Humain && !P.Batiment && Nom!="Cannon")
         {
             const FString Cle=FString::Printf(TEXT("/Game/SeuilU2/Modeles/%s/%s/Textures/%s_Palette.%s_Palette"),*Nom,*Nom,*Nom,*Nom);
             auto* Texture=LoadObject<UTexture2D>(nullptr,*Cle);
@@ -217,13 +242,28 @@ void AFrontHUD::Actualiser(float Delta)
         }
         Corps.Add(A); Affiches.Add(Position(P.Pos));
     }
+    // Les unités empruntant exactement la même route se répartissent en rangs.
+    TMap<FIntPoint,int32> Rangs;
     for(int32 I=0;I<Corps.Num();++I)
     {
         auto& P=Jeu.Pions[I]; auto* A=Corps[I];
-        if(P.PV<=0){if(!A->IsHidden())A->SetActorHiddenInGame(true);continue;}
+        if(P.PV<=0){if(!A->IsHidden()){A->SetActorHiddenInGame(true);if(Silhouettes[I].Peau)Silhouettes[I].Peau->SetComponentTickEnabled(false);}continue;}
         FVector But=Position(P.Pos);
         if(P.Batiment && P.Modele!="Bazaar") But.Z-=P.Modele=="Hall"&&Civ==2?62:33;
         if(Charge && I>=Corps.Num()-160) But.X+=105*FMath::Sin(Image*.045+I*.2f);
+        if(!P.Batiment)
+        {
+            FIntPoint Cle(FMath::RoundToInt(But.X/36.),FMath::RoundToInt(But.Y/36.));
+            const int32 Rang=Rangs.FindOrAdd(Cle)++;
+            if(Rang>0)
+            {
+                static const FIntPoint Places[]={{1,0},{-1,0},{0,1},{1,1},{-1,1},{0,-1},{1,-1},{-1,-1}};
+                const auto Place=Places[(Rang-1)%8];
+                const double Pas=101.*(1+(Rang-1)/8);
+                But+=FVector(Place.X*Pas,Place.Y*Pas,0);
+            }
+            But.Z=Paysage.AltitudeVisuelle(FVector2D(But)/300.);
+        }
         FVector V=But-Affiches[I];
         const FVector Avant=Affiches[I];
         Affiches[I]=FMath::VInterpTo(Avant,But,Delta,8);
@@ -246,7 +286,13 @@ void AFrontHUD::Actualiser(float Delta)
             if(P.Modele=="Cannon") Affiches[I]-=A->GetActorRightVector()*Attaque*14;
             auto* M=CastChecked<AStaticMeshActor>(A)->GetStaticMeshComponent();
             if(Corps.Num()>85 && M->CastShadow) M->SetCastShadow(false);
-            for(int32 J=0;!Differer && J<M->GetNumMaterials();++J)
+            auto& Rig=Silhouettes[I];
+            if(Rig.Peau)
+            {
+                if(Corps.Num()>85 && Rig.Peau->CastShadow)Rig.Peau->SetCastShadow(false);
+                if(!Differer)Rig.Animer(C,Attaque,P.Modele=="Worker",Delta*(Corps.Num()>85?2:1));
+            }
+            else for(int32 J=0;!Differer && J<M->GetNumMaterials();++J)
             {
                 if(auto* Anim=Cast<UMaterialInstanceDynamic>(M->GetMaterial(J)))
                 {
@@ -382,15 +428,41 @@ void AFrontHUD::Tick(float Delta)
     }
     if(Test && Affiches.Num()>1 && FParse::Param(FCommandLine::Get(),TEXT("Suivi")))
     {
-        const FVector C=Affiches[1];
+        int32 Index=1;
+        FParse::Value(FCommandLine::Get(),TEXT("Pion="),Index);
+        const FVector C=Affiches[Affiches.IsValidIndex(Index)?Index:1];
         Vue->SetActorLocationAndRotation(C+FVector(495,755,446),FRotator(-22,-123,0));
     }
-    if(!Photo.IsEmpty() && (Image==85 || (Image>=94 && Image<=148 && (Image-94)%3==0 && FParse::Param(FCommandLine::Get(),TEXT("SeriePas")))))
+    if(Test && FParse::Param(FCommandLine::Get(),TEXT("SuiviGarde")))
+    {
+        for(int i=Corps.Num()-1;i>=0;--i)
+        {
+            const auto& P=Jeu.Pions[i];
+            if(!P.Camp && P.PV>0 && P.Modele.StartsWith("Guard"))
+            {
+                Vue->SetActorLocationAndRotation(Affiches[i]+FVector(445,590,340),FRotator(-18,-127,0));
+                break;
+            }
+        }
+    }
+    if(Test && Image==85 && FParse::Param(FCommandLine::Get(),TEXT("Positions")))
+        {
+            for(int i=0;i<Corps.Num();++i)
+                if(Silhouettes[i].Peau && Jeu.Pions[i].PV>0)
+                    UE_LOG(LogTemp,Display,TEXT("POSE %d %s %d %s move=%.1f tool=%.1f"),i,*Jeu.Pions[i].Modele,Jeu.Pions[i].Camp,*Affiches[i].ToString(),Cycles[i].Y,Cycles[i].Z);
+        }
+        if(!Photo.IsEmpty() && (Image==85 || (Image>=94 && Image<=148 && (Image-94)%3==0 && FParse::Param(FCommandLine::Get(),TEXT("SeriePas")))))
     {
         const FString Cliche=Image==85?Photo:Photo.Replace(TEXT(".png"),*FString::Printf(TEXT("-%03d.png"),Image));
         FScreenshotRequest::RequestScreenshot(Cliche,true,false);
     }
-    if(Charge && Image==80) DebutMesure=FPlatformTime::Seconds();
+    if(Charge && Image==80)
+    {
+        int32 Nombre=0;
+        for(auto& Rig:Silhouettes)if(Rig.Peau)++Nombre;
+        UE_LOG(LogTemp,Display,TEXT("RTS_RIG count=%d"),Nombre);
+        DebutMesure=FPlatformTime::Seconds();
+    }
     if(Charge && Image==280)
     {
         UE_LOG(LogTemp,Display,TEXT("RTS_PERF 160 moving %.2f fps"),200/(FPlatformTime::Seconds()-DebutMesure));

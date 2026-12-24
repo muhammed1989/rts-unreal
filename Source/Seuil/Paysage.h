@@ -20,6 +20,7 @@ public:
     static TArray<FString> Cartes();
     bool Creer(UWorld* Monde, int32 Carte);
     bool BasesConnectees() const;
+    double AltitudeVisuelle(const FVector2D& Q) const;
 
 private:
     TArray<TWeakObjectPtr<AActor>> Acteurs;

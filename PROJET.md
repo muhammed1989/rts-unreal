@@ -1,4 +1,15 @@
 # Les Royaumes du Seuil
+## U6 · Personnages articulés
+
+Lancer `Builds/U6/Windows/RoyaumesDuSeuil.exe` en gardant le dossier Windows complet. U5 est conservé séparément. Pour reconstruire, utiliser `./Escarmouche.ps1 -Exporter -Tester`. Les sources Blender et GLB sont dans SourceArt/Hommes. Les deux GLB suffisent pour la reconstruction avec Unreal. Pour les régénérer, lancer Tools/personnages.py avec bpy 5.3.1 puis relancer Tools/armatures.py depuis Unreal.
+
+- Artisan et Fantassin utilisent chacun 18 os. Le cycle dépend du chemin parcouru, de la récolte et du délai entre les attaques. Les couleurs de livrée différencient les camps. Le modèle du fantassin est commun aux gardes des trois civilisations, y compris les variantes GuardB et GuardC. La cavalerie garde la déformation U5. Les canons gardent leur recul.
+- Les unités en superposition sont réparties en rangs visuels et suivent la hauteur interpolée du sol. Le ciblage à la souris suit les acteurs affichés. Les cases de combat ne changent pas. Il peut rester des croisements, du glissement et des décalages sur les fortes pentes. Les pieds ne sont pas verrouillés par cinématique inverse.
+- Une seule passe de mise à jour des os par pose, un matériau par corps et une pose sur deux par image au-delà de 85 pions. Grille du terrain passée de 6 à 4 subdivisions par côté, avec moins de brins d’herbe. Aucune réduction forcée de la résolution d’écran.
+- Pour suivre un garde au gué, ajouter `-EssaiRTS -Vallee=0 -Peuple=0 -Suivi -Pion=19 -Avance=1920 -SansHUD`. Pour le test de charge, lancer avec `-ChargeRTS -SansHUD -RenderOffscreen -windowed -ResX=1600 -ResY=900 -nosound` puis lire RTS_PERF dans le journal.
+
+Le lanceur alternatif `Builds/U6/Windows/Fluide.cmd` réduit la qualité de l’éclairage indirect, des reflets, des ombres et du post-traitement. Comparaison sur RTX 2070 SUPER en 1600 × 900 hors écran, 160 gardes animés, 200 images sans IA ni combat. U5 à 36,56 i/s, U6 à 36,85 i/s et U6 Fluide à 43,97 puis 44,11 i/s. Les neuf duels automatiques ont atteint l’âge IV, activé la foire et terminé sur un résultat. Captures locales dans Saved, dont Escorte6.png, Gue6.gif, PasFinal6.gif et VilleFinal6.png.
+
 ## U5 · Terres vivantes
 
 Le titre est **Les Royaumes du Seuil**. Lancer `Builds/U5/Windows/RoyaumesDuSeuil.exe`. Garder le dossier Windows complet. U4 est conservé séparément. Les commandes et les données de partie décrites en U4 s’appliquent toujours.

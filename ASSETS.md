@@ -13,3 +13,6 @@ Le relief, les ressources et les brins d’herbe de Frontiere sont générés pa
 
 ## U5
 Textures Terre et Terre_N de 1024 pixels générées par Tools/sol.py avec NumPy et Pillow. Parvis.glb est créé par SourceArt/parvis.py et les fonctions de géométrie existantes de quartier.py. Les textures et le maillage sont autonomes. La déformation des personnages est originale, dans Tools/Mouvement.hlsl et Tools/atelier.py. Aucune ressource externe ou d’un autre jeu n’a été importée pour ce jalon.
+
+## U6
+Artisan et Fantassin sont des créations originales réalisées avec Blender 5.3.1 via son module Python bpy. Le générateur Tools/personnages.py produit les .blend et .glb de SourceArt/Hommes et vérifie les poids, les os et la géométrie des exports. Tools/armatures.py les importe dans Unreal et crée le matériau de livrée. Les mouvements sont calculés dans Source/Seuil/Silhouette.h. Aucun clip ni modèle tiers.

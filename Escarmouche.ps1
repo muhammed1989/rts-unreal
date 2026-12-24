@@ -13,23 +13,24 @@ if(!(Test-Path 'Content/SeuilU2/Frontiere.umap')){
     $p=Start-Process -FilePath "$bin/UnrealEditor-Cmd.exe" -WindowStyle Hidden -PassThru -Wait -ArgumentList @(('"' + $project + '"'),'/Engine/Maps/Entry',('-ExecutePythonScript="' + $PSScriptRoot + '/Tools/vallee.py"'),'-unattended','-nosound','-nop4','-RenderOffscreen','-NoLiveCoding')
     if($p.ExitCode -or !(Test-Path 'Content/SeuilU2/Frontiere.umap')){throw 'Import du niveau'}
 }
-foreach($script in @('atelier','parvis')){
-    $cible=if($script -eq 'atelier'){'M_Mouvement.uasset'}else{'Parvis/StaticMeshes/Parvis.uasset'}
-    if(!(Test-Path "Content/SeuilU2/Atelier/$cible")){
+foreach($script in @('atelier','parvis','armatures')){
+    $cible=if($script -eq 'atelier'){'Atelier/M_Mouvement.uasset'}elseif($script -eq 'armatures'){'Armatures/M_Habit.uasset'}else{'Atelier/Parvis/StaticMeshes/Parvis.uasset'}
+    if(!(Test-Path "Content/SeuilU2/$cible")){
         $p=Start-Process -FilePath "$bin/UnrealEditor-Cmd.exe" -WindowStyle Hidden -PassThru -Wait -ArgumentList @(('"'+$project+'"'),'/Engine/Maps/Entry',('-ExecutePythonScript="'+$PSScriptRoot+'/Tools/'+$script+'.py"'),'-unattended','-nosound','-nop4','-RenderOffscreen','-NoLiveCoding')
-        if($p.ExitCode -or !(Test-Path "Content/SeuilU2/Atelier/$cible")){throw "Import de $script"}
+        if($p.ExitCode -or !(Test-Path "Content/SeuilU2/$cible")){throw "Import de $script"}
     }
 }
 if($Exporter){
-    & "$Moteur/Engine/Build/BatchFiles/RunUAT.bat" BuildCookRun "-project=$project" -noP4 -platform=Win64 -clientconfig=Development -build -cook -map=/Game/SeuilU2/Frontiere -stage -pak -archive "-archivedirectory=$PSScriptRoot/Builds/U5" -unattended -utf8output -noeditorcompile -nocompileeditor -iterative
+    & "$Moteur/Engine/Build/BatchFiles/RunUAT.bat" BuildCookRun "-project=$project" -noP4 -platform=Win64 -clientconfig=Development -build -cook -map=/Game/SeuilU2/Frontiere -stage -pak -archive "-archivedirectory=$PSScriptRoot/Builds/U6" -unattended -utf8output -noeditorcompile -nocompileeditor -iterative
     if($LASTEXITCODE){throw 'Export Windows'}
+    Copy-Item Tools/Fluide.cmd Builds/U6/Windows/Fluide.cmd
 }
 if($Tester){
-    $exe="$PSScriptRoot/Builds/U5/Windows/RoyaumesDuSeuil.exe"
+    $exe="$PSScriptRoot/Builds/U6/Windows/RoyaumesDuSeuil.exe"
     foreach($n in 0..2){
         $log="$PSScriptRoot/Saved/Controle$n.log"
         $p=Start-Process -FilePath $exe -ArgumentList @('-EssaiRTS','-Serie',"-Peuple=$n","-Vallee=$n",('-abslog="'+$log+'"'),'-nosound','-unattended','-windowed','-RenderOffscreen','-benchmark','-fps=30','-benchmarkseconds=5') -WindowStyle Hidden -Wait -PassThru
-        if($p.ExitCode -or !(Test-Path $log) -or !(Select-String 'RTS_TEST 1' $log -Quiet) -or !(Select-String 'RTS_IDLE end=1' $log -Quiet) -or @(Select-String 'RTS_SERIE .*age=4 end=[01]' $log).Count -ne 3){throw "Echec sur carte $n"}
+        if($p.ExitCode -or !(Test-Path $log) -or (Select-String 'RTS_NO_SKIN|RTS_NO_BONE' $log -Quiet) -or !(Select-String 'RTS_SKIN Artisan bones=18' $log -Quiet) -or !(Select-String 'RTS_TEST 1' $log -Quiet) -or !(Select-String 'RTS_IDLE end=1' $log -Quiet) -or @(Select-String 'RTS_SERIE .*age=4 end=[01]' $log).Count -ne 3){throw "Echec sur carte $n"}
         Select-String 'RTS_' $log|ForEach-Object {$_.Line}
     }
 }

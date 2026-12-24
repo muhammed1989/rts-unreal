@@ -4,6 +4,7 @@
 #include "GameFramework/HUD.h"
 #include "Regles.h"
 #include "Paysage.h"
+#include "Silhouette.h"
 #include "Frontiere.generated.h"
 
 UCLASS()
@@ -30,6 +31,7 @@ private:
     FPaysage Paysage;
     TArray<int32> Sel, Groupes[10];
     TArray<AActor*> Corps;
+    TArray<FSilhouette> Silhouettes;
     TArray<FVector> Affiches,Cycles;
     bool PhotoSeule=false;
     UPROPERTY() TMap<FString,TObjectPtr<UStaticMesh>> Modeles;
