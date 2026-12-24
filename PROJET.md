@@ -1,4 +1,17 @@
 # Les Royaumes du Seuil
+## U7 · Navigation et accueil
+
+Ouvrir `Builds/U7/Windows/RoyaumesDuSeuil.exe`, puis **Partie libre** pour choisir son peuple et sa carte ou **Partie rapide** pour entrer directement en jeu. Garder le dossier Windows complet. U6 est conservé. Pour reconstruire et tester, lancer `./Escarmouche.ps1 -Exporter -Tester`.
+
+- Déplacer la vue avec ZQSD, WASD, les flèches, les bords de la fenêtre ou en glissant avec le bouton du milieu. Maj accélère le clavier. La molette zoome vers le pointeur. H ou Début recentre la cité.
+- Glisser sur la mini-carte à droite pour se déplacer. M la masque. Un clic droit donne un ordre aux unités sélectionnées sur le terrain ou la mini-carte. F sélectionne les villageois et G l’armée. Le bouton des villageois libres les sélectionne et cadre le premier.
+- Le panneau des ressources indique les stocks et les villageois affectés. Sélectionner une unité pour les actions contextuelles. B ouvre les trois catégories du catalogue. Survoler pour lire les conditions. Échap ferme les panneaux ou annule la sélection. Espace suspend le jeu.
+- Les villageois apparaissent devant le parvis et avancent de 0,25 case par pas sur terrain plat au lieu de 0,20. L’IA respecte les trajets en cours et engage plus tôt les réserves en fin de partie.
+- Le relief et les ressources alimentent le fond de mini-carte de 512 × 384 pixels. La sortie 3D demande un rendu à 100 %, sans profondeur de champ. Les gués sont repérés par des galets. Le coût graphique peut varier par rapport aux mesures U6.
+- Contrôles de régression disponibles avec `-Pilotage` (touches injectées dans le contrôleur depuis l’accueil) et `-EssaiRTS -Navigation` (limites, recentrage, panneaux). Examiner RTS_INPUT et RTS_NAV dans les journaux. Les essais hors écran ne valident pas la sensation de la souris physique.
+
+Validation Windows U7 en 1920 × 1080. Les neuf duels des trois cartes atteignent l’âge IV, activent la foire et se terminent. Le scénario Pilotage passe de l’accueil à la partie puis déplace la caméra avec D et Z, masque la carte, sélectionne les quatre villageois et revient au centre avec H. Captures dans Saved/Ouverture7.png, Conseil7.png, Rives7.png et Depart7.png.
+
 ## U6 · Personnages articulés
 
 Lancer `Builds/U6/Windows/RoyaumesDuSeuil.exe` en gardant le dossier Windows complet. U5 est conservé séparément. Pour reconstruire, utiliser `./Escarmouche.ps1 -Exporter -Tester`. Les sources Blender et GLB sont dans SourceArt/Hommes. Les deux GLB suffisent pour la reconstruction avec Unreal. Pour les régénérer, lancer Tools/personnages.py avec bpy 5.3.1 puis relancer Tools/armatures.py depuis Unreal.

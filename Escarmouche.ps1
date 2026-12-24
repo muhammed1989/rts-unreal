@@ -21,12 +21,12 @@ foreach($script in @('atelier','parvis','armatures')){
     }
 }
 if($Exporter){
-    & "$Moteur/Engine/Build/BatchFiles/RunUAT.bat" BuildCookRun "-project=$project" -noP4 -platform=Win64 -clientconfig=Development -build -cook -map=/Game/SeuilU2/Frontiere -stage -pak -archive "-archivedirectory=$PSScriptRoot/Builds/U6" -unattended -utf8output -noeditorcompile -nocompileeditor -iterative
+    & "$Moteur/Engine/Build/BatchFiles/RunUAT.bat" BuildCookRun "-project=$project" -noP4 -platform=Win64 -clientconfig=Development -build -cook -map=/Game/SeuilU2/Frontiere -stage -pak -archive "-archivedirectory=$PSScriptRoot/Builds/U7" -unattended -utf8output -noeditorcompile -nocompileeditor -iterative
     if($LASTEXITCODE){throw 'Export Windows'}
-    Copy-Item Tools/Fluide.cmd Builds/U6/Windows/Fluide.cmd
+    Copy-Item Tools/Fluide.cmd Builds/U7/Windows/Fluide.cmd
 }
 if($Tester){
-    $exe="$PSScriptRoot/Builds/U6/Windows/RoyaumesDuSeuil.exe"
+    $exe="$PSScriptRoot/Builds/U7/Windows/RoyaumesDuSeuil.exe"
     foreach($n in 0..2){
         $log="$PSScriptRoot/Saved/Controle$n.log"
         $p=Start-Process -FilePath $exe -ArgumentList @('-EssaiRTS','-Serie',"-Peuple=$n","-Vallee=$n",('-abslog="'+$log+'"'),'-nosound','-unattended','-windowed','-RenderOffscreen','-benchmark','-fps=30','-benchmarkseconds=5') -WindowStyle Hidden -Wait -PassThru

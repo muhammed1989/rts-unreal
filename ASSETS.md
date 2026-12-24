@@ -16,3 +16,6 @@ Textures Terre et Terre_N de 1024 pixels générées par Tools/sol.py avec NumPy
 
 ## U6
 Artisan et Fantassin sont des créations originales réalisées avec Blender 5.3.1 via son module Python bpy. Le générateur Tools/personnages.py produit les .blend et .glb de SourceArt/Hommes et vérifie les poids, les os et la géométrie des exports. Tools/armatures.py les importe dans Unreal et crée le matériau de livrée. Les mouvements sont calculés dans Source/Seuil/Silhouette.h. Aucun clip ni modèle tiers.
+
+## U7
+Illustration estuaire.png et planche armoiries.png reprises du portail Godot de ce projet (assets/portail, crédits OpenAI ImageGen). Police Cinzel des auteurs du projet Cinzel, SIL OFL 1.1, licence dans Content/Portail/OFL.txt. Les pictogrammes de partie et la mini-carte sont dessinés par le code Unreal du projet.

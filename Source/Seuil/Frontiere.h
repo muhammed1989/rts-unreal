@@ -5,6 +5,7 @@
 #include "Regles.h"
 #include "Paysage.h"
 #include "Silhouette.h"
+#include "SeuilPortal.h"
 #include "Frontiere.generated.h"
 
 UCLASS()
@@ -40,7 +41,12 @@ private:
     double Zoom=3850, Reste=0, Vitesse=1, DebutMesure=0;
     int32 Civ=0,Carte=0,Pose=-1,Image=0,Survol=-1,Mesure=0;
     float K=1,H=900,L=1600;
-    FVector2D Souris,Origine;
+    UPROPERTY() TObjectPtr<UTexture2D> Atlas=nullptr;
+    FSeuilPortal Portail;
+    FVector2D Souris=FVector2D::ZeroVector,Origine;
+    bool MiniVisible=true,GlisseCarte=false,Catalogue=false;
+    int32 Onglet=0,Repere=-1;
+    double Echeance=0;
     bool Partie=false,Pause=false,Cadre=false,Test=false,Charge=false,Aide=false;
     FString Rapport,Photo;
     TArray<TPair<FBox2D,int32>> Boutons;

@@ -253,6 +253,23 @@ void TriangleEau(FGeometrie& Riviere, const FVector& A, const FVector& B, const 
     }
     if (Nombre < 3) return;
 
+    // Souligner le bord découpé du polygone sans déplacer la rive ni le gué.
+    for (int32 I=0; I<Nombre; ++I)
+    {
+        const int32 J=(I+1)%Nombre;
+        if (Bord[I]!=0.f || Bord[J]!=0.f) continue;
+        FVector Debut=Contour[I], Fin=Contour[J];
+        Debut.Z=Fin.Z=NiveauEau+1.6;
+        const FVector VersLit=FVector::CrossProduct(FVector::UpVector,Fin-Debut).GetSafeNormal();
+        const double LargeurTrait=FMath::Min(10.,FVector::Distance(Debut,Fin)*.18);
+        const FLinearColor Mousse(.46f,.63f,.49f), Clair(.14f,.38f,.34f);
+        const int32 Ruban=Riviere.Ajouter(Debut,FVector::UpVector,Mousse);
+        Riviere.Ajouter(Fin,FVector::UpVector,Mousse);
+        Riviere.Ajouter(Fin+VersLit*LargeurTrait,FVector::UpVector,Clair);
+        Riviere.Ajouter(Debut+VersLit*LargeurTrait,FVector::UpVector,Clair);
+        Riviere.Triangle(Ruban,Ruban+1,Ruban+2);
+        Riviere.Triangle(Ruban,Ruban+2,Ruban+3);
+    }
     const int32 Premier = Riviere.Sommets.Num();
     for (int32 I = 0; I < Nombre; ++I)
     {
@@ -260,18 +277,30 @@ void TriangleEau(FGeometrie& Riviere, const FVector& A, const FVector& B, const 
         const FVector2D Q(P.X / Pas, P.Y / Pas);
         const float ProfondeurLocale = FMath::SmoothStep(0.f, 95.f, Bord[I]);
         const float Ondes = FMath::Sin(Q.Y * 12.3 + Q.X * 3.45 + FMath::PerlinNoise2D(Q * 2.73) * 8.3);
-        const float Reflet = FMath::SmoothStep(.63f, 1.f, Ondes) * (.016f + .044f * ProfondeurLocale);
-        const FLinearColor Fond = Aspect == EAspect::Salines ? FLinearColor(.017f, .14f, .17f) : FLinearColor(.022f, .105f, .13f);
-        const FLinearColor Lisiere(.22f, .24f, .16f);
+        const float Reflet = FMath::SmoothStep(.63f, 1.f, Ondes) * (.016f + .027f * ProfondeurLocale);
+        const FLinearColor Fond = Aspect == EAspect::Salines ? FLinearColor(.017f, .14f, .17f) : FLinearColor(.012f, .093f, .135f);
+        const FLinearColor Lisiere(.105f, .33f, .289f);
         const FLinearColor Couleur = FMath::Lerp(FMath::Lerp(Lisiere, Fond, ProfondeurLocale),
             FLinearColor(.31f, .43f, .45f), Reflet);
-        const FVector Normale(FMath::PerlinNoise2D(Q * 2.8) * .17, Ondes * .055, 1.0);
+        const FVector Normale(FMath::PerlinNoise2D(Q * 2.8) * .044, Ondes * .016, 1.0);
         const double Surface = NiveauEau;
         Riviere.Ajouter({P.X, P.Y, Surface + .35}, Normale.GetSafeNormal(), Couleur);
     }
     for (int32 I = 1; I + 1 < Nombre; ++I)
     {
         Riviere.Triangle(Premier, Premier + I, Premier + I + 1);
+        // Fins reflets parallèles au lieu de grandes taches interpolées.
+        const FVector Milieu=(Contour[0]+Contour[I]+Contour[I+1])/3.;
+        const float Vague=FMath::PerlinNoise2D(FVector2D(Milieu.X*.003,Milieu.Y*.011));
+        if(Vague>.08 && Bord[0]+Bord[I]+Bord[I+1]>42){
+            const FVector P(Milieu.X,Milieu.Y,NiveauEau+1.4);
+            const FVector D(11+26*Vague,3+Vague,0);
+            const FLinearColor Ecume(.057f,.205f,.236f);
+            int k=Riviere.Ajouter(P-D,FVector::UpVector,Ecume);
+            Riviere.Ajouter(P+D,FVector::UpVector,Ecume);
+            Riviere.Ajouter(P+FVector(0,3.8,0),FVector::UpVector,Ecume);
+            Riviere.Triangle(k,k+1,k+2);
+        }
     }
 }
 
@@ -361,7 +390,7 @@ void Facette(FGeometrie& Decor, const FVector& A, const FVector& B, const FVecto
     Decor.Triangle(Premier, Premier + 1, Premier + 2);
 }
 
-void Bloc(FGeometrie& Decor, FRandomStream& Alea, const FVector& Centre, double Rayon, double Taille, FLinearColor Couleur)
+void Bloc(FGeometrie& Decor, FRandomStream& Alea, const FVector& Centre, double Rayon, double Taille, FLinearColor Couleur, bool Filon=false)
 {
     constexpr int32 Cotes = 8;
     FVector Base[Cotes];
@@ -385,6 +414,17 @@ void Bloc(FGeometrie& Decor, FRandomStream& Alea, const FVector& Centre, double 
         Facette(Decor, Base[I], Base[J], Epaule[J], Face);
         Facette(Decor, Base[I], Epaule[J], Epaule[I], Face);
         Facette(Decor, Epaule[I], Epaule[J], Sommet, Face);
+        if (Filon)
+        {
+            const FVector Z(0,0,1.8);
+            const FVector A=FMath::Lerp(Sommet,Epaule[I],.46)+Z;
+            const FVector B=FMath::Lerp(Sommet,Epaule[J],.56)+Z;
+            const FVector C=FMath::Lerp(Sommet,Epaule[I],.71)+Z;
+            const FVector D=FMath::Lerp(Sommet,Epaule[J],.81)+Z;
+            const FLinearColor OrVif(.99f,.575f,.063f);
+            Facette(Decor,A,C,D,OrVif);
+            Facette(Decor,A,D,B,FLinearColor(.99f,.74f,.193f));
+        }
     }
 }
 
@@ -399,12 +439,25 @@ void Planter(UInstancedStaticMeshComponent& Cypress, FGeometrie& Decor, const TA
         for (int32 I = 0; I < Arbres; ++I)
         {
             const double Direction = Angle + 2.4 * I;
-            const double Rayon = Alea.FRandRange(.17f, .37f);
+            const double Rayon = Alea.FRandRange(.24f, .42f);
             const FVector2D Q = Centre + FVector2D(FMath::Cos(Direction), FMath::Sin(Direction)) * Rayon;
             const FVector Position(Q.X * Pas, Q.Y * Pas, Relief(Hauteur, Q) - 7.0);
             const double Taille = I == 0 ? Alea.FRandRange(.54f, .99f) : Alea.FRandRange(.20f, .55f);
             const FRotator Rotation(Alea.FRandRange(-4.f, 4.f), Alea.FRandRange(0.f, 360.f), Alea.FRandRange(-3.f, 3.f));
             Cypress.AddInstance(FTransform(Rotation, Position, FVector(Taille, Taille, Taille * Alea.FRandRange(.8f, 1.2f))));
+        }
+        return;
+    }
+    if(Type==Gue)
+    {
+        FRandomStream Galets(Index(X,Y)+197);
+        for(int i=0;i<18;i++)
+        {
+            double Rayon=Galets.FRandRange(7,29);
+            FVector P(X*Pas+Galets.FRandRange(-145,145),Y*Pas+Galets.FRandRange(-145,145),NiveauEau-3.);
+            auto C=FMath::Lerp(FLinearColor(.085f,.096f,.078f),FLinearColor(.47f,.39f,.24f),Galets.FRand());
+            Bloc(Decor,Galets,P,Rayon,Rayon*.45,C);
+            Facette(Decor,P+FVector(-Rayon,0,5),P+FVector(0,-Rayon,5),P+FVector(Rayon*1.6,0,5),FLinearColor(.25f,.46f,.43f));
         }
         return;
     }
@@ -418,7 +471,7 @@ void Planter(UInstancedStaticMeshComponent& Cypress, FGeometrie& Decor, const TA
     }
 
     const int32 Nombre = Type == Vivres ? 4 : (Type == Falaise ? 2 : 3);
-    FLinearColor TeinteBloc = Type == Or ? FLinearColor(.31f, .24f, .147f)
+    FLinearColor TeinteBloc = Type == Or ? FLinearColor(.17f, .136f, .118f)
         : Type == Vivres ? FLinearColor(.16f, .27f, .055f) : FLinearColor(.29f, .30f, .30f);
     if (Type == Falaise || Type == Pierre)
     {
@@ -433,11 +486,11 @@ void Planter(UInstancedStaticMeshComponent& Cypress, FGeometrie& Decor, const TA
         const FVector Centre(U * Pas, V * Pas, Relief(Hauteur, FVector2D(U, V)) - 3.0);
         const double Rayon = Alea.FRandRange(30, 66) * (Type == Falaise || I == 0 ? 1.48 : .88);
         const double Profil = Type == Falaise ? Alea.FRandRange(.65f, 2.35f) : Alea.FRandRange(.57f, 1.45f);
-        if(Type!=Vivres) Bloc(Decor, Alea, Centre, Rayon, Rayon * Profil, TeinteBloc);
+        if(Type!=Vivres) Bloc(Decor, Alea, Centre, Rayon, Rayon * Profil, TeinteBloc, Type==Or);
         if (Type == Or)
         {
             Bloc(Decor, Alea, Centre + FVector(Rayon * -.36, Rayon * .20, Rayon * Profil * .56),
-                Rayon * .32, Rayon * .47, FLinearColor(.57f, .35f, .064f));
+                Rayon * .41, Rayon * .53, FLinearColor(.92f, .54f, .046f));
         }
         if (Type == Vivres)
         {
@@ -650,6 +703,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte)
     UInstancedStaticMeshComponent* Cypress = NewObject<UInstancedStaticMeshComponent>(Support, TEXT("Cypress"));
     Cypress->SetupAttachment(Maillage);
     Cypress->SetStaticMesh(Arbre);
+    Cypress->SetCastContactShadow(false);
     Cypress->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Support->AddInstanceComponent(Cypress);
     Cypress->RegisterComponent();

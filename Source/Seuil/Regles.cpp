@@ -174,7 +174,7 @@ bool FEmpire::Init(int32 Civ, const TArray<int32>& InSol, const TArray<int32>& I
         Etat.Centre = Creer(Camp, Regles.FindChecked(TEXT("Hall")), Base);
         for (int32 Ouvrier = 0; Ouvrier < 4; ++Ouvrier)
         {
-            const int32 Place = TrouverPlace(Base + Ouvrier - 1 + Largeur, 3);
+            const int32 Place = TrouverPlace(Base + Ouvrier - 1 + 3 * Largeur, 3);
             if (Place == INDEX_NONE)
             {
                 Alerte = TEXT("Place insuffisante autour du centre");
@@ -571,7 +571,7 @@ void FEmpire::Agir(int32 Index)
         const FVector2D But = Position(CaseSuivante);
         const double Denivele = FMath::Abs(Hauteur[CaseSuivante] - Hauteur[Pion.CaseIndex]);
         const double VitesseBase = Pion.Modele == TEXT("Rider") ?
-            0.30 * (1.0 + Etat.Peuple.BonusCavalerie / 100.0) : 0.20;
+            0.30 * (1.0 + Etat.Peuple.BonusCavalerie / 100.0) : (Pion.Ouvrier ? 0.25 : 0.20);
         const double Vitesse = VitesseBase /
             (1.0 + Denivele / 190.0 + (Sol[CaseSuivante] == 3 ? 0.3 : 0.0));
         const FVector2D Ecart = But - Pion.Pos;
@@ -659,7 +659,7 @@ void FEmpire::IA(int32 Camp)
         if (!Pion.Ouvrier) continue;
         const int32 Type = Ouvrier % 6 == 4 ? 0 : (Ouvrier % 6 == 5 ? 1 : Ouvrier % 6);
         ++Ouvrier;
-        if (Pion.Ressource != INDEX_NONE || Pion.Retour) continue;
+        if (Pion.Ressource != INDEX_NONE || Pion.Retour || Pion.Chemin.IsValidIndex(Pion.Prochain)) continue;
         Pion.Ressource = ChercherRessource(Base, Type);
         if (Pion.Ressource != INDEX_NONE) Bouger(Pion, Pion.Ressource);
     }
@@ -682,7 +682,7 @@ void FEmpire::IA(int32 Camp)
     if (Compter(Camp, TEXT("Barracks")) == 0) Construire(5);
     if (Etat.Age >= 2 && Compter(Camp, TEXT("Bazaar")) == 0) Construire(6);
     if (Etat.Age >= 3 && Compter(Camp, TEXT("Keep")) == 0) Construire(7);
-    if (Etat.Age >= 4 && Etat.Stock[1] > 300) Construire(12);
+    if (Etat.Age >= 4 && Etat.Stock[1] > 300 && Tour < 3300) Construire(12);
 
     if (Etat.Age < 4)
     {
@@ -712,7 +712,7 @@ void FEmpire::IA(int32 Camp)
         }
     }
 
-    const bool Offensive = Etat.Age == 4 && (Soldats >= 4 || (Soldats > 0 && Tour > 5000));
+    const bool Offensive = Etat.Age == 4 && (Soldats >= 4 || (Soldats > 0 && Tour > 3300));
     for (int32 Index = 0; Index < Pions.Num(); ++Index)
     {
         FPion& Pion = Pions[Index];
@@ -837,6 +837,18 @@ bool FEmpire::Tester()
     const int32 Villageois = Camp.Centre + 1;
     const int32 Bois = 20 * Largeur + 5;
     const int32 PlaceMarche = Base + 2;
+    // Deux cases planes en huit pas, même avec une réévaluation économique.
+    {
+        FEmpire Marche=Commerce;
+        auto& Pieton=Marche.Pions[Villageois];
+        Pieton.Pos=Position(Base+1);
+        Pieton.CaseIndex=Base+1;
+        Marche.Ordre({Villageois},Base+3);
+        Marche.IA(0);
+        if(Pieton.Destination!=Base+3)return false;
+        for(int32 I=0;I<8;++I)Marche.Agir(Villageois);
+        if(Pieton.CaseIndex!=Base+3)return false;
+    }
     Commerce.Creer(0, Commerce.Regles.FindChecked(TEXT("Bazaar")), PlaceMarche);
     if (!Commerce.Planifier(0, 3, INDEX_NONE)) return false;
     for (int32 Etape = 0; Etape < Commerce.Regle(3, 0)->Temps; ++Etape) Commerce.Produire(0);
