@@ -23,6 +23,26 @@ struct FRegleEmpire : public FTableRowBase
     UPROPERTY() int32 Force = 0;
 };
 
+USTRUCT()
+struct FPeupleEmpire : public FTableRowBase
+{
+    GENERATED_BODY()
+
+    UPROPERTY() int32 Ordre = 0;
+    UPROPERTY() FString Nom;
+    UPROPERTY() FString Bonus;
+    UPROPERTY() FString Centre;
+    UPROPERTY() FString Garde;
+    UPROPERTY() FString Aile;
+    UPROPERTY() FString Couleur;
+    UPROPERTY() float Echelle=1.f;
+    UPROPERTY() FName Speciale;
+    UPROPERTY() FName Monument;
+    UPROPERTY() int32 BonusOr = 0;
+    UPROPERTY() int32 BonusCavalerie = 0;
+    UPROPERTY() int32 BonusBatiments = 0;
+};
+
 struct FPion
 {
     int32 Camp = 0, PV = 0, MaxPV = 0, CaseIndex = INDEX_NONE;
@@ -44,6 +64,8 @@ public:
     void Commander(int32 Action, int32 CaseIndex);
     void Ordre(const TArray<int32>& Selection, int32 CaseIndex);
     void Pas(bool AutoJoueur = false);
+    static TArray<FString> Peuples();
+    static TArray<FPeupleEmpire> Identites();
     static bool Tester();
 
     TArray<FPion> Pions;
@@ -62,6 +84,7 @@ private:
     {
         int32 Age = 1, Foire = 0, Centre = INDEX_NONE;
         bool Acier = false;
+        FPeupleEmpire Peuple;
         TArray<int32> Stock;
         TArray<FCommande> Files[3];
     };

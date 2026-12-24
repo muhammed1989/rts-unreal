@@ -12,8 +12,7 @@
 #include "Misc/FileHelper.h"
 
 namespace {
-const TArray<FString> Peuples={TEXT("Ottomans")};
-const TArray<FString> Cartes={TEXT("Vallée des Cyprès")};
+
 const FLinearColor Fond(.006f,.026f,.032f,.95f), Turquoise(.11f,.79f,.68f), OrFin(.92f,.61f,.21f), Blanc(.97f,.93f,.8f), Rouge(1,.23f,.12f);
 const FLinearColor Couleurs[]={FLinearColor(.15f,.23f,.11f),FLinearColor(.02f,.23f,.36f),FLinearColor(.27f,.22f,.21f),FLinearColor(.33f,.56f,.58f),FLinearColor(.02f,.085f,.03f),Rouge,OrFin,Blanc};
 const FKey Chiffres[]={EKeys::Zero,EKeys::One,EKeys::Two,EKeys::Three,EKeys::Four,EKeys::Five,EKeys::Six,EKeys::Seven,EKeys::Eight,EKeys::Nine};
@@ -42,6 +41,8 @@ void AFrontHUD::BeginPlay()
     Post.bOverride_AutoExposureBias=true; Post.AutoExposureBias=-.52f;
     Cadrer();
     PC->SetViewTarget(Cam);
+    Identites=FEmpire::Identites(); Peuples=FEmpire::Peuples(); Cartes=FPaysage::Cartes();
+    if(Peuples.IsEmpty() || Cartes.IsEmpty()){UE_LOG(LogTemp,Error,TEXT("RTS_DATA_MISSING"));return;}
     const auto* Args=FCommandLine::Get();
     Test=FParse::Param(Args,TEXT("EssaiRTS"));
     Charge=FParse::Param(Args,TEXT("ChargeRTS"));
@@ -50,12 +51,12 @@ void AFrontHUD::BeginPlay()
     FParse::Value(Args,TEXT("Vallee="),Carte);
     if(!Peuples.IsValidIndex(Civ)) Civ=0;
     if(!Cartes.IsValidIndex(Carte)) Carte=0;
-    if(Test || Charge) Demarrer();
+    if(Test || Charge) Action(100);
 }
 void AFrontHUD::Cadrer()
 {
-    Centre.X=FMath::Clamp(Centre.X,Zoom*.83f,18900.-Zoom*.83f);
-    Centre.Y=FMath::Clamp(Centre.Y,Zoom*.68f,14100.-Zoom*.68f);
+    Centre.X=FMath::Clamp(Centre.X,Zoom*.91f,18900.-Zoom*.91f);
+    Centre.Y=FMath::Clamp(Centre.Y,Zoom*.72f,14100.-Zoom*.72f);
     Vue->SetActorLocationAndRotation(Centre+FVector(0,Zoom*.78f,Zoom),FRotator(-52.05,-90,0));
 }
 void AFrontHUD::Demarrer()
@@ -65,6 +66,22 @@ void AFrontHUD::Demarrer()
     if(Test)
     {
         const bool Ok=FEmpire::Tester();
+        if(FParse::Param(FCommandLine::Get(),TEXT("Serie")))
+        {
+            for(int32 I=0;I<Peuples.Num();++I)
+            {
+                FEmpire S;
+                if(!S.Init(I,Paysage.Sol,Paysage.Hauteur)){UE_LOG(LogTemp,Error,TEXT("RTS_INIT_FAIL"));continue;}
+                bool Fete=false;
+                int32 Etapes=0;
+                for(;Etapes<7000 && S.Fin<0;++Etapes)
+                {
+                    S.Pas(true);
+                    Fete|=S.FileInfo.Contains(TEXT("Foire +"));
+                }
+                UE_LOG(LogTemp,Display,TEXT("RTS_SERIE civ=%d map=%d age=%d end=%d fair=%d ticks=%d"),I,Carte,S.Age,S.Fin,Fete,Etapes);
+            }
+        }
         FEmpire Essai=Jeu;
         int32 T=0;
         bool Festival=false;
@@ -77,6 +94,9 @@ void AFrontHUD::Demarrer()
         FEmpire Attente=Jeu;
         for(T=0;T<6500 && Attente.Fin<0;++T) Attente.Pas(false);
         UE_LOG(LogTemp,Display,TEXT("RTS_IDLE end=%d ticks=%d"),Attente.Fin,T);
+        if(FParse::Param(FCommandLine::Get(),TEXT("FinAuto"))) Jeu=Essai;
+        if(FParse::Param(FCommandLine::Get(),TEXT("FinInactif"))) Jeu=Attente;
+        if(FParse::Param(FCommandLine::Get(),TEXT("VueGue"))){Centre=FVector(9600,7200,0); Zoom=9800; Cadrer();}
         Rapport=Ok?TEXT("Simulation validée"):TEXT("Simulation en échec");
         UE_LOG(LogTemp,Display,TEXT("RTS_TEST %d civ=%d map=%d"),Ok,Civ,Carte);
     }
@@ -108,6 +128,13 @@ void AFrontHUD::Actualiser(float Delta)
     {
         const FPion& P=Jeu.Pions[Corps.Num()];
         FString Nom=P.Modele;
+        const int32 Style=P.Camp?(Civ+1)%Peuples.Num():Civ;
+        bool Siege=Nom=="Hall";
+        const auto& StyleData=Identites[Style];
+        if(Siege) Nom=StyleData.Centre;
+        if(Nom=="RoyalKeep") Nom="Barracks";
+        if(Nom=="ImperialPalace") Nom="Hall";
+        if(Nom=="Guard" && !P.Camp) Nom=StyleData.Garde;
         if(Nom=="Guard" && P.Camp==1) Nom="GuardC";
         auto& Mesh=Modeles.FindOrAdd(Nom);
         if(!Mesh)
@@ -121,9 +148,26 @@ void AFrontHUD::Actualiser(float Delta)
         M->SetMobility(EComponentMobility::Movable);
         M->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         M->SetStaticMesh(Mesh);
-        const double Scale=P.Batiment?(Nom=="Keep"?.37:Nom=="Hall"?.58:.62f):1.16;
+        const double Scale=P.Modele=="RoyalKeep"?1.38:P.Modele=="ImperialPalace"?.78:Siege ? StyleData.Echelle : P.Batiment?(Nom=="Keep"?.37:Nom=="Hall"?.58:.62f):1.16;
         A->SetActorScale3D(FVector(Scale));
         A->SetActorRotation(FRotator(0,P.Batiment?0:P.Camp?68:-68,0));
+        if(Siege || P.Modele=="RoyalKeep" || P.Modele=="ImperialPalace")
+        {
+            for(int32 Cote:{-1,1})
+            {
+                auto* Aile=NewObject<UStaticMeshComponent>(A);
+                Aile->SetupAttachment(M);
+                Aile->SetMobility(EComponentMobility::Movable);
+                Aile->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+                const FString Annexe=StyleData.Aile;
+                const FString Cle=FString::Printf(TEXT("/Game/SeuilU2/Modeles/%s/%s/StaticMeshes/%s.%s"),*Annexe,*Annexe,*Annexe,*Annexe);
+                Aile->SetStaticMesh(LoadObject<UStaticMesh>(nullptr,*Cle));
+                Aile->SetRelativeLocation(FVector(Cote*505./Scale,-80./Scale,15./Scale));
+                Aile->SetRelativeScale3D(FVector(.46/Scale));
+                Aile->SetRelativeRotation(FRotator(0,Cote*22,0));
+                Aile->RegisterComponent();
+            }
+        }
         Corps.Add(A); Affiches.Add(Position(P.Pos));
     }
     for(int32 I=0;I<Corps.Num();++I)
@@ -131,7 +175,12 @@ void AFrontHUD::Actualiser(float Delta)
         auto& P=Jeu.Pions[I]; auto* A=Corps[I];
         if(P.PV<=0){if(!A->IsHidden())A->SetActorHiddenInGame(true);continue;}
         FVector But=Position(P.Pos);
-        if(P.Batiment && P.Modele!="Bazaar") But.Z-=33;
+        if(P.Batiment && P.Modele!="Bazaar") But.Z-=P.Modele=="Hall"&&Civ==2?62:33;
+        if(!P.Batiment && Jeu.Pions.Num()>85)
+        {
+            auto* M=CastChecked<AStaticMeshActor>(A)->GetStaticMeshComponent();
+            if(M->CastShadow) M->SetCastShadow(false);
+        }
         if(Charge && I>=Corps.Num()-160) But.X+=105*FMath::Sin(Image*.045+I*.2f);
         FVector V=But-Affiches[I];
         if(V.Size2D()>12 && !P.Batiment) A->SetActorRotation(FRotator(0,V.Rotation().Yaw-90,0));
@@ -249,7 +298,7 @@ void AFrontHUD::Tick(float Delta)
 {
     Super::Tick(Delta);
     ++Image;
-    if(!Test&&!Charge)Entree(Delta);
+    if(!Test&&!Charge && !Peuples.IsEmpty() && !Cartes.IsEmpty())Entree(Delta);
     if(Partie&&!Pause && Jeu.Fin<0)
     {
         if(!Charge)
@@ -290,16 +339,25 @@ void AFrontHUD::DrawHUD()
         Rect(X,Y,3,D,On?OrFin:Turquoise);
         Txt(X+12,Y+D*.5-10,S,On?Blanc:OrFin,.95f,W-23);
     };
+    if(Peuples.IsEmpty()||Cartes.IsEmpty()){Txt(100,100,TEXT("Données de campagne indisponibles"),Rouge);return;}
     if(!Partie)
     {
         Rect(0,0,L,H,Fond);
         float X=L/2-330,Y=H/2-270;
+        for(int32 I=0;I<40;++I)
+        {
+            double Angle=I*UE_TWO_PI/40.;
+            double Rayon=I%5?275:335;
+            for(float C:{X-335,X+995})
+                DrawLine(C*K,(Y+255)*K,(C+Rayon*FMath::Cos(Angle))*K,(Y+255+Rayon*FMath::Sin(Angle))*K,FLinearColor(.025f,.15f,.14f,.55f),K);
+        }
         Rect(X,Y,660,2,OrFin);
         Txt(X,Y+30,TEXT("LES ROYAUMES DU SEUIL"),OrFin,2,660);
         Txt(X,Y+103,TEXT("ESCARMOUCHE     /     1 CONTRE 1     /     ADVERSAIRE IA"),Turquoise,.9f);
         Txt(X,Y+179,TEXT("Civilisation     ·     flèches gauche et droite"),Blanc);
         Bouton(101,X,Y+214,660,55,Peuples[Civ]);
-        Txt(X,Y+294,TEXT("Champ de bataille     ·     flèches haut et bas"),Blanc);
+        Txt(X,Y+272,Identites[Civ].Bonus,Turquoise,.81f);
+        Txt(X,Y+300,TEXT("Champ de bataille     ·     flèches haut et bas"),Blanc);
         Bouton(102,X,Y+329,660,55,Cartes[Carte]);
         Bouton(100,X,Y+449,484,60,TEXT("Entrée     •     Déployer la cité"));
         Bouton(107,X+504,Y+449,156,60,TEXT("Quitter"));
@@ -315,31 +373,57 @@ void AFrontHUD::DrawHUD()
         E/=K;
         const bool Choisi=Sel.Contains(I);
         const float W=Choisi||P.PV<P.MaxPV?40:14;
+        if(P.Batiment)
+        {
+            const FLinearColor Identite=P.Camp?Rouge:FLinearColor::FromSRGBColor(FColor::FromHex(Identites[Civ].Couleur));
+            Rect(E.X-1,E.Y-39,2,38,OrFin);
+            for(int32 J=0;J<19;++J) Rect(E.X+1,E.Y-39+J,25-abs(J-9),1.2f,Identite);
+            Txt(E.X+6,E.Y-41,P.Camp?TEXT("•"):Peuples[Civ].Left(1),Blanc,.76f);
+        }
         Rect(E.X-W/2-1,E.Y-1,W+2,6,Fond);
         Rect(E.X-W/2,E.Y,W*P.PV/FMath::Max(1,P.MaxPV),4,P.Camp?Rouge:Choisi?Blanc:Turquoise);
         if(Choisi)Rect(E.X-3,E.Y-9,6,6,OrFin);
     }
     if(Cadre)Rect(Origine.X,Origine.Y,Souris.X-Origine.X,Souris.Y-Origine.Y,FLinearColor(.08f,.72f,.67f,.23f));
     Rect(0,0,L,65,Fond);Rect(0,64,L,1,OrFin);
-    Txt(20,18,FString::Printf(TEXT("%s   /   Âge %d"),*Peuples[Civ],Jeu.Age),OrFin,1.08,244);
+    Txt(20,18,FString::Printf(TEXT("%s   /   Âge %d"),*Peuples[Civ],Jeu.Age),OrFin,1.08f,244);
     const TCHAR* Noms[]={TEXT("Vivres"),TEXT("Bois"),TEXT("Or"),TEXT("Pierre")};
     for(int32 I=0;I<4;++I)Txt(280+I*149,20,FString::Printf(TEXT("%s   %d"),Noms[I],Jeu.Stock[I]),Blanc,1,140);
     Txt(892,20,FString::Printf(TEXT("Population  %d / %d"),Jeu.Pop,Jeu.Limite),Turquoise,1,220);
     Bouton(106,L-420,10,112,43,TEXT("Aide"));Bouton(105,L-300,10,110,43,FString::Printf(TEXT("× %g"),Vitesse));
     Bouton(104,L-182,10,165,43,TEXT("Pause  [Espace]"));
     Rect(12,H-220,272,208,Fond);
-    for(int32 I=0;I<Paysage.Sol.Num();++I)Rect(20+I%64*4,H-212+I/64*4,4.2,4.2,Couleurs[Paysage.Sol[I]]);
+    for(int32 I=0;I<Paysage.Sol.Num();++I)Rect(20+I%64*4,H-212+I/64*4,4.2f,4.2f,Couleurs[Paysage.Sol[I]]);
     for(auto& P:Jeu.Pions)if(P.PV>0)Rect(19+P.Pos.X*4,H-213+P.Pos.Y*4,P.Batiment?7:4,P.Batiment?7:4,P.Camp?Rouge:Turquoise);
     Rect(17+Centre.X/75,H-215+Centre.Y/75,6,6,Blanc);
     Rect(296,H-160,L-800,148,Fond);
     FString Nom=Sel.Num()?Jeu.Pions[Sel[0]].Nom:TEXT("Conseil de la cité");
+    if(Sel.Num()) Nom+=FString::Printf(TEXT("  %d/%d PV"),Jeu.Pions[Sel[0]].PV,Jeu.Pions[Sel[0]].MaxPV);
     Txt(314,H-147,FString::Printf(TEXT("%s     /     %d sélectionnés"),*Nom,Sel.Num()),Turquoise,1,465);
     Txt(314,H-113,Jeu.FileInfo,Blanc,.94f,L-842);
     Txt(314,H-80,Pose>=0?TEXT("Choisir un emplacement • Clic droit pour annuler"):Jeu.Alerte,OrFin,.95f,L-842);
     Txt(314,H-45,TEXT("[F] Ouvriers    [G] Armée    Clic droit pour donner un ordre    Ctrl + chiffre pour grouper"),Blanc,.78f,L-842);
     Rect(L-490,H-525,478,513,Fond);
     Txt(L-474,H-515,Sel.IsEmpty()?TEXT("DÉVELOPPEMENT"):Jeu.Pions[Sel[0]].Ouvrier?TEXT("CHANTIERS  /  Clic droit sur une ressource"):TEXT("ORDRES  /  Clic droit pour avancer"),Turquoise,.87f,440);
-    for(int32 I=0;I<Jeu.Actions.Num();++I)Bouton(I,L-476,H-484+I*36,450,33,Jeu.Actions[I]);
+    TArray<int32> Ordres;
+    if(Sel.Num())
+    {
+        const auto& P=Jeu.Pions[Sel[0]];
+        if(P.Ouvrier) Ordres={4,5,6,7,12};
+        else if(P.Modele=="Hall") Ordres={0,1,3};
+        else Ordres={2,8,9,10,11};
+    }
+    for(int32 I=0;I<Jeu.Actions.Num();++I) Ordres.AddUnique(I);
+    for(int32 I=0;I<Ordres.Num();++I)
+    {
+        const int32 Id=Ordres[I];
+        Bouton(Id,L-476,H-484+I*36,450,33,Jeu.Actions[Id]);
+        if(Boutons.Last().Key.IsInsideOrOn(Souris))
+        {
+            Rect(296,H-215,L-800,48,Fond);
+            Txt(314,H-201,Jeu.Actions[Id],Blanc,1,L-835);
+        }
+    }
     if(Aide)
     {
         Rect(16,90,600,202,Fond);

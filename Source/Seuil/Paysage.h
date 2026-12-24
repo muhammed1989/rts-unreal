@@ -17,6 +17,7 @@ public:
     TArray<int32> Sol;
     TArray<int32> Hauteur;
 
+    static TArray<FString> Cartes();
     bool Creer(UWorld* Monde, int32 Carte);
     bool BasesConnectees() const;
 

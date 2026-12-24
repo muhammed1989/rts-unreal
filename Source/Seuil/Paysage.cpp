@@ -22,7 +22,43 @@ constexpr int32 Profondeur = FPaysage::Profondeur;
 constexpr int32 Total = Largeur * Profondeur;
 constexpr double Pas = FPaysage::Pas;
 constexpr double NiveauEau = -60.0;
-constexpr const TCHAR* Cartes[] = {TEXT("Vallee.csv")};
+enum class EAspect { Vallee, Plateaux, Salines };
+
+struct FEntreeAtlas
+{
+    FString Fichier;
+    FString Nom;
+    EAspect Aspect;
+};
+
+TArray<FEntreeAtlas> LireAtlas()
+{
+    TArray<FString> Lignes;
+    if (!FFileHelper::LoadFileToStringArray(Lignes, *(FPaths::ProjectContentDir() / TEXT("Vallees/Atlas.csv")))
+        || Lignes.IsEmpty() || Lignes[0] != TEXT("fichier,nom,paysage"))
+    {
+        return {};
+    }
+
+    TArray<FEntreeAtlas> Resultat;
+    for (int32 I = 1; I < Lignes.Num(); ++I)
+    {
+        TArray<FString> Champs;
+        Lignes[I].ParseIntoArray(Champs, TEXT(","), false);
+        if (Champs.Num() != 3 || Champs[1].IsEmpty() || FPaths::GetCleanFilename(Champs[0]) != Champs[0]
+            || !Champs[0].EndsWith(TEXT(".csv")))
+        {
+            return {};
+        }
+
+        EAspect Aspect = EAspect::Vallee;
+        if (Champs[2] == TEXT("plateaux")) Aspect = EAspect::Plateaux;
+        else if (Champs[2] == TEXT("salines")) Aspect = EAspect::Salines;
+        else if (Champs[2] != TEXT("vallee")) return {};
+        Resultat.Add({MoveTemp(Champs[0]), MoveTemp(Champs[1]), Aspect});
+    }
+    return Resultat;
+}
 
 enum ESol { Libre, Eau, Falaise, Gue, Bois, Vivres, Or, Pierre };
 
@@ -41,15 +77,10 @@ int32 Index(int32 X, int32 Y)
     return X + Y * Largeur;
 }
 
-bool Munir(TArray<int32>& Sol, TArray<int32>& Hauteur, int32 Carte)
+bool Munir(TArray<int32>& Sol, TArray<int32>& Hauteur, const FString& Fichier)
 {
-    if (Carte < 0 || Carte >= UE_ARRAY_COUNT(Cartes))
-    {
-        return false;
-    }
-
     TArray<FString> Lignes;
-    if (!FFileHelper::LoadFileToStringArray(Lignes, *(FPaths::ProjectContentDir() / TEXT("Vallees") / Cartes[Carte]))
+    if (!FFileHelper::LoadFileToStringArray(Lignes, *(FPaths::ProjectContentDir() / TEXT("Vallees") / Fichier))
         || Lignes.Num() != Total + 1 || Lignes[0] != TEXT("x,y,sol,hauteur_cm"))
     {
         return false;
@@ -113,10 +144,20 @@ struct FGeometrie
     }
 };
 
-FLinearColor Teinte(int32 Type, int32 Z, bool Sentier, float Variation)
+FLinearColor Teinte(int32 Type, int32 Z, bool Sentier, float Variation, EAspect Aspect)
 {
-    const FLinearColor Prairie = FMath::Lerp(FLinearColor(0.13f, 0.19f, 0.052f), FLinearColor(0.30f, 0.29f, 0.10f), Variation);
-    const FLinearColor Roche(0.27f, 0.24f, 0.20f);
+    FLinearColor Prairie = FMath::Lerp(FLinearColor(.13f, .19f, .052f), FLinearColor(.30f, .29f, .10f), Variation);
+    FLinearColor Roche(.27f, .24f, .20f);
+    if (Aspect == EAspect::Plateaux)
+    {
+        Prairie = FMath::Lerp(FLinearColor(.24f, .145f, .078f), FLinearColor(.41f, .27f, .13f), Variation);
+        Roche = FMath::Lerp(FLinearColor(.22f, .11f, .071f), FLinearColor(.42f, .22f, .121f), .5f + .5f * FMath::Sin(Z * .027f));
+    }
+    if (Aspect == EAspect::Salines)
+    {
+        Prairie = FMath::Lerp(FLinearColor(.22f, .245f, .13f), FLinearColor(.49f, .43f, .28f), Variation);
+        Roche = FLinearColor(.42f, .38f, .30f);
+    }
     FLinearColor Couleur = FMath::Lerp(Prairie, Roche, FMath::Clamp((Z - 550) / 1350.f, 0.f, 1.f));
     if (Type == Eau || Type == Gue) Couleur = FLinearColor(0.23f, 0.22f, 0.15f);
     if (Type == Falaise) Couleur = Roche * (0.76f + 0.42f * Variation);
@@ -170,7 +211,7 @@ void SurfaceEau(FGeometrie& Riviere, int32 X, int32 Y, int32 Type)
         const FLinearColor Profond(0.019f, 0.126f, 0.147f);
         const FLinearColor PeuProfond(0.078f, 0.244f, 0.208f);
         const FLinearColor Couleur = FMath::Lerp(Profond, PeuProfond, (Type == Gue ? .53f : .06f) + Onde * .28f);
-        Riviere.Ajouter({U * Pas, V * Pas, NiveauEau}, FVector::UpVector, Couleur);
+        Riviere.Ajouter({U * Pas + 82.*FMath::Sin(2.4*V+U), V * Pas + 62.*FMath::Cos(1.7*U+V), NiveauEau}, FVector::UpVector, Couleur);
     }
     Riviere.Triangle(Premier, Premier + 1, Premier + 2);
     Riviere.Triangle(Premier, Premier + 2, Premier + 3);
@@ -212,7 +253,7 @@ void Bloc(FGeometrie& Decor, FRandomStream& Alea, const FVector& Centre, double 
     }
 }
 
-void Planter(UInstancedStaticMeshComponent& Cypress, FGeometrie& Decor, const TArray<int32>& Hauteur, int32 X, int32 Y, int32 Type, FRandomStream& Alea)
+void Planter(UInstancedStaticMeshComponent& Cypress, FGeometrie& Decor, const TArray<int32>& Hauteur, int32 X, int32 Y, int32 Type, FRandomStream& Alea, EAspect Aspect)
 {
     if (Type == Bois)
     {
@@ -231,15 +272,22 @@ void Planter(UInstancedStaticMeshComponent& Cypress, FGeometrie& Decor, const TA
     }
 
     const int32 Nombre = Type == Vivres ? 4 : (Type == Falaise ? 2 : 3);
-    const FLinearColor TeinteBloc = Type == Or ? FLinearColor(.51f, .31f, .055f)
+    FLinearColor TeinteBloc = Type == Or ? FLinearColor(.51f, .31f, .055f)
         : Type == Vivres ? FLinearColor(.16f, .27f, .055f) : FLinearColor(.29f, .30f, .30f);
+    if (Type == Falaise || Type == Pierre)
+    {
+        const FLinearColor PierreLocale = Aspect == EAspect::Plateaux ? FLinearColor(.44f, .24f, .133f)
+            : Aspect == EAspect::Salines ? FLinearColor(.53f, .45f, .33f) : FLinearColor(.39f, .34f, .24f);
+        TeinteBloc = FMath::Lerp(TeinteBloc, PierreLocale, Alea.FRand());
+    }
     for (int32 I = 0; I < Nombre; ++I)
     {
         const double U = X + Alea.FRandRange(-.30f, .30f);
         const double V = Y + Alea.FRandRange(-.30f, .30f);
         const FVector Centre(U * Pas, V * Pas, Altitude(Hauteur, U, V));
         const double Rayon = Alea.FRandRange(34, 69) * (Type == Falaise ? 1.75 : 1.0);
-        Bloc(Decor, Alea, Centre, Rayon, Rayon * (Type == Falaise ? 2.05 : 1.1), TeinteBloc);
+        const double Profil = Type == Falaise ? Alea.FRandRange(.65f, 2.35f) : Alea.FRandRange(.57f, 1.45f);
+        Bloc(Decor, Alea, Centre, Rayon, Rayon * Profil, TeinteBloc);
         if (Type == Vivres)
         {
             Bloc(Decor, Alea, Centre + FVector(Rayon * .28, 0, Rayon * .75), Rayon * .26, Rayon * .36,
@@ -262,6 +310,19 @@ void Eclairer(UWorld* Monde, TArray<TWeakObjectPtr<AActor>>& Acteurs)
             Lumiere->SetLightColor(FLinearColor(1.f, .88f, .71f));
             Lumiere->SetAtmosphereSunLight(true);
         }
+
+        // L'appoint représente la lumière diffuse renvoyée par le ciel et le terrain.
+        ADirectionalLight* Appoint = Monde->SpawnActor<ADirectionalLight>(FVector::ZeroVector, FRotator(-28, 143, 0));
+        if (Appoint)
+        {
+            Acteurs.Add(Appoint);
+            UDirectionalLightComponent* Lumiere = Appoint->FindComponentByClass<UDirectionalLightComponent>();
+            Lumiere->SetMobility(EComponentMobility::Movable);
+            Lumiere->SetAtmosphereSunLight(false);
+            Lumiere->SetCastShadows(false);
+            Lumiere->SetIntensity(.88f);
+            Lumiere->SetLightColor(FLinearColor(.72f, .84f, 1.f));
+        }
     }
 
     if (!TActorIterator<ASkyAtmosphere>(Monde))
@@ -278,12 +339,23 @@ void Eclairer(UWorld* Monde, TArray<TWeakObjectPtr<AActor>>& Acteurs)
             Acteurs.Add(Ciel);
             USkyLightComponent* Lumiere = Ciel->GetLightComponent();
             Lumiere->SetMobility(EComponentMobility::Movable);
-            Lumiere->SetIntensity(1.0f);
+            Lumiere->SetIntensity(1.35f);
+            Lumiere->SetLowerHemisphereColor(FLinearColor(.28f, .30f, .34f));
             Lumiere->SetLightColor(FLinearColor(.64f, .78f, 1.f));
             Lumiere->SetRealTimeCaptureEnabled(true);
         }
     }
 }
+}
+
+TArray<FString> FPaysage::Cartes()
+{
+    TArray<FString> Noms;
+    for (FEntreeAtlas& Entree : LireAtlas())
+    {
+        Noms.Add(MoveTemp(Entree.Nom));
+    }
+    return Noms;
 }
 
 bool FPaysage::BasesConnectees() const
@@ -330,7 +402,9 @@ bool FPaysage::BasesConnectees() const
 bool FPaysage::Creer(UWorld* Monde, int32 Carte)
 {
     FPaysage Donnees;
-    if (!Monde || !Munir(Donnees.Sol, Donnees.Hauteur, Carte) || !Donnees.BasesConnectees())
+    const TArray<FEntreeAtlas> Atlas = LireAtlas();
+    if (!Monde || !Atlas.IsValidIndex(Carte) || !Munir(Donnees.Sol, Donnees.Hauteur, Atlas[Carte].Fichier)
+        || !Donnees.BasesConnectees())
     {
         return false;
     }
@@ -373,6 +447,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte)
     Support->AddInstanceComponent(Cypress);
     Cypress->RegisterComponent();
 
+    const EAspect Aspect = Atlas[Carte].Aspect;
     FGeometrie Terrain, Riviere, Decor;
     FRandomStream Alea(11939 + Carte);
     for (int32 Y = 0; Y < Profondeur; ++Y)
@@ -380,10 +455,12 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte)
     {
         const int32 I = Index(X, Y);
         const int32 Type = Sol[I];
-        const double Axe = 24.0 + 2.2 * FMath::Sin((X - 10.0) * PI / 44.0);
+        const double Courbe = FMath::Sin((X - 9.0) * PI / 45.0);
+        const double Axe = Aspect == EAspect::Plateaux ? 24.0 - 7.0 * Courbe
+            : Aspect == EAspect::Salines ? 24.0 + 5.0 * Courbe : 24.0 + 2.2 * FMath::Sin((X - 10.0) * PI / 44.0);
         const bool Sentier = X >= 9 && X <= 54 && FMath::Abs(Y - Axe) < 0.76;
         const float Nuance = .5f + .38f * FMath::Sin(X * .43 + FMath::Sin(Y * .51)) + Alea.FRandRange(-.10f, .10f);
-        Tuile(Terrain, Hauteur, X, Y, Teinte(Type, Hauteur[I], false, Nuance));
+        Tuile(Terrain, Hauteur, X, Y, Teinte(Type, Hauteur[I], Sentier && Aspect != EAspect::Vallee, Nuance, Aspect));
         if(!Sentier && Type==Libre)
         {
             FRandomStream Herbe(I+441);
@@ -406,7 +483,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte)
         {
             SurfaceEau(Riviere, X, Y, Type);
         }
-        Planter(*Cypress, Decor, Hauteur, X, Y, Type, Alea);
+        Planter(*Cypress, Decor, Hauteur, X, Y, Type, Alea, Aspect);
     }
     Terrain.Envoyer(*Maillage, 0, Materiau, false);
     Riviere.Envoyer(*Maillage, 1, Materiau, false);

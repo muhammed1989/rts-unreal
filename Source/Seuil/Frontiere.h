@@ -24,6 +24,8 @@ public:
     virtual void Tick(float DeltaSeconds) override;
     virtual void DrawHUD() override;
 private:
+    TArray<FPeupleEmpire> Identites;
+    TArray<FString> Peuples,Cartes;
     FEmpire Jeu;
     FPaysage Paysage;
     TArray<int32> Sel, Groupes[10];

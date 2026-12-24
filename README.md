@@ -1,3 +1,7 @@
+# Les Royaumes du Seuil · Unreal Engine 5.9
+
+Le mode actuel est l’escarmouche U4. Voir [PROJET.md](PROJET.md) pour le lancement, les commandes, les tests et la compilation. Les sections ci-dessous décrivent le prototype historique U2.
+
 # Les Royaumes du Seuil · Quartier de Constantinople
 
 Prototype jouable U2 pour Unreal Engine 5.9 sous Windows. L'essai porte sur une place marchande, le fort voisin et les premières commandes économiques. Cette carte de détail ne couvre pas toute la ville. Il n'y a pas encore d'adversaire, de combat, de construction ou de changement d'âge. Les personnages se déplacent sans animation squelettique. Les itinéraires évitent les bâtiments sur une grille simplifiée. Des unités peuvent se chevaucher.

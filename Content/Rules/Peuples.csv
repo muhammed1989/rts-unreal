@@ -1,0 +1,4 @@
+Name,Ordre,Nom,Bonus,Speciale,Monument,BonusOr,BonusCavalerie,BonusBatiments,Centre,Garde,Aile,Couleur,Echelle
+Ottomans,0,Ottomans,Or récolté +25 %,Janissaire,Monument,25,0,0,Hall,Guard,Bazaar,23dfba,0.58
+Francais,1,Français,Vitesse de la cavalerie +20 %,ChevalierRoyal,DonjonRoyal,0,20,0,Keep,GuardB,House,578cff,0.51
+Germains,2,Germains,Points de vie des bâtiments +20 %,Hallebardier,PalaisImperial,0,0,20,Barracks,GuardC,Barracks,ffba35,1.04

@@ -1,4 +1,18 @@
 # Les Royaumes du Seuil
+## U4 · Escarmouche des deux rives
+
+Lancer **Builds/U4/Windows/RoyaumesDuSeuil.exe**. Garder tout le dossier Windows. Choisir le peuple et la carte par clic ou avec les flèches puis Entrée. L'adversaire est le peuple suivant dans la table. Le but est de détruire sa halle.
+
+- F sélectionne les villageois. Clic droit sur les denrées, les arbres, l’or et la pierre. Sélection individuelle ou par rectangle. G rassemble les troupes. Ctrl + chiffre mémorise un groupe, chiffre seul le rappelle.
+- Cliquer une construction puis une case libre. Pour le premier passage, bâtir une maison et récolter des vivres. Les coûts, durées et manques sont indiqués dans le panneau. Le marché donne accès à la foire dès l’âge II. La caserne puis le fort conditionnent les âges III et IV.
+- La foire donne +50 % sur les livraisons pendant 60 secondes. Pour une charge de 24 or, les Ottomans reçoivent 42 pendant la foire et 30 hors foire. Les Français déplacent plus vite leur cavalerie et les Germains renforcent leurs bâtiments. Chaque centre a sa silhouette et son fanion. Les unités spéciales et monuments réemploient des modèles et assemblages U2.
+- Flèches, molette et clic sur la minicarte déplacent la vue. Espace suspend, Tab règle la vitesse. Les gués sont franchissables, les falaises bloquent et le dénivelé ralentit les marches.
+- Tables dans Content/Rules. Atlas et grilles 64 × 48 dans Content/Vallees. Pour ajouter un terrain, ajouter un fichier de grille et une ligne à Atlas.csv. Sur clone propre, lancer ./Escarmouche.ps1 -Exporter -Tester avec Unreal 5.9, les Build Tools et le runtime Microsoft x64 14.50.35719 ou plus récent. La cuisson écrit seulement dans les dossiers locaux ignorés. Version de développement Windows. Aucun envoi distant ni fusion.
+
+### Vérification dans l’export
+Les neuf duels de -Serie ont atteint IV, activé la foire et fini par destruction de la halle. Depuis l’ouest, trois victoires dans la vallée, trois défaites sur les plateaux, une victoire et deux défaites dans le delta. Ce déséquilibre de l’IA mérite une évaluation humaine. Sans ordre, défaite sur les trois cartes. Tester() couvre la réaffectation d’un porteur et la foire. Les captures MenuFinal, Ottomans, Francais, Germains, Victoire et Defaite sont dans Saved. Vérification du jeu interactif à l’écran sans prise de contrôle de la partie de l’utilisateur. Les raccourcis et les clics n'ont pas fait l’objet d’un parcours manuel complet.
+Mesure hors écran à 1600 × 900 sur RTX 2070 SUPER, 57,57 images/s sur 200 images pour 160 gardes décalés en temps réel, avec ombres des unités désactivées en nombre. Pas de combat ni de navigation dans ce test. Les modèles sont statiques et le rendu reste stylisé.
+
 ## U3 · Vallée des Cyprès
 Branche u3/royaumes, Unreal 5.9. Le quartier U2 reste accessible par Ouvrir.ps1. Tools/vallee.py crée Frontiere et son matériau. Lancer la carte par défaut en mode jeu. F sélectionne les villageois, G l’armée, clic droit pour commander. Les constructions se placent au clic suivant.
 Test -EssaiRTS dans UnrealEditor -game. Sur la carte CSV, les deux camps pilotés ont atteint la victoire du joueur à l’âge IV en 2495 pas avec foire. Sans ordre du joueur, défaite à 2012 pas. Tester() vérifie aussi la progression et les deux fins sur grille témoin. Capture Saved/U3b.png. Cuisson Windows initiale en cours, non validée à ce jalon.
