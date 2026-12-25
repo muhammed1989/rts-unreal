@@ -75,6 +75,7 @@ namespace
     int32 TypeFile(const FRegleEmpire& Donnee)
     {
         if (Donnee.Genre == TEXT("Batiment")) return 0;
+        if (Donnee.Genre == TEXT("Navire")) return 3;
         if (Donnee.Genre == TEXT("Unite")) return 1;
         return 2;
     }
@@ -85,7 +86,7 @@ const TArray<FName>& FEmpire::Commandes()
     static const TArray<FName> Liste = {
         TEXT("Age2"), TEXT("Worker"), TEXT("Guard"), TEXT("Foire"), TEXT("House"),
         TEXT("Barracks"), TEXT("Bazaar"), TEXT("Keep"), TEXT("Janissaire"), TEXT("Rider"),
-        TEXT("Cannon"), TEXT("Acier"), TEXT("Monument")
+        TEXT("Cannon"), TEXT("Acier"), TEXT("Monument"), TEXT("ChantierNaval"), TEXT("Galere"), TEXT("Felouque")
     };
     return Liste;
 }
@@ -409,8 +410,10 @@ bool FEmpire::Planifier(int32 Camp, int32 Action, int32 CaseIndex)
             {
                 Manque = TEXT("une case de terre constructible");
             }
+            else if(Action==13 && Cale(CaseIndex)<0) Manque=TEXT("un rivage avec trois cases d’eau libre");
             else if(!EspaceLibre(CaseIndex,Action)) Manque=TEXT("plus d’espace entre les bâtiments");
         }
+        if(File==3 && (!Pions.ContainsByPredicate([&](const FPion& B){return B.Camp==Camp && B.PV>0 && B.Modele=="ChantierNaval" && B.CaseIndex==CaseIndex;}))) Manque=TEXT("sélectionnez un chantier naval");
         if (File == 2 && Etat.Files[2].ContainsByPredicate([Action](const FCommande& Entree)
         {
             return Entree.Action == Action;
@@ -448,7 +451,7 @@ void FEmpire::Commander(int32 Action, int32 CaseIndex)
 void FEmpire::Produire(int32 Camp)
 {
     FCamp& Etat = Camps[Camp];
-    for (int32 Type = 0; Type < 3; ++Type)
+    for (int32 Type = 0; Type < 4; ++Type)
     {
         TArray<FCommande>& File = Etat.Files[Type];
         if (File.IsEmpty() || --File[0].Temps > 0) continue;
@@ -461,6 +464,14 @@ void FEmpire::Produire(int32 Camp)
         {
             if (Bloquee(Entree.CaseIndex)) Termine = false;
             else Creer(Camp, *Donnee, Entree.CaseIndex);
+        }
+        else if(Type==3){
+            const int32 Place=Cale(Entree.CaseIndex,true);
+            if(Place<0 || !Pions.ContainsByPredicate([&](const FPion& B){return B.Camp==Camp && B.PV>0 && B.Modele=="ChantierNaval" && B.CaseIndex==Entree.CaseIndex;}))Termine=false;
+            else{
+                int32 Id=Creer(Camp,*Donnee,Place);
+                auto& B=Pions[Id];B.Navire=true;B.PorteeMer=B.Modele=="Galere"?8:6;B.Cadence=B.Modele=="Galere"?11:8;
+            }
         }
         else if (Type == 1)
         {
@@ -665,7 +676,10 @@ void FEmpire::Agir(int32 Index)
             {
                 if (Pion.Horloge == 0)
                 {
-                    Adversaire.PV = FMath::Max(0, Adversaire.PV - (Pion.Modele=="Cannon"?Pion.Force*2/3:Pion.Force) - (Etat.Acier ? 5 : 0));
+                    if(Pion.Modele=="Cannon"){
+                        Pion.Feu=Tour;
+                        Boulets.Add(FBoulet{Pion.Pos,Adversaire.Pos,Cible,-1,Pion.Force*2/3+(Etat.Acier?5:0),Tour});
+                    }else Adversaire.PV=FMath::Max(0,Adversaire.PV-Pion.Force-(Etat.Acier?5:0));
                     Pion.Horloge = Pion.Modele == TEXT("Cannon") ? 11 : 6;
                 }
                 return;
@@ -959,6 +973,16 @@ void FEmpire::Pas(bool AutoJoueur)
 {
     if (Fin >= 0 || !Pions.IsValidIndex(Camps[1].Centre)) return;
     ++Tour;
+    for(int32 I=Boulets.Num()-1;I>=0;--I){
+        const auto& B=Boulets[I];
+        if(Tour-B.Depart==Vol){
+            if(B.Mur>=0)Percer(B.Mur,B.Degats);
+            else if(Pions.IsValidIndex(B.Cible)){
+                auto& P=Pions[B.Cible]; P.PV=FMath::Max(0,P.PV-B.Degats);
+            }
+        }
+        if(Tour-B.Depart>=Vol+2)Boulets.RemoveAtSwap(I);
+    }
     for (int32 Camp = 0; Camp < 2; ++Camp)
     {
         if (Camps[Camp].Foire > 0) --Camps[Camp].Foire;
@@ -973,12 +997,6 @@ void FEmpire::Pas(bool AutoJoueur)
                 if(A.Camp||A.PV<=0||A.Navire)continue;
                 const int32 E=Distance(G.CaseIndex,A.CaseIndex);
                 if(E<D){D=E;G.Cible=J;}
-            }
-        }
-        if(Tour%450==1 && Tour>450){
-            for(int32 I=0;I<3;++I){
-                const int32 Id=Creer(1,Regles.FindChecked(TEXT("Guard")),FPaysage::CaseLocale(44+I,47));
-                Pions[Id].Cible=Camps[0].Centre;
             }
         }
     }
@@ -1151,7 +1169,7 @@ bool FEmpire::Tester()
         if (Place == INDEX_NONE) return false;
         const int32 Canon = Partie.Creer(Gagnant, Partie.Regles.FindChecked(TEXT("Cannon")), Place);
         Partie.Pions[Canon].Cible = Centre;
-        Partie.Pas(true);
+        for(int T=0;T<=Vol && Partie.Fin<0;++T)Partie.Pas(true);
         if (Partie.Fin != Gagnant) return false;
     }
     return true;

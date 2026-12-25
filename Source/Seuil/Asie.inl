@@ -7,7 +7,7 @@
         {134,-21},{127,-11},{121,0},{117,10},{112,15},{114,20},
         {107,27},{105,32},{100,36},{99,40},{102,43},{101,48},
         {105,53},{104,57},{109,63},{115,66},{112,69},{108,73},
-        {107,80},{110,83},{117,84},{121,86},{126,92},{133,104},{141,114},{150,122}
+        {107,80},{110,83},{117,84},{121,86},{126,92},{133,104},{141,114},{150,122},{145,132},{155,146}
     };
     FRandomStream Bosquets(145303);
     int32 SegmentAsie=1;
@@ -16,7 +16,7 @@
         while(Sud>Caps[SegmentAsie].Y)++SegmentAsie;
         const FIntPoint A=Caps[SegmentAsie-1], B=Caps[SegmentAsie];
         const int32 Bord=FMath::RoundToInt(A.X+(B.X-A.X)*double(Sud-A.Y)/(B.Y-A.Y));
-        for(int32 Est=98;Est<=139;++Est)
+        for(int32 Est=98;Est<Largeur-OrigineX;++Est)
         {
             const int32 Cellule=CaseLocale(Est,Sud);
             const int32 Recul=Est-Bord;
@@ -32,7 +32,7 @@
                 (Sud>=64 && Sud<=84 && Est<=137);
             Hauteur[Cellule]=FMath::RoundToInt(14.+Recul*13.+Colline*(340.+104.*Pente)*(Bourg?.21:1.));
             const bool Allee=Sud==41 || Sud==75 || Est==Bord+2;
-            Sol[Cellule]=!Allee && Recul>=2 && Bosquets.FRand()<(Bourg?.12f:.31f+.10f*float(Pente)) ? 4 : 0;
+            Sol[Cellule]=!Allee && Recul>=2 && Bosquets.FRand()<(Bourg?.12f:(Est>139?.065f:.31f)+.06f*float(Pente)) ? 4 : 0;
         }
     }
 

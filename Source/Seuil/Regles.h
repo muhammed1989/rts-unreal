@@ -73,6 +73,11 @@ public:
     bool Fondable(int32 Case) const;
     bool Fonder(int32 Case);
     void Constantinople();
+    struct FBoulet { FVector2D Origine,But; int32 Cible, Mur, Degats, Depart; };
+    TArray<FBoulet> Boulets;
+    static constexpr int32 Vol=4;
+    int32 Cale(int32 I,bool Libre=false) const;
+    bool ConstruireFlotteTest();
     int32 Ralliement=-1;
     const FRegleEmpire* Fiche(int32 Id) const {return Regle(Id,0);}
     bool Marches=true;
@@ -107,8 +112,8 @@ public:
         int32 Action, CaseIndex, Temps;
     };
 
-    const TArray<FCommande>& Recrues() const {return Camps[0].Files[1];}
-    bool TerrainLibre(int32 I,int32 Action) const {return !Bloquee(I) && Sol[I]==0 && EspaceLibre(I,Action);}
+    const TArray<FCommande>& Recrues(bool Marine=false) const {return Camps[0].Files[Marine?3:1];}
+    bool TerrainLibre(int32 I,int32 Action) const {return !Bloquee(I) && Sol[I]==0 && EspaceLibre(I,Action) && (Action!=13 || Cale(I)>=0);}
 private:
     struct FCamp
     {
@@ -116,7 +121,7 @@ private:
         bool Acier = false;
         FPeupleEmpire Peuple;
         TArray<int32> Stock;
-        TArray<FCommande> Files[3];
+        TArray<FCommande> Files[4];
     };
 
     FCamp Camps[2];
@@ -126,6 +131,7 @@ private:
     TSet<int32> Pontons;
     bool Navigable(int32 I) const;
     bool Cap(FPion& B,int32 But,int32 Rayon);
+    void Percer(int32 Cible,int32 Degats);
     void Frapper(FPion& P,int32 Cible);
     void Naviguer(int32 Index);
 

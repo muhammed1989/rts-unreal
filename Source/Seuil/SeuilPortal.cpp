@@ -164,6 +164,7 @@ void FSeuilPortal::Draw(AHUD* Hud,UCanvas* Canvas,FVector2D Mouse,float L,float 
             Box(428,169,4,62,Accent);
             Text(446,166,Style,22,Ivory,true);
             Text(446,202,P.Bonus,16,Muted);
+            Text(446,228,Mines?TEXT("Risque • mines exposées aux raids"):Raid?TEXT("Risque • charges bloquées aux gués"):TEXT("Risque • forts contournés par le flanc"),14,Gold);
             Text(428,260,TEXT("UNITÉ DISTINCTIVE"),13,Gold);
             Text(428,283,FName::NameToDisplayString(P.Speciale.ToString(),false),20,Ivory,true);
             Text(428,337,TEXT("MONUMENT"),13,Gold);

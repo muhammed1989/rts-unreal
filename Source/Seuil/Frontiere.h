@@ -72,6 +72,11 @@ private:
     void Actualiser(float Delta);
     void Entree(float Delta);
     void Action(int32 Id);
+    void Voisins(int32 Id);
+    void Groupe(int32 Id,bool Creer);
+    bool GaucheAvant=false;
+    int32 Dernier=-1,Numero=-1;
+    double Clic=-1,Rappel=-1;
     FVector Position(const FVector2D& P) const;
     int32 Viser() const;
     void Cadrer();

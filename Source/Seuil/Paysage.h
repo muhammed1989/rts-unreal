@@ -8,8 +8,8 @@ class UWorld;
 class FPaysage
 {
 public:
-    static constexpr int32 Largeur = 192;
-    static constexpr int32 Profondeur = 144;
+    static constexpr int32 Largeur = 224;
+    static constexpr int32 Profondeur = 168;
     static constexpr int32 Pas = 300;
     inline static const FIntPoint BaseOuest{64, 63};
     inline static const FIntPoint BaseEst{151, 63};

@@ -1,4 +1,17 @@
 # Les Royaumes du Seuil
+## U16 · Arsenal et groupes
+
+Branche `u16/arsenal`. Lancer `Builds/U16/Windows/RoyaumesDuSeuil.exe` en conservant le dossier Windows complet. U15 reste séparé.
+
+- Campagne → Constantinople 1453. Aucun bateau offert devant la ville. Les gardes réagissent à la proximité d’une menace. Les arbalétriers surveillent les remparts. Un boulet de bombardier voyage quatre pas de simulation (0,8 s à vitesse normale) avant les dégâts. La trajectoire est dessinée dans le HUD et suit la cible, sans collision physique.
+- Les cartes passent de 192 × 144 à 224 × 168. Une baie au sud du camp rejoint Marmara. Sélectionner un villageois, choisir le chantier à partir de l’âge II et viser une case littorale turquoise. F8 cadre la baie en campagne. Prévoir 130 bois et 30 pierre. Le chantier sélectionné ouvre une file navale commune. La felouque demande 65 bois et 20 or, la galère 105 bois et 45 or à partir de l’âge III. Libérer le chenal entre les lancements.
+- Double clic sur une unité pour réunir son type dans un rayon de 12 cases. Ctrl + chiffre mémorise la sélection, le chiffre la rappelle, deux frappes successives recentrent la vue. Pavé numérique accepté. Les boutons affichent le numéro et l’effectif vivant.
+- Modèles originaux dans SourceArt/Arsenal. Scripts Tools/arsenal16.py, Tools/import16.py et Tools/portraits16.py. La galère et le chantier sont statiques, le janissaire utilise le squelette à 18 os. Les autres troupes conservent leurs visages. Le rendu reste stylisé.
+- [Comparaison des civilisations et des dynasties](CIVILISATIONS.md). Les fiches de préparation montrent les risques liés au jeu de chaque peuple.
+- Vérification reproductible avec -EssaiRTS -Campagne et selon la vue -Arsenal, -Amiral, -Percee -Boulet, -Ortas ou -Groupes. Les tests appellent la simulation et les fonctions de sélection directement. Les captures utilisent l’export hors écran. Les commandes souris et clavier restent à vérifier à la main.
+
+Résultats U16 sur Windows • 21 simulations sur sept cartes avec âge IV, foire et issue de partie. En campagne, accès au Bosphore et à la Corne, 16 tirs pour une brèche avec une pièce isolée, riposte, victoire après destruction du palais. Sélection de six janissaires et deux bombardiers. Captures dans Saved/*U16.png.
+
 ## U15 · Les ateliers de Constantinople
 
 Branche u15/relief. Lancer `Builds/U15/Windows/RoyaumesDuSeuil.exe` avec tout le dossier Windows. Campagne → Constantinople 1453. H recentre le camp, F6 montre la ville et la molette rapproche la vue. La partie libre conserve la fondation manuelle. U14 reste dans son propre dossier.

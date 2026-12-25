@@ -23,7 +23,10 @@
             TEXT("Unité rapide pour déborder les lignes adverses."),
             TEXT("Tire sur les murailles à onze cases de distance."),
             TEXT("Renforce les attaques des troupes terrestres."),
-            TEXT("Édifice défensif propre à votre civilisation.")
+            TEXT("Édifice défensif propre à votre civilisation."),
+            TEXT("Posez sur la côte pour construire votre flotte."),
+            TEXT("Galère lourde pour bombarder les défenses côtières."),
+            TEXT("Navire léger pour explorer les chenaux.")
         };
         int32 SurImage=-1;
         for(int32 J=0;J<Ordres.Num();++J){
@@ -39,6 +42,8 @@
             Rect(U,V,110,108,Actif?OrFin:Filet);
             Rect(U+1,V+1,108,106,Actif?FLinearColor(.025,.16,.17):FLinearColor(.012,.049,.063));
             FString Nom=Regle?Regle->Modele:FString();
+            if(Id==8 && Civ==0)Nom=TEXT("JanissaireOrta");
+            if(Id==14)Nom=TEXT("GalereAmirale");
             if(Id==0)Nom=TEXT("Hall");
             if(Id==3)Nom=TEXT("Bazaar");
             if(Id==11)Nom=TEXT("GuardC");

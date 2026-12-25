@@ -48,20 +48,51 @@ bool FEmpire::OuvrirPort(const FPaysage& Carte)
     return true;
 }
 
+int32 FEmpire::Cale(int32 I,bool Libre) const
+{
+    if(!Sol.IsValidIndex(I))return -1;
+    for(int D:{NX,1,-1,-NX}){
+        if(!Navigable(I+D)||!Navigable(I+D*2)||!Navigable(I+D*3)||EcartMer(I,I+D*3)!=3)continue;
+        if(!Libre)return I+D*3;
+        for(int J=3;J<=8;++J){
+            const int Q=I+D*J;
+            if(!Navigable(Q)||EcartMer(I,Q)!=J)break;
+            if(!Pions.ContainsByPredicate([Q](const FPion& B){return B.Navire && B.PV>0 && EcartMer(B.CaseIndex,Q)<5;}))return Q;
+        }
+    }
+    return -1;
+}
+
+bool FEmpire::ConstruireFlotteTest()
+{
+    const int I=30+84*NX;
+    if(!Siege || Cale(I)<0 || Cale(Camps[0].Centre)>=0 || !Planifier(0,13,I))return false;
+    for(int T=0;T<90;++T)Pas();
+    if(Compter(0,TEXT("ChantierNaval"))!=1 || !Planifier(0,14,I) || !Planifier(0,15,I))return false;
+    for(int T=0;T<155;++T)Pas();
+    return Compter(0,TEXT("Galere"))==1 && Compter(0,TEXT("Felouque"))==1;
+}
+
 bool FEmpire::TesterPort() const
 {
     if(Murs.IsEmpty())return true;
     FEmpire S=*this;
+    if(S.Pions.ContainsByPredicate([](const FPion& P){return P.Navire && !P.Camp;}))return false;
+    if(!S.ConstruireFlotteTest()){UE_LOG(LogTemp,Error,TEXT("RTS_CALE echec"));return false;}
+    UE_LOG(LogTemp,Display,TEXT("RTS_CALE depart=0 chantier=1 galere=1 felouque=1"));
     for(auto& G:S.Pions)if(G.Guetteur)G.Force=0;
-    const int32 B=S.Pions.IndexOfByPredicate([](const FPion& P){return P.Navire && P.CaseIndex==FPaysage::CaseLocale(60,71);});
+    const int32 B=S.Pions.IndexOfByPredicate([](const FPion& P){return P.Navire && !P.Camp && P.Modele=="Galere";});
     const int32 E=S.Pions.IndexOfByPredicate([](const FPion& P){return P.Navire && P.Camp==1;});
     const int32 R=S.Pions.IndexOfByPredicate([](const FPion& P){return P.Eclaireur && P.Camp==0;});
     if(B<0||R<0||E<0)return false;
+    // Check access from the real launch point, then isolate the old harbour duel.
     FEmpire Passage=S;
     const bool Detroit=Passage.Cap(Passage.Pions[B],FPaysage::CaseLocale(95,10),0);
     const bool Corne=Passage.Cap(Passage.Pions[B],FPaysage::CaseLocale(63,32),0);
     UE_LOG(LogTemp,Display,TEXT("RTS_DETROIT nord=%d corne=%d"),Detroit,Corne);
     if(!Detroit || !Corne)return false;
+    S.Pions[B].CaseIndex=FPaysage::CaseLocale(60,71);
+    S.Pions[B].Pos=XYMer(S.Pions[B].CaseIndex);
     const int32 Mur=FPaysage::CaseLocale(59,66);
     if(!S.MurIntact(Mur)||!S.Bloquee(Mur))return false;
     S.Ordre({B},FPaysage::CaseLocale(50,50));
@@ -128,12 +159,23 @@ void FEmpire::Frapper(FPion& P,int32 Cible)
     auto* Mur=Murs.Find(Cible);
     if(!Mur || Mur->PV<=0 || P.Horloge>0)return;
     const bool Canon=P.Modele=="Cannon";
-    Mur->PV=FMath::Max(0,Mur->PV-(Canon?P.Force/3:P.Force));
     P.Horloge=P.Navire?P.Cadence:Canon?16:6;
-    P.Impact=Cible;P.Feu=Tour;
+    P.Feu=Tour;
+    if(Canon){
+        Boulets.Add(FBoulet{P.Pos,XYMer(Cible),-1,Cible,P.Force/3,Tour});
+        return;
+    }
+    P.Impact=Cible;
+    Percer(Cible,P.Force);
+}
+
+void FEmpire::Percer(int32 Cible,int32 Degats)
+{
+    auto* Mur=Murs.Find(Cible);
+    if(!Mur || Mur->PV<=0)return;
+    Mur->PV=FMath::Max(0,Mur->PV-Degats);
     if(!Mur->PV){
         Sol[Cible]=0;
-        P.Mur=-1;
         Alerte=TEXT("Brèche ouverte · envoyez vos troupes dans la ville");
     }
 }

@@ -1227,6 +1227,18 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
     TArray<FIlot> Asie;
     if(Siege){
         #include "Asie.inl"
+        // A navigable bay south of the Ottoman camp, opening onto Marmara.
+        for(int X=0;X<150;++X){
+            const int Plage=X<36?85+FMath::Max(0,24-X)/4:
+                X<73?85+(X-36)*2/3+FMath::RoundToInt(2.*FMath::Sin((X-36)*.25)):111;
+            for(int Y=Plage;Y<Profondeur;++Y){
+                int I=Index(X,Y);
+                Sol[I]=1;Hauteur[I]=-FMath::Min(215,92+(Y-Plage)*33);
+            }
+            if(X<65)for(int Y=Plage-5;Y<Plage;++Y){
+                int I=Index(X,Y);Sol[I]=0;Hauteur[I]=32+(Plage-1-Y)*29;
+            }
+        }
         // Broad western staging ground, with four deposits and a clear siege road.
         for(int Y=23;Y<=63;++Y)for(int X=-43;X<=15;++X){
             const int I=CaseLocale(X,Y);
