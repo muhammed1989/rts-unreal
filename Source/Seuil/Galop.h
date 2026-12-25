@@ -1,5 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
 #include "Engine/StaticMeshActor.h"
 #include "Components/StaticMeshComponent.h"
 #include "Materials/MaterialInterface.h"
@@ -82,6 +84,8 @@ struct FGalop
         Cuir{.07f,.033f,.016f},Bronze{.69f,.37f,.089f},Fer{.20f,.24f,.28f},Clair{.58f,.64f,.64f},
         Lin{.83f,.73f,.52f},Peau{.58f,.29f,.13f},Ivoire{.95f,.89f,.72f};
     #include "Figures27.inl"
+    #include "Monture29.inl"
+    bool Garde29=false;
     C Drap,Robe=Bai,Crins=Noir,Jarret=Ombre;
     void Creer(AStaticMeshActor* A,bool Ennemi,int Rang=0,bool Ottoman=false)
     {
@@ -96,6 +100,14 @@ struct FGalop
         Robe=Leger?C(.62f,.60f,.53f):Sipahi?C(.30f,.095f,.028f):Elite?C(.047f,.035f,.032f):Bai;
         Crins=Leger?C(.20f,.19f,.17f):Noir;
         Jarret=Leger?C(.32f,.29f,.26f):Elite?Noir:Ombre;
+        Garde29=Elite && Ottoman && ChargerMonture29();
+        if(Garde29)
+        {
+            Robe=C(.19f,.058f,.022f);
+            Jarret=C(.051f,.019f,.012f);
+            Actualiser(0,0,0);
+            return;
+        }
         Corps.Profil(Robe,{{{0,-100,121},1,2},{{0,-94,124},22,24},{{0,-79,127},32,33},
             {{0,-61,126},35,35},{{0,-39,122},31,33},{{0,-18,117},34,35},{{0,6,118},37,38},
             {{0,35,122},36,39},{{0,55,123},31,38},{{0,72,123},22,30},{{0,82,123},1,2}},20);
@@ -312,6 +324,22 @@ struct FGalop
                 const double PliRepos=Avant?2.5:14.;
                 const V Genou=(Pied+Hanche)*.5+Pli*FMath::Lerp(PliRepos,Flex*(Avant?.95:.76),Course);
                 const V Coude=Hanche*.55+Genou*.45-Pli*(Avant?6.:20.);
+                if(Garde29)
+                {
+                    Membres.Profil(Robe,{{Hanche+V(0,0,16),10,13},{Hanche,14,20},
+                        {(Hanche+Coude)*.5,13,17},{Coude,10,13},{Coude*.63+Genou*.37,9,10},
+                        {Coude*.28+Genou*.72,6,7},{Genou,5.7,6}},14);
+                    Membres.Ovale(Genou,{6,6.7,7},Jarret,12);
+                    Membres.Profil(Jarret,{{Genou,5.9,6.7},{Genou*.78+Pied*.22,4.2,5.4},
+                        {Genou*.45+Pied*.55,3.55,4.5},{Genou*.23+Pied*.77,4.1,5},
+                        {Pied+V(0,-2,6),5.5,6.2},{Pied,4.9,5.4}},14);
+                    const C Balzane=K>0?C(.56f,.44f,.31f):Noir;
+                    Membres.Profil(Balzane,{{Pied+V(0,-2,6),5.6,6.4},{Pied,5.2,6},
+                        {Pied+V(0,1,-4),6,7}},14);
+                    Membres.Profil(C(.096f,.067f,.044f),{{Pied+V(0,3,-12),7,8.9},
+                        {Pied+V(0,3,-11),7.3,9.3},{Pied+V(0,1,-4),6.2,7.3},{Pied,5,5}},14);
+                    continue;
+                }
                 Membres.Profil(Robe,{{Hanche+V(0,0,16),9,12},{Hanche,14,20},{Coude,10,13},{Genou,6,6}},10);
                 Membres.Ovale(Genou,{6.3,6.6,7},Jarret,10);
                 Membres.Profil(Jarret,{{Genou,5.9,6.7},{Genou*.74+Pied*.26,4.1,5.3},{Genou*.25+Pied*.75,3.8,4.6},{Pied,5.3,6.5}},12);

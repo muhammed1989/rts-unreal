@@ -699,9 +699,12 @@ void AFrontHUD::Demarrer(bool Siege)
         int Premier=Jeu.Pions.Num()-5;
         int Decalage=1;
         FParse::Value(FCommandLine::Get(),TEXT("RevueCentre="),Decalage);
-        const FVector Cible=Position(Jeu.Pions[Premier+FMath::Clamp(Decalage,0,4)].Pos)+FVector(0,0,158);
-        const FVector Oeil=Cible+(Decalage==1?FVector(335,1210,370):FVector(145,645,154));
+        FVector Cible=Position(Jeu.Pions[Premier+FMath::Clamp(Decalage,0,4)].Pos)+FVector(0,0,158);
+        const bool Duo=FParse::Param(FCommandLine::Get(),TEXT("Duo29"));
+        if(Duo)Cible=(Position(Jeu.Pions[Premier+2].Pos)+Position(Jeu.Pions[Premier+3].Pos))*.5+FVector(0,0,166);
+        const FVector Oeil=Cible+(Duo?FVector(-173,652,117):FParse::Param(FCommandLine::Get(),TEXT("Detail29"))?FVector(72,407,59):Decalage==1?FVector(335,1210,370):FVector(145,645,154));
         Vue->SetActorLocationAndRotation(Oeil,(Cible-Oeil).Rotation());
+        if(FParse::Param(FCommandLine::Get(),TEXT("Tactique29"))){Centre=Cible-FVector(0,0,158);Zoom=2350;Cadrer();}
     }
     if(Test && FParse::Param(FCommandLine::Get(),TEXT("PlanDemo"))){
         Sel={1};Action(4);Survol=FPaysage::CaseLocale(-16,40);
@@ -904,8 +907,8 @@ void AFrontHUD::Actualiser(float Delta)
             const bool Variante=Nom=="Worker"?(Corps.Num()%2==0):(Nom=="GuardC" || Corps.Num()%2==0);
             const bool Jardinier=Nom=="Worker" && Corps.Num()%3==1;
             const bool Orta=P.Fusil;
-            const FString Cle=Orta?TEXT("JanissaireOrta"):Jardinier?TEXT("Maraicher"):Nom=="Worker"?(Variante?TEXT("Tisserand"):TEXT("Batelier")):(Variante?TEXT("Sabreur"):TEXT("Sentinelle"));
-            const FString Chemin=FString::Printf(TEXT("/Game/SeuilU2/%s/%s/SkeletalMeshes/%s.%s"),Orta?TEXT("Arsenal"):Jardinier?TEXT("Ateliers"):Variante?TEXT("Port"):TEXT("Mahalle"),*Cle,*Cle,*Cle);
+            const FString Cle=Orta?TEXT("Orta29"):Jardinier?TEXT("Maraicher"):Nom=="Worker"?(Variante?TEXT("Tisserand"):TEXT("Batelier")):(Variante?TEXT("Sabreur"):TEXT("Sentinelle"));
+            const FString Chemin=FString::Printf(TEXT("/Game/SeuilU2/%s/%s/SkeletalMeshes/%s.%s"),Orta?TEXT("Corps29"):Jardinier?TEXT("Ateliers"):Variante?TEXT("Port"):TEXT("Mahalle"),*Cle,*Cle,*Cle);
             if(auto* Asset=LoadObject<USkeletalMesh>(nullptr,*Chemin))
             {
                 auto* B=NewObject<UPoseableMeshComponent>(A);
@@ -916,60 +919,21 @@ void AFrontHUD::Actualiser(float Delta)
                 B->SetBoundsScale(1.25f);
                 B->RegisterComponent();
                 Rig.Lier(B,Asset);
-                if(P.Fusil && B->GetBoneIndex(TEXT("head"))>=0){
-                    const int IndexTete=B->GetBoneIndex(TEXT("head"));
-                    B->BoneSpaceTransforms[IndexTete].SetScale3D(FVector(.001));
-                    B->RefreshBoneTransforms();
-                    FGalop::FPeau Traits;
-                    FGalop::Visage(Traits,{0,0,161},false,true);
-                    FUniforme26 Visage;
-                    Visage.Integrer(Traits);
-                    auto* Tete=Visage.Fixer(A);
-                    Tete->AttachToComponent(B,FAttachmentTransformRules::KeepWorldTransform,TEXT("head"));
-                    FUniforme26 Costume;Costume.Dolman();
-                    auto* Habit=Costume.Fixer(A);
-                    Habit->SetCanEverAffectNavigation(false);
-                    Habit->AttachToComponent(B,FAttachmentTransformRules::KeepWorldTransform,TEXT("chest"));
-                }
-                if(P.Fusil || P.Modele=="Guard"){
-                    // Les anciens accessoires sont liés aux os de la main.
+                Rig.Mousquet=Orta;
+                if(P.Modele=="Guard"){
                     int Main=B->GetBoneIndex(TEXT("hand_r"));
                     if(B->BoneSpaceTransforms.IsValidIndex(Main)){
                         B->BoneSpaceTransforms[Main].SetScale3D(FVector(.001));
                         FUniforme26 Arme;
-                        if(P.Fusil){
-                            int Libre=B->GetBoneIndex(TEXT("hand_l"));
-                            if(B->BoneSpaceTransforms.IsValidIndex(Libre))B->BoneSpaceTransforms[Libre].SetScale3D(FVector(.001));
-                            FGalop::FPeau Fusil;
-                            Fusil.Profil(FGalop::Cuir,{{{0,-51,-7},2,6},{{0,-47,-7},3,7},{{0,-27,0},2,4},{{0,-8,3},3,4},{{0,78,4},2,2}});
-                            Fusil.Trait({0,-8,7},{0,111,7},2.4,FGalop::Fer,.74);
-                            for(double D:{8.,38.,62.,109.})Fusil.Trait({0,D,7},{0,D+1.6,7},2.44,FGalop::Bronze);
-                            Fusil.Ovale({0,111,7},{1.4,.31,1.4},FGalop::Noir);
-                            Fusil.Profil(FGalop::Cuir,{{{0,-21,-4},1,1},{{0,13,-12},1,1},{{0,42,-10},1,1},{{0,72,3},1,1}});
-                            Fusil.Trait({3,-6,5},{3,-9,13},1.3,FGalop::Bronze);
-                            Arme.Integrer(Fusil);
-                            FCharpente Gant;
-                            for(auto* MainGant:{&Gant,static_cast<FCharpente*>(&Arme)}){
-                                MainGant->Forme({0,0,0},{4.6,5.5,4.7},{103,55,33});
-                                for(int J=0;J<4;++J)MainGant->Forme({2.,-3.+J*2,2},{3.6,1.21,3.8},{148,81,46});
-                                MainGant->Forme({-3,1,3},{2.1,4,2.4},{136,73,43});
-                            }
-                            if(Libre>=0){
-                                B->RefreshBoneTransforms();
-                                auto* Paume=Gant.Fixer(A,B->GetSocketTransform(TEXT("hand_l"),RTS_Actor).GetLocation());
-                                Paume->AttachToComponent(B,FAttachmentTransformRules::KeepWorldTransform,TEXT("hand_l"));
-                            }
-                        }else{
-                            Arme.Forme({0,0,0},{6,6,6},{181,119,76});
-                            Arme.Bloc({0,0,8},{4,5,39},{92,48,20});
-                            Arme.Bloc({0,0,19},{7,32,5},{228,178,65});
-                            Arme.Bloc({0,0,57},{3,8,73},{202,215,223});
-                            Arme.Forme({0,0,94},{1.4,3.8,9},{225,233,238});
-                        }
+                        Arme.Forme({0,0,0},{6,6,6},{181,119,76});
+                        Arme.Bloc({0,0,8},{4,5,39},{92,48,20});
+                        Arme.Bloc({0,0,19},{7,32,5},{228,178,65});
+                        Arme.Bloc({0,0,57},{3,8,73},{202,215,223});
+                        Arme.Forme({0,0,94},{1.4,3.8,9},{225,233,238});
                         Rig.Arme=Arme.Fixer(A);
                     }
                 }
-                auto* Tissu=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SeuilU2/Armatures/M_Habit.M_Habit"));
+                auto* Tissu=LoadObject<UMaterialInterface>(nullptr,Orta?TEXT("/Game/SeuilU2/Corps29/M_Damas.M_Damas"):TEXT("/Game/SeuilU2/Armatures/M_Habit.M_Habit"));
                 if(auto* Mat=B->CreateDynamicMaterialInstance(0,Tissu))
                 {
                     const FLinearColor Livrees[]={{.018f,.38f,.43f},{.06f,.19f,.8f},{.65f,.34f,.03f}};
@@ -1056,7 +1020,7 @@ void AFrontHUD::Actualiser(float Delta)
             }
         }
         if(Test && FParse::Param(FCommandLine::Get(),TEXT("Revue26")) && Corps.Num()>=Jeu.Pions.Num()-5)
-            A->SetActorRotation(FRotator(0,P.RangMonte?40:5,0));
+            A->SetActorRotation(FRotator(0,P.RangMonte?(FParse::Param(FCommandLine::Get(),TEXT("Duo29"))?-42:40):5,0));
         Corps.Add(A); Affiches.Add(Position(P.Pos));Decalages.Add(FVector::ZeroVector);
     }
     // Les unités empruntant exactement la même route se répartissent en rangs.
@@ -1231,12 +1195,17 @@ void AFrontHUD::Actualiser(float Delta)
                 const bool AGenoux=Outil && !Bati && Jeu.Restant(P.Ressource)>0 &&
                     (Bete>=0?Jeu.Brebis[Bete].Sol:Paysage.Sol[P.Ressource]==5);
                 if(Test && I==1 && Image==85)UE_LOG(LogTemp,Display,TEXT("RTS_GESTE outil=%d bas=%d res=%d cap=%s yaw=%.1f vis=%s"),Outil,AGenoux,P.Ressource,*Cap.ToString(),A->GetActorRotation().Yaw,*Rig.Peau->GetRightVector().ToString());
+                if(Rig.Mousquet){
+                    const double Duree=Jeu.Temps()-P.Feu+Reste*5.;
+                    Rig.Visee=FMath::FInterpTo(Rig.Visee,(Duree<2.1 || (P.Cible>=0 && !Bouge && Duree>5.5))?1.:0.,Delta,13.);
+                    Rig.Recul=FMath::Max(0.,1.-Duree/1.3);
+                    if(Test && FParse::Param(FCommandLine::Get(),TEXT("Visee29")))Rig.Visee=1.;
+                }
                 if(!Differer)Rig.Animer(C,Attaque,P.Modele=="Worker",Delta*(Reduit?2:1),AGenoux);
                 if(Rig.Arme && !Differer){
                     FVector Main=Rig.Peau->GetSocketTransform(TEXT("hand_r"),RTS_Actor).GetLocation();
-                    double T=Jeu.Temps()-P.Feu+Reste*5.;
                     Rig.Arme->SetRelativeLocation(Main);
-                    Rig.Arme->SetRelativeRotation(P.Fusil?FRotator(0,0,T<5?-6-FMath::Max(0.,2.-T)*3:-36):FRotator(0,0,15+48*Attaque));
+                    Rig.Arme->SetRelativeRotation(FRotator(0,0,15+48*Attaque));
                 }
             }
             else for(int32 J=0;!Differer && J<M->GetNumMaterials();++J)

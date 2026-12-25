@@ -416,7 +416,7 @@ def costume(m,soldier):
                    [(0.,.017),(.52,.018),(1.,.012)],[LEATHER,APRON,LEATHER],"chest",7)
 
 
-def make(name, soldier):
+def make(name, soldier, limit=10500):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.filepaths.save_version = 0
     specs = bones()
@@ -446,7 +446,7 @@ def make(name, soldier):
     mesh.from_pydata(model.vertices, [], model.faces)
     assert not mesh.validate(), "Invalid mesh connectivity"
     mesh.update()
-    assert 5000 <= len(mesh.polygons) <= 10500, (name, len(mesh.polygons))
+    assert 5000 <= len(mesh.polygons) <= limit, (name, len(mesh.polygons))
     actor = bpy.data.objects.new(name, mesh)
     bpy.context.collection.objects.link(actor)
     actor.parent = rig

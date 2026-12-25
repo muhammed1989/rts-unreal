@@ -36,3 +36,20 @@ Illustration estuaire.png et planche armoiries.png reprises du portail Godot de 
 
 ## U8
 Tools/rivage.py utilise Terre.png et Terre_N.png produits par le projet. Source/Seuil/Paysage.cpp génère chaque arbre, les détails des prairies et les reflets des gués. Le cavalier de départ réutilise Rider. La consultation des pages officielles Age of Empires IV (Français, Ottomans et Saint-Empire) a servi de référence visuelle et stratégique. Aucun fichier du jeu tiers incorporé.
+
+## U29 · Orta et Garde du Saray
+
+Les visages du janissaire et du garde monté sont adaptés de deux fichiers MakeHuman Community déclarés CC0 dans leurs en-têtes (conservés sous SourceArt/Orta29).
+
+- [Maillage de base](https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/3dobjs/base.obj)
+- [Morphologie adulte](https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/targets/macrodetails/caucasian-male-young.target), enregistrée sous male.target
+
+Depuis la racine du projet, avec Python 3.13 et bpy 5.3.1 dans Saved/Blender, régénérer les sources avec les commandes suivantes.
+
+```powershell
+$env:PYTHONPATH="$pwd/Saved/Blender"
+python Tools/orta29.py
+python Tools/monture29.py
+```
+
+Tools/import29.py importe le GLB sous /Game/SeuilU2/Corps29 et crée le matériau M_Damas dans Unreal Editor. Le modèle équestre est original, exporté par Blender en trois groupes dans Content/Figures29/Monture29.bin. Les membres, la queue, la lance et les rênes sont complétés dans le moteur. Les deux illustrations U28 servent de références visuelles, sans projection sur les personnages.

@@ -260,3 +260,7 @@ Unreal 5.9, u27/figures. Figures27.inl partage un visage procédural entre caval
 
 ## U28 · Portraits ottomans
 Deux illustrations originales ImageGen dans Content/Portraits28, chargées pour les vignettes et le survol du janissaire au Saray et du garde à l’écurie. Modèles 3D U27 inchangés. Export Builds/U28/Windows avec binaire recompilé et portraits NonUFS. Vérifié dans Unreal avec -EssaiRTS -Campagne -Arsenal24 -Portrait28 -Focus24=Keep ou Stable. Captures Saved/SarayU28.png et Saved/EcurieU28.png.
+
+## U29 · Janissaire et garde du Saray
+Branche u29/sculpture, Unreal 5.9. Export Builds/U29/Windows/RoyaumesDuSeuil.exe. Sources et reproduction dans ASSETS.md. Blender 5.3.1, Orta29 27 176 triangles et 18 os, nouvelle tenue et fusil intégré. La visée et le recul s’appliquent aux deux bras. Garde ottoman, trois pièces Blender, 42 384 triangles, jambes et accessoires animés par Galop.h. Les autres rangs sont inchangés.
+Compilation et cuisson Windows réussies, binaire recompilé après correction de la visée, Monture29.bin réexporté. Contrôle en jeu par -EssaiRTS -Campagne -Arsenal24 -Revue26 -SansHUD avec -RevueCentre=2 -Duo29, -RevueCentre=3 -Visee29 et -Tactique29. Captures Saved/*U29.png. Le groupe de revue et la visée forcée sont réservés au test. Pas de capture de mouvement, de rechargement complet ni de benchmark de masse. Les portraits U28 sont plus détaillés que ces modèles.
