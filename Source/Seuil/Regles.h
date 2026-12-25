@@ -43,8 +43,12 @@ struct FPeupleEmpire : public FTableRowBase
     UPROPERTY() int32 BonusBatiments = 0;
 };
 
+class FPaysage;
+struct FRempart { int32 PV,MaxPV; };
 struct FPion
 {
+    bool Navire=false;
+    int32 Mur=-1,Impact=-1,Feu=-100,PorteeMer=0,Cadence=0;
     int32 Camp = 0, PV = 0, MaxPV = 0, CaseIndex = INDEX_NONE;
     FString Modele, Nom;
     bool Batiment = false, Ouvrier = false, Eclaireur = false;
@@ -60,6 +64,15 @@ struct FPion
 class FEmpire
 {
 public:
+    TMap<int32,FRempart> Murs;
+    bool TesterPort() const;
+    bool OuvrirPort(const FPaysage& Carte);
+    bool MurIntact(int32 I) const {const auto* M=Murs.Find(I);return M && M->PV>0;}
+    int32 Temps() const {return Tour;}
+    bool Siege=false, MarcheOuverte=false;
+    bool Fondable(int32 Case) const;
+    bool Fonder(int32 Case);
+    void Constantinople();
     bool Marches=true;
     int32 Points[2]={};
     static constexpr int32 FinDesMarches=4500;
@@ -106,6 +119,11 @@ private:
     TArray<int32> Sol, Hauteur, Reserve;
     TMap<FName, FRegleEmpire> Regles;
     int32 Tour = 0;
+    TSet<int32> Pontons;
+    bool Navigable(int32 I) const;
+    bool Cap(FPion& B,int32 But,int32 Rayon);
+    void Frapper(FPion& P,int32 Cible);
+    void Naviguer(int32 Index);
 
     static const TArray<FName>& Commandes();
     const FRegleEmpire* Regle(int32 Action, int32 Camp) const;

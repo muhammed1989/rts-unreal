@@ -1,6 +1,6 @@
 # Les Royaumes du Seuil · Unreal Engine 5.9
 
-Le mode actuel est l’escarmouche U11. Le dossier Windows complet est `Builds/U11Port/Windows`. Voir [PROJET.md](PROJET.md) pour le lancement, les commandes, les tests et la compilation. Les sections ci-dessous décrivent le prototype historique U2.
+U12 propose la campagne Constantinople 1453 et sept terrains de partie libre solo. Le dossier Windows complet est `Builds/U12/Windows`. Voir [PROJET.md](PROJET.md) pour le lancement, les commandes, les tests et la compilation. Les sections ci-dessous décrivent le prototype historique U2.
 
 # Les Royaumes du Seuil · Quartier de Constantinople
 

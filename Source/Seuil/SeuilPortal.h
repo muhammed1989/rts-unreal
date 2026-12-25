@@ -9,7 +9,7 @@ class UCanvas;
 class APlayerController;
 class FSeuilPortal
 {
-    enum class Page { Home, Setup, Options, Credits, Exit };
+    enum class Page { Home, Setup, Options, Credits, Exit, Campagne };
     Page Screen=Page::Home;
     int32 Focus=0;
     TStrongObjectPtr<UTexture2D> Background, Badges;

@@ -219,13 +219,50 @@ int32 FEmpire::Population(int32 Camp) const
 {
     return Algo::CountIf(Pions, [Camp](const FPion& Pion)
     {
-        return Pion.PV > 0 && Pion.Camp == Camp && !Pion.Batiment;
+        return Pion.PV > 0 && Pion.Camp == Camp && !Pion.Batiment && !Pion.Navire;
     });
+}
+
+bool FEmpire::Fondable(int32 Case) const
+{
+    if(!Valide(Case) || Sol[Case]!=0 || Distance(Case,12+42*Largeur)>4)return false;
+    for(const auto& P:Pions)if(!P.Batiment && Distance(Case,P.CaseIndex)<2)return false;
+    return true;
+}
+bool FEmpire::Fonder(int32 Case)
+{
+    if(!Fondable(Case))return false;
+    auto& Centre=Pions[Camps[0].Centre];
+    Centre.CaseIndex=Case;
+    Centre.Pos=Position(Case);
+    Alerte=TEXT("Halle fondée · envoyez vos villageois récolter");
+    return true;
+}
+
+void FEmpire::Constantinople()
+{
+    Siege=true;
+    Marches=false;
+    Camps[0].Age=4;
+    Camps[0].Stock={260,320,180,120};
+    Camps[1].Peuple.Nom=TEXT("Byzance");
+    for(auto& P:Pions)if(P.Camp && !P.Navire)P.PV=0;
+    auto& Coeur=Pions[Camps[1].Centre];
+    Coeur.CaseIndex=73+53*Largeur;
+    Coeur.Pos=Position(Coeur.CaseIndex);
+    Coeur.Nom=TEXT("Palais byzantin");
+    Coeur.PV=Coeur.MaxPV=1453;
+    for(int32 I=0;I<8;++I){
+        Creer(0,Regles.FindChecked(I<2?TEXT("Cannon"):TEXT("Janissaire")),34+I%4+(44+I/4)*Largeur);
+        Creer(1,Regles.FindChecked(TEXT("Guard")),69+I%4+(53+I/4)*Largeur);
+    }
+    Alerte=TEXT("1453 · bombardez une courtine puis détruisez le palais");
+    MajInterface();
 }
 
 int32 FEmpire::Capacite(int32 Camp) const
 {
-    return 8 + 5 * Compter(Camp, TEXT("House"));
+    return (Siege?16:8) + 5 * Compter(Camp, TEXT("House"));
 }
 
 FString FEmpire::Blocage(int32 Camp, const FRegleEmpire& Donnee) const
@@ -520,7 +557,23 @@ void FEmpire::Ordre(const TArray<int32>& Selection, int32 CaseIndex)
         if (!Pions.IsValidIndex(Index)) continue;
         FPion& Pion = Pions[Index];
         if (Pion.Camp != 0 || Pion.PV <= 0 || Pion.Batiment) continue;
-        Pion.Cible = Cible;
+        if(Pion.Navire){
+            const bool ViseMur=MurIntact(CaseIndex);
+            if(!ViseMur && Cible<0 && !Navigable(CaseIndex)){
+                Alerte=TEXT("Navire · visez l’eau, une cible ennemie ou les remparts");
+                continue;
+            }
+            if(!Cap(Pion,CaseIndex,(ViseMur||Cible>=0)?Pion.PorteeMer:0)){
+                Alerte=TEXT("Destination hors de portée depuis cette mer");
+                continue;
+            }
+            Pion.Mur=ViseMur?CaseIndex:-1;
+            Pion.Cible=ViseMur?-1:Cible;
+            Alerte=ViseMur?TEXT("Bombardement du rempart"):Cible>=0?TEXT("Engagement naval"):TEXT("Cap fixé");
+            continue;
+        }
+        Pion.Mur=(!Pion.Ouvrier && Pion.Force>0 && MurIntact(CaseIndex))?CaseIndex:-1;
+        Pion.Cible = Pion.Mur>=0?-1:Cible;
         Pion.Ressource = Pion.Ouvrier && Reserve[CaseIndex] > 0 ? CaseIndex : INDEX_NONE;
         Pion.Retour = false;
         if (Pion.Ouvrier && Pion.Charge > 0 && Cible == INDEX_NONE && Pion.Ressource != INDEX_NONE)
@@ -538,6 +591,13 @@ void FEmpire::Agir(int32 Index)
     if (Pion.PV <= 0) return;
     FCamp& Etat = Camps[Pion.Camp];
     if (Pion.Horloge > 0) --Pion.Horloge;
+    if(Pion.Navire){Naviguer(Index);return;}
+    if(Pion.Mur>=0){
+        if(!MurIntact(Pion.Mur)){Pion.Mur=-1;Pion.Chemin.Reset();}
+        else if(Distance(Pion.CaseIndex,Pion.Mur)<=(Pion.Modele=="Cannon"?5:1)){
+            Frapper(Pion,Pion.Mur);return;
+        }
+    }
     const int32 Portee = Pion.Modele == TEXT("Cannon") ? 4 :
         (Pion.Modele == TEXT("GuardB") || Pion.Batiment ? 3 : 1);
 
@@ -554,7 +614,7 @@ void FEmpire::Agir(int32 Index)
         for (int32 Ennemi = 0; Ennemi < Pions.Num(); ++Ennemi)
         {
             const FPion& Adversaire = Pions[Ennemi];
-            if (Adversaire.PV <= 0 || Adversaire.Camp == Pion.Camp) continue;
+            if (Adversaire.PV <= 0 || Adversaire.Camp == Pion.Camp || (Adversaire.Navire && Portee==1)) continue;
             const int32 Ecart = Distance(Pion.CaseIndex, Adversaire.CaseIndex);
             if (Ecart < Proximite)
             {
@@ -668,7 +728,7 @@ void FEmpire::IA(int32 Camp)
     for (int32 Index = 0; Index < Pions.Num(); ++Index)
     {
         FPion& Pion = Pions[Index];
-        if (Pion.PV <= 0) continue;
+        if (Pion.PV <= 0 || Pion.Navire) continue;
         if (Pion.Camp != Camp)
         {
             const int32 Ecart = Distance(Pion.CaseIndex, Base);
@@ -744,7 +804,7 @@ void FEmpire::IA(int32 Camp)
     for (int32 Index = 0; Index < Pions.Num(); ++Index)
     {
         FPion& Pion = Pions[Index];
-        if (Pion.Camp != Camp || Pion.PV <= 0 || Pion.Ouvrier || Pion.Batiment) continue;
+        if (Pion.Camp != Camp || Pion.PV <= 0 || Pion.Ouvrier || Pion.Batiment || Pion.Navire || Pion.Mur>=0) continue;
         if (Menace != INDEX_NONE || Offensive)
         {
             const int32 Cible = Menace != INDEX_NONE ? Menace : Camps[1 - Camp].Centre;
@@ -867,9 +927,34 @@ void FEmpire::Pas(bool AutoJoueur)
     {
         if (Camps[Camp].Foire > 0) --Camps[Camp].Foire;
         Produire(Camp);
-        if ((Camp == 1 || AutoJoueur) && Tour % 17 == Camp * 3) IA(Camp);
+        if ((!Siege || !Camp) && (Camp == 1 || AutoJoueur) && Tour % 17 == Camp * 3) IA(Camp);
+    }
+    if(Siege && Tour%15==1){
+        for(auto& G:Pions)if(G.Camp && G.PV>0 && !G.Navire && !G.Batiment){
+            int32 D=10;
+            for(int32 J=0;J<Pions.Num();++J){
+                const auto& A=Pions[J];
+                if(A.Camp||A.PV<=0||A.Navire)continue;
+                const int32 E=Distance(G.CaseIndex,A.CaseIndex);
+                if(E<D){D=E;G.Cible=J;}
+            }
+        }
+        if(Tour%450==1 && Tour>450){
+            for(int32 I=0;I<3;++I){
+                const int32 Id=Creer(1,Regles.FindChecked(TEXT("Guard")),44+I+47*Largeur);
+                Pions[Id].Cible=Camps[0].Centre;
+            }
+        }
     }
     for (int32 Index = 0; Index < Pions.Num(); ++Index) Agir(Index);
+    if(Siege && !MarcheOuverte){
+        for(const auto& Pair:Murs)if(Pair.Value.PV<=0){MarcheOuverte=true;break;}
+        auto& Palais=Pions[Camps[1].Centre];
+        if(!MarcheOuverte && Palais.PV<=0){
+            Palais.PV=1;
+            Alerte=TEXT("Ouvrez une brèche pour faire tomber le palais");
+        }
+    }
     if (Pions[Camps[0].Centre].PV <= 0)
     {
         Fin = 1;
@@ -878,14 +963,18 @@ void FEmpire::Pas(bool AutoJoueur)
     else if (Pions[Camps[1].Centre].PV <= 0)
     {
         Fin = 0;
-        Alerte = TEXT("Victoire · le centre adverse a été détruit");
+        Alerte = Siege?TEXT("Victoire · Constantinople est prise"):TEXT("Victoire · le centre adverse a été détruit");
+    }
+    if(Siege && Fin<0 && Tour>=FinDesMarches){
+        Fin=1;
+        Alerte=TEXT("Le siège est levé · Constantinople a tenu quinze minutes");
     }
     if(Marches && Fin<0 && Tour%5==0)
     {
         int32 Presence[3][2]={};
         for(const auto& P:Pions)
         {
-            if(P.PV<=0 || P.Ouvrier || P.Batiment)continue;
+            if(P.PV<=0 || P.Ouvrier || P.Batiment || P.Navire)continue;
             const int32 X=P.CaseIndex%Largeur;
             if(X<Largeur/3 || X>=Largeur-Largeur/3) continue;
             const int32 Secteur=FMath::Clamp((P.CaseIndex/Largeur)*3/FPaysage::Profondeur,0,2);

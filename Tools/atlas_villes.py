@@ -126,6 +126,84 @@ for i,(x,y) in enumerate([(60,42),(62,42),(65,42),(67,42),(60,45),(67,44),
     QUARTIERS.append((3,x,y,2,("Konak","Han","Yali","Lokanta")[i%4],(i%4)*90))
 QUARTIERS.extend([(3,64,46,1,"Cesme",0),(3,74,49,1,"Cesme",0)])
 
+PROMENADES_HISTORIQUES = [
+    (3, 61, 47, 68, 47),
+    (3, 64, 42, 64, 45),
+    (3, 62.15, 44, 62.15, 48),
+    (3, 66, 45.55, 66, 48),
+    (3, 63, 48, 68, 48),
+    (3, 71, 46, 79, 46),
+    (3, 73.75, 45, 73.75, 48),
+    (3, 75, 50, 80, 50),
+    (3, 78, 45, 78, 49.5),
+    (3, 79.18, 49, 79.18, 53),
+    (3, 76.1, 50.35, 76.1, 53),
+    (3, 60, 44.1, 65, 44.1),
+    (3, 43, 47, 59, 47),
+    (3, 47, 38, 66, 38),
+    (3, 45, 41, 58, 41),
+    (3, 43, 51, 60, 51),
+    (3, 58, 58, 74, 58),
+    (3, 46, 59, 58, 59),
+    (3, 62, 54, 76, 54),
+    (3, 72, 53, 80, 53),
+    (3, 46, 67, 56, 67),
+    (3, 58, 67, 65, 67),
+    (3, 67, 67, 76, 67),
+    (3, 76, 65, 76, 67),
+    (3, 50, 65, 50, 67),
+    (3, 51, 54, 55, 54),
+    (3, 74, 62, 79, 62),
+    (3, 68, 59, 80, 59),
+]
+DESTINATIONS = {(62, 47), (70, 47), (79, 47), (76, 67), (41, 58)}
+ENTREES = [(52,37),(68,37),(50,66),(63,66),(76,66),(42,47),(42,58),(82,47),(82,58)]
+
+
+def cellules_promenees(trajets):
+    return {(int(x + i * (u - x) / 100 + .5), int(y + i * (v - y) / 100 + .5))
+            for _, x, y, u, v in trajets for i in range(101)}
+
+
+def desserte(free, origin):
+    parents = {origin: None}
+    queue = deque([origin])
+    while queue:
+        p = queue.popleft()
+        for q in neighbours(p):
+            if q in free and q not in parents:
+                parents[q] = p
+                queue.append(q)
+    return parents
+
+
+def allees(free):
+    paths = []
+    promenades = [((43,47),(51,48)), ((53,58),(60,57)),
+                  ((65,52),(73,54)), ((74,55),(79,59))]
+    for origin, target in promenades:
+        if origin not in free or target not in free:
+            continue
+        parents = desserte(free, origin)
+        if target not in parents:
+            continue
+        steps = [target]
+        while steps[-1] != origin:
+            steps.append(parents[steps[-1]])
+        steps.reverse()
+        if len(steps) > 24:
+            continue
+        turns = [steps[0]]
+        for a,b,c in zip(steps, steps[1:], steps[2:]):
+            if (b[0]-a[0], b[1]-a[1]) != (c[0]-b[0], c[1]-b[1]):
+                turns.append(b)
+        turns.append(steps[-1])
+        for a,b in zip(turns, turns[1:]):
+            if a != b:
+                paths.append((3,*a,*b))
+    return paths
+
+
 def capitale():
     from random import Random
     rand=Random(1453)
@@ -177,16 +255,60 @@ def capitale():
     for x,y,kind,angle in [(50,70,'Galere',0),(60,71,'Galere',8),(70,70,'Felouque',-12),
                            (77,70,'Felouque',10),(56,76,'Felouque',-21),(73,77,'Galere',18)]:
         lots.append((3,x,y,1,kind,angle))
-    print('Istanbul',Counter(q[4] for q in lots))
-    return lots
+    reserved = cellules_promenees(PROMENADES_HISTORIQUES) | DESTINATIONS
+    for a,b in ENTREES:
+        reserved.update((x,y) for x in range(a-2,a+3) for y in range(b-2,b+3))
+    sites = {(x+dx,y+dy) for n,x,y,_ in SITES if n==3
+             for dx in range(-1,2) for dy in range(-1,2)}
+    interior = {(x,y) for x in range(43,82) for y in range(38,66)}
+    free = interior - busy - sites
+    courtyards = [(47,44),(51,51),(56,47),(59,59),(67,59),(72,62),
+                  (77,58),(78,63),(70,42),(79,41),(46,62),(61,56)]
+    jardins = set()
+    for a,b in courtyards:
+        candidates = sorted((p for p in free-reserved-jardins
+                             if abs(p[0]-a)+abs(p[1]-b)<=2
+                             and 44<=p[0]<=80 and 39<=p[1]<=64),
+                            key=lambda p: (abs(p[0]-a)+abs(p[1]-b),p))
+        if candidates:
+            x,y = candidates[0]
+            jardins.add((x,y))
+            lots.append((3,x,y,1,"Jardin",0))
+    reserved |= jardins
 
-QUARTIERS=capitale()
+    # Preserve the old street network and fill vacant parcels from the edges inward.
+    start = (43,47)
+    prior = set(desserte(free, start))
+    candidates = [(x,y) for x,y in sorted(free) if x<=80 and y<=64]
+    rand.shuffle(candidates)
+    added = 0
+    for x,y in candidates:
+        footprint = {(x+i,y+j) for i in range(2) for j in range(2)}
+        if not footprint <= free or footprint & reserved:
+            continue
+        previous = prior - footprint
+        after = free - footprint
+        if not previous <= desserte(after,start).keys():
+            continue
+        lot(x,y,rand.choice(facades),2,90*rand.randrange(4))
+        free, prior = after, previous
+        added += 1
+        if added >= 24:
+            break
+
+    trajets = PROMENADES_HISTORIQUES + allees(free-jardins)
+    print("Istanbul", len(lots), "entries,", added, "new houses,", len(jardins), "gardens,", len(trajets), "walks")
+    return lots, trajets
+
+
+QUARTIERS, TRAJETS = capitale()
+
 
 def urbaniser(number,grid,forbidden):
     blocks=set()
     for n,x,y,size,name,angle in QUARTIERS:
         if n!=number:continue
-        if name in ('Ponton','Felouque','Galere','Seuil'):continue
+        if name in ('Ponton','Felouque','Galere','Seuil','Jardin'):continue
         paving=name in ('Forum','Quai')
         for a in range(x,x+size):
             for b in range(y,y+size):
@@ -217,18 +339,14 @@ def urbaniser(number,grid,forbidden):
                 forbidden.add((82,y))
         reachable=reach(grid,STARTS[0])
         assert all(p in reachable for p in forbidden if grid[p][0]==0),[p for p in forbidden if grid[p][0]==0 and p not in reachable][:9]
-        with (OUT / 'Promenades.csv').open(encoding='utf-8') as file:
-            for path in csv.DictReader(file):
-                if int(path['carte'])!=number:continue
-                x,y,u,v=(float(path[k]) for k in ('x1','y1','x2','y2'))
-                for i in range(101):
-                    p=int(x+i*(u-x)/100+.5),int(y+i*(v-y)/100+.5)
-                    assert p in reachable and p in forbidden and grid[p][0]==0, (path,p)
+        assert DESTINATIONS <= reachable.keys()
+        assert cellules_promenees(TRAJETS) <= reachable.keys()
+        assert cellules_promenees(TRAJETS) <= {p for p in forbidden if grid[p][0] == 0}
         print('Istanbul',len(blocks),'occupied, all streets connected')
 
-def generate(number, amplitude, other_crossing):
-    sites = places(number)
-    marches = PROMENADES.get(number, [])
+def generate(number, amplitude, other_crossing, libre=False):
+    sites = [] if libre else places(number)
+    marches = [] if libre else PROMENADES.get(number, [])
     grid = {}
     for y in range(HEIGHT):
         for x in range(WIDTH):
@@ -266,7 +384,7 @@ def generate(number, amplitude, other_crossing):
                 grid[p] = (2, base_z)
                 forbidden.add(p)
 
-    urbaniser(number,grid,forbidden)
+    if not libre: urbaniser(number,grid,forbidden)
     for x, y in marches:
         kind, z = grid[x, y]
         grid[x, y] = (0, max(88, z))
@@ -331,17 +449,27 @@ def save(name, header, rows):
 
 
 def main():
+    from sys import argv
+    istanbul_only = '--istanbul-only' in argv
     maps = []
     for number, (filename, name, aspect, amplitude, crossing) in enumerate(ROWS):
         grid = generate(number, amplitude, crossing)
         steps, economy = verify(number, grid)
         print(f"{filename}: base={steps}, resources={economy}, terrain={dict(sorted(Counter(k for k,z in grid.values()).items()))}")
         maps.append((filename, grid))
+        if number >= 3:
+            virgin = generate(number, amplitude, crossing, True)
+            assert STARTS[1] in reach(virgin, STARTS[0])
+            maps.append(("Libre"+filename, virgin))
     for filename, grid in maps:
+        if istanbul_only and filename != 'Istanbul.csv':
+            continue
         save(filename, HEADERS, ((x, y, *grid[x, y]) for y in range(HEIGHT) for x in range(WIDTH)))
-    save("Atlas.csv", ("fichier", "nom", "paysage"), (row[:3] for row in ROWS))
     save("Quartiers.csv", ("carte","x","y","taille","modele","angle"), QUARTIERS)
-    save("Sites.csv", ("carte", "x", "y", "modele"), SITES)
+    save("Promenades.csv", ("carte","x1","y1","x2","y2"), TRAJETS)
+    if not istanbul_only:
+        save("Atlas.csv", ("fichier", "nom", "paysage"), (row[:3] for row in ROWS))
+        save("Sites.csv", ("carte", "x", "y", "modele"), SITES)
 
 
 if __name__ == "__main__":

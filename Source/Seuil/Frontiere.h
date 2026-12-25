@@ -6,6 +6,7 @@
 #include "Paysage.h"
 #include "Silhouette.h"
 #include "SeuilPortal.h"
+#include "Exploration.h"
 #include "Frontiere.generated.h"
 
 UCLASS()
@@ -31,6 +32,9 @@ private:
     FEmpire Jeu;
     FPaysage Paysage;
     TArray<int32> Sel, Groupes[10];
+    TMap<int32,AActor*> Fortifications;
+    TMap<int32,double> Effondrement;
+    int32 NavireActif=-1;
     TArray<AActor*> Corps;
     TArray<FSilhouette> Silhouettes;
     TArray<FVector> Affiches,Cycles,Decalages;
@@ -56,7 +60,12 @@ private:
     bool Partie=false,Pause=false,Cadre=false,Test=false,Charge=false,Aide=false;
     FString Rapport,Photo;
     TArray<TPair<FBox2D,int32>> Boutons,CiblesRessources;
-    void Demarrer();
+    bool Fondation=false;
+    FExploration Exploration;
+    bool Masque(const FPion& P) const {
+        return (Fondation && P.Batiment) || (!Jeu.Siege && P.Camp && !Exploration.Visible(P.CaseIndex));
+    }
+    void Demarrer(bool Siege=false);
     void Actualiser(float Delta);
     void Entree(float Delta);
     void Action(int32 Id);

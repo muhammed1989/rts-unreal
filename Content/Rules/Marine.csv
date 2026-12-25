@@ -1,0 +1,5 @@
+modele,nom,pv,force,portee,cadence,frontiere
+Galere,Galère,480,64,8,11,65
+Felouque,Felouque,310,38,6,8,65
+Courtine,Courtine,320,0,0,0,mur
+Bastion,Tour,540,0,0,0,mur

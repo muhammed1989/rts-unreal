@@ -30,6 +30,7 @@ int32 FSeuilPortal::Hit(FVector2D P,int32 Nations,int32 Maps) const
             if(In(55,547,350,48))return 92;
             if(In(876,616,348,62))return 91;
         }
+        if(Screen==Page::Campagne && In(690,463,278,60))return 120;
         if(Screen==Page::Options){
             for(int I=0;I<3;I++)if(In(358+192*I,302,176,58))return 70+I;
             if(In(358,398,560,56))return 73;
@@ -51,15 +52,18 @@ int32 FSeuilPortal::Input(APlayerController* PC,FVector2D Mouse,float L,float H,
         Civ=(Civ+Nations+U)%Nations;
         Map=(Map+Maps+V)%Maps;
     }
-    if(Key(EKeys::Enter)||Key(EKeys::SpaceBar))
-        Id=Screen==Page::Home?Focus:((Screen==Page::Setup||Screen==Page::Exit)?91:90);
+    if(Key(EKeys::Enter)||Key(EKeys::SpaceBar)){
+        if(Screen==Page::Home)Id=Focus;
+        else if(Screen==Page::Campagne)Id=120;
+        else Id=(Screen==Page::Setup||Screen==Page::Exit)?91:90;
+    }
     if(Id==92 || (Screen==Page::Setup && Key(EKeys::T)))Marches=!Marches;
     else if(Id==90)Screen=Page::Home;
     else if(Id==91)return Screen==Page::Exit?107:100;
+    else if(Id==120 && Screen==Page::Campagne)return 120;
     else if(Id>=0&&Id<5){
         Focus=Id;
-        if(Id==1)return 100;
-        Screen=Id==0?Page::Setup:Id==2?Page::Options:Id==3?Page::Credits:Page::Exit;
+        Screen=Id==0?Page::Setup:Id==1?Page::Campagne:Id==2?Page::Options:Id==3?Page::Credits:Page::Exit;
     }
     else if(Id>=70&&Id<=73){
         if(auto* Settings=UGameUserSettings::GetGameUserSettings()){
@@ -120,12 +124,13 @@ void FSeuilPortal::Draw(AHUD* Hud,UCanvas* Canvas,FVector2D Mouse,float L,float 
         }
         Text(89,119,TEXT("LES ROYAUMES"),48,Ivory,true);
         Text(89,159,TEXT("DU SEUIL"),77,Gold,true);
-        const TCHAR* Labels[]={TEXT("Partie libre"),TEXT("Partie rapide"),TEXT("Options"),TEXT("Crédits"),TEXT("Quitter")};
+        const TCHAR* Labels[]={TEXT("Partie libre"),TEXT("Campagne"),TEXT("Options"),TEXT("Crédits"),TEXT("Quitter")};
         for(int I=0;I<5;I++){
             float B=307+I*54;
-            bool Active=(Hover>=0?Hover:Focus)==I;
-            if(Active){Box(73,B,386,50,Teal);Star(100,B+25,11);Star(432,B+25,5);}
-            Text(129,B+10,Labels[I],22,Active?Gold:Ivory,true);
+            const bool Actif=Focus==I;
+            if(Actif || Hover==I)Box(73,B,386,50,Teal);
+            if(Actif){Star(100,B+25,11);Star(432,B+25,5);}
+            Text(129,B+10,Labels[I],22,Actif||Hover==I?Gold:Ivory,true);
         }
         Text(77,653,TEXT("↑ ↓    Naviguer        Entrée    Choisir"),14,Muted);
         if(!Error.IsEmpty())Text(75,601,Error,15,Gold);
@@ -139,7 +144,7 @@ void FSeuilPortal::Draw(AHUD* Hud,UCanvas* Canvas,FVector2D Mouse,float L,float 
     };
     if(Screen!=Page::Exit)Button(90,48,622,166,52,TEXT("Accueil"));
     if(Screen==Page::Setup){
-        Text(55,40,TEXT("Préparer la partie"),39,Ivory,true);
+        Text(55,40,TEXT("Partie libre"),39,Ivory,true);
         Text(55,124,TEXT("I    CIVILISATION"),15,Gold);
         Text(428,124,TEXT("II    ATOUTS"),15,Gold);
         Text(844,124,TEXT("III    TERRAIN"),15,Gold);
@@ -174,14 +179,15 @@ void FSeuilPortal::Draw(AHUD* Hud,UCanvas* Canvas,FVector2D Mouse,float L,float 
             Text(76,496,Mines?TEXT("À l’âge II, utilisez l’or de la mine pour recruter des janissaires."):
                 Raid?TEXT("À l’âge II, lancez vos chevaliers sur le flanc le moins défendu."):
                 TEXT("Placez-la en retrait et postez vos gardes à l’entrée du passage."),17,Muted);
-            Box(844,486,380,105,Teal);
-            Box(860,502,29,29,Gold);
-            Text(869,504,TEXT("E"),17,Deep,true);
-            Text(902,506,TEXT("CAVALIER ÉCLAIREUR"),15,Ivory);
-            Text(860,538,TEXT("Dès le départ, E sélectionne le cavalier"),16,Ivory);
-            Text(860,562,TEXT("et centre la vue. Clic droit pour explorer."),16,Ivory);
         }
-        for(int I=0;I<Maps.Num();I++)Button(40+I,844,158+45*I,380,42,Maps[I],I==Map);
+        for(int I=0;I<Maps.Num();I++){
+            const FString Nom=Maps[I]==TEXT("Istanbul")?TEXT("Détroits du Bosphore"):Maps[I];
+            Button(40+I,844,158+45*I,380,42,Nom,I==Map);
+        }
+        Box(844,486,380,105,Teal);
+        Text(860,498,TEXT("DÉPART SUR UNE CARTE VIERGE DE VILLES"),14,Gold);
+        Text(860,530,TEXT("4 villageois et 1 éclaireur."),16,Ivory);
+        Text(860,555,TEXT("E sélectionne l’éclaireur."),16,Muted);
         Text(250,637,TEXT("← →   Peuple         ↑ ↓   Carte         Entrée   Jouer"),16,Muted);
         Button(92,55,547,350,48,Marches?TEXT("Marches · 15 min   [T]"):TEXT("Conquête · libre   [T]"),Marches);
         Text(423,551,Marches?TEXT("Tenez le tiers central avec vos troupes."):TEXT("Sans limite de temps."),16,Ivory);
@@ -191,7 +197,16 @@ void FSeuilPortal::Draw(AHUD* Hud,UCanvas* Canvas,FVector2D Mouse,float L,float 
         return;
     }
     Box(269,154,742,402,Deep);Box(269,154,742,1,Gold);Box(269,555,742,1,Gold);
-    if(Screen==Page::Options){
+    if(Screen==Page::Campagne){
+        Text(318,198,TEXT("Campagne"),20,Gold,true);
+        Text(318,241,TEXT("Constantinople 1453"),43,Ivory,true);
+        Text(319,309,TEXT("Ottomans"),21,Gold,true);
+        Text(319,360,TEXT("Ouvrez une brèche dans les remparts."),20,Ivory);
+        Text(319,393,TEXT("Détruisez le palais avant 15 minutes."),20,Ivory);
+        Text(319,478,TEXT("Entrée pour jouer"),15,Muted);
+        Button(120,690,463,278,60,TEXT("Lancer le siège"),true);
+        if(!Error.IsEmpty())Text(318,522,Error,14,Gold);
+    }else if(Screen==Page::Options){
         Text(358,200,TEXT("Options graphiques"),32,Gold,true);
         const TCHAR* Profiles[]={TEXT("Bas"),TEXT("Moyen"),TEXT("Élevé")};
         auto* Settings=UGameUserSettings::GetGameUserSettings();

@@ -1,7 +1,25 @@
 # Les Royaumes du Seuil
+## U12 · Brèches et bataille de Marmara
+
+Lancer `Builds/U12/Windows/RoyaumesDuSeuil.exe` puis **Campagne → Constantinople 1453 → Lancer le siège**. Commandez deux bombardiers et six janissaires devant la muraille occidentale. Percez une courtine, puis détruisez le palais au sud de la grande coupole. H rejoint la base arrière. Les défenseurs gardent le palais et lancent des sorties. Il s’agit d’une évocation libre avec des modèles existants pour la garnison, pas d’une restitution archéologique.
+
+**Partie libre** charge le relief et les ressources sans quartiers, flotte ni monuments. Cliquez près du départ ou appuyez sur Entrée pour fonder la première halle et démarrer la simulation. Chaque camp dispose de quatre villageois et d’un cavalier. Les unités et bâtiments ennemis sont masqués hors de portée des alliés (12 cases pour le cavalier, 6 pour les autres). La géographie reste visible. Aucun mode réseau dans cet export.
+
+**Marine et siège** N ou le bouton **Navire suivant** parcourt les trois navires alliés. Le clic gauche sélectionne aussi un navire. Clic droit sur l’eau pour naviguer, sur un ennemi pour le viser ou sur une tour ou une courtine pour la bombarder. Les navires tirent automatiquement sur les navires ennemis proches quand ils sont au repos. Chaque navire coulé rapporte 55 or au camp adverse. Le groupe G reste réservé à l’armée terrestre.
+
+Un clic droit sur un mur avec un soldat ou un bombardier déclenche aussi un siège depuis la terre. La maçonnerie s’affaisse et la case devient franchissable à zéro PV. Les tours et courtines sont neutres. Les portes restent ouvertes. Les navires ne transportent pas de troupes et ne sont pas remplaçables. Les six unités sont réparties entre les deux camps sur la mer de Marmara, hors limite de population et hors score de contrôle terrestre.
+
+Les 24 maisons supplémentaires portent le total à 92. Douze jardins et de nouveaux passages complètent la trame des rues. Le tracé reste fondé sur la grille. Les règles navales et les résistances sont dans `Content/Rules/Marine.csv`, les trajectoires navales dans `Source/Seuil/Marine.cpp` et les emprises urbaines dans `Tools/atlas_villes.py`.
+
+Contrôles U12 sur export Windows : la campagne expire après 15 minutes (4 500 pas) si le palais tient. Victoire vérifiée par percée à l’ouest et assaut, défaite par expiration, 111 sections ou tours, navigation, bombardement et traversée de la brèche par le cavalier, navire adverse coulé et cinq trajets urbains. Partie libre : fondation par Entrée, découverte puis masquage de l’adversaire, 21 duels terminés à l’âge IV (7 terrains × 3 peuples). Entrées clavier automatisées et captures dans Saved (Mission14, Rempart14, Mer14, Fondation14). Le terrain reste visible même hors de portée. Pas de test réseau ni de partie complète manuelle.
+
 ## U11 · Istanbul, les murailles et le port
 
-Lancer `Builds/U11Port/Windows/RoyaumesDuSeuil.exe`, puis **Partie libre → Istanbul**. F5 parcourt la coupole, Galata, le marché, le port, la porte maritime, la porte occidentale et l’avenue des bains. H revient au village et E à l’éclaireur.
+Lancer `Builds/U11Port/Windows/RoyaumesDuSeuil.exe`, puis **Campagne → Constantinople 1453 → Lancer le siège**. Commandez deux bombardiers et six janissaires devant la muraille occidentale. Percez une courtine, puis détruisez le palais au sud de la grande coupole. H rejoint la base arrière. Les défenseurs gardent le palais et lancent des sorties. Il s’agit d’une évocation libre avec des modèles existants pour la garnison, pas d’une restitution archéologique.
+
+**Partie libre** charge le relief et les ressources sans quartiers, flotte ni monuments. Cliquez près du départ ou appuyez sur Entrée pour fonder la première halle et démarrer la simulation. Chaque camp dispose de quatre villageois et d’un cavalier. Les unités et bâtiments ennemis sont masqués hors de portée des alliés (12 cases pour le cavalier, 6 pour les autres). La géographie reste visible. Aucun mode réseau dans cet export.
+
+**Marine et siège** F5 parcourt la coupole, Galata, le marché, le port, la porte maritime, la porte occidentale et l’avenue des bains. H revient au village et E à l’éclaireur.
 
 L’enceinte mesure 41 × 30 cases sur une carte de 112 × 84. Les courtines et les 32 tours bloquent le déplacement. Neuf portes, dont trois vers le quai, restent ouvertes. Les places et les rues restent non constructibles. Le quartier compte 68 maisons et boutiques de huit types, six bains, sept fontaines et quatorze étals. Le port de Marmara offre une promenade de 41 cases, cinq pontons et six voiliers. Les navires restent à quai, les remparts sont neutres et permanents, les 28 passants sont décoratifs. Le plan est une interprétation originale pour la stratégie.
 

@@ -21,7 +21,7 @@ public:
     TArray<int32> Hauteur;
 
     static TArray<FString> Cartes();
-    bool Creer(UWorld* Monde, int32 Carte);
+    bool Creer(UWorld* Monde, int32 Carte, bool Siege);
     bool BasesConnectees() const;
     double AltitudeVisuelle(const FVector2D& Q) const;
 

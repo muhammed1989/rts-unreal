@@ -625,6 +625,59 @@ void Arbre(FGeometrie& Futaie, FRandomStream& Alea, const FVector& Pied, double 
         FVector(Portee * .71, Portee * .69, Hauteur * (Elance ? .23 : .19)), Olive);
 }
 
+void CourPlantee(FGeometrie& Decor, FGeometrie& Futaie, const FVector& Position, FRandomStream& Alea, EAspect Aspect)
+{
+    const bool Argile = Alea.FRand() < .36f;
+    const int32 Cotes = Argile ? 8 : 10;
+    const double Rayon = Alea.FRandRange(68.f, 92.f);
+    const double Rebord = Argile ? 19.0 : 13.0;
+    const FLinearColor Pierre = Argile ? FLinearColor(.32f, .143f, .079f) : FLinearColor(.40f, .37f, .28f);
+    const FLinearColor Terre(.105f, .081f, .051f);
+    const FVector Sol = Position + FVector(0, 0, Rebord - 4.0);
+    const int32 Centre = Decor.Ajouter(Sol, FVector::UpVector, Terre);
+    const int32 Debut = Decor.Sommets.Num();
+    for (int32 I = 0; I < Cotes; ++I)
+    {
+        const double Angle = I * 2.0 * PI / Cotes;
+        const FVector VersBord(FMath::Cos(Angle), FMath::Sin(Angle), 0);
+        const float Patine = Alea.FRandRange(.88f, 1.17f);
+        Decor.Ajouter(Position + VersBord * Rayon, (VersBord + FVector(0,0,.24)).GetSafeNormal(), Pierre * (.78f * Patine));
+        Decor.Ajouter(Position + VersBord * Rayon + FVector(0,0,Rebord),
+            (VersBord + FVector(0,0,1.3)).GetSafeNormal(), Pierre * Patine);
+        Decor.Ajouter(Position + VersBord * (Rayon - 8.0) + FVector(0,0,Rebord), FVector::UpVector, Pierre * (1.11f * Patine));
+        Decor.Ajouter(Sol + VersBord * (Rayon - 9.0), FVector::UpVector, Terre * Patine);
+    }
+    for (int32 I = 0; I < Cotes; ++I)
+    {
+        const int32 A = Debut + I * 4;
+        const int32 B = Debut + ((I + 1) % Cotes) * 4;
+        for (int32 J = 0; J < 3; ++J)
+        {
+            Decor.Triangle(A + J, B + J, B + J + 1);
+            Decor.Triangle(A + J, B + J + 1, A + J + 1);
+        }
+        Decor.Triangle(Centre, A + 3, B + 3);
+    }
+
+    const FLinearColor Vert(.117f, .224f, .065f);
+    const double Rotation = Alea.FRandRange(0.f, 2.f * PI);
+    const double Taille = Alea.FRandRange(.42f, .68f);
+    const bool Elance = Taille > .56 || Argile;
+    Arbre(Futaie, Alea, Sol, Taille, Elance, Aspect);
+    for (int32 I = 0; I < 5; ++I)
+    {
+        const double Angle = Rotation + I * (2.0 * PI / 5.0);
+        const FVector VersBord(FMath::Cos(Angle), FMath::Sin(Angle), 0);
+        const FVector Pied = Sol + VersBord * (Rayon * .54);
+        const double Volume = Alea.FRandRange(12.f, 20.f);
+        Bouquet(Decor, Alea, Pied + FVector(0,0,Volume * .73), FVector(Volume, Volume, Volume * .85), Vert);
+        const FVector Fleur = Pied + FVector(0,0,Volume * 1.39);
+        const FLinearColor Petale = (I % 2 == 0) ? FLinearColor(.51f, .161f, .175f) : FLinearColor(.69f, .47f, .18f);
+        Facette(Decor, Fleur - FVector(5,0,1), Fleur + FVector(0,-4,2), Fleur + FVector(6,0,0), Petale);
+        Facette(Decor, Fleur - FVector(5,0,1), Fleur + FVector(6,0,0), Fleur + FVector(0,5,3), Petale * .87f);
+    }
+}
+
 void Planter(FGeometrie& Futaie, FGeometrie& Decor, const TArray<int32>& Hauteur, int32 X, int32 Y, int32 Type, FRandomStream& Alea, EAspect Aspect)
 {
     if (Type == Bois)
@@ -871,11 +924,11 @@ bool FPaysage::BasesConnectees() const
     return false;
 }
 
-bool FPaysage::Creer(UWorld* Monde, int32 Carte)
+bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
 {
     FPaysage Donnees;
     const TArray<FEntreeAtlas> Atlas = LireAtlas();
-    if (!Monde || !Atlas.IsValidIndex(Carte) || !Munir(Donnees.Sol, Donnees.Hauteur, Atlas[Carte].Fichier)
+    if (!Monde || !Atlas.IsValidIndex(Carte) || !Munir(Donnees.Sol, Donnees.Hauteur, (!Siege && Carte>=3 ? FString(TEXT("Libre")) : FString()) + Atlas[Carte].Fichier)
         || !Donnees.BasesConnectees())
     {
         return false;
@@ -924,11 +977,12 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte)
 
     const EAspect Aspect = Atlas[Carte].Aspect;
     FGeometrie Terrain, Riviere, Decor, Futaie;
-    TBitArray<> Monuments = CasesMonuments(Carte);
+    TBitArray<> Monuments = Siege ? CasesMonuments(Carte) : TBitArray<>(false,Total);
     TArray<FString> Rues;
+    TArray<FIntPoint> Jardins;
     Ilots.Reset();
     Urbain.Init(false,Total);
-    FFileHelper::LoadFileToStringArray(Rues,*(FPaths::ProjectContentDir()/TEXT("Vallees/Quartiers.csv")));
+    if(Siege) FFileHelper::LoadFileToStringArray(Rues,*(FPaths::ProjectContentDir()/TEXT("Vallees/Quartiers.csv")));
     for(int32 I=1;I<Rues.Num();++I)
     {
         TArray<FString> C;
@@ -936,6 +990,12 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte)
         if(C.Num()!=6 || FCString::Atoi(*C[0])!=Carte) continue;
         FIlot Bloc{FCString::Atoi(*C[1]),FCString::Atoi(*C[2]),FCString::Atoi(*C[3]),FCString::Atoi(*C[5]),C[4]};
         if(Bloc.Taille<1 || Bloc.Taille>Largeur || Bloc.X<0 || Bloc.Y<0 || Bloc.X>Largeur-Bloc.Taille || Bloc.Y>Profondeur-Bloc.Taille)return false;
+        if (Bloc.Nom == TEXT("Jardin"))
+        {
+            if (Bloc.Taille != 1 || Sol[Index(Bloc.X, Bloc.Y)] != Libre) return false;
+            Jardins.Add(FIntPoint(Bloc.X, Bloc.Y));
+            continue;
+        }
         Ilots.Add(Bloc);
         for(int32 Y=Bloc.Y;Y<Bloc.Y+Bloc.Taille;++Y)
         for(int32 X=Bloc.X;X<Bloc.X+Bloc.Taille;++X)
@@ -952,6 +1012,14 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte)
         const int32 Type = Sol[Index(X, Y)];
         if (Type == Libre && !Urbain[Index(X,Y)]) Touffes(Decor, Hauteur, X, Y, Aspect);
         if (!Monuments[Index(X, Y)]) Planter(Futaie, Decor, Hauteur, X, Y, Type, Alea, Aspect);
+    }
+    for (const FIntPoint& Jardin : Jardins)
+    {
+        FRandomStream Plantation(479 + Index(Jardin.X, Jardin.Y));
+        const double Z = Hauteur[Index(Jardin.X,Jardin.Y)] + 5.0;
+        const double X = Jardin.X * Pas + Plantation.FRandRange(-17.f, 17.f);
+        const double Y = Jardin.Y * Pas + Plantation.FRandRange(-17.f, 17.f);
+        CourPlantee(Decor, Futaie, FVector(X, Y, Z), Plantation, Aspect);
     }
     Terrain.Envoyer(*Maillage, 0, Terres ? Terres : Materiau, false);
     auto* Courant=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SeuilU2/Atelier/M_Courant.M_Courant"));
