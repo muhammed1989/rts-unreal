@@ -1,4 +1,12 @@
 # Les Royaumes du Seuil
+## U22Ville · Rues et quais de Constantinople
+
+L’export de comparaison `Builds/U22Ville/Windows/RoyaumesDuSeuil.exe` correspond au commit `acc9168`, avant les changements de caméra U23. Ouvrir Campagne, puis Constantinople 1453. F6 donne la vue générale. F5 parcourt les repères dont le port. F3 masque ou rétablit l’interface.
+
+Les galeries et auvents prolongent les maisons existantes avec le même repère de façade dans `VieQuartier.h`. Le décor procédural de `VieUrbaine.inl` ajoute dallage, étals, potences, caisses et tonneaux. Les passants, vendeurs et dockers sont animés dans `Frontiere.cpp`. Ces ajouts et le roulis des navires sont purement visuels. Les caisses suspendues sont fixes.
+
+Validation sur Windows, Unreal 5.9. Compilation et export réussis. Les deux tests de campagne PortVue et Garnison donnent `RTS_TEST 1`, 51 civils dont 23 supplémentaires et 180 cases pavées. Après une saturation mémoire avec plusieurs instances simultanées, vérifier une seule vue à la fois. Les captures locales sont dans `Saved/Rues22PortVue.png`, `Saved/Rues22Garnison.png` et `Saved/Quai22PortVue.gif` avec des réglages graphiques réduits. Pas de mesure de performance sur cette version.
+
 ## U22 · Charpentes et artillerie
 Lancer Builds/U22/Windows/RoyaumesDuSeuil.exe ou Assaut.cmd. Conserver le dossier Windows entier.
 En solo hors siège, halles, maisons et casernes suivent l’âge du camp. Bois et bardeaux, puis colombages et tuiles en relief, modèles propres aux peuples à partir du III et ornements impériaux au IV. Les autres bâtiments gardent leur apparence. Source/Seuil/Charpente.h et Sahi.inl sont des géométries originales sans collision. Aucun changement de coût ni de puissance.
