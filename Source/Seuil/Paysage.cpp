@@ -384,7 +384,35 @@ void TriangleEau(FGeometrie& Riviere, const FVector& A, const FVector& B, const 
     }
 }
 
-void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitArray<>& Pavage, EAspect Aspect, FGeometrie& Terrain, FGeometrie& Riviere)
+// Coordonnées de campagne. Interpolation du tracé de Theodose.inl entre les tours.
+double DistanceEnceinte(const FVector2D& Q)
+{
+    constexpr int Origine=FPaysage::CaseLocale(0,0);
+    const double Y=Q.Y-Origine/Largeur;
+    const auto Limite=[](int J){return J<44?27+(44-J)*2/3:J<57?27-(J-44)/3:23-(J-57)/7;};
+    const int I=FMath::FloorToInt(Y);
+    return Origine%Largeur+FMath::Lerp(double(Limite(I)),double(Limite(I+1)),Y-I)-Q.X;
+}
+
+float PisteOuest(const FVector2D& Q)
+{
+    const double Y=Q.Y-FPaysage::CaseLocale(0,0)/Largeur;
+    if(Y<28. || Y>79.)return 0.f;
+    const double D=DistanceEnceinte(Q);
+    if(D<10. || D>37.)return 0.f;
+    const double T=FMath::Max(0.,D-11.);
+    const double Bord=.29*FMath::PerlinNoise2D(Q*.97);
+    // Trois pistes de terre rejoignent les franchissements de la fosse.
+    const double Talweg=Y-44.+T*.09-.54*FMath::Sin(T*.37);
+    const double Rampe=Y-47.+T*.29+.49*FMath::Sin(T*.33);
+    const double Sud=Y-64.+T*.32-.71*FMath::Sin(T*.48);
+    const double Ecart=FMath::Min3(FMath::Abs(Talweg),FMath::Abs(Rampe),FMath::Abs(Sud));
+    const double Usure=1.-FMath::SmoothStep(.16,.88,Ecart+Bord);
+    const double Orniere=1.-FMath::SmoothStep(.02,.23,FMath::Abs(Ecart-.23+Bord*.25));
+    return float((Usure*.77+Orniere*.22)*FMath::SmoothStep(10.,11.4,D)*(1.-FMath::SmoothStep(26.,37.,D)));
+}
+
+void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitArray<>& Pavage, EAspect Aspect, FGeometrie& Terrain, FGeometrie& Riviere, bool Siege)
 {
     TArray<FLinearColor> Couleurs;
     TArray<float> Lit, Couvert;
@@ -455,6 +483,10 @@ void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitA
             const FLinearColor Litiere = FMath::Lerp(FLinearColor(.071f, .065f, .034f),
                 FLinearColor(.155f, .117f, .054f), FMath::Clamp(.49f + Poussiere, 0.f, 1.f));
             Couleur = FMath::Lerp(Couleur, Litiere, Ombre * .76f);
+        }
+        if(Siege && Poids<1. && Z>NiveauEau+20.){
+            const float Usure=PisteOuest(Q)*float(1.-Poids)*(1.f-Rive);
+            Couleur=FMath::Lerp(Couleur,FLinearColor(.364f,.218f,.105f)*(1.f+.29f*Detail),Usure);
         }
         if (Poids > 0.0)
         {
@@ -1245,7 +1277,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
         #include "Quartiers.inl"
         UE_LOG(LogTemp,Display,TEXT("RTS_ASIE maisons=%d"),Asie.Num());
     }
-    Modeler(Sol, Hauteur, Urbain, Aspect, Terrain, Riviere);
+    Modeler(Sol, Hauteur, Urbain, Aspect, Terrain, Riviere, Siege);
     FRandomStream Alea(11939 + Carte);
     for (int32 Y = 0; Y < Profondeur; ++Y)
     for (int32 X = 0; X < Largeur; ++X)
@@ -1258,6 +1290,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
                 || (Y > 0 && Sol[Index(X,Y-1)] == Bois)
                 || (Y+1 < Profondeur && Sol[Index(X,Y+1)] == Bois);
             Touffes(Decor, Hauteur, X, Y, Aspect, Lisiere);
+            if(Siege && !Monuments[Index(X,Y)])Glacis(Decor,Hauteur,X,Y);
         }
         if (!Monuments[Index(X, Y)]) Planter(Futaie, Decor, Hauteur, X, Y, Type, Alea, Aspect);
     }

@@ -10,7 +10,7 @@ struct FSilhouette
     struct FJoint { int32 Index; FQuat Parent,Repos; };
     TArray<FJoint> Os;
     FVector Bassin;
-    double Impact=0,TempsRepos=0;
+    double Impact=0,TempsRepos=0,Accroupi=0;
     void Lier(UPoseableMeshComponent* Mesh,USkeletalMesh* Asset)
     {
         const auto& S=Asset->GetRefSkeleton();
@@ -34,7 +34,7 @@ struct FSilhouette
                 *Monde[Os[2].Index].GetLocation().ToString(),*Monde[Os[6].Index].GetLocation().ToString());
         }
     }
-    void Animer(const FVector& C,double Cible,bool Civil,double Dt)
+    void Animer(const FVector& C,double Cible,bool Civil,double Dt,bool RecolteBasse=false)
     {
         auto& Pose=Peau->BoneSpaceTransforms;
         if(!Pose.Num())return;
@@ -70,6 +70,24 @@ struct FSilhouette
             if(!Civil)Bras+=k?8*m:-5*m;
             Tourner(j+3,Bras-(Civil?17:9)*Pas+2*c*(1-m),0,Sens*2*s);
             Tourner(j+4,(k?25*Levee-22*Frappe+3*s:4*c+7*m)+(Civil?0:8*m+3*Pas));
+        }
+        Accroupi=FMath::FInterpConstantTo(Accroupi,RecolteBasse?1.:0.,Dt,RecolteBasse?2.7:4.);
+        if(Accroupi>0){
+            // Genou droit posé, pied gauche en appui. Le bassin descend avec la flexion.
+            const double A=Accroupi;
+            auto Incliner=[&](int J,double F,double T=0.,double L=0.){
+                const FQuat Debut=Pose[Os[J].Index].GetRotation();
+                Tourner(J,F,T,L);
+                auto& Art=Pose[Os[J].Index];
+                Art.SetRotation(FQuat::Slerp(Debut,Art.GetRotation(),A));
+            };
+            Pose[Os[0].Index].SetTranslation(Bassin+Os[0].Parent.UnrotateVector(FVector(0,-6*A,-42*A)));
+            Incliner(0,0);
+            Incliner(4,86,0,14);Incliner(5,-88);Incliner(6,2);
+            Incliner(9,-6,0,-8);Incliner(10,-82);Incliner(11,37);
+            Incliner(3,-27-5*s,4*c);Incliner(1,-12,8*s);Incliner(2,12,-4*s);
+            Incliner(7,15+10*s,0,5);Incliner(8,21-13*s);
+            Incliner(12,21-14*s,0,-6);Incliner(13,16+18*s);
         }
         Peau->MarkRefreshTransformDirty();
     }

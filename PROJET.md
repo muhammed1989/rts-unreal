@@ -1,4 +1,16 @@
 # Les Royaumes du Seuil
+## U21 · Assaut de Constantinople, sélection et récolte basse
+
+Branche `u21/berger`. Conserver le dossier Windows complet et lancer `Builds/U21/Windows/RoyaumesDuSeuil.exe`.
+
+Pour la variante de combat, ouvrir `Builds/U21/Windows/Assaut.cmd` ou lancer le jeu avec `-Assaut21`. Cette variante ajoute des renforts et leur capacité de population. Elle ne modifie pas le départ économique de la campagne normale. F4 bascule la caméra vers le front occidental, F3 affiche ou masque l’interface. Les effets de poudre, de pierre et les boulets en 3D suivent les tirs réels de la simulation.
+
+Le bombardier ottoman s’appelle Şahi. Construire une caserne puis un fort et atteindre l’âge IV. Le fort assure la production. L’icône dans la caserne redirige l’ordre vers le fort. Les autres civilisations conservent le nom Bombardier. Test -EssaiRTS -Campagne -Sahi21 pour la construction et le recrutement. -Transport21 montre la corbeille du villageois. Le test RTS_VIANDE21 vérifie le transport puis la remise.
+
+Le clic gauche sur le corps d’une unité mobile alliée a priorité sur une ressource. La sélection par rectangle reste disponible. Viser le mouton puis faire un clic droit avec un villageois pour le conduire et récolter les vivres. Le ruban et la clochette indiquent l’appartenance au camp. Un tintement synthétisé est émis à la prise par le joueur et respecte F9. Cinq portions sur une peau représentent les 120 vivres. Chaque tranche récoltée de 24 vivres retire une portion. La cueillette et la viande utilisent une pose agenouillée interpolée sur le squelette existant.
+
+Vues de contrôle avec -EssaiRTS -Campagne. -Clic21 teste les coordonnées projetées du personnage et du mouton puis ordonne un déplacement. Lancer sans -nosound pour vérifier le journal RTS_SON sonnaille. -Viande20 et -Baies21 exposent le taux de flexion dans RTS_GENOU. -Laine20 montre le ruban. Aucun nouvel asset externe.
+
 ## U20 · Cavaliers et troupeaux
 
 Branche `u20/troupeaux`. Démarrer `Builds/U20/Windows/RoyaumesDuSeuil.exe` en conservant le dossier Windows complet.

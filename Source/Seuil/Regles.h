@@ -56,7 +56,7 @@ struct FPion
 
     int32 Force = 0, Destination = INDEX_NONE, Horloge = 0, Cible = INDEX_NONE;
     int32 Metier = INDEX_NONE, Charge = 0, TypeCharge = INDEX_NONE, Ressource = INDEX_NONE;
-    bool Retour = false;
+    bool Retour = false, Viande = false;
     TArray<int32> Chemin;
     int32 Prochain = 0;
 };
@@ -82,6 +82,8 @@ public:
     bool Fondable(int32 Case) const;
     bool Fonder(int32 Case);
     void Constantinople();
+    void Assaut();
+    int Renforts=0;
     struct FBoulet { FVector2D Origine,But; int32 Cible, Mur, Degats, Depart; };
     TArray<FBoulet> Boulets;
     static constexpr int32 Vol=4;
@@ -99,6 +101,7 @@ public:
     void Paturages();
     TArray<FBrebis> Brebis;
     bool Guider(int Id,int But,int Berger=-1);
+    int DernierRalliement=-1;
     void Transhumance();
     int DepotVivres(const FPion& P) const;
     int AlignerMaison(int I) const;

@@ -6,6 +6,7 @@
 
 void AFrontHUD::InitialiserSons(){
     if(!FApp::CanEverRenderAudio())return;
+    Canaux.Add(TEXT("sonnaille"),1);
     TArray<FString> Lignes;
     FFileHelper::LoadFileToStringArray(Lignes,*(FPaths::ProjectContentDir()/TEXT("SonsPrives/index.csv")));
     for(const auto& Ligne:Lignes){
@@ -21,7 +22,22 @@ void AFrontHUD::Jouer(const FString& Cle,int Piste,float Volume){
     auto& Ancien=Lecteurs[Piste];
     if(Ancien.IsValid() && Piste>0 && T<ProchainSon[Piste])return;
     TArray<uint8> Octets;
-    if(!FFileHelper::LoadFileToArray(Octets,*(FPaths::ProjectContentDir()/TEXT("SonsPrives")/(Cle+TEXT(".pcm"))))||Octets.IsEmpty())return;
+    if(Cle==TEXT("sonnaille")){
+        // Deux impacts du battant sur une petite cloche de bronze.
+        Octets.SetNumUninitialized(48000*2);
+        for(int I=0;I<48000;++I){
+            double Tps=I/48000.;
+            auto Coup=[](double S){
+                if(S<0)return 0.;
+                return FMath::Min(1.,S*900.)*FMath::Exp(-5.8*S)*
+                    (.46*FMath::Sin(2*PI*847*S)+.26*FMath::Sin(2*PI*1309*S)
+                    +.19*FMath::Exp(-9*S)*FMath::Sin(2*PI*2306*S));
+            };
+            int16 Valeur=int16(26300*(Coup(Tps)+.58*Coup(Tps-.164)));
+            FMemory::Memcpy(Octets.GetData()+I*2,&Valeur,2);
+        }
+    }
+    else if(!FFileHelper::LoadFileToArray(Octets,*(FPaths::ProjectContentDir()/TEXT("SonsPrives")/(Cle+TEXT(".pcm"))))||Octets.IsEmpty())return;
     if(Ancien.IsValid())Ancien->Stop();
     auto* Son=NewObject<USoundWaveProcedural>(this);
     Son->SetSampleRate(48000);
@@ -38,7 +54,7 @@ void AFrontHUD::Jouer(const FString& Cle,int Piste,float Volume){
 void AFrontHUD::Ecouter(){
     if(Canaux.IsEmpty())return;
     const double T=FPlatformTime::Seconds();
-    for(int I=0;I<5;I++)if(Lecteurs[I].IsValid() && (Silence || T>=FinSon[I] || (!Partie && I>0))){
+    for(int I=0;I<6;I++)if(Lecteurs[I].IsValid() && (Silence || T>=FinSon[I] || (!Partie && I>0))){
         Lecteurs[I]->Stop();Lecteurs[I].Reset();
     }
     if(!Silence && !Lecteurs[0].IsValid() && T>=ProchainSon[0])Jouer(TEXT("village"),0,.178f);
@@ -72,6 +88,7 @@ void AFrontHUD::Reponse(int OrdreSon){
 }
 void AFrontHUD::SonsDuTour(int Avant,int AncienAge,int Vie){
     if(Silence||Canaux.IsEmpty())return;
+    if(Jeu.DernierRalliement==Jeu.Temps())Jouer(TEXT("sonnaille"),5,.56f);
     if(Jeu.Fin>=0){Jouer(TEXT("cloche"),2,.7f);if(!Jeu.Fin)Jouer(TEXT("zafer"),1,.85f);return;}
     if(AncienAge!=Jeu.Age)Jouer(TEXT("cloche"),2,.7f);
     if(Jeu.Pions[0].PV<Vie && Jeu.Temps()>=ProchainRaid){Jouer(TEXT("baskin"),1,.8f);ProchainRaid=Jeu.Temps()+75;}

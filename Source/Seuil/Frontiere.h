@@ -43,8 +43,8 @@ public:
 private:
     friend class ACommandantSeuil;
     TMap<FString,int32> Canaux;
-    TWeakObjectPtr<class UAudioComponent> Lecteurs[5];
-    double FinSon[5]={},ProchainSon[5]={},FinGroupe=0;
+    TWeakObjectPtr<class UAudioComponent> Lecteurs[6];
+    double FinSon[6]={},ProchainSon[6]={},FinGroupe=0;
     int32 Alternance=0,ProchainRaid=0;
     bool Silence=false;
     FString RetourGroupe;
@@ -66,16 +66,17 @@ private:
     int Agneau=-1;
     TMap<int,FToison> Troupeau;
     TMap<int,FGalop> Montures;
-    TMap<int,UProceduralMeshComponent*> Cannes,Ailes;
+    TMap<int,UProceduralMeshComponent*> Cannes,Ailes,Paniers;
     TWeakObjectPtr<AActor> Poutres;
     int DernierSite=-1,AncienneEtape=-1;
     TMap<int32,double> Effondrement;
     int32 NavireActif=-1;
-    TArray<AActor*> Corps;
+    TArray<AActor*> Corps,Projectiles;
     TArray<FSilhouette> Silhouettes;
     TArray<FVector> Affiches,Cycles,Decalages;
     TArray<FVector2D> PositionsAvantPas;
-    bool PhotoSeule=false;
+    bool PhotoSeule=false,VueSiege=false;
+    void Panorama();
     UPROPERTY() TMap<FString,TObjectPtr<UStaticMesh>> Modeles;
     AActor* Vue=nullptr;
     FVector Centre=FVector(FPaysage::BaseOuest.X*300,FPaysage::BaseOuest.Y*300,0);
@@ -112,5 +113,8 @@ private:
     double Clic=-1,Rappel=-1;
     FVector Position(const FVector2D& P) const;
     int32 Viser() const;
+    int ViserUnite(FVector2D Point) const;
+    int ViserBete(FVector2D Point) const;
+    int ClicUnite=-1;
     void Cadrer();
 };

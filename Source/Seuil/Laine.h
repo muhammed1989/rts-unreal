@@ -33,6 +33,30 @@ struct FLaine {
         M->RegisterComponent();
         V.Reset();N.Reset();T.Reset();C.Reset();return M;
     }
+    void Fanion(AActor* Canon){
+        Forme({0,0,124},{3.6,3.6,136},{82,44,21});
+        Forme({0,0,261},{7,7,10},{237,178,61});
+        for(int I=0;I<16;++I){
+            double U=I/15.;
+            double Y=10*FMath::Sin(U*7);
+            double H=34*(1.-U*.93);
+            Forme({-U*102,Y,214-12*U},{7,3,H},I==1||I==2?FColor(235,178,69):FColor(6,140,146));
+            Forme({-U*102,Y,214-12*U+H},{7,3.1,2},{225,164,50});
+        }
+        Fixer(Canon,{-38,-112,26});
+    }
+    UProceduralMeshComponent* Quartiers(AActor* A){
+        // Pièces de viande avec une bordure de gras, sur la corbeille du porteur.
+        for(int I=0;I<3;++I){
+            const double X=I==0?-8.:I==1?7.:0.;
+            const double Z=I*5.;
+            FRotator R(12*I,43*I,9);
+            Forme({X,0,Z},{12,17,6},{238,188,135},R);
+            Forme({X,0,Z+1.6},{11,16,6},{168,45,33},R);
+            Forme({X,0,Z+5.7},{1.4,11,2},{244,195,153},R);
+        }
+        return Fixer(A);
+    }
     UProceduralMeshComponent* Houlette(AActor* A){
         FColor Bois(119,66,29);
         Forme({0,0,0},{2,2,85},Bois);
@@ -81,7 +105,7 @@ struct FLaine {
 
 struct FToison {
     AStaticMeshActor* Corps=nullptr;
-    UProceduralMeshComponent *Tete=nullptr,*Pattes[4]={},*Ruban[2]={};
+    UProceduralMeshComponent *Toison=nullptr,*Depouille=nullptr,*Parts[5]={},*Tete=nullptr,*Pattes[4]={},*Ruban[2]={};
     double Cycle=0;
     void Creer(UWorld* Monde,int Id,FVector But){
         Corps=Monde->SpawnActor<AStaticMeshActor>();
@@ -99,7 +123,7 @@ struct FToison {
             const double A=I*2.4,Z=I/40.-1,D=FMath::Sqrt(1-Z*Z);
             M.Forme({25*D*FMath::Cos(A),-4+49*D*FMath::Sin(A),60+29*Z},{5,7,6},I%4?Laine:FColor(219,201,170),{},8);
         }
-        M.Fixer(Corps);
+        Toison=M.Fixer(Corps);
         M.Forme({0,15,2},{13,19,14},Peau);
         M.Forme({0,26,-6},{10,18,10},{97,68,51},{0,0,0});
         M.Forme({0,41,-10},{9,5,6},Sabot);
@@ -116,23 +140,48 @@ struct FToison {
             M.Forme({0,1,-42},{4,5,4},Sabot);
             Pattes[I]=M.Fixer(Corps,{I%2?14.:-14.,I<2?-34.:29.,46});
         }
+        // Peau étendue, quartiers et côtes visibles au fil de la récolte.
+        M.Forme({0,0,4},{36,62,6},Laine,{},26,.04);
+        for(int X:{-1,1})for(int Y:{-1,1})M.Forme({X*24.,Y*44.,3},{13,27,5},Laine,{0.,-23.*X*Y,0.});
+        M.Forme({0,0,11},{7,47,5},{205,176,132});
+        for(int K=-3;K<=3;++K)for(int X:{-1,1})
+            M.Forme({X*10.,7.*K,15},{13,2,2},{244,218,170},{-26.*X,0,0});
+        Depouille=M.Fixer(Corps);
+        for(int I=0;I<5;++I){
+            double X=I==4?0.:(I%2?14.:-14.),Y=I==4?0.:(I<2?-31.:29.);
+            M.Forme({X,Y,17},{14,19,12},{188,126,87});
+            M.Forme({X,Y,20},{13,18,11},{142,56,39});
+            M.Forme({X+2,Y,26},{10,14,6},{181,78,56});
+            M.Forme({X+4,Y,29},{2,11,3},{238,190,144},{0.,-22.,0.});
+            Parts[I]=M.Fixer(Corps);
+        }
         for(int I=0;I<2;++I){
-            M.Forme({0,0,0},{25,25,6},I?FColor(207,53,31):FColor(10,193,183));
-            M.Forme({0,25,-6},{4,4,6},{234,166,68});
+            M.Forme({0,0,0},{28,27,10},I?FColor(207,53,31):FColor(10,193,183));
+            const FColor Tissu=I?FColor(207,53,31):FColor(10,193,183);
+            for(double X:{-1.,1.}){
+                M.Forme({X*25.,-1,0},{9,13,9},Tissu);
+                M.Forme({X*29.,-8,-10},{4,8,19},Tissu,{0,0,-28});
+                M.Forme({X*30.,5,-8},{4,6,16},Tissu,{0,0,18});
+                M.Forme({X*33.,0,1},{4,5,5},{243,188,76});
+            }
+            M.Forme({0,26,-11},{6,6,8},{234,166,68});
             Ruban[I]=M.Fixer(Corps,{0,38,76});
         }
         Cycle=Id;
     }
-    void Animer(FVector But,const FBrebis& B,double Dt,double Heure){
+    void Animer(FVector But,const FBrebis& B,double Dt,double Heure,int Vivres){
         FVector P=Corps->GetActorLocation(),V=But-P;
         bool Marche=!B.Sol && V.Size2D()>3;
         FVector Q=FMath::VInterpConstantTo(P,But,Dt,400);
         if(Marche)Cycle+=(Q-P).Size2D()*.053;
         auto Rotation=Corps->GetActorRotation();
         if(Marche)Rotation.Yaw=V.Rotation().Yaw-90;
-        Rotation.Pitch=B.Sol?88:0;
+        Toison->SetVisibility(!B.Sol);Tete->SetVisibility(!B.Sol);
+        for(auto* Patte:Pattes)Patte->SetVisibility(!B.Sol);
+        Depouille->SetVisibility(B.Sol);
+        for(int I=0;I<5;++I)Parts[I]->SetVisibility(B.Sol && Vivres>I*24);
         Corps->SetActorRotation(FMath::RInterpTo(Corps->GetActorRotation(),Rotation,Dt,7));
-        if(B.Sol)Q.Z=But.Z+42;
+        if(B.Sol)Q.Z=But.Z;
         Corps->SetActorLocation(Q);
         Tete->SetRelativeRotation(FRotator{0,0,B.Sol?0:Marche?6*FMath::Sin(Cycle*2):22+21*FMath::Sin(Heure*1.6+Cycle)});
         for(int I=0;I<4;++I)Pattes[I]->SetRelativeRotation(FRotator{0,0,Marche?29*FMath::Sin(Cycle+((I==0||I==3)?PI:0)):0});

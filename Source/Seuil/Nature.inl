@@ -131,3 +131,46 @@ void Affleurement(FGeometrie& G, FRandomStream& Alea, FVector Pied, double Rayon
         }
     }
 }
+
+// Croissance au pied des deux courtines et sur le glacis. Faible hauteur
+// pour conserver les jambes des fantassins visibles en contre-plongée.
+void Glacis(FGeometrie& G, const TArray<int32>& Hauteur, int X, int Y)
+{
+    constexpr int Origine=FPaysage::CaseLocale(0,0);
+    const int Rang=Y-Origine/Largeur;
+    if(Rang<29 || Rang>75)return;
+    const FVector2D Cellule(X,Y);
+    const double D=DistanceEnceinte(Cellule);
+    if(D<.5 || D>21.5 || (D>6.5 && D<10.5))return;
+    if(D<11. && ((Rang>=43 && Rang<=45)||Rang==47||Rang==64))return;
+    const bool PiedMur=D<1.6 || (D>5.4 && D<6.4);
+    FRandomStream Prairie(Index(X,Y)+145300);
+    const float Densite=FMath::PerlinNoise2D(Cellule*.39);
+    if(!PiedMur && Densite<-.14f)return;
+    const int Nombre=PiedMur?12:5+FMath::RoundToInt(Densite*9);
+    for(int I=0;I<Nombre;++I){
+        const FVector2D Q=Cellule + FVector2D(Prairie.FRandRange(-.48f,.48f),Prairie.FRandRange(-.48f,.48f));
+        if(PisteOuest(Q)>.23f)continue;
+        const double Z=Relief(Hauteur,Q);
+        if(Z<NiveauEau+20.)continue;
+        const FVector P(Q*Pas,Z-3.);
+        if(I==0 && PiedMur && Densite>-.12f){
+            Bouquet(G,Prairie,P+FVector(0,0,24),FVector(42,65,41),FLinearColor(.107f,.176f,.039f));
+        }
+        const float Sec=Prairie.FRand();
+        const FLinearColor Pointe=FMath::Lerp(FLinearColor(.24f,.32f,.048f),FLinearColor(.63f,.44f,.153f),Sec);
+        for(int J=0;J<6;++J){
+            const double A=J*2.399963+Sec*PI;
+            const FVector R(FMath::Cos(A),FMath::Sin(A),0);
+            const FVector Racine=P+R*Prairie.FRandRange(2.f,14.f);
+            const FVector Bout=Racine+R*11.+FVector(3,4,Prairie.FRandRange(16.f,44.f));
+            const FVector Normale(-.6,.0,.8);
+            const int Debut=G.Ajouter(Racine,Normale,FLinearColor(.059f,.082f,.018f));
+            G.Ajouter(Racine+FVector(1,5,0),Normale,Pointe*.52f);
+            G.Ajouter(Bout,Normale,Pointe);
+            G.Triangle(Debut,Debut+2,Debut+1);
+            if(J==0 && Sec>.66f)
+                Facette(G,Bout-FVector(0,1.8,4),Bout+FVector(1,1,11),Bout+FVector(0,2,0),FLinearColor(.69f,.49f,.19f));
+        }
+    }
+}

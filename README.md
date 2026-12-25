@@ -1,6 +1,8 @@
 # Les Royaumes du Seuil · Unreal Engine 5.9
 
-U20 propose la campagne Constantinople 1453 et sept terrains de partie libre solo. Le dossier Windows complet est `Builds/U20/Windows`. Voir [PROJET.md](PROJET.md) pour le lancement, les commandes, les tests et la compilation. Les sections ci-dessous décrivent le prototype historique U2.
+Pour entrer directement dans la bataille, lancer [Assaut.cmd](Builds/U21/Windows/Assaut.cmd). F4 change la vue et F3 masque ou rétablit l’interface.
+
+U21 propose la campagne Constantinople 1453 et sept terrains de partie libre solo. Le dossier Windows complet est `Builds/U21/Windows`. Voir [PROJET.md](PROJET.md) pour le lancement, les commandes, les tests et la compilation. Les sections ci-dessous décrivent le prototype historique U2.
 
 # Les Royaumes du Seuil · Quartier de Constantinople
 

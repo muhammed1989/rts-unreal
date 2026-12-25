@@ -21,7 +21,7 @@
             TEXT("Défend les abords et permet de recruter des bombardiers."),
             TEXT("Unité militaire propre à votre civilisation."),
             TEXT("Unité rapide pour déborder les lignes adverses."),
-            TEXT("Tire sur les murailles à onze cases de distance."),
+            TEXT("Produit au fort • tir de siège à onze cases."),
             TEXT("Renforce les attaques des troupes terrestres."),
             TEXT("Édifice défensif propre à votre civilisation."),
             TEXT("Posez sur la côte pour construire votre flotte."),
@@ -35,6 +35,7 @@
             const auto* Regle=Jeu.Fiche(Id);
             const float U=X+13+Col*(J%3),V=Y+46+Row*(J/3);
             FBox2D Zone(FVector2D(U,V),FVector2D(U+110,V+108));
+            if(Test && Id==10 && FParse::Param(FCommandLine::Get(),TEXT("Sahi21")))Souris=Zone.GetCenter();
             if(Test && J==1 && FParse::Param(FCommandLine::Get(),TEXT("Apercu")))Souris=Zone.GetCenter();
             const bool Actif=Zone.IsInsideOrOn(Souris);
             if(Actif)SurImage=Id;
@@ -58,6 +59,7 @@
             if(Id==0)Txt(U+6,V+4,Ages[FMath::Clamp(Jeu.Age,0,3)],Ivoire,1.);
             Rect(U+1,V+83,108,24,Nuit);
             Txt(U+6,V+85,Regle?Regle->Nom:FString(TEXT("Âge maximal")),Actif?OrFin:Blanc,.86,99);
+            if(Id==10 && Sel.Num() && Jeu.Pions[Sel[0]].Modele=="Barracks"){Rect(U+1,V+1,108,20,Nuit);Txt(U+9,V+2,TEXT("Au fort"),OrFin,.88,93);}
             if(Manque)Rect(U+3,V+3,6,6,Rouge);
         }
         if(SurImage>=0){

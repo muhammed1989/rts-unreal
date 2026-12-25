@@ -144,6 +144,10 @@ bool FEmpire::Init(int32 Civ, const TArray<int32>& InSol, const TArray<int32>& I
         Alerte = TEXT("Peuple introuvable");
         return false;
     }
+    if(const auto* Modele=Regles.Find(TEXT("Cannon"))){
+        auto Sahi=*Modele;Sahi.Nom=TEXT("Şahi");
+        Regles.Add(TEXT("Sahi"),Sahi);
+    }
     Camps[0].Peuple = ListePeuples[Civ];
     Camps[1].Peuple = ListePeuples[(Civ + 1) % ListePeuples.Num()];
     for (const FCamp& Camp : Camps)
@@ -204,6 +208,7 @@ const FRegleEmpire* FEmpire::Regle(int32 Action, int32 Camp) const
         if (Camps[Camp].Age >= 4) return nullptr;
         return Regles.Find(FName(*FString::Printf(TEXT("Age%d"), Camps[Camp].Age + 1)));
     }
+    if (Action==10 && Camps[Camp].Peuple.Nom==TEXT("Ottomans"))return Regles.Find(TEXT("Sahi"));
     if (Action == 8) return Regles.Find(Camps[Camp].Peuple.Speciale);
     if (Action == 12) return Regles.Find(Camps[Camp].Peuple.Monument);
     return Regles.Find(Commandes()[Action]);
@@ -256,7 +261,7 @@ void FEmpire::Constantinople()
     Coeur.Nom=TEXT("Palais byzantin");
     Coeur.PV=Coeur.MaxPV=1453;
     for(int32 I=0;I<8;++I){
-        Creer(0,Regles.FindChecked(I<2?TEXT("Cannon"):TEXT("Janissaire")),FPaysage::CaseLocale(-17+I%4,44+I/4));
+        Creer(0,Regles.FindChecked(I<2?TEXT("Sahi"):TEXT("Janissaire")),FPaysage::CaseLocale(-17+I%4,44+I/4));
         Creer(1,Regles.FindChecked(TEXT("Guard")),FPaysage::CaseLocale(77+I%4,58+I/4));
     }
     TArray<int32> Emplacements;
@@ -303,9 +308,68 @@ void FEmpire::Constantinople()
     MajInterface();
 }
 
+// Variante jouable isolée de la campagne économique. Les ordres et les dégâts
+// passent par la même simulation que dans une partie lancée depuis le portail.
+void FEmpire::Assaut()
+{
+    if(!Siege || Renforts)return;
+    const int Porte=FPaysage::CaseLocale(27,44)-5;
+    if(!MurIntact(Porte))return;
+    TArray<int> Cavaliers,Milice,AvantGarde;
+    auto Rang=[&](int Camp,const TCHAR* Cle,int X,int Y){
+        int Q=TrouverPlace(Porte+X+Y*Largeur,2);
+        if(Q<0)return -1;
+        const int J=Creer(Camp,Regles.FindChecked(Cle),Q);
+        if(!Camp)++Renforts;
+        return J;
+    };
+    for(int R=0;R<2;++R)for(int Y=-7;Y<=7;++Y){
+        if(R && Y%4==0)continue;
+        int G=Rang(1,TEXT("Guard"),-2-R,Y);
+        if(G>=0)Milice.Add(G);
+    }
+    for(int Y=-10;Y<=10;++Y){
+        const int J=Rang(0,TEXT("Janissaire"),-7-(Y%2==0),Y);
+        if(J>=0){AvantGarde.Add(J);Bouger(Pions[J],Porte-4+Y*Largeur);}
+        if(FMath::Abs(Y)>=2){
+            int K=Rang(0,TEXT("Rider"),-9-((Y+12)%3==0),Y);
+            if(K>=0)Cavaliers.Add(K);
+        }
+        if(FMath::Abs(Y)>2){
+            int G=Rang(0,TEXT("Guard"),-11,Y);
+            if(G>=0)Bouger(Pions[G],Porte-5+Y*Largeur);
+        }
+    }
+    for(int Y=-10;Y<=10;++Y)if(FMath::Abs(Y)>=4){
+        int G=Rang(0,TEXT("Guard"),-12-((Y+13)%3),Y);
+        if(G>=0)Bouger(Pions[G],Porte-6+Y*Largeur);
+    }
+    for(int J:Cavaliers)if(Milice.Num()){
+        int Cible=Milice[0];
+        for(int G:Milice)if(Distance(Pions[J].CaseIndex,Pions[G].CaseIndex)<Distance(Pions[J].CaseIndex,Pions[Cible].CaseIndex))Cible=G;
+        Pions[J].Cible=Cible;Bouger(Pions[J],Pions[Cible].CaseIndex);
+    }
+    for(int G:Milice)if(AvantGarde.Num()){
+        int But=AvantGarde[0];
+        for(int J:AvantGarde)if(Distance(Pions[G].CaseIndex,Pions[J].CaseIndex)<Distance(Pions[G].CaseIndex,Pions[But].CaseIndex))But=J;
+        Pions[G].Cible=But;Bouger(Pions[G],Pions[But].CaseIndex);
+    }
+    int Batteries=0;
+    for(int Y:{-5,-2,2,5}){
+        int J=Rang(0,TEXT("Sahi"),-10,Y);
+        if(J<0)continue;
+        int Vise=Porte;
+        for(int I:Exterieurs)if(Distance(I,Porte+Y*Largeur)<Distance(Vise,Porte+Y*Largeur))Vise=I;
+        Ordre({J},Vise);Pions[J].Horloge=3+Batteries*3;++Batteries;
+    }
+    MajInterface();
+    Alerte=TEXT("Assaut • F4 vue de siège • F3 interface • H village");
+    UE_LOG(LogTemp,Display,TEXT("RTS_ASSAUT renforts=%d defense=%d canons=%d"),Renforts,Milice.Num(),Batteries);
+}
+
 int32 FEmpire::Capacite(int32 Camp) const
 {
-    return (Siege?16:8) + 5 * Compter(Camp, TEXT("House"));
+    return (Siege?16:8) + (Camp?0:Renforts) + 5 * Compter(Camp, TEXT("House"));
 }
 
 FString FEmpire::Blocage(int32 Camp, const FRegleEmpire& Donnee) const
@@ -531,7 +595,8 @@ bool FEmpire::Guider(int Id,int But,int Berger)
     Mobile.CaseIndex=I;
     if(Pions.ContainsByPredicate([But](const FPion& P){return P.PV>0 && P.Batiment && P.CaseIndex==But;})){
         int Place=-1;
-        for(int Y:{4,5,3})for(int X:{-2,2,-1,1,0,-3,3}){
+        // Dégager l'entrée pendant la découpe et laisser un trajet jusqu'au porche.
+        for(int Y:{Berger>=0?6:4,5,7,4,3})for(int X:{-2,2,-1,1,0,-3,3}){
             const int Q=But+Y*Largeur+X;
             if(Place<0 && Valide(Q) && Distance(But,Q)==Y+FMath::Abs(X) &&
                 (I==Q || (!Bloquee(Q) && Sol[Q]==0 && !Brebis.ContainsByPredicate([Q](const FBrebis& A){return A.But==Q;}))))Place=Q;
@@ -562,6 +627,7 @@ void FEmpire::Transhumance()
                 if(E<D || (E==D && P.Camp==B.Camp)){Camp=P.Camp;D=E;}
             }
             if(B.Camp!=Camp){
+                if(!Camp)DernierRalliement=Tour;
                 B.Camp=Camp;B.But=-1;B.Route.Reset();
                 if(!Camp)Alerte=TEXT("Mouton rallié • sélectionnez-le puis indiquez sa destination");
             }
@@ -656,7 +722,14 @@ bool FEmpire::TesterTravail() const{
     int Proie=Moutons[0];
     for(int I:Moutons)if(Distance(I,Q)<Distance(Proie,Q))Proie=I;
     Ferme.Ordre({O},Proie);
-    for(int T=0;T<360 && Ferme.Stock[0]==Vivres;++T)Ferme.Pas();
+    bool Transporte=false;
+    for(int T=0;T<360 && Ferme.Stock[0]==Vivres;++T){
+        Ferme.Pas();
+        const auto& Porteur=Ferme.Pions[O];
+        if(Porteur.Viande && Porteur.Retour && Porteur.Charge==24 && Porteur.Prochain>0)Transporte=true;
+    }
+    UE_LOG(LogTemp,Display,TEXT("RTS_VIANDE21 transport=%d remis=%d"),Transporte,!Ferme.Pions[O].Viande);
+    if(!Transporte || Ferme.Pions[O].Viande)return false;
     bool Proche=Ferme.Pions[O].CaseIndex/Largeur==Q/Largeur+3;
     UE_LOG(LogTemp,Display,TEXT("RTS_MOULIN20 proche=%d gain=%d"),Proche,Ferme.Stock[0]-Vivres);
     if(!Proche || Ferme.Stock[0]<=Vivres)return false;
@@ -1050,6 +1123,7 @@ void FEmpire::Agir(int32 Index)
             Etat.Stock[Type] += Pion.Charge + (Type == 2 ? Pion.Charge * Etat.Peuple.BonusOr / 100 : 0)
                 + (Etat.Foire > 0 ? Pion.Charge / 2 : 0);
         }
+        Pion.Viande=false;
         Pion.Charge = 0;
         Pion.TypeCharge = INDEX_NONE;
         Pion.Retour = false;
@@ -1083,6 +1157,7 @@ void FEmpire::Agir(int32 Index)
     if(Animal>=0 && !Brebis[Animal].Sol){
         auto& B=Brebis[Animal];
         if(B.Berger>=0)return;
+        if(!Pion.Camp && B.Camp!=0)DernierRalliement=Tour;
         B.Camp=Pion.Camp;
         if(!Guider(Animal,Centre,Index)){
             Pion.Ressource=-1;
@@ -1103,6 +1178,7 @@ void FEmpire::Agir(int32 Index)
         Sol[Pion.Ressource]=Brebis[Animal].Fond;
         Moutons[Animal]=-1;
     }
+    if(Animal>=0 && Recolte>0)Pion.Viande=true;
     Pion.Charge += Recolte;
     Pion.TypeCharge = TypeRecolte;
     Pion.Horloge = 5;
