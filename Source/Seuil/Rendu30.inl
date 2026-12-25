@@ -1,1 +1,28 @@
-// J1
+// Lots visibles dans ce jalon. Les autres gardent le volume du prototype.
+const int N=P.Planche;
+const bool Disponible=N==1||N==2||N==3||N==11||N==12||N==13;
+if(Disponible){
+    const int Epoque=Jeu.Ere(P.Camp);
+    const FString Cle30=FString::Printf(TEXT("OS_%02d_%d"),N,Epoque);
+    const FName Etiquette(*Cle30);
+    if(!A->Tags.Contains(Etiquette)){
+        auto& Modele30=Modeles.FindOrAdd(Cle30);
+        if(!Modele30){
+            FString Path30=FString::Printf(TEXT("/Game/SeuilU2/Batiments30/%s.%s"),*Cle30,*Cle30);
+            Modele30=LoadObject<UStaticMesh>(nullptr,*Path30);
+        }
+        if(Modele30){
+            auto* Bloc30=CastChecked<AStaticMeshActor>(A)->GetStaticMeshComponent();
+            Bloc30->bDisallowNanite=true;
+            Bloc30->SetStaticMesh(Modele30);
+            A->SetActorRotation(FRotator(0,180,0));
+            auto* Mat30=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SeuilU2/Batiments30/M_Faience.M_Faience"));
+            if(auto* Instance=Bloc30->CreateDynamicMaterialInstance(0,Mat30))
+                Instance->SetVectorParameterValue(TEXT("Livree"),P.Camp?FLinearColor(.62,.035,.01):FLinearColor(.01,.38,.38));
+            const double Facteur=N==1?1.67:N==2?.91:1.12;
+            A->SetActorScale3D(FVector(Facteur));
+            A->Tags.Add(Etiquette);
+            if(Test)UE_LOG(LogTemp,Display,TEXT("OS30 rendu %s"),*Cle30);
+        }
+    }
+}

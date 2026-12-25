@@ -1102,10 +1102,10 @@ void AFrontHUD::Actualiser(float Delta)
         }
         if(P.Modele=="ChantierNaval"){
             const int D=Jeu.Cale(P.CaseIndex)-P.CaseIndex;
-            A->SetActorRotation(FRotator(0,D==3? -90:D==-3?90:D>0?0:180,0));
+            A->SetActorRotation(FRotator(0,(P.Planche?180:0)+(D==3? -90:D==-3?90:D>0?0:180),0));
             But.Z-=12;
         }else if(P.Modele=="Hall" && Identites[P.Camp?(Civ+1)%Peuples.Num():Civ].Centre=="Hall")But.Z-=5;
-        else if(P.Batiment && P.Modele!="Bazaar") But.Z-=P.Modele=="Hall"&&Civ==2?62:33;
+        else if(!P.Planche && P.Batiment && P.Modele!="Bazaar") But.Z-=P.Modele=="Hall"&&Civ==2?62:33;
         if(Charge && I>=Corps.Num()-160) But.X+=105*FMath::Sin(Image*.045+I*.2f);
         if(!P.Batiment)
         {
@@ -2402,3 +2402,4 @@ void AFrontHUD::DrawHUD()
         Bouton(107,X,Y+192,456,48,TEXT("Quitter"));
     }
 }
+
