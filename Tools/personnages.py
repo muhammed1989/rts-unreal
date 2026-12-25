@@ -249,7 +249,7 @@ def legs_and_arms(m, specs, soldier):
         for i in range(4):
             m.ellipsoid((fingers[0] + sign * .013, fingers[1] - .010 - .013 * i, fingers[2] + .016 - .009 * i),
                         (.022 - .002 * i, .009, .011), SKIN, hand, 8, 4)
-        m.ellipsoid((fingers[0] - sign * .024, fingers[1] - .018, fingers[2] + .029), (.019, .012, .023), WARM, hand, 9, 5)
+        m.ellipsoid((fingers[0] - sign * .024, fingers[1] - .018, fingers[2] + .029), (.019, .012, .023), WARM, hand, 6, 4)
 
 
 def face(m, soldier):
@@ -266,13 +266,13 @@ def face(m, soldier):
             (1.515, 0, -.035, .060, .070), (1.539, 0, -.027, .065, .066),
             (1.550, 0, -.019, .059, .059)], 22,
            [HAIR, HAIR, HAIR, HAIR, WARM], "head", .105, .11)
-    m.ellipsoid((0, -.092, 1.588), (.015, .021, .033), SKIN, "head", 12, 8)
-    m.ellipsoid((0, -.111, 1.569), (.019, .016, .014), SKIN, "head", 11, 6)
+    m.ellipsoid((0, -.092, 1.588), (.015, .021, .033), SKIN, "head", 8, 6)
+    m.ellipsoid((0, -.111, 1.569), (.019, .016, .014), SKIN, "head", 7, 5)
     m.ellipsoid((0, -.094, 1.535), (.026, .009, .0048), LIP, "head", 10, 5)
     for sign in (-1, 1):
         m.ellipsoid((sign * .082, -.006, 1.586), (.014, .021, .027), WARM, "head", 10, 6)
         m.ellipsoid((sign * .088, -.026, 1.589), (.006, .004, .014), LIP, "head", 8, 5)
-        m.ellipsoid((sign * .034, -.082, 1.606), (.023, .009, .013), WARM, "head", 11, 6)
+        m.ellipsoid((sign * .034, -.082, 1.606), (.023, .009, .013), WARM, "head", 7, 5)
         m.ellipsoid((sign * .034, -.090, 1.607), (.014, .0035, .006), (.69, .65, .55), "head", 9, 6)
         m.ellipsoid((sign * .032, -.093, 1.607), (.0053, .0016, .0053), DARK, "head", 8, 5)
         m.ellipsoid((sign * .034, -.087, 1.621), (.022, .004, .004), HAIR, "head", 9, 4)
@@ -290,7 +290,7 @@ def face(m, soldier):
                 phase = (i - 1.5) * .010
                 return ((radial + .005 * math.sin(i * PI / 3)) * math.cos(a),
                         .001 + (radial * .93 + .006 * math.sin(i * PI / 3)) * math.sin(a), z + phase)
-            m.rings(range(4), 26, lambda i, j, a: (CREAM, .88 + .089 * i + .068 * math.cos(7 * a + stitch)),
+            m.rings(range(4), 14, lambda i, j, a: (CREAM, .88 + .089 * i + .068 * math.cos(7 * a + stitch)),
                     lambda i: "head", wrapping, close=False)
         m.tube((0, -.097, 1.706), (0, -.107, 1.602), [(0., .010), (1., .006)], STEEL, "head", 7)
     else:
@@ -313,12 +313,12 @@ def accessories(m, soldier):
         axis = Vector((.16, -1.0, .025)).normalized()
         m.tube(centre, centre + axis * .066, [(0., (.209, .230)), (.11, (.223, .243)), (.31, (.222, .240)),
                                                (.48, (.203, .219)), (.72, (.152, .162)), (1., (.033, .035))],
-               [WOOD, GOLD, PATINA, TEAL_D, TEAL, TEAL_D], "hand_l", 30, .022)
-        m.ellipsoid((.308, -.351, 1.049), (.062, .041, .063), STEEL, "hand_l", 14, 8)
-        for j in range(12):
-            a = 2 * PI * j / 12
+               [WOOD, GOLD, PATINA, TEAL_D, TEAL, TEAL_D], "hand_l", 24, .022)
+        m.ellipsoid((.308, -.351, 1.049), (.062, .041, .063), STEEL, "hand_l", 10, 6)
+        for j in range(8):
+            a = 2 * PI * j / 8
             m.ellipsoid((.303 + .197 * math.cos(a), -.296 + .033 * math.cos(a), 1.047 + .215 * math.sin(a)),
-                        (.011, .008, .011), GOLD, "hand_l", 7, 4)
+                        (.011, .008, .011), GOLD, "hand_l", 5, 3)
     else:
         m.tube((-.33, -.184, .586), (-.310, -.205, 1.130),
                [(0., .022), (.22, .016), (.62, .017), (1., .022)], [DARK, WOOD, WOOD, WOOD], "hand_r", 12, .039)
@@ -331,6 +331,52 @@ def accessories(m, soldier):
                [(0., .004), (.35, .006), (.64, .006), (1., .004)], (.57, .59, .58), "hand_r", 6)
 
 
+def equipement(m, soldier):
+    def cord(a,b,r,c,bone="chest"):
+        m.tube(a,b,[(0.,r),(1.,r)],c,bone,5)
+    for s,side in ((1,"l"),(-1,"r")):
+        x=.117*s
+        for z,r in ((.19,.058),(.38,.074)):
+            m.loft([(z,x,0,r,r),(z+.012,x,0,r+.003,r+.003),(z+.021,x,0,r,r)],8,
+                   [DARK,STEEL if soldier else LEATHER,DARK],"calf_"+side)
+        if soldier:
+            for i in range(3):
+                z=1.293+i*.036
+                x=s*(.207-i*.007)
+                m.loft([(z,x,0,.097,.117),(z+.01,x,0,.098,.118),(z+.055,x,0,.072,.089)],
+                       9,[GOLD,MAIL,STEEL],"upperarm_"+side)
+        else:
+            cord((.145*s,-.072,1.395),(.084*s,-.135,1.12),.018,LEATHER)
+            cord((.145*s,-.072,1.395),(.105*s,.131,1.38),.019,LEATHER)
+            cord((.105*s,.131,1.38),(.106*s,.228,1.18),.015,DARK)
+            m.ellipsoid((.121*s,-.117,1.254),(.022,.012,.024),GOLD,"chest",6,4)
+    if soldier:
+        for i in range(4):
+            z=1.09+.065*i
+            r=.167+i*.008
+            m.loft([(z,0,0,r,.136),(z+.009,0,0,r+.002,.137),(z+.066,0,0,r-.005,.127)],
+                   12,[PATINA,GOLD if i==3 else STEEL,MAIL],"chest")
+        for i in range(8):
+            a=PI*i/4
+            def point(r,t):
+                x=r*math.cos(t)
+                return (.307+x,-.348+.16*x+.18*r,1.049+r*math.sin(t))
+            for s in (-1,1):
+                cord(point(.065,a+.28*s),point(.168,a),.008,GOLD,"hand_l")
+        m.loft([(1.701,0,0,.09,.09),(1.77,0,0,.066,.066),(1.817,0,0,.019,.019),
+                (1.865,0,0,.004,.004)],16,[MAIL,STEEL,GOLD,GOLD],"head")
+    else:
+        m.loft([(1.035,0,.154,.118,.054),(1.085,0,.162,.148,.086),(1.291,0,.158,.15,.09),
+                (1.338,0,.153,.127,.073)],14,[DARK,LEATHER,APRON,LEATHER],"chest",.045)
+        cord((-.175,.17,1.337),(.175,.17,1.337),.062,LINEN)
+        for x in (-.11,.11):
+            cord((x-.013,.17,1.337),(x+.013,.17,1.337),.066,LEATHER)
+        m.loft([(1.353,0,-.013,.143,.126),(1.39,0,-.005,.161,.131),
+                (1.432,0,0,.13,.115),(1.47,0,0,.098,.093)],19,[TEAL_D,TEAL,TEAL_D,TEAL],"chest",.075)
+        cord((-.164,-.084,.874),(-.21,-.076,1.117),.017,WOOD,"pelvis")
+        cord((-.258,-.076,1.11),(-.15,-.076,1.11),.033,STEEL,"pelvis")
+
+
 def make(name, soldier):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.filepaths.save_version = 0
@@ -340,6 +386,7 @@ def make(name, soldier):
     legs_and_arms(model, specs, soldier)
     face(model, soldier)
     accessories(model, soldier)
+    equipement(model, soldier)
 
     armature = bpy.data.armatures.new(name + "_Armature")
     rig = bpy.data.objects.new("Armature", armature)
@@ -443,5 +490,5 @@ def validate(path, specs, triangles):
 
 
 if __name__ == "__main__":
-    make("Fantassin", True)
-    make("Artisan", False)
+    make("Lancier", True)
+    make("Compagnon", False)

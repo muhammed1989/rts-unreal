@@ -5,14 +5,14 @@
 // Un fond cartographique mis en cache. Les unités sont tracées séparément.
 inline UTexture2D* AtlasTactique(const FPaysage& Pays)
 {
-    constexpr int W=512,H=384;
+    constexpr int W=8*FPaysage::Largeur,H=8*FPaysage::Profondeur;
     UTexture2D* T=UTexture2D::CreateTransient(W,H,PF_B8G8R8A8);
     T->SRGB=true;
     auto* Pixels=static_cast<FColor*>(T->GetPlatformData()->Mips[0].BulkData.Lock(LOCK_READ_WRITE));
     for(int y=0;y<H;++y)for(int x=0;x<W;++x)
     {
         const double X=(x+.5)/8-.5,Y=(y+.5)/8-.5;
-        auto Index=[](int a,int b){return FMath::Clamp(a,0,63)+64*FMath::Clamp(b,0,47);};
+        auto Index=[](int a,int b){return FMath::Clamp(a,0,FPaysage::Largeur-1)+FPaysage::Largeur*FMath::Clamp(b,0,FPaysage::Profondeur-1);};
         const int i=Index(x/8,y/8);
         int Type=Pays.Sol[i];
         double Z=Pays.AltitudeVisuelle({X,Y});

@@ -1,0 +1,237 @@
+
+"""Regenerate the deterministic city atlas and validate walkable starts."""
+import csv
+import math
+from collections import Counter, deque
+from pathlib import Path
+
+OUT = Path(__file__).resolve().parents[1] / "Content" / "Vallees"
+WIDTH, HEIGHT = 112, 84
+STARTS = ((12, 42), (99, 42))
+ROWS = [
+    ("Vallee.csv", "Vall\u00e9e des Cypr\u00e8s", "vallee", 3.9, 18),
+    ("Plateaux.csv", "Hauts Plateaux", "plateaux", -12.3, 60),
+    ("Salines.csv", "Delta des Salines", "salines", 8.8, 21),
+    ("Istanbul.csv", "Istanbul", "istanbul", 10., 29),
+    ("Rome.csv", "Rome", "rome", -4., 58),
+    ("Athenes.csv", "Ath\u00e8nes", "athenes", -7., 27),
+    ("Paris.csv", "Paris", "paris", 0., 56),
+]
+SITES = [
+    (3, 76, 48, "GrandeCoupole"), (3, 69, 31, "Galata"),
+    (4, 69, 45, "Amphitheatre"), (5, 66, 35, "Parthenon"),
+    (6, 57, 42, "Cathedrale"),
+]
+PROMENADES = {
+    3: [(89, 48)],
+    4: [(66, 37), (43, 55)],
+    5: [(40, 63), (55, 39)],
+    6: [(65, 32), (46, 53)],
+}
+HEADERS = ("x", "y", "sol", "hauteur_cm")
+
+
+def smooth(t):
+    t = min(1., max(0., t))
+    return t * t * (3. - 2. * t)
+
+
+def bulge(x, y, h, k, dx, dy):
+    return math.exp(-((x - h) / dx) ** 2 - ((y - k) / dy) ** 2)
+
+
+def distance(x, y, line):
+    best = math.inf
+    for (a, b), (c, d) in zip(line, line[1:]):
+        u, v = c - a, d - b
+        t = min(1., max(0., ((x - a) * u + (y - b) * v) / (u * u + v * v)))
+        best = min(best, (x - a - t * u) ** 2 + (y - b - t * v) ** 2)
+    return math.sqrt(best)
+
+
+def scenery(number, x, y):
+    """Signed distance to water and local hills, before player routes."""
+    if number == 0:
+        wet = abs(x - 55 - 5.2 * math.sin(y * .095 + .24) - 2.1 * math.cos(y * .16)) - 3.6
+        hills = [(21, 7, 16, 13, 1400), (88, 14, 17, 15, 1230), (30, 82, 20, 12, 1110), (92, 75, 16, 13, 1700)]
+    elif number == 1:
+        wet = abs(x - 56 - 4.9 * math.sin(.095 * y - .7)) - 2.5
+        hills = [(24, 2, 24, 20, 1850), (4, 70, 23, 16, 1750), (100, 79, 29, 21, 2070),
+                 (108, 8, 17, 15, 1950), (75, 5, 18, 12, 1570)]
+    elif number == 2:
+        arm1 = 42 + 5.1 * math.sin(y * .084 - .6) - .09 * (y - 42)
+        arm2 = 71 + 6.7 * math.sin(y * .074 + 1.1) + .14 * (y - 42)
+        wet = min(abs(x - arm1), abs(x - arm2)) - 2.8 - y * .025
+        hills = [(5, 2, 25, 16, 550), (107, 77, 16, 15, 810), (107, 2, 13, 12, 660)]
+    elif number == 3:
+        strait = distance(x, y, [(84, -8), (92, 15), (88, 35), (86, 51), (93, 65), (98, 91)]) - (5.0 + .9 * math.sin(.089 * y))
+        horn = distance(x, y, [(29, 14), (41, 18), (54, 25), (65, 25), (75, 32), (88, 38)]) - 3.2
+        marmara = 77.0 - y - 4.8 * math.sin(x * .085)
+        wet = min(strait, horn, marmara)
+        hills = [(21, 14, 16, 12, 1450), (59, 12, 13, 9, 1060), (53, 63, 24, 11, 1550),
+                 (74, 44, 13, 12, 810), (108, 26, 13, 18, 1400)]
+    elif number == 4:
+        wet = distance(x, y, [(44, -6), (50, 16), (58, 25), (56, 41), (47, 53), (55, 65), (65, 72), (64, 92)]) - 3.15
+        hills = [(16, 14, 19, 9, 950), (85, 15, 26, 18, 1190), (68, 36, 7, 7, 580),
+                 (79, 48, 9, 10, 720), (90, 62, 18, 13, 1100), (19, 72, 22, 14, 1250)]
+    elif number == 5:
+        coast = 72.0 - y + 6.6 * math.sin(x * .088) + 2.2 * math.cos(x * .21)
+        harbour = distance(x, y, [(32, 85), (31, 74), (31, 67), (36, 62)]) - 4.8
+        brook = distance(x, y, [(52, -7), (50, 18), (58, 37), (48, 60), (53, 78)]) - 1.85
+        wet = min(coast, harbour, brook)
+        hills = [(29, 17, 16, 15, 1380), (68, 34, 11, 10, 1310), (91, 13, 19, 12, 1850),
+                 (106, 57, 17, 10, 1730), (9, 62, 12, 8, 1050)]
+    else:
+        centre = [(46, -9), (50, 17), (56, 32), (57, 41), (55, 55), (48, 63), (43, 83), (45, 93)]
+        branch_a = [(56, 32), (51, 37), (52, 48), (55, 55)]
+        branch_b = [(56, 32), (62, 38), (62, 47), (55, 55)]
+        if 35 < y < 53:
+            wet = min(distance(x, y, branch_a), distance(x, y, branch_b)) - 2.15
+        else:
+            wet = distance(x, y, centre) - 3.5
+        hills = [(23, 11, 20, 12, 1030), (88, 16, 20, 13, 790), (22, 76, 19, 13, 1100),
+                 (82, 73, 21, 11, 870)]
+    z = 188 + 64 * math.cos(.15 * x + .13 * y) + 52 * math.sin(.22 * y - .06 * x)
+    z += sum(amp * bulge(x, y, a, b, rx, ry) for a, b, rx, ry, amp in hills)
+    return wet, z
+
+
+def neighbours(p):
+    x, y = p
+    return ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))
+
+
+def reach(grid, origin):
+    visited = {origin: 0}
+    queue = deque([origin])
+    while queue:
+        p = queue.popleft()
+        for q in neighbours(p):
+            if q not in visited and q in grid and grid[q][0] in (0, 3):
+                visited[q] = visited[p] + 1
+                queue.append(q)
+    return visited
+
+
+def places(number):
+    return [(x, y) for i, x, y, _ in SITES if i == number]
+
+
+def generate(number, amplitude, other_crossing):
+    sites = places(number)
+    marches = PROMENADES.get(number, [])
+    grid = {}
+    for y in range(HEIGHT):
+        for x in range(WIDTH):
+            wet, z = scenery(number, x, y)
+            start = min(math.hypot(x - a, y - b) for a, b in STARTS)
+            road = abs(y - 42. - amplitude * math.sin((x - 12) * math.pi / 87))
+            centre_road = 12 <= x <= 99
+            poi = min((math.hypot(x - a, y - b) for a, b in sites + marches), default=100.)
+            if centre_road:
+                z = 175. + (z - 175.) * smooth((road - 2.15) / 4.8)
+            z = 170. + (z - 170.) * smooth((start - 8.2) / 5.2)
+            z = 195. + (z - 195.) * smooth((poi - 2.2) / 4.1)
+            z = -130. + (z + 130.) * smooth((wet + .28) / 4.6)
+            kind = 0
+            if wet < 0:
+                main = centre_road and road < (3.8 if number == 6 else 2.5)
+                second = abs(y - other_crossing) < 1.7 and 27 <= x <= 95
+                kind, z = (3, -73.) if main or second else (1, -130. + 76. * max(-2.0, wet))
+            elif z > (760. if number in (1, 3, 5) else 680.):
+                kind = 2
+            elif start > 16.0 and poi > 4.5 and wet >= 1.25 and (not centre_road or road > 3.4):
+                patch = .52 * math.sin(.17 * x + .25 * y) + .32 * math.cos(.36 * y - .19 * x) + .22 * math.sin(x * 13.16 + y * 7.89)
+                if patch > .65:
+                    kind = 4
+            if min(abs(x-a) + abs(y-b) for a,b in STARTS) <= 12:
+                kind, z = 0, 170.
+            grid[x, y] = (kind, round(z))
+
+    forbidden = set()
+    for x, y in sites:
+        base_z = 195 if (number, x, y) != (5, 66, 35) else 295
+        for dy in range(-1, 2):
+            for dx in range(-1, 2):
+                p = (x + dx, y + dy)
+                grid[p] = (2, base_z)
+                forbidden.add(p)
+
+    for x, y in marches:
+        kind, z = grid[x, y]
+        grid[x, y] = (0, max(88, z))
+        forbidden.add((x, y))
+
+    for (bx, by), side in zip(STARTS, (1, -1)):
+        for kind, dx, dy in [(4, 6, -3), (5, 2, 6), (6, -4, 6), (7, -4, -6)]:
+            for a, b in [(0, 0), (0, 1), (1, 0), (1, 1)]:
+                p = (bx + (dx+a)*side, by + dy+b)
+                grid[p] = (kind, 170)
+
+    # Central sites are contested by both camps and avoid the road itself.
+    accessible = reach(grid, STARTS[0])
+    candidates = [p for p, d in accessible.items()
+                  if 34 <= p[0] <= 77 and 17 <= p[1] <= 65 and p not in forbidden
+                  and grid[p][0] == 0 and grid[p][1] > 45
+                  and abs(p[1] - 42. - amplitude * math.sin((p[0] - 12) * math.pi / 87)) > 2]
+    targets = [(6, 45, 35), (7, 67, 53), (5, 64, 32), (4, 43, 53)]
+    for kind, x, y in targets:
+        room = {p for p in candidates if all(q not in forbidden for q in neighbours(p))}
+        for p in sorted(room, key=lambda p: ((p[0]-x)**2 + (p[1]-y)**2, p)):
+            q = next((q for q in neighbours(p) if q in room and grid[q][0] == 0), None)
+            if q is None or grid[p][0] != 0:
+                continue
+            for node in (p, q):
+                grid[node] = (kind, grid[node][1])
+            break
+        else:
+            raise RuntimeError(f"No central resource on map {number}: {kind}")
+    return grid
+
+
+def verify(number, grid):
+    assert set(k for k, z in grid.values()) == set(range(8))
+    reports = []
+    for origin in STARTS:
+        d = reach(grid, origin)
+        assert all(b in d for b in STARTS)
+        assert all(p in d for p in PROMENADES.get(number, [])), (number, origin, PROMENADES.get(number))
+        assert any(grid[p][0] == 3 for p in d)
+        assert all(grid[x, y] == (0, 170) for x, y in grid if math.hypot(x-origin[0], y-origin[1]) <= 5)
+        for x, y in places(number):
+            assert all(grid[x+dx, y+dy][0] == 2 for dx in (-1, 0, 1) for dy in (-1, 0, 1))
+            assert any(q in d for q in ((x+2, y), (x-2, y), (x, y+2), (x, y-2))), (number, x, y)
+        economy = []
+        for kind in range(4, 8):
+            local = {(x, y) for (x, y), (k, z) in grid.items() if k == kind
+                     and abs(x-origin[0]) + abs(y-origin[1]) <= 16}
+            paths = [d[q]+1 for p in local for q in neighbours(p) if q in d]
+            assert paths and len(local) == 4 and max(min(d[q] for q in neighbours(p) if q in d) for p in local) <= 12, (number, origin, kind, paths, local)
+            economy.append(min(paths))
+        reports.append(economy)
+    assert reports[0] == reports[1], (number, reports)
+    return reach(grid, STARTS[0])[STARTS[1]], reports[0]
+
+
+def save(name, header, rows):
+    with (OUT / name).open("w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f, lineterminator="\n")
+        writer.writerow(header)
+        writer.writerows(rows)
+
+
+def main():
+    maps = []
+    for number, (filename, name, aspect, amplitude, crossing) in enumerate(ROWS):
+        grid = generate(number, amplitude, crossing)
+        steps, economy = verify(number, grid)
+        print(f"{filename}: base={steps}, resources={economy}, terrain={dict(sorted(Counter(k for k,z in grid.values()).items()))}")
+        maps.append((filename, grid))
+    for filename, grid in maps:
+        save(filename, HEADERS, ((x, y, *grid[x, y]) for y in range(HEIGHT) for x in range(WIDTH)))
+    save("Atlas.csv", ("fichier", "nom", "paysage"), (row[:3] for row in ROWS))
+    save("Sites.csv", ("carte", "x", "y", "modele"), SITES)
+
+
+if __name__ == "__main__":
+    main()

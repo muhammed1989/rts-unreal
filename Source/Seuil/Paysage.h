@@ -8,11 +8,11 @@ class UWorld;
 class FPaysage
 {
 public:
-    static constexpr int32 Largeur = 64;
-    static constexpr int32 Profondeur = 48;
+    static constexpr int32 Largeur = 112;
+    static constexpr int32 Profondeur = 84;
     static constexpr int32 Pas = 300;
-    inline static const FIntPoint BaseOuest{9, 24};
-    inline static const FIntPoint BaseEst{54, 24};
+    inline static const FIntPoint BaseOuest{12, 42};
+    inline static const FIntPoint BaseEst{99, 42};
 
     TArray<int32> Sol;
     TArray<int32> Hauteur;

@@ -1,5 +1,11 @@
 # Sources de la scène
 
+## U9 · Cités et personnages
+
+Sources originales du projet. Les cinq monuments sont générés par `SourceArt/cites.py` à partir de volumes, profils de révolution et textures procédurales. `Tools/personnages.py` utilise Blender pour générer les maillages et leurs poids sur 18 os. Les modèles et fichiers de travail se trouvent dans `SourceArt/Cites` et `SourceArt/Hommes`. L’import Unreal est dans `Tools/cites.py`. Les fichiers Unreal générés restent locaux selon les règles du dépôt.
+
+La [documentation officielle sur les cartes générées d’Age of Empires IV](https://support.ageofempires.com/hc/en-us/articles/4865310033684-Generated-Map-Basics) a servi de repère pour distinguer gisements de départ et ressources disputées. Géographie simplifiée et tracés originaux dans `Tools/atlas_villes.py`. Aucun fichier du jeu de référence ni fond satellitaire intégré.
+
 À l'origine, les huit modèles du dossier `SourceArt` sont des exportations statiques de la scène ottomane de l’âge IV des Royaumes du Seuil, version Godot M8, commit local `f645408`. Le jeu d’origine conserve son historique et l’exporteur `tests/export_vers_unreal.gd`. Les maillages de l'architecture, des fantassins, du villageois et de l'artillerie ainsi que leurs variantes de matériaux ont été réalisés dans le projet. Les planches de textures du jeu incluent des images originales créées avec OpenAI ImageGen.
 
 Le cavalier réutilise deux modèles de **Quaternius**, adaptés et réunis avec le harnachement et l’équipement du jeu. Les sources sont [LowPoly Animated Knight](https://opengameart.org/content/lowpoly-animated-knight) et [LowPoly Animated Farm Animal Pack](https://opengameart.org/content/lowpoly-animated-farm-animal-pack), sous [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).

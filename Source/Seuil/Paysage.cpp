@@ -20,7 +20,7 @@ constexpr int32 Profondeur = FPaysage::Profondeur;
 constexpr int32 Total = Largeur * Profondeur;
 constexpr double Pas = FPaysage::Pas;
 constexpr double NiveauEau = -60.0;
-enum class EAspect { Vallee, Plateaux, Salines };
+enum class EAspect { Vallee, Plateaux, Salines, Istanbul, Rome, Athenes, Paris };
 
 struct FEntreeAtlas
 {
@@ -52,6 +52,10 @@ TArray<FEntreeAtlas> LireAtlas()
         EAspect Aspect = EAspect::Vallee;
         if (Champs[2] == TEXT("plateaux")) Aspect = EAspect::Plateaux;
         else if (Champs[2] == TEXT("salines")) Aspect = EAspect::Salines;
+        else if (Champs[2] == TEXT("istanbul")) Aspect = EAspect::Istanbul;
+        else if (Champs[2] == TEXT("rome")) Aspect = EAspect::Rome;
+        else if (Champs[2] == TEXT("athenes")) Aspect = EAspect::Athenes;
+        else if (Champs[2] == TEXT("paris")) Aspect = EAspect::Paris;
         else if (Champs[2] != TEXT("vallee")) return {};
         Resultat.Add({MoveTemp(Champs[0]), MoveTemp(Champs[1]), Aspect});
     }
@@ -130,20 +134,58 @@ double Altitude(const TArray<int32>& Hauteur, double X, double Y)
 
 double AxeSentier(double X, EAspect Aspect)
 {
-    const double Courbe = FMath::Sin((X - 9.0) * PI / 45.0);
-    if (Aspect == EAspect::Plateaux) return 24.0 - 7.0 * Courbe;
-    if (Aspect == EAspect::Salines) return 24.0 + 5.0 * Courbe;
-    return 24.0 + 2.2 * FMath::Sin((X - 10.0) * PI / 44.0);
+    constexpr double Centre = 42.0;
+    constexpr double Debut = 12.0;
+    constexpr double Fin = 99.0;
+    const double Courbe = FMath::Sin((X - Debut) * PI / (Fin - Debut));
+    switch (Aspect)
+    {
+        case EAspect::Plateaux: return Centre - 12.3 * Courbe;
+        case EAspect::Salines: return Centre + 8.8 * Courbe;
+        case EAspect::Istanbul: return Centre + 10.0 * Courbe;
+        case EAspect::Rome: return Centre - 4.0 * Courbe;
+        case EAspect::Athenes: return Centre - 7.0 * Courbe;
+        case EAspect::Paris: return Centre;
+        default: return Centre + 3.9 * Courbe;
+    }
 }
 
 float TraceSentier(const FVector2D& Q, EAspect Aspect)
 {
-    if (Q.X < 8.0 || Q.X > 55.0) return 0.f;
+    const double Debut = FPaysage::BaseOuest.X;
+    const double Fin = FPaysage::BaseEst.X;
+    if (Q.X < Debut - 1.0 || Q.X > Fin + 1.0) return 0.f;
     const double Irregularite = .21 * FMath::PerlinNoise2D(Q * 1.22);
     const double Distance = FMath::Abs(Q.Y - AxeSentier(Q.X, Aspect) + Irregularite);
-    const float Bord = FMath::SmoothStep(.34, .91, Distance);
-    const float Extremite = FMath::SmoothStep(8.0, 9.6, Q.X) * (1.0 - FMath::SmoothStep(53.4, 55.0, Q.X));
+    const float Bord = FMath::SmoothStep(.38, 1.14, Distance);
+    const float Extremite = FMath::SmoothStep(Debut - 1.0, Debut + .6, Q.X)
+        * (1.0 - FMath::SmoothStep(Fin - .6, Fin + 1.0, Q.X));
     return (1.f - Bord) * Extremite;
+}
+
+TBitArray<> CasesMonuments(int32 Carte)
+{
+    TBitArray<> Resultat(false, Total);
+    TArray<FString> Lignes;
+    FFileHelper::LoadFileToStringArray(Lignes, *(FPaths::ProjectContentDir() / TEXT("Vallees/Sites.csv")));
+    for (int32 I = 1; I < Lignes.Num(); ++I)
+    {
+        TArray<FString> Champs;
+        Lignes[I].ParseIntoArray(Champs, TEXT(","), false);
+        int32 Numero, X, Y;
+        if (Champs.Num() != 4 || !LexTryParseString(Numero, *Champs[0]) || Numero != Carte
+            || !LexTryParseString(X, *Champs[1]) || !LexTryParseString(Y, *Champs[2])
+            || X < 1 || X >= Largeur - 1 || Y < 1 || Y >= Profondeur - 1)
+        {
+            continue;
+        }
+        for (int32 J = -1; J <= 1; ++J)
+        for (int32 K = -1; K <= 1; ++K)
+        {
+            Resultat[Index(X + K, Y + J)] = true;
+        }
+    }
+    return Resultat;
 }
 
 struct FGeometrie
@@ -189,6 +231,21 @@ FLinearColor Teinte(int32 Type, int32 Z, float Variation, EAspect Aspect)
         Prairie = FMath::Lerp(FLinearColor(.22f, .245f, .13f), FLinearColor(.49f, .43f, .28f), Variation);
         Roche = FLinearColor(.42f, .38f, .30f);
     }
+    if (Aspect == EAspect::Istanbul)
+    {
+        Prairie = FMath::Lerp(FLinearColor(.124f, .191f, .065f), FLinearColor(.31f, .275f, .102f), Variation);
+        Roche = FLinearColor(.34f, .30f, .23f);
+    }
+    if (Aspect == EAspect::Rome || Aspect == EAspect::Athenes)
+    {
+        Prairie = FMath::Lerp(FLinearColor(.19f, .22f, .087f), FLinearColor(.37f, .29f, .138f), Variation);
+        Roche = Aspect == EAspect::Rome ? FLinearColor(.42f, .29f, .21f) : FLinearColor(.43f, .40f, .325f);
+    }
+    if (Aspect == EAspect::Paris)
+    {
+        Prairie = FMath::Lerp(FLinearColor(.109f, .187f, .073f), FLinearColor(.23f, .29f, .128f), Variation);
+        Roche = FLinearColor(.27f, .26f, .228f);
+    }
     FLinearColor Couleur = FMath::Lerp(Prairie, Roche, FMath::Clamp((Z - 550) / 1350.f, 0.f, 1.f));
     if (Type == Eau || Type == Gue) Couleur = FLinearColor(.24f, .22f, .15f);
     if (Type == Falaise) Couleur = Roche * (0.76f + 0.42f * Variation);
@@ -217,8 +274,8 @@ T Fondre(const TArray<T>& Champ, FVector2D Q)
 double Relief(const TArray<int32>& Hauteur, const FVector2D& Q)
 {
     const double Z = Altitude(Hauteur, Q.X, Q.Y);
-    const double DistanceBase = FMath::Min(FVector2D::Distance(Q, FVector2D(9, 24)),
-        FVector2D::Distance(Q, FVector2D(54, 24)));
+    const double DistanceBase = FMath::Min(FVector2D::Distance(Q, FVector2D(FPaysage::BaseOuest.X, FPaysage::BaseOuest.Y)),
+        FVector2D::Distance(Q, FVector2D(FPaysage::BaseEst.X, FPaysage::BaseEst.Y)));
     const double Agitation = FMath::SmoothStep(4.0, 6.0, DistanceBase);
     const double Ancrage = FMath::Abs(FMath::Sin(PI * Q.X) * FMath::Sin(PI * Q.Y));
     return Z + 21.0 * Ancrage * Agitation * FMath::PerlinNoise2D(Q * .81);
@@ -316,7 +373,7 @@ void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, EAspect Asp
         Lit.Add(Sol[I] == Eau || Sol[I] == Gue ? 1.f : 0.f);
     }
 
-    constexpr int32 Resolution = 4;
+    constexpr int32 Resolution = 3;
     constexpr int32 Colonnes = (Largeur+10) * Resolution + 1;
     constexpr int32 Lignes = (Profondeur+10) * Resolution + 1;
     constexpr double Ecart = Pas / Resolution;
@@ -331,7 +388,7 @@ void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, EAspect Asp
     for (int32 Y = 0; Y < Lignes; ++Y)
     for (int32 X = 0; X < Colonnes; ++X)
     {
-        const FVector2D Q(X / double(Resolution) - 5.5, Y / double(Resolution) - 5.5);
+        const FVector2D Q(X / double(Resolution) - 5.0, Y / double(Resolution) - 5.0);
         const double Z = Relief(Hauteur, Q);
         const FVector2D Distorsion(FMath::PerlinNoise2D(Q * 1.37), FMath::PerlinNoise2D(Q * 1.37 + FVector2D(8.7, 3.1)));
         FLinearColor Couleur = Fondre(Couleurs, Q + Distorsion * .42);
@@ -481,9 +538,9 @@ void Bouquet(FGeometrie& Feuilles, FRandomStream& Alea, const FVector& Centre, c
     }
     // Petits éventails orientés vers la lumière, avec un contour irrégulier.
     FRandomStream Ramure(Debut*11+57);
-    for(int k=0;k<40;++k)
+    for (int32 K = 0; K < 12; ++K)
     {
-        const double A=k*2.399963+Rotation;
+        const double A = K * 2.399963 + Rotation;
         const double Z=Ramure.FRandRange(-.49f,.99f);
         const double Rayon=FMath::Sqrt(1-Z*Z);
         const FVector D(FMath::Cos(A),FMath::Sin(A),0);
@@ -557,7 +614,7 @@ void Planter(FGeometrie& Futaie, FGeometrie& Decor, const TArray<int32>& Hauteur
         FRandomStream Foret(Index(X, Y) + 17119);
         const FVector2D Centre(X, Y);
         const float Masse = FMath::PerlinNoise2D(Centre * .38);
-        const int32 Arbres = Masse > .1f && Foret.FRand() < .72f ? 2 : 1;
+        const int32 Arbres = Masse > .18f && Foret.FRand() < .42f ? 2 : 1;
         const double Angle = Foret.FRandRange(0.f, 2.f * PI);
         for (int32 I = 0; I < Arbres; ++I)
         {
@@ -574,7 +631,7 @@ void Planter(FGeometrie& Futaie, FGeometrie& Decor, const TArray<int32>& Hauteur
     if(Type==Gue)
     {
         FRandomStream Galets(Index(X,Y)+197);
-        for(int i=0;i<18;i++)
+        for (int32 I = 0; I < 8; ++I)
         {
             double Rayon=Galets.FRandRange(7,29);
             FVector P(X*Pas+Galets.FRandRange(-145,145),Y*Pas+Galets.FRandRange(-145,145),NiveauEau-3.);
@@ -639,7 +696,7 @@ void Touffes(FGeometrie& Decor, const TArray<int32>& Hauteur, int32 X, int32 Y, 
 {
     const FVector2D Case(X, Y);
     const float Densite = FMath::PerlinNoise2D(Case * .42);
-    const int32 Nombre = FMath::RoundToInt(7.f + 7.f * Densite);
+    const int32 Nombre = FMath::RoundToInt(4.f + 5.f * Densite);
     FRandomStream Herbe(Index(X, Y) + 441);
     for (int32 I = 0; I < Nombre; ++I)
     {
@@ -848,13 +905,14 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte)
     const EAspect Aspect = Atlas[Carte].Aspect;
     FGeometrie Terrain, Riviere, Decor, Futaie;
     Modeler(Sol, Hauteur, Aspect, Terrain, Riviere);
+    const TBitArray<> Monuments = CasesMonuments(Carte);
     FRandomStream Alea(11939 + Carte);
     for (int32 Y = 0; Y < Profondeur; ++Y)
     for (int32 X = 0; X < Largeur; ++X)
     {
         const int32 Type = Sol[Index(X, Y)];
         if (Type == Libre) Touffes(Decor, Hauteur, X, Y, Aspect);
-        Planter(Futaie, Decor, Hauteur, X, Y, Type, Alea, Aspect);
+        if (!Monuments[Index(X, Y)]) Planter(Futaie, Decor, Hauteur, X, Y, Type, Alea, Aspect);
     }
     Terrain.Envoyer(*Maillage, 0, Terres ? Terres : Materiau, false);
     auto* Courant=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SeuilU2/Atelier/M_Courant.M_Courant"));

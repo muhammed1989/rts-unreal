@@ -1,4 +1,5 @@
 #include "Regles.h"
+#include "Paysage.h"
 #include "Algo/Count.h"
 
 #include "Misc/FileHelper.h"
@@ -6,8 +7,8 @@
 
 namespace
 {
-    constexpr int32 Largeur = 64;
-    constexpr int32 HauteurGrille = 48;
+    constexpr int32 Largeur = FPaysage::Largeur;
+    constexpr int32 HauteurGrille = FPaysage::Profondeur;
     constexpr int32 NombreCases = Largeur * HauteurGrille;
     const TCHAR* Ressources[] = {TEXT("vivres"), TEXT("bois"), TEXT("or"), TEXT("pierre")};
     const TCHAR* Ages[] = {TEXT("Village"), TEXT("Bourgs"), TEXT("Forteresses"), TEXT("Empires")};
@@ -165,7 +166,8 @@ bool FEmpire::Init(int32 Civ, const TArray<int32>& InSol, const TArray<int32>& I
     {
         FCamp& Etat = Camps[Camp];
         Etat.Stock = {140, 180, 35, 40};
-        const int32 Base = 24 * Largeur + (Camp == 0 ? 9 : 54);
+        const FIntPoint B = Camp == 0 ? FPaysage::BaseOuest : FPaysage::BaseEst;
+        const int32 Base = B.Y * Largeur + B.X;
         if (Bloquee(Base))
         {
             Alerte = TEXT("Centre du village sur une case bloquée");
@@ -317,6 +319,22 @@ int32 FEmpire::Creer(int32 Camp, const FRegleEmpire& Donnee, int32 CaseIndex)
     return Pions.Add(MoveTemp(Pion));
 }
 
+bool FEmpire::EspaceLibre(int32 CaseIndex, int32 Action) const
+{
+    const auto Proche=[CaseIndex,Action](int32 Autre,bool Grand)
+    {
+        const int32 Marge=Grand || Action==12 ? 5 : Action==7 ? 4 : 3;
+        return FMath::Max(FMath::Abs(CaseIndex%Largeur-Autre%Largeur),
+                           FMath::Abs(CaseIndex/Largeur-Autre/Largeur))<Marge;
+    };
+    for(const auto& P:Pions)
+        if(P.PV>0 && P.Batiment && Proche(P.CaseIndex,P.MaxPV>=1000 || P.Modele==TEXT("Keep")))return false;
+    for(const auto& Etat:Camps)
+        for(const auto& C:Etat.Files[0])
+            if(Proche(C.CaseIndex,C.Action==12 || C.Action==7))return false;
+    return true;
+}
+
 bool FEmpire::Planifier(int32 Camp, int32 Action, int32 CaseIndex)
 {
     if (Fin >= 0) return false;
@@ -341,6 +359,7 @@ bool FEmpire::Planifier(int32 Camp, int32 Action, int32 CaseIndex)
             {
                 Manque = TEXT("une case de terre constructible");
             }
+            else if(!EspaceLibre(CaseIndex,Action)) Manque=TEXT("plus d’espace entre les bâtiments");
         }
         if (File == 2 && Etat.Files[2].ContainsByPredicate([Action](const FCommande& Entree)
         {
@@ -671,11 +690,16 @@ void FEmpire::IA(int32 Camp)
     auto Construire = [this, Camp, Base](int32 Action)
     {
         if (!Camps[Camp].Files[0].IsEmpty()) return;
-        const int32 Rayon = 2 + (Action * 7 % 4);
-        for (int32 Index = 0; Index < NombreCases; ++Index)
+        const int32 Sens=Camp==0?1:-1;
+        for(int32 Rayon=5;Rayon<=11;++Rayon)
+        for(int32 J=0;J<8*Rayon;++J)
         {
-            if (Distance(Index, Base) < Rayon || Distance(Index, Base) > Rayon + 2 ||
-                Sol[Index] != 0 || Bloquee(Index)) continue;
+            const int32 K=(J+Action*Rayon*2+Rayon)%(8*Rayon);
+            const int32 Bord=K/(2*Rayon), T=K%(2*Rayon)-Rayon;
+            const int32 DX=Bord==0?T:Bord==1?Rayon:Bord==2?-T:-Rayon;
+            const int32 DY=Bord==0?-Rayon:Bord==1?T:Bord==2?Rayon:-T;
+            const int32 Index=Base+Sens*DX+DY*Largeur;
+            if(Sol[Index]!=0 || Bloquee(Index) || !EspaceLibre(Index,Action))continue;
             Planifier(Camp, Action, Index);
             return;
         }
@@ -856,6 +880,25 @@ void FEmpire::Pas(bool AutoJoueur)
         Fin = 0;
         Alerte = TEXT("Victoire · le centre adverse a été détruit");
     }
+    if(Marches && Fin<0 && Tour%5==0)
+    {
+        int32 Presence[3][2]={};
+        for(const auto& P:Pions)
+        {
+            if(P.PV<=0 || P.Ouvrier || P.Batiment)continue;
+            const int32 X=P.CaseIndex%Largeur;
+            if(X<Largeur/3 || X>=Largeur-Largeur/3) continue;
+            const int32 Secteur=FMath::Clamp((P.CaseIndex/Largeur)*3/FPaysage::Profondeur,0,2);
+            ++Presence[Secteur][P.Camp];
+        }
+        for(const auto& Zone:Presence)
+            if(Zone[0]!=Zone[1])++Points[Zone[0]>Zone[1]?0:1];
+        if(Tour>=FinDesMarches && Points[0]!=Points[1])
+        {
+            Fin=Points[0]>Points[1]?0:1;
+            Alerte=FString::Printf(TEXT("Contrôle des marches   %d  /  %d"),Points[0],Points[1]);
+        }
+    }
     MajInterface();
 }
 
@@ -864,12 +907,12 @@ bool FEmpire::Tester()
     TArray<int32> Terrain, Altitude;
     Terrain.Init(0, NombreCases);
     Altitude.Init(0, NombreCases);
-    for (const int32 X : {9, 54})
+    for (const int32 X : {FPaysage::BaseOuest.X, FPaysage::BaseEst.X})
     {
         for (int32 Type = 0; Type < 4; ++Type)
         {
-            Terrain[(20 + Type * 3) * Largeur + X - 4] = Type + 4;
-            Terrain[(20 + Type * 3) * Largeur + X + 4] = Type + 4;
+            Terrain[(FPaysage::BaseOuest.Y - 4 + Type * 3) * Largeur + X - 4] = Type + 4;
+            Terrain[(FPaysage::BaseOuest.Y - 4 + Type * 3) * Largeur + X + 4] = Type + 4;
         }
     }
 
@@ -892,12 +935,25 @@ bool FEmpire::Tester()
             for(int i=0;i<4;++i)if(Guide.Prix[i]!=Cout(*R,i))return false;
         }
     }
+    {
+        FEmpire Epreuve=Commerce;
+        Epreuve.Tour=FinDesMarches-1;
+        Epreuve.Pas(false);
+        if(Epreuve.Fin!=-1 || Epreuve.Points[0] || Epreuve.Points[1])return false;
+        const int32 CaseTest=Largeur/2+Largeur*FPaysage::BaseOuest.Y;
+        Epreuve.Creer(0,Epreuve.Regles.FindChecked(TEXT("Guard")),CaseTest);
+        FEmpire Libre=Epreuve;
+        Libre.Marches=false;
+        for(int i=0;i<5;i++){Epreuve.Pas(false);Libre.Pas(false);}
+        if(Epreuve.Fin!=0 || Epreuve.Points[0]!=1 || Libre.Fin!=-1 || Libre.Points[0])return false;
+    }
     FCamp& Camp = Commerce.Camps[0];
     Camp.Age = 2;
     const int32 Base = Commerce.Pions[Camp.Centre].CaseIndex;
     const int32 Villageois = Camp.Centre + 1;
-    const int32 Bois = 20 * Largeur + 5;
-    const int32 PlaceMarche = Base + 2;
+    const int32 Bois = Base - 4 * Largeur - 4;
+    const int32 PlaceMarche = Base + 5;
+    if(Commerce.EspaceLibre(Base+2,6) || !Commerce.EspaceLibre(PlaceMarche,6))return false;
     // Deux cases planes en six pas, même avec une réévaluation économique.
     {
         FEmpire Marche=Commerce;
@@ -944,6 +1000,7 @@ bool FEmpire::Tester()
     {
         FEmpire Partie;
         if (!Partie.Init(Gagnant, Terrain, Altitude)) return false;
+        Partie.Marches=false;
         for (int32 Etape = 0; Etape < 4800 && Partie.Fin < 0; ++Etape)
         {
             Partie.Pas(true);

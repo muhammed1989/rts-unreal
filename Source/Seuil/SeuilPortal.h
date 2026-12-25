@@ -16,6 +16,7 @@ class FSeuilPortal
     bool Loaded=false;
     int32 Hit(FVector2D P,int32 Nations,int32 Maps) const;
 public:
+    bool Marches=true;
     int32 Input(APlayerController* PC,FVector2D Mouse,float L,float H,int32& Civ,int32& Map,int32 Nations,int32 Maps);
     void Draw(AHUD* Hud,UCanvas* Canvas,FVector2D Mouse,float L,float H,float K,const TArray<FPeupleEmpire>& Peoples,const TArray<FString>& Maps,int32 Civ,int32 Map,const FString& Error);
 };

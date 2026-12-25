@@ -26,7 +26,8 @@ int32 FSeuilPortal::Hit(FVector2D P,int32 Nations,int32 Maps) const
         if(In(48,622,166,52))return 90;
         if(Screen==Page::Setup){
             for(int I=0;I<Nations;I++)if(In(55,161+81*I,330,74))return 10+I;
-            for(int I=0;I<Maps;I++)if(In(844,161+57*I,380,52))return 40+I;
+            for(int I=0;I<Maps;I++)if(In(844,158+45*I,380,42))return 40+I;
+            if(In(55,547,350,48))return 92;
             if(In(876,616,348,62))return 91;
         }
         if(Screen==Page::Options){
@@ -52,7 +53,8 @@ int32 FSeuilPortal::Input(APlayerController* PC,FVector2D Mouse,float L,float H,
     }
     if(Key(EKeys::Enter)||Key(EKeys::SpaceBar))
         Id=Screen==Page::Home?Focus:((Screen==Page::Setup||Screen==Page::Exit)?91:90);
-    if(Id==90)Screen=Page::Home;
+    if(Id==92 || (Screen==Page::Setup && Key(EKeys::T)))Marches=!Marches;
+    else if(Id==90)Screen=Page::Home;
     else if(Id==91)return Screen==Page::Exit?107:100;
     else if(Id>=0&&Id<5){
         Focus=Id;
@@ -172,16 +174,19 @@ void FSeuilPortal::Draw(AHUD* Hud,UCanvas* Canvas,FVector2D Mouse,float L,float 
             Text(76,496,Mines?TEXT("À l’âge II, utilisez l’or de la mine pour recruter des janissaires."):
                 Raid?TEXT("À l’âge II, lancez vos chevaliers sur le flanc le moins défendu."):
                 TEXT("Placez-la en retrait et postez vos gardes à l’entrée du passage."),17,Muted);
-            Box(844,429,380,105,Teal);
-            Box(860,445,29,29,Gold);
-            Text(869,447,TEXT("E"),17,Deep,true);
-            Text(902,449,TEXT("CAVALIER ÉCLAIREUR"),15,Ivory);
-            Text(860,481,TEXT("Dès le départ, E sélectionne le cavalier"),16,Ivory);
-            Text(860,505,TEXT("et centre la vue. Clic droit pour explorer."),16,Ivory);
+            Box(844,486,380,105,Teal);
+            Box(860,502,29,29,Gold);
+            Text(869,504,TEXT("E"),17,Deep,true);
+            Text(902,506,TEXT("CAVALIER ÉCLAIREUR"),15,Ivory);
+            Text(860,538,TEXT("Dès le départ, E sélectionne le cavalier"),16,Ivory);
+            Text(860,562,TEXT("et centre la vue. Clic droit pour explorer."),16,Ivory);
         }
-        for(int I=0;I<Maps.Num();I++)Button(40+I,844,161+57*I,380,52,Maps[I],I==Map);
+        for(int I=0;I<Maps.Num();I++)Button(40+I,844,158+45*I,380,42,Maps[I],I==Map);
         Text(250,637,TEXT("← →   Peuple         ↑ ↓   Carte         Entrée   Jouer"),16,Muted);
-        Text(55,564,Error,17,Gold);
+        Button(92,55,547,350,48,Marches?TEXT("Marches · 15 min   [T]"):TEXT("Conquête · libre   [T]"),Marches);
+        Text(423,551,Marches?TEXT("Tenez le tiers central avec vos troupes."):TEXT("Sans limite de temps."),16,Ivory);
+        Text(423,575,Marches?TEXT("Ou détruisez la halle adverse."):TEXT("Détruisez la halle adverse."),16,Muted);
+        Text(55,598,Error,15,Gold);
         Button(91,876,616,348,62,TEXT("Lancer la partie"),true);
         return;
     }

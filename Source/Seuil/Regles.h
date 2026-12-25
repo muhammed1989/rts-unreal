@@ -60,6 +60,10 @@ struct FPion
 class FEmpire
 {
 public:
+    bool Marches=true;
+    int32 Points[2]={};
+    static constexpr int32 FinDesMarches=4500;
+    int32 RestantSecondes() const {return FMath::Max(0,(FinDesMarches-Tour+4)/5);}
     bool Init(int32 Civ, const TArray<int32>& Sol, const TArray<int32>& Hauteur);
     void Commander(int32 Action, int32 CaseIndex);
     void Ordre(const TArray<int32>& Selection, int32 CaseIndex);
@@ -67,6 +71,7 @@ public:
     static TArray<FString> Peuples();
     static TArray<FPeupleEmpire> Identites();
     static bool Tester();
+    int32 Restant(int32 Case) const { return Reserve.IsValidIndex(Case)?Reserve[Case]:0; }
 
     TArray<FPion> Pions;
     int32 Age = 1, Pop = 0, Limite = 0, Fin = -1;
@@ -109,6 +114,7 @@ private:
     int32 Population(int32 Camp) const;
     int32 Capacite(int32 Camp) const;
     bool Bloquee(int32 CaseIndex) const;
+    bool EspaceLibre(int32 CaseIndex, int32 Action) const;
     int32 TrouverPlace(int32 Origine, int32 Rayon) const;
     int32 ChercherRessource(int32 Origine, int32 Type) const;
     int32 Creer(int32 Camp, const FRegleEmpire& Donnee, int32 CaseIndex);

@@ -38,7 +38,9 @@ private:
     bool PhotoSeule=false;
     UPROPERTY() TMap<FString,TObjectPtr<UStaticMesh>> Modeles;
     AActor* Vue=nullptr;
-    FVector Centre=FVector(3000,7200,0);
+    FVector Centre=FVector(FPaysage::BaseOuest.X*300,FPaysage::BaseOuest.Y*300,0);
+    TArray<FVector> Sites;
+    int32 SiteActuel=-1;
     double Zoom=3850, Reste=0, Vitesse=1, DebutMesure=0;
     int32 Civ=0,Carte=0,Pose=-1,Image=0,Survol=-1,Mesure=0;
     float K=1,H=900,L=1600;
@@ -50,7 +52,7 @@ private:
     double Echeance=0;
     bool Partie=false,Pause=false,Cadre=false,Test=false,Charge=false,Aide=false;
     FString Rapport,Photo;
-    TArray<TPair<FBox2D,int32>> Boutons;
+    TArray<TPair<FBox2D,int32>> Boutons,CiblesRessources;
     void Demarrer();
     void Actualiser(float Delta);
     void Entree(float Delta);

@@ -1,4 +1,23 @@
 # Les Royaumes du Seuil
+## U9 · Les cités du Seuil
+
+Lancer `Builds/U9Villes/Windows/RoyaumesDuSeuil.exe` ou `Fluide.cmd` dans le même dossier. Dans **Partie libre**, sélectionner le peuple et la carte, puis **Lancer la partie**. E centre le cavalier, H revient à la cité. Sur les quatre cartes urbaines, F5 passe d’un monument à l’autre. Les losanges dorés de la mini-carte indiquent ces monuments neutres. Leur emprise de 3 × 3 cases bloque les déplacements et la construction.
+
+La touche T dans la préparation alterne deux règles. Dans **Marches**, chaque seconde, chacun des trois secteurs du tiers central donne un point au camp qui y a le plus de soldats vivants, éclaireur compris. Les égalités locales ne rapportent rien. Au bout de 15 minutes de simulation, le score le plus élevé gagne. Si le score est à égalité, la partie continue jusqu’à la première seconde qui départage les camps. **Conquête** désactive le score et le temps limite. Dans les deux modes, détruire la halle adverse donne une victoire immédiate.
+
+Les sept cartes font 112 × 84 cases. Le générateur `Tools/atlas_villes.py` produit les CSV de terrain, les sites et l’atlas. Les pentes ralentissent la marche et pénalisent les itinéraires abrupts. Les deux camps ont des ressources initiales à même distance. Les gisements hors du village obligent à choisir quels passages tenir.
+
+- Istanbul comprend la Corne d’Or, le Bosphore, la mer de Marmara, Galata et la grande coupole.
+- Rome oppose les deux rives du Tibre et ses collines autour de l’amphithéâtre.
+- Athènes associe les hauteurs du temple et la baie du Pirée.
+- Paris place la cathédrale sur une île entre les bras de la Seine.
+
+Les tracés et les monuments sont des interprétations pour l’escarmouche. Les quartiers historiques ne sont pas reconstitués rue par rue. Les villageois portent un paquetage et un marteau, les lanciers des épaulières et un bouclier étoilé. Les variantes d’infanterie partagent encore le même squelette et la même silhouette de base. U9 inclut les indicateurs de récolte et le mouvement des ouvriers d’U8b.
+
+Contrôles U9 sur l’export Win64 Development en 1600 × 900. Les 21 duels automatisés (7 cartes × 3 peuples) atteignent l’âge IV et activent la foire, 5 fins anticipées et 16 départages à 15 minutes. Durées de 8 min 22 à 15 min à vitesse normale. Sept défaites en cas d’inactivité. Les tests de simulation couvrent aussi le départage après égalité et la désactivation du score en conquête. Parcours clavier automatisé sur Istanbul, F5, H et E vérifiés. Captures dans `Saved/*V9.png`. Test de charge hors écran sur 200 images avec 160 unités ajoutées, 71,58 images/s mesurées pendant cette exécution. Le test ne mesure pas une partie complète en fenêtre. Compilation éditeur et jeu réussie, avertissements de conversion flottante dans le HUD. Le test historique `python Tools/validate.py` valide séparément 73 instances et quatre caméras.
+
+Les règles de placement espacent les constructions de 3 à 5 cases. Les bâtiments bloquent toujours leur case centrale dans le calcul des chemins. Le bord du terrain peut être visible au grand dézoom. La répétition du motif de l’eau et les silhouettes communes aux unités spéciales restent perceptibles.
+
 ## U8a · Conseil économique
 
 Premier passage de nuit terminé le 25 décembre. Lancer `Builds/U8a/Windows/RoyaumesDuSeuil.exe`. U8 conservé. J, le bouton Aide ou un clic sur l’âge ouvre le conseil. Les stocks, coûts, bâtiments manquants et délais viennent des règles et des files du joueur. Les conseils varient selon le peuple et l’âge. Au quatrième âge, le monument puis le bombardier remplacent le prochain âge. Aucune modification des coûts ni des ordres automatiques.
