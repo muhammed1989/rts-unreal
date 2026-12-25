@@ -10,7 +10,7 @@ struct FExploration
         Courante.SetRange(0, NombreCases, false);
         for (const FPion& Pion : Pions)
         {
-            if (Pion.Camp != 0 || Pion.PV <= 0 || !Courante.IsValidIndex(Pion.CaseIndex))
+            if ((Pion.Camp != 0 && !Pion.Allie) || Pion.PV <= 0 || !Courante.IsValidIndex(Pion.CaseIndex))
             {
                 continue;
             }

@@ -68,6 +68,7 @@ struct FPion : FBatiment30
     int Gain30=0,Contre=0;
     bool Navire=false, Guetteur=false;
     int32 Mur=-1,Impact=-1,Feu=-100,PorteeMer=0,Cadence=0;
+    bool Allie=false;
     int32 Camp = 0, PV = 0, MaxPV = 0, CaseIndex = INDEX_NONE;
     FString Modele, Nom;
     int PorteeMur() const {if(Role30=="Belier")return 1;return Modele=="Cannon"?11:Modele=="Catapult"?9:Modele=="Falconet"?6:1;}
@@ -89,9 +90,22 @@ struct FBrebis {
     TArray<int> Route;
 };
 
+struct FPartieSolo
+{
+    bool Allie=false, Renfort=false;
+    int32 Plafond=200, Taille=0, Rival=-1;
+    int32 MargeX() const { return Taille*16; }
+    int32 MargeY() const { return Taille*12; }
+};
 class FEmpire
 {
 public:
+    FPartieSolo Solo;
+    int32 NbCamps=2;
+    int32 Equipe(int32 C) const { return C==0 || (C==2 && Solo.Allie) ? 0 : 1; }
+    int32 Culture(int32 C) const { return Camps[C].Peuple.Ordre; }
+    int32 Ennemi(int32 C) const;
+    bool TesterSolo() const;
     TArray<int32> Options30(const TArray<int32>& Selection,bool Construction) const;
     void Rallier30(int32 Index,int32 Case);
     void Abriter30(const TArray<int32>& Selection,int32 Index);
@@ -126,7 +140,7 @@ public:
     int32 Points[2]={};
     static constexpr int32 FinDesMarches=4500;
     int32 RestantSecondes() const {return FMath::Max(0,(FinDesMarches-Tour+4)/5);}
-    bool Init(int32 Civ, const TArray<int32>& Sol, const TArray<int32>& Hauteur, bool Campagne=false);
+    bool Init(int32 Civ, const TArray<int32>& Sol, const TArray<int32>& Hauteur, bool Campagne=false, FPartieSolo Options={});
     bool Commander(int32 Action, int32 CaseIndex,const TArray<int32>& Selection={});
     TArray<int> Champs30;
     TArray<int32> Moutons;
@@ -185,7 +199,7 @@ private:
 
     TMap<FName,FRegleEmpire> Osman;
     void Activite30(int I);
-    FCamp Camps[2];
+    FCamp Camps[4];
     TArray<int32> Sol, Hauteur, Reserve;
     TMap<FName, FRegleEmpire> Regles;
     int32 Tour = 0;

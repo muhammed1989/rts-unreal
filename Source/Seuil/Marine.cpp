@@ -265,7 +265,7 @@ void FEmpire::Naviguer(int32 Index)
         int32 D=(B.Camp && Tour>900)?36:B.PorteeMer+1;
         for(int32 J=0;J<Pions.Num();++J){
             const auto& A=Pions[J];
-            if(A.PV<=0 || A.Camp==B.Camp || !A.Navire)continue;
+            if(A.PV<=0 || Equipe(A.Camp)==Equipe(B.Camp) || !A.Navire)continue;
             const int32 E=EcartMer(B.CaseIndex,A.CaseIndex);
             if(E<D){D=E;B.Cible=J;}
         }

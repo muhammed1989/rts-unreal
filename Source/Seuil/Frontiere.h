@@ -106,7 +106,7 @@ private:
     bool Fondation=false;
     FExploration Exploration;
     bool Masque(const FPion& P) const {
-        return P.Abri30>=0 || (Fondation && P.Batiment) || (!Jeu.Siege && P.Camp && !Exploration.Visible(P.CaseIndex));
+        return P.Abri30>=0 || (Fondation && P.Batiment) || (!Jeu.Siege && P.Camp && !P.Allie && !Exploration.Visible(P.CaseIndex));
     }
     void Demarrer(bool Siege=false);
     void Actualiser(float Delta);

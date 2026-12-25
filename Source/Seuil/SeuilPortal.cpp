@@ -28,6 +28,8 @@ int32 FSeuilPortal::Hit(FVector2D P,int32 Nations,int32 Maps) const
             for(int I=0;I<Nations;I++)if(In(55,161+81*I,330,74))return 10+I;
             for(int I=0;I<Maps;I++)if(In(844,158+45*I,380,42))return 40+I;
             if(In(55,547,350,48))return 92;
+            for(int I=0;I<4;++I)if(In(55+380*(I%2),429+55*(I/2),365,48))return 93+I;
+            if(In(844,540,380,48))return 97;
             if(In(876,616,348,62))return 91;
         }
         if(Screen==Page::Campagne && In(690,463,278,60))return 120;
@@ -58,6 +60,11 @@ int32 FSeuilPortal::Input(APlayerController* PC,FVector2D Mouse,float L,float H,
         else Id=(Screen==Page::Setup||Screen==Page::Exit)?91:90;
     }
     if(Id==92 || (Screen==Page::Setup && Key(EKeys::T)))Marches=!Marches;
+    else if(Id==93)Solo.Allie=!Solo.Allie;
+    else if(Id==94)Solo.Renfort=!Solo.Renfort;
+    else if(Id==95)Solo.Plafond=Solo.Plafond%200+50;
+    else if(Id==96)Solo.Taille=(Solo.Taille+1)%3;
+    else if(Id==97)Solo.Rival=Solo.Rival+1>=Nations?-1:Solo.Rival+1;
     else if(Id==90)Screen=Page::Home;
     else if(Id==91)return Screen==Page::Exit?107:100;
     else if(Id==120 && Screen==Page::Campagne)return 120;
@@ -170,29 +177,21 @@ void FSeuilPortal::Draw(AHUD* Hud,UCanvas* Canvas,FVector2D Mouse,float L,float 
             Text(428,337,TEXT("MONUMENT"),13,Gold);
             Text(428,360,FName::NameToDisplayString(P.Monument.ToString(),false),20,Ivory,true);
 
-            // Le conseil suit le bonus du peuple, même si le catalogue est réordonné.
-            Box(55,429,745,105,Deep);
-            Box(55,429,4,105,Accent);
-            Text(76,441,TEXT("PREMIERS ORDRES"),14,Gold);
-            Text(76,469,Mines?TEXT("Récoltez d’abord des vivres et du bois. Repérez un filon proche."):
-                Raid?TEXT("Envoyez votre cavalier repérer deux chemins vers le camp adverse."):
-                TEXT("Repérez un passage étroit et récoltez du bois pour la caserne."),17,Ivory);
-            Text(76,496,Mines?TEXT("À l’âge III, formez les janissaires à la caserne."):
-                Raid?TEXT("À l’âge II, lancez vos chevaliers sur le flanc le moins défendu."):
-                TEXT("Placez-la en retrait et postez vos gardes à l’entrée du passage."),17,Muted);
         }
+        Button(93,55,429,365,48,Solo.Allie?TEXT("Allié IA   + 1"):TEXT("Allié IA   ·   Aucun"),Solo.Allie);
+        Button(94,435,429,365,48,Solo.Renfort?TEXT("Adversaires IA   × 2"):TEXT("Adversaire IA   × 1"),Solo.Renfort);
+        Button(95,55,484,365,48,FString::Printf(TEXT("Population max.   %d"),Solo.Plafond));
+        Button(96,435,484,365,48,FString::Printf(TEXT("Terrain   %d × %d"),224-2*Solo.MargeX(),168-2*Solo.MargeY()));
         for(int I=0;I<Maps.Num();I++){
             const FString Nom=Maps[I]==TEXT("Istanbul")?TEXT("Détroits du Bosphore"):Maps[I];
             Button(40+I,844,158+45*I,380,42,Nom,I==Map);
         }
-        Box(844,486,380,105,Teal);
-        Text(860,498,TEXT("DÉPART SUR UNE CARTE VIERGE DE VILLES"),14,Gold);
-        Text(860,530,TEXT("4 villageois et 1 éclaireur."),16,Ivory);
-        Text(860,555,TEXT("E sélectionne l’éclaireur."),16,Muted);
+        Text(850,493,FString::Printf(TEXT("%d contre %d"),1+int(Solo.Allie),1+int(Solo.Renfort)),24,Gold,true);
+        Button(97,844,540,380,48,FString(TEXT("Rival   ·   "))+(Peoples.IsValidIndex(Solo.Rival)?Peoples[Solo.Rival].Nom:FString(TEXT("Automatique"))));
         Text(250,637,TEXT("← →   Peuple         ↑ ↓   Carte         Entrée   Jouer"),16,Muted);
         Button(92,55,547,350,48,Marches?TEXT("Marches · 15 min   [T]"):TEXT("Conquête · libre   [T]"),Marches);
         Text(423,551,Marches?TEXT("Tenez le tiers central avec vos troupes."):TEXT("Sans limite de temps."),16,Ivory);
-        Text(423,575,Marches?TEXT("Ou détruisez la halle adverse."):TEXT("Détruisez la halle adverse."),16,Muted);
+        Text(423,575,Marches?TEXT("Ou détruisez les halles adverses."):TEXT("Détruisez les halles adverses."),16,Muted);
         Text(55,598,Error,15,Gold);
         Button(91,876,616,348,62,TEXT("Lancer la partie"),true);
         return;

@@ -86,6 +86,8 @@ void AFrontHUD::BeginPlay()
     FParse::Value(Args,TEXT("Vallee="),Carte);
     if(!Peuples.IsValidIndex(Civ)) Civ=0;
     if(!Cartes.IsValidIndex(Carte)) Carte=0;
+    if(Test && FParse::Param(Args,TEXT("Equipes35")))Portail.Solo={true,true,100,1,1};
+    if(Test && FParse::Param(Args,TEXT("Prep35"))){Portail.Preparer();return;}
     if(FParse::Param(Args,TEXT("Assaut21")))Action(120);
     else if(Test || Charge) Action(FParse::Param(Args,TEXT("Campagne"))?120:100);
 }
@@ -95,8 +97,8 @@ void AFrontHUD::Panorama(){
 }
 void AFrontHUD::Cadrer()
 {
-    Centre.X=FMath::Clamp(Centre.X,0.,300.*(Colonnes-1));
-    Centre.Y=FMath::Clamp(Centre.Y,0.,300.*(LignesCarte-1));
+    Centre.X=FMath::Clamp(Centre.X,300.*Jeu.Solo.MargeX(),300.*(Colonnes-1-Jeu.Solo.MargeX()));
+    Centre.Y=FMath::Clamp(Centre.Y,300.*Jeu.Solo.MargeY(),300.*(LignesCarte-1-Jeu.Solo.MargeY()));
     double Relief=0;
     if(Paysage.Hauteur.Num()==Colonnes*LignesCarte)
     {
@@ -154,7 +156,7 @@ void AFrontHUD::Demarrer(bool Siege)
 {
     for(auto& G:Groupes)G.Reset();
     Dernier=Numero=-1;
-    Partie=Paysage.Creer(GetWorld(),Carte,Siege) && Paysage.BasesConnectees(Siege) && Jeu.Init(Civ,Paysage.Sol,Paysage.Hauteur,Siege) && Jeu.OuvrirPort(Paysage);
+    Partie=Paysage.Creer(GetWorld(),Carte,Siege) && Paysage.BasesConnectees(Siege) && Jeu.Init(Civ,Paysage.Sol,Paysage.Hauteur,Siege,Portail.Solo) && Jeu.OuvrirPort(Paysage);
     if(!Partie){Rapport=TEXT("Échec du chargement des données"); UE_LOG(LogTemp,Error,TEXT("RTS_INIT_FAIL"));return;}
     Jeu.Marches=Portail.Marches && !FParse::Param(FCommandLine::Get(),TEXT("Conquete"));
     if(Siege){
@@ -721,7 +723,22 @@ void AFrontHUD::Demarrer(bool Siege)
             break;
         }
     }
-    if(Test && FParse::Param(FCommandLine::Get(),TEXT("Osman30"))){
+    if(Test && FParse::Param(FCommandLine::Get(),TEXT("Falaises35"))){
+        Centre=FVector(26700,12300,0); Zoom=4200; Cadrer();
+    }
+    else if(Test && FParse::Param(FCommandLine::Get(),TEXT("Equipes35"))){
+        bool Ok=true;
+        for(int I=0;I<4;++I){
+            FEmpire Simulation;
+            const FPartieSolo Param={bool(I&1),bool(I&2),50*(I+1),I%3,-1};
+            const bool Passe=Simulation.Init(Civ,Paysage.Sol,Paysage.Hauteur,false,Param) && Simulation.TesterSolo();
+            UE_LOG(LogTemp,Display,TEXT("SOLO35 config=%d ok=%d"),I,Passe);
+            Ok&=Passe;
+        }
+        UE_LOG(LogTemp,Display,TEXT("RTS_TEST %d Equipes35 map=%d"),Ok,Carte);
+        Centre=Position({64.,71.});Zoom=7800;Cadrer();
+    }
+    else if(Test && FParse::Param(FCommandLine::Get(),TEXT("Osman30"))){
         if(FParse::Param(FCommandLine::Get(),TEXT("Charge30"))){
             Jeu.Charge30();
             Centre=Position({75,64});Zoom=32000;Cadrer();Sel.Reset();
@@ -927,7 +944,7 @@ void AFrontHUD::Actualiser(float Delta)
     {
         const FPion& P=Jeu.Pions[Corps.Num()];
         FString Nom=P.Planche?FString(TEXT("Barracks")):P.Modele;
-        const int32 Style=P.Camp?(Civ+1)%Peuples.Num():Civ;
+        const int32 Style=Jeu.Culture(P.Camp);
         bool Siege=Nom=="Hall";
         const auto& StyleData=Identites[Style];
         if(Siege) Nom=StyleData.Centre=="Hall"?TEXT("KonakCivil"):StyleData.Centre;
@@ -995,7 +1012,7 @@ void AFrontHUD::Actualiser(float Delta)
                 {
                     const FLinearColor Livrees[]={{.018f,.38f,.43f},{.06f,.19f,.8f},{.65f,.34f,.03f}};
                     const float Patine=.76f+.098f*((Corps.Num()*3)%5);
-                    Mat->SetVectorParameterValue(TEXT("Livree"),(P.Camp?FLinearColor(.73f,.045f,.022f):P.Fusil?FLinearColor(.48f,.014f,.016f):Livrees[Style%3])*Patine);
+                    Mat->SetVectorParameterValue(TEXT("Livree"),(P.Allie?FLinearColor(.12f,.45f,1.f):P.Camp?FLinearColor(.73f,.045f,.022f):P.Fusil?FLinearColor(.48f,.014f,.016f):Livrees[Style%3])*Patine);
                 }
             }
             else UE_LOG(LogTemp,Error,TEXT("RTS_NO_SKIN %s"),*Chemin);
@@ -1113,8 +1130,8 @@ void AFrontHUD::Actualiser(float Delta)
             if(!A->Tags.Contains(Etapes[Epoque-1])){
                 for(auto Cle:Etapes)A->Tags.Remove(Cle);
                 A->Tags.Add(Etapes[Epoque-1]);
-                const int Culture=P.Camp?(Civ+1)%Peuples.Num():Civ;
-                const FColor Clan=P.Camp?FColor(174,49,32):Civ==1?FColor(28,78,157):Civ==2?FColor(204,147,32):FColor(9,124,129);
+                const int Culture=Jeu.Culture(P.Camp);
+                const FColor Clan=P.Allie?FColor(58,111,225):P.Camp?FColor(174,49,32):Civ==1?FColor(28,78,157):Civ==2?FColor(204,147,32):FColor(9,124,129);
                 if((P.Modele=="House" && Culture==0 && Epoque>=3)||P.Modele=="Barracks"){
                     auto* Racine=A->GetRootComponent();
                     TArray<USceneComponent*> Pieces;
@@ -1167,7 +1184,7 @@ void AFrontHUD::Actualiser(float Delta)
             const int D=Jeu.Cale(P.CaseIndex)-P.CaseIndex;
             A->SetActorRotation(FRotator(0,(P.Planche?180:0)+(D==3? -90:D==-3?90:D>0?0:180),0));
             But.Z-=12;
-        }else if(P.Modele=="Hall" && Identites[P.Camp?(Civ+1)%Peuples.Num():Civ].Centre=="Hall")But.Z-=5;
+        }else if(P.Modele=="Hall" && Identites[Jeu.Culture(P.Camp)].Centre=="Hall")But.Z-=5;
         else if(!P.Planche && P.Batiment && P.Modele!="Bazaar") But.Z-=P.Modele=="Hall"&&Civ==2?62:33;
         if(Charge && I>=Corps.Num()-160) But.X+=105*FMath::Sin(Image*.045+I*.2f);
         if(!P.Batiment)
@@ -1619,7 +1636,7 @@ void AFrontHUD::Entree(float Delta)
         double Score=1.;
         for(int32 J=0;J<Jeu.Pions.Num();++J){
             const auto& P=Jeu.Pions[J];
-            if(!P.Camp || P.PV<=0 || Masque(P))continue;
+            if(!P.Camp || P.Allie || P.PV<=0 || Masque(P))continue;
             FVector2D E;
             if(!PC->ProjectWorldLocationToScreen(Affiches[J]+FVector(0,0,P.Navire?245:P.Batiment?325:105),E))continue;
             double Rayon=FMath::Clamp((P.Navire || P.Batiment?280000.:95000.)/Zoom,12.,P.Batiment?110.:58.);
@@ -1678,7 +1695,7 @@ void AFrontHUD::Entree(float Delta)
         }
         DepotChoisi=Jeu.Restant(Survol)>0?Survol:-1;
         if(Pose>=0)Pose=-1;
-        else if(Survol>=0 && Sel.Num()){const bool Attaque=Jeu.MurIntact(Survol)||Jeu.Pions.ContainsByPredicate([&](const FPion& P){return P.Camp && P.PV>0 && P.CaseIndex==Survol;});
+        else if(Survol>=0 && Sel.Num()){const bool Attaque=Jeu.MurIntact(Survol)||Jeu.Pions.ContainsByPredicate([&](const FPion& P){return P.Camp && !P.Allie && P.PV>0 && P.CaseIndex==Survol;});
             Reponse(Attaque?2:Jeu.Moutons.Contains(Survol)?5:Jeu.Restant(Survol)>0?Paysage.Sol[Survol]:1);
             Jeu.Ordre(Sel,Survol);OrdreDonne=true;Catalogue=false;Repere=Survol;Echeance=GetWorld()->GetTimeSeconds()+.65;}
     }
@@ -1896,7 +1913,7 @@ void AFrontHUD::Tick(float Delta)
         if(Image==100)DebutMesure=FPlatformTime::Seconds();
         if(Image==300)UE_LOG(LogTemp,Display,TEXT("OS30 PERF 200 batiments %.2f fps"),200/(FPlatformTime::Seconds()-DebutMesure));
     }
-    if(Test && (Image==82 || Image==290)){
+    if(Test && Jeu.Pions.IsValidIndex(1) && (Image==82 || Image==290)){
         auto* NS=FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
         FNavLocation NavPoint;
         bool Hit=NS && NS->ProjectPointToNavigation(Position(Jeu.Pions[1].Pos),NavPoint,FVector(450,450,900));
@@ -1983,7 +2000,7 @@ void AFrontHUD::DrawHUD()
         const bool Choisi=Sel.Contains(I);
         const float W=Choisi||P.PV<P.MaxPV?40:14;
         // A shield remains identifiable when walls hide a soldier at strategic zoom.
-        if(P.Camp && !P.Batiment && !P.Navire){
+        if(P.Camp && !P.Allie && !P.Batiment && !P.Navire){
             const float X=E.X,Y=E.Y-9;
             const float R=Zoom>12000?3.5f:6.f;
             for(int J=0;J<2;++J){
@@ -1996,13 +2013,13 @@ void AFrontHUD::DrawHUD()
         }
         if(P.Batiment)
         {
-            const FLinearColor Identite=P.Camp?Rouge:FLinearColor::FromSRGBColor(FColor::FromHex(Identites[Civ].Couleur));
+            const FLinearColor Identite=P.Allie?FLinearColor(.12f,.45f,1.f):P.Camp?Rouge:FLinearColor::FromSRGBColor(FColor::FromHex(Identites[Civ].Couleur));
             Rect(E.X-1,E.Y-39,2,38,OrFin);
             for(int32 J=0;J<19;++J) Rect(E.X+1,E.Y-39+J,25-abs(J-9),1.2f,Identite);
             Txt(E.X+6,E.Y-41,P.Camp?TEXT("•"):Peuples[Civ].Left(1),Blanc,.76f);
         }
         Rect(E.X-W/2-1,E.Y-1,W+2,6,Fond);
-        Rect(E.X-W/2,E.Y,W*P.PV/FMath::Max(1,P.MaxPV),4,P.Camp?Rouge:Choisi?Blanc:Turquoise);
+        Rect(E.X-W/2,E.Y,W*P.PV/FMath::Max(1,P.MaxPV),4,P.Allie?FLinearColor(.12f,.45f,1.f):P.Camp?Rouge:Choisi?Blanc:Turquoise);
         if(Choisi)Rect(E.X-3,E.Y-9,6,6,OrFin);
     }
     if(Cadre)Rect(Origine.X,Origine.Y,Souris.X-Origine.X,Souris.Y-Origine.Y,FLinearColor(.08f,.72f,.67f,.23f));
@@ -2181,7 +2198,12 @@ void AFrontHUD::DrawHUD()
             const int Index=int(&P-Jeu.Pions.GetData());
             const FVector Coord=Affiches.IsValidIndex(Index)?Affiches[Index]:Position(P.Pos);
             float x=L-276+(Coord.X+150)/UniteMini,y=H-210+(Coord.Y+150)/UniteMini,r=P.Batiment?4:2;
-            Rect(x-r-1,y-r-1,2*r+2,2*r+2,Nuit);Rect(x-r,y-r,2*r,2*r,P.Camp?Rouge:Turquoise);
+            Rect(x-r-1,y-r-1,2*r+2,2*r+2,Nuit);Rect(x-r,y-r,2*r,2*r,P.Allie?FLinearColor(.12f,.45f,1.f):P.Camp?Rouge:Turquoise);
+        }
+        if(Jeu.Solo.Taille){
+            float DX=300*Jeu.Solo.MargeX()/UniteMini,DY=300*Jeu.Solo.MargeY()/UniteMini;
+            Rect(L-276,H-210,256,DY,Nuit);Rect(L-276,H-18-DY,256,DY,Nuit);
+            Rect(L-276,H-210,DX,192,Nuit);Rect(L-20-DX,H-210,DX,192,Nuit);
         }
         const double X=L-276+(Centre.X+150)/UniteMini,Y=H-210+(Centre.Y+150)/UniteMini;
         double X1=FMath::Max(L-276.,X-Zoom*.009*64./Colonnes),X2=FMath::Min(L-20.,X+Zoom*.009*64./Colonnes);
@@ -2525,7 +2547,7 @@ void AFrontHUD::DrawHUD()
     }
     const bool MurVise=Jeu.MurIntact(Survol);
     const bool Hostile=MurVise || Jeu.Pions.ContainsByPredicate([&](const FPion& P){
-        return P.Camp && P.PV>0 && P.CaseIndex==Survol && !Masque(P);
+        return P.Camp && !P.Allie && P.PV>0 && P.CaseIndex==Survol && !Masque(P);
     });
     if(!Pause && !Aide && Pose<0 && Survol>=0 && Hostile && Sel.ContainsByPredicate([&](int I){
         return Jeu.Pions.IsValidIndex(I) && !Jeu.Pions[I].Batiment && (!MurVise || !Jeu.Pions[I].Ouvrier);

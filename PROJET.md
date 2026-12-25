@@ -283,3 +283,9 @@ Export U30, commandes en bas à gauche et fiche adjacente. Ressources et populat
 ## U34 — Matériaux, terrain et sélection
 Export Windows Builds/U30. Décor ee438d9 de l’agent 2 avec massifs stratifiés, filons, terrasses minérales, lisières, prairies et sentes. Matériau commun des 66 variantes avec grain, joints et patine. Référence de palette transmise par l’agent 03, sans intégration de ses personnages. Cadrage de départ et H, périmètres et capacité des bâtiments, progression de file. Voir docs/osmanli/DECISIONS.md.
 Export réussi, préparation 0 erreur et 0 avertissement. Tests RTS_TEST 1 en solo et au siège, stratégie, projection et charge 200 bâtiments à 80,23 images/s hors écran en 1600 × 900. Captures vérifiées dans Saved/Village34U30.png, Palais34U30.png, Depart34U30.png, Moulin34U30.png et Poste34U30.png. Les ressources restent regroupées par quatre et les lisières anguleuses. Aucun test de bataille complète à cette densité.
+
+## U35 — Solo et équipes
+
+Export Win64 local Builds/U30/Windows/RoyaumesDuSeuil.exe. Partie libre ouvre un duel. Les boutons modifient les places IA, la civilisation rivale, le plafond et le terrain.
+
+Essais reproductibles avec -EssaiRTS -Equipes35 -Vallee=N pour N de 0 à 6. Les quatre compositions ont passé les contrôles de recrutement, ciblage des centres, plafond et élimination par équipe sur chaque carte. Chaque composition teste une combinaison de taille et de plafond. Le duel de la Vallée des Cyprès se termine au pas 2839 en pilotage automatique et au pas 1950 en restant inactif. Constantinople a renvoyé RTS_TEST 1. Captures dans Saved avec Salon35U30, EquipeSalon35U30, Duel35U30 et Plateaux35U30. Les anciens matériaux Parvis déclenchent toujours des avertissements Nanite. Les études de personnages de DirectionArtistique restent hors du build.

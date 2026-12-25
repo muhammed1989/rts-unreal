@@ -1,7 +1,7 @@
     FCamp& Etat=Camps[Camp];
     if(!Pions.IsValidIndex(Etat.Centre) || Pions[Etat.Centre].PV<=0)return;
     const int32 Base=Pions[Etat.Centre].CaseIndex;
-    const int32 Adverse=Camps[1-Camp].Centre;
+    const int32 Adverse=Ennemi(Camp);
     const int32 EreIA=Etat.Age;
     const auto& Stocks=Etat.Stock;
     int32 Menace=-1,Proximite=13,Soldats=0,Travailleurs=0,Pecheurs=0,Commerce=0,Flotte=0;
@@ -11,6 +11,7 @@
         const auto& P=Pions[I];
         if(P.PV<=0 || P.Abri30>=0)continue;
         if(P.Camp!=Camp){
+            if(Equipe(P.Camp)==Equipe(Camp))continue;
             const int32 D=Distance(P.CaseIndex,Base);
             if(!P.Batiment && !P.Navire && P.Force>0 && !P.Ouvrier && D<Proximite){
                 Menace=I;Proximite=D;
@@ -83,7 +84,7 @@
             if(Planifier(Camp,Id,Q))return;
         }
     };
-    if(PopulationIA+3>=Capacite(Camp) && Capacite(Camp)<200)Construire(4);
+    if(PopulationIA+3>=Capacite(Camp) && Capacite(Camp)<Solo.Plafond)Construire(4);
     if(Menace>=0)Construire(5);
     for(int32 Id:{26,16,27,5,6,22,17,28,25})Construire(Id);
     if(Port<0 && (Tour/17)%7==0)Construire(13);

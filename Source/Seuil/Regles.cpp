@@ -109,7 +109,7 @@ TArray<FString> FEmpire::Peuples()
     return Noms;
 }
 
-bool FEmpire::Init(int32 Civ, const TArray<int32>& InSol, const TArray<int32>& InHauteur, bool Campagne)
+bool FEmpire::Init(int32 Civ, const TArray<int32>& InSol, const TArray<int32>& InHauteur, bool Campagne, FPartieSolo Options)
 {
     *this = FEmpire{};
     if (InSol.Num() != NombreCases || InHauteur.Num() != NombreCases)
@@ -160,7 +160,11 @@ bool FEmpire::Init(int32 Civ, const TArray<int32>& InSol, const TArray<int32>& I
         Regles.Add(TEXT("Sahi"),Sahi);
     }
     Camps[0].Peuple = ListePeuples[Civ];
-    Camps[1].Peuple = ListePeuples[(Civ + 1) % ListePeuples.Num()];
+    if(!Campagne)Solo=Options;
+    NbCamps=2+int(Solo.Allie)+int(Solo.Renfort);
+    const int Rival=ListePeuples.IsValidIndex(Solo.Rival)?Solo.Rival:(Civ+1)%ListePeuples.Num();
+    Camps[1].Peuple=ListePeuples[Rival];
+    for(int C=2;C<4;++C)Camps[C].Peuple=ListePeuples[((Equipe(C)?Rival:Civ)+2)%ListePeuples.Num()];
     for (const FCamp& Camp : Camps)
     {
         if (!Regles.Contains(Camp.Peuple.Speciale) || !Regles.Contains(Camp.Peuple.Monument))
@@ -175,15 +179,45 @@ bool FEmpire::Init(int32 Civ, const TArray<int32>& InSol, const TArray<int32>& I
     Reserve.Init(0, NombreCases);
     for (int32 Index = 0; Index < NombreCases; ++Index)
     {
+        const int X=Index%Largeur,Y=Index/Largeur;
+        if(X<Solo.MargeX() || X>=Largeur-Solo.MargeX() || Y<Solo.MargeY() || Y>=HauteurGrille-Solo.MargeY())Sol[Index]=1;
         if (Ressource(Sol[Index]) != INDEX_NONE) Reserve[Index] = 900;
     }
 
-    for (int32 Camp = 0; Camp < 2; ++Camp)
+    for (int32 Camp = 0; Camp < NbCamps; ++Camp)
     {
         FCamp& Etat = Camps[Camp];
         Etat.Stock = {140, 180, 35, 40};
-        const FIntPoint B = Camp == 0 ? FPaysage::BaseOuest : FPaysage::BaseEst;
-        const int32 Base = Campagne ? (Camp?FPaysage::CaseLocale(79,54):FPaysage::CaseLocale(-22,42)) : B.Y * Largeur + B.X;
+        const FIntPoint B = !Equipe(Camp) ? FPaysage::BaseOuest : FPaysage::BaseEst;
+        int32 Base = Campagne ? (Camp?FPaysage::CaseLocale(79,54):FPaysage::CaseLocale(-22,42)) : B.Y * Largeur + B.X;
+        if(Camp>=2)
+        {
+            // Search the same connected plain as the partner, outside the initial village.
+            TArray<int> File{Base};
+            TBitArray<> Vu(false,NombreCases);
+            Vu[Base]=true;
+            int Autre=-1,Score=MAX_int32;
+            for(int N=0;N<File.Num();++N){
+                const int Q=File[N];
+                if(Distance(Q,Base)>=12){
+                    const int Cout=Distance(Q,Base+16*Largeur);
+                    if(Cout<Score){
+                        bool Libre=true;
+                        for(int Y=-3;Y<=3 && Libre;++Y)for(int X=-3;X<=3;++X){
+                            const int I=Q+X+Y*Largeur;
+                            if(Sol[I]!=0 || Bloquee(I)){Libre=false;break;}
+                        }
+                        if(Libre){Score=Cout;Autre=Q;}
+                    }
+                }
+                for(int D:{-1,1,-Largeur,Largeur}){
+                    const int I=Q+D;
+                    if(!Vu[I] && Distance(I,Base)<=29 && !Bloquee(I)){Vu[I]=true;File.Add(I);}
+                }
+            }
+            if(Autre<0)return false;
+            Base=Autre;
+        }
         if (Bloquee(Base))
         {
             Alerte = TEXT("Centre du village sur une case bloquée");
@@ -202,7 +236,7 @@ bool FEmpire::Init(int32 Civ, const TArray<int32>& InSol, const TArray<int32>& I
             Creer(Camp, Regles.FindChecked(TEXT("Worker")), Place);
         }
         // Les canons du siège sont déployés deux lignes au sud-est du centre.
-        const int32 Depart = TrouverPlace(Base + (Camp==0?5:-5) + (Campagne?0:2*Largeur), 1);
+        const int32 Depart = TrouverPlace(Base + (!Equipe(Camp)?5:-5) + (Campagne?0:2*Largeur), Camp>=2?5:1);
         if(Depart==INDEX_NONE){Alerte=TEXT("Départ de l’éclaireur bloqué");return false;}
         const int32 Cavalier=Creer(Camp,Regles.FindChecked(TEXT("Scout")),Depart);
         Pions[Cavalier].Eclaireur=true;
@@ -394,8 +428,8 @@ void FEmpire::Assaut()
 
 int32 FEmpire::Capacite(int32 Camp) const
 {
-    if(!Camps[Camp].Peuple.Ordre)return FMath::Min(200,(Siege?6:0)+(Camp?0:Renforts)+Regle(30,Camp)->Bonus*Compter(Camp,"Hall")+Regle(4,Camp)->Bonus*Compter(Camp,"House"));
-    return (Siege?16:8) + (Camp?0:Renforts) + 5 * Compter(Camp, TEXT("House"));
+    if(!Camps[Camp].Peuple.Ordre)return FMath::Min(Solo.Plafond,(Siege?6:0)+(Camp?0:Renforts)+Regle(30,Camp)->Bonus*Compter(Camp,"Hall")+Regle(4,Camp)->Bonus*Compter(Camp,"House"));
+    return FMath::Min(Solo.Plafond,(Siege?16:8) + (Camp?0:Renforts) + 5 * Compter(Camp, TEXT("House")));
 }
 
 FString FEmpire::Blocage(int32 Camp, const FRegleEmpire& Donnee) const
@@ -481,6 +515,7 @@ int32 FEmpire::Creer(int32 Camp, const FRegleEmpire& Donnee, int32 CaseIndex)
     if(Pion.Role30=="Transport")Pion.Places=Donnee.Bonus;
     if(Donnee.Modele=="Mosque" || Donnee.Effet=="Imam")Pion.Soin=Donnee.Bonus;
     Pion.Camp = Camp;
+    Pion.Allie=Camp>0 && !Equipe(Camp);
     Pion.PV = Pion.MaxPV = Donnee.PV;
     Pion.CaseIndex = CaseIndex;
     Pion.Pos = Position(CaseIndex);
@@ -592,7 +627,7 @@ bool FEmpire::Planifier(int32 Camp, int32 Action, int32 CaseIndex)
 
 void FEmpire::Paturages(){
     if(!Moutons.IsEmpty())return;
-    for(int Camp=0;Camp<(Siege?1:2);++Camp){
+    for(int Camp=0;Camp<(Siege?1:NbCamps);++Camp){
         const int Base=Pions[Camps[Camp].Centre].CaseIndex;
         int Nombre=0;
         for(int D=5;D<=9 && Nombre<4;++D)for(int Y:{1,2,0,3,-1,4}){
@@ -1028,7 +1063,7 @@ void FEmpire::Ordre(const TArray<int32>& Selection, int32 CaseIndex)
     for (int32 Index = 0; Index < Pions.Num(); ++Index)
     {
         const FPion& Pion = Pions[Index];
-        if (Pion.PV > 0 && Pion.Camp == 1 && Pion.CaseIndex == CaseIndex)
+        if (Pion.PV > 0 && Equipe(Pion.Camp)==1 && Pion.CaseIndex == CaseIndex)
         {
             Cible = Index;
             break;
@@ -1137,7 +1172,7 @@ void FEmpire::Agir(int32 Index)
         for (int32 Ennemi = 0; Ennemi < Pions.Num(); ++Ennemi)
         {
             const FPion& Adversaire = Pions[Ennemi];
-            if (Adversaire.PV <= 0 || Adversaire.Abri30>=0 || Adversaire.Guetteur || Adversaire.Camp == Pion.Camp || (Adversaire.Navire && Portee==1)) continue;
+            if (Adversaire.PV <= 0 || Adversaire.Abri30>=0 || Adversaire.Guetteur || Equipe(Adversaire.Camp)==Equipe(Pion.Camp) || (Adversaire.Navire && Portee==1)) continue;
             const int32 Ecart = Distance(Pion.CaseIndex, Adversaire.CaseIndex);
             if (Ecart < Proximite)
             {
@@ -1171,7 +1206,7 @@ void FEmpire::Agir(int32 Index)
                         int Dmg=FMath::Max(1,Pion.Force*(100+Mod+Moral-Resist)/100)+(Etat.Acier?5:0);
                         if(Contre)Dmg+=Dmg*Pion.Contre/100;
                         Adversaire.PV=FMath::Max(0,Adversaire.PV-Dmg);
-                        if(Pion.Zone)for(auto& E:Pions)if(&E!=&Adversaire && E.PV>0 && E.Camp!=Pion.Camp && Distance(E.CaseIndex,Adversaire.CaseIndex)<=Pion.Zone)E.PV=FMath::Max(0,E.PV-Dmg/2);
+                        if(Pion.Zone)for(auto& E:Pions)if(&E!=&Adversaire && E.PV>0 && Equipe(E.Camp)!=Equipe(Pion.Camp) && Distance(E.CaseIndex,Adversaire.CaseIndex)<=Pion.Zone)E.PV=FMath::Max(0,E.PV-Dmg/2);
                     }
                     Pion.Horloge = Pion.Zone?22:Pion.Modele=="Catapult"?14:Pion.PorteeMur()>1?11:Pion.Fusil?8:6;
                 }
@@ -1297,6 +1332,48 @@ void FEmpire::Agir(int32 Index)
     }
 }
 
+int32 FEmpire::Ennemi(int32 C) const
+{
+    int Meilleur=Camps[1-Equipe(C)].Centre,D=MAX_int32;
+    for(int I=0;I<NbCamps;++I){
+        int J=Camps[I].Centre;
+        if(Equipe(I)==Equipe(C) || Pions[J].PV<=0)continue;
+        int E=Distance(Pions[J].CaseIndex,Pions[Camps[C].Centre].CaseIndex);
+        if(E<D){D=E;Meilleur=J;}
+    }
+    return Meilleur;
+}
+
+bool FEmpire::TesterSolo() const
+{
+    FEmpire S=*this;
+    for(int C=0;C<NbCamps;++C){
+        if(Population(C)!=5 || Equipe(Pions[Ennemi(C)].Camp)==Equipe(C))return false;
+        S.Renforts=500;
+    }
+    if(S.Capacite(0)!=Solo.Plafond || (Solo.Taille && !Bloquee(0)))return false;
+    S.Renforts=0;
+    for(int I=0;I<450;++I)S.Pas(false);
+    for(int C=1;C<NbCamps;++C){
+        UE_LOG(LogTemp,Display,TEXT("SOLO35 camp=%d team=%d population=%d"),C,Equipe(C),S.Population(C));
+        if(S.Population(C)<=5)return false;
+    }
+    S=*this;
+    S.Pions[Camps[1].Centre].PV=0; S.Pas(false);
+    if(Solo.Renfort){
+        if(S.Fin!=-1 || S.Ennemi(0)!=Camps[NbCamps-1].Centre)return false;
+        S.Pions[Camps[NbCamps-1].Centre].PV=0; S.Pas(false);
+    }
+    if(S.Fin!=0)return false;
+    S=*this;
+    S.Pions[Camps[0].Centre].PV=0; S.Pas(false);
+    if(Solo.Allie){
+        if(S.Fin!=-1)return false;
+        S.Pions[Camps[2].Centre].PV=0; S.Pas(false);
+    }
+    return S.Fin==1;
+}
+
 void FEmpire::IA30(int Camp){
 #include "Strategie30.inl"
 }
@@ -1316,6 +1393,7 @@ void FEmpire::IA(int32 Camp)
         if (Pion.PV <= 0 || Pion.Navire) continue;
         if (Pion.Camp != Camp)
         {
+            if(Equipe(Pion.Camp)==Equipe(Camp))continue;
             const int32 Ecart = Distance(Pion.CaseIndex, Base);
             if (!Pion.Batiment && !Pion.Ouvrier && Ecart < Proximite)
             {
@@ -1392,7 +1470,7 @@ void FEmpire::IA(int32 Camp)
         if (Pion.Camp != Camp || Pion.PV <= 0 || Pion.Ouvrier || Pion.Batiment || Pion.Navire || Pion.Mur>=0) continue;
         if (Menace != INDEX_NONE || Offensive)
         {
-            const int32 Cible = Menace != INDEX_NONE ? Menace : Camps[1 - Camp].Centre;
+            const int32 Cible = Menace != INDEX_NONE ? Menace : Ennemi(Camp);
             if (Pion.Cible != Cible)
             {
                 Pion.Cible = Cible;
@@ -1519,11 +1597,11 @@ void FEmpire::Pas(bool AutoJoueur)
         }
         if(Tour-B.Depart>=Vol+2)Boulets.RemoveAtSwap(I);
     }
-    for (int32 Camp = 0; Camp < 2; ++Camp)
+    for (int32 Camp = 0; Camp < NbCamps; ++Camp)
     {
         if (Camps[Camp].Foire > 0) --Camps[Camp].Foire;
         Produire(Camp);
-        if ((!Siege || !Camp) && (Camp == 1 || AutoJoueur) && Tour % 17 == Camp * 3) IA(Camp);
+        if ((!Siege || !Camp) && (Camp > 0 || AutoJoueur) && Tour % 17 == Camp * 3) IA(Camp);
     }
     if(Siege && MarcheOuverte && Tour%15==1){
         for(auto& G:Pions)if(G.Camp && G.PV>0 && !G.Navire && !G.Batiment && !G.Guetteur){
@@ -1546,16 +1624,18 @@ void FEmpire::Pas(bool AutoJoueur)
             Alerte=TEXT("Ouvrez une brèche pour faire tomber le palais");
         }
     }
-    for(int Camp=0;Camp<2;++Camp)if(Pions[Camps[Camp].Centre].PV<=0 && !Camps[Camp].Peuple.Ordre){
+    for(int Camp=0;Camp<NbCamps;++Camp)if(Pions[Camps[Camp].Centre].PV<=0 && !Camps[Camp].Peuple.Ordre){
         int Relais=Pions.IndexOfByPredicate([Camp](const FPion& B){return B.Camp==Camp && B.Planche==1 && B.PV>0;});
         if(Relais>=0)Camps[Camp].Centre=Relais;
     }
-    if (Pions[Camps[0].Centre].PV <= 0)
+    bool Vivant[2]={};
+    for(int C=0;C<NbCamps;++C)Vivant[Equipe(C)]|=Pions[Camps[C].Centre].PV>0;
+    if (!Vivant[0])
     {
         Fin = 1;
         Alerte = TEXT("Défaite · votre centre a été détruit");
     }
-    else if (Pions[Camps[1].Centre].PV <= 0)
+    else if (!Vivant[1])
     {
         Fin = 0;
         Alerte = Siege?TEXT("Victoire · Constantinople est prise"):TEXT("Victoire · le centre adverse a été détruit");
@@ -1573,7 +1653,7 @@ void FEmpire::Pas(bool AutoJoueur)
             const int32 X=P.CaseIndex%Largeur;
             if(X<FPaysage::DebutMarches() || X>=FPaysage::FinMarches()) continue;
             const int32 Secteur=FMath::Clamp((P.CaseIndex/Largeur)*3/FPaysage::Profondeur,0,2);
-            ++Presence[Secteur][P.Camp];
+            ++Presence[Secteur][Equipe(P.Camp)];
         }
         for(const auto& Zone:Presence)
             if(Zone[0]!=Zone[1])++Points[Zone[0]>Zone[1]?0:1];
