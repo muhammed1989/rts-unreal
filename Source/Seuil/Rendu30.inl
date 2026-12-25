@@ -1,6 +1,6 @@
 // Lots visibles dans ce jalon. Les autres gardent le volume du prototype.
 const int N=P.Planche;
-const bool Disponible=N==1||N==2||N==3||N==11||N==12||N==13||N==4||N==5||N==6||N==9;
+const bool Disponible=N==1||N==2||N==3||N==11||N==12||N==13||N==4||N==5||N==6||N==9||N==7||N==8||N==10||N==14;
 if(Disponible){
     const int Epoque=Jeu.Ere(P.Camp);
     const FString Cle30=FString::Printf(TEXT("OS_%02d_%d"),N,Epoque);

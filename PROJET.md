@@ -267,3 +267,4 @@ Compilation et cuisson Windows réussies, binaire recompilé après correction d
 J1 ottomans-batiments. Test Windows -Osman30 -EssaiRTS sur 17 bâtiments, 22 unités et 4 âges réussi. Volumes provisoires. Voir docs/osmanli.
 J2 — Centre, maisons, moulin, dépôts et caserne par âge avec kit Blender et LOD. Test Windows OS30 validé.
 J3 — Archerie, écurie, Tophane et forge, contres et couleurs des façades. Test Windows OS30 validé.
+J4 — Marché, médersa, mosquée et port, pêche et transports. Test Windows OS30 validé.

@@ -38,7 +38,11 @@ void FEmpire::Sortir30(int32 Index){
 }
 void FEmpire::Activite30(int I){
     auto& P=Pions[I];auto& C=Camps[P.Camp];
-    if(P.Abri30>=0 && Pions[P.Abri30].PV<=0)P.Abri30=-1;
+    if(P.Abri30>=0){
+        auto& Abri=Pions[P.Abri30];
+        if(Abri.PV<=0){if(Abri.Navire)P.PV=0;P.Abri30=-1;}
+        else if(Abri.Navire){P.Pos=Abri.Pos;P.CaseIndex=Abri.CaseIndex;}
+    }
     if(P.Refuge>=0 && Distance(P.CaseIndex,Pions[P.Refuge].CaseIndex)<=3){
         if(Pions[P.Refuge].PV>0 && Algo::CountIf(Pions,[&](const FPion& U){return U.PV>0 && U.Abri30==P.Refuge;})<Pions[P.Refuge].Places){
             P.Abri30=P.Refuge;P.Chemin.Reset();
@@ -47,7 +51,15 @@ void FEmpire::Activite30(int I){
     }
     if(P.Soin && Tour%5==0)for(auto& U:Pions)if(U.Camp==P.Camp && !U.Navire && !U.Batiment && U.PV>0 && Distance(U.CaseIndex,P.CaseIndex)<=P.Rayon)
         U.PV=FMath::Min(U.MaxPV,U.PV+P.Soin*(100+C.Bonus.FindRef("Fondation"))/100);
-    if(P.Role30=="Peche" && Tour%25==0 && Compter(P.Camp,"ChantierNaval"))C.Stock[0]+=P.Gain30*(100+C.Bonus.FindRef("Filet"))/100;
+    if(P.Role30=="Peche" && Tour%25==0){
+        int Quai=-1,D=MAX_int32;
+        for(auto& B:Pions)if(B.PV>0 && B.Camp==P.Camp && B.Modele=="ChantierNaval" && Distance(B.CaseIndex,P.CaseIndex)<D){
+            Quai=B.CaseIndex;D=Distance(Quai,P.CaseIndex);
+        }
+        P.Charge+=P.Gain30*(100+C.Bonus.FindRef("Filet"))/100;
+        if(Quai>=0 && D<=4){C.Stock[0]+=P.Charge;P.Charge=0;}
+        else if(Quai>=0 && P.Charge>=P.Gain30*3 && !P.Chemin.IsValidIndex(P.Prochain))Cap(P,Quai,4);
+    }
     if(P.Role30=="Caravane" && Tour%5==0 && !P.Chemin.IsValidIndex(P.Prochain)){
         int But=-1,D=0;
         for(const auto& B:Pions)if(B.PV>0 && B.Camp==P.Camp && B.Modele=="Bazaar" && Distance(B.CaseIndex,P.CaseIndex)>D){But=B.CaseIndex;D=Distance(But,P.CaseIndex);}
@@ -102,6 +114,26 @@ bool FEmpire::Test30(){
         if(S.Pions.Last().Nom!=R->Nom){UE_LOG(LogTemp,Error,TEXT("OS30 unité %d"),A);return false;}
         S.Pions.Last().PV=0;++U;
     }
+    int Recherches=0;
+    for(int A=42;A<70;++A){
+        auto* R=S.Fiche(A);
+        const auto* B=S.Pions.FindByPredicate([R](const FPion& P){return P.Modele==R->Requis && !P.Camp;});
+        if(!B || !S.Planifier(0,A,B->CaseIndex))return false;
+        while(C.Files[2].Num())S.Produire(0);
+        if((A<64||A>66) && C.Bonus.FindRef(R->Effet)!=R->Bonus)return false;
+        ++Recherches;
+    }
+    const int Mosquee=S.Pions.IndexOfByPredicate([](const FPion& P){return P.Planche==7;});
+    S.Pions[1].PV=30;S.Pions[1].CaseIndex=S.Pions[Mosquee].CaseIndex+1;S.Activite30(Mosquee);
+    if(S.Pions[1].PV<=30)return false;
+    const int Marche=S.Pions.IndexOfByPredicate([](const FPion& P){return P.Planche==10;});
+    const int Depart=S.Pions[Marche].CaseIndex;
+    S.Creer(0,*S.Fiche(6),Depart+7);
+    int Marchand=S.Creer(0,*S.Fiche(37),Depart+1);
+    int Avant=C.Stock[2];
+    for(int J=0;J<180;++J){S.Tour=J;S.Agir(Marchand);}
+    if(C.Stock[2]<=Avant){UE_LOG(LogTemp,Error,TEXT("OS30 caravane bloquée"));return false;}
+    UE_LOG(LogTemp,Display,TEXT("OS30 recherches=%d soin=1 commerce=1"),Recherches);
     UE_LOG(LogTemp,Display,TEXT("OS30 batiments=%d unites=%d age=%d"),Nb,U,C.Age);
     return Nb==17 && U==22;
 }

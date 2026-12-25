@@ -475,6 +475,7 @@ int32 FEmpire::Creer(int32 Camp, const FRegleEmpire& Donnee, int32 CaseIndex)
     FPion Pion;
     Pion.Contre=Donnee.Contre;Pion.Planche=Donnee.Planche;Pion.Places=Donnee.Places;Pion.Rayon=Donnee.Portee;Pion.Zone=Donnee.Zone;
     Pion.Role30=Donnee.Effet;Pion.Gain30=Donnee.Bonus;
+    if(Pion.Role30=="Transport")Pion.Places=Donnee.Bonus;
     if(Donnee.Modele=="Mosque" || Donnee.Effet=="Imam")Pion.Soin=Donnee.Bonus;
     Pion.Camp = Camp;
     Pion.PV = Pion.MaxPV = Donnee.PV;
@@ -1034,7 +1035,7 @@ void FEmpire::Ordre(const TArray<int32>& Selection, int32 CaseIndex)
     {
         if (!Pions.IsValidIndex(Index)) continue;
         FPion& Pion = Pions[Index];
-        if (Pion.Camp != 0 || Pion.PV <= 0 || (Pion.Batiment && Pion.Modele!="Hall")) continue;
+        if (Pion.Abri30>=0 || Pion.Camp != 0 || Pion.PV <= 0 || (Pion.Batiment && Pion.Modele!="Hall")) continue;
         if(Pion.Ouvrier){
             auto& File=Camps[0].Files[0];
             for(int J=File.Num()-1;J>=0;--J)if(File[J].Ouvrier==Index){
@@ -1044,7 +1045,19 @@ void FEmpire::Ordre(const TArray<int32>& Selection, int32 CaseIndex)
         }
         if(Pion.Modele=="Hall" && Reserve[CaseIndex]<=0){Ralliement=-1;continue;}
         if(Pion.Modele=="Hall" && Reserve[CaseIndex]>0){Ralliement=CaseIndex;Alerte=TEXT("Les nouveaux villageois rejoindront cette ressource");continue;}
+        
+        if(!Pion.Navire && !Pion.Batiment){
+            const int Nav=Pions.IndexOfByPredicate([CaseIndex](const FPion& B){return !B.Camp && B.PV>0 && B.Role30=="Transport" && B.CaseIndex==CaseIndex;});
+            if(Nav>=0){Abriter30({Index},Nav);continue;}
+        }
         if(Pion.Navire){
+            if(Pion.Role30=="Transport" && !Bloquee(CaseIndex)){
+                if(Distance(Pion.CaseIndex,CaseIndex)>3){Alerte=TEXT("Approchez le transport du rivage");continue;}
+                for(auto& Passager:Pions)if(Passager.Abri30==Index){
+                    Passager.Abri30=-1;Passager.CaseIndex=CaseIndex;Passager.Pos=Position(CaseIndex);Passager.Chemin.Reset();
+                }
+                Alerte=TEXT("Débarquement");continue;
+            }
             const bool ViseMur=MurIntact(CaseIndex);
             if(!ViseMur && Cible<0 && !Navigable(CaseIndex)){
                 Alerte=TEXT("Navire · visez l’eau, une cible ennemie ou les remparts");

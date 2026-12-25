@@ -261,7 +261,7 @@ void FEmpire::Naviguer(int32 Index)
     if(B.Cible>=0 && (!Pions.IsValidIndex(B.Cible)||Pions[B.Cible].PV<=0)){
         B.Cible=-1;B.Chemin.Reset();
     }
-    if(B.Cible<0 && B.Mur<0 && !B.Chemin.IsValidIndex(B.Prochain) && Tour%11==Index%11){
+    if(B.Force>0 && B.Cible<0 && B.Mur<0 && !B.Chemin.IsValidIndex(B.Prochain) && Tour%11==Index%11){
         int32 D=(B.Camp && Tour>900)?36:B.PorteeMer+1;
         for(int32 J=0;J<Pions.Num();++J){
             const auto& A=Pions[J];
