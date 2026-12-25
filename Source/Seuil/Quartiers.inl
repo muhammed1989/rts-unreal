@@ -72,6 +72,11 @@
         Voies[CaseLocale(X, Y)] = true;
 
     TBitArray<> Indisponible(false, Total);
+    // Garder le terre-plein entre les deux enceintes et les débouchés libres.
+    for(const auto& Ligne:Theodose)if(!Ligne.Value.Avant)
+        for(int D=-2;D<=11;++D)Indisponible[Ligne.Key-D]=true;
+    for(int Y=43;Y<=47;++Y)for(int X=21;X<=31;++X)
+        Indisponible[CaseLocale(X,Y)]=true;
     TMap<int32, int32> Murs;
     for (int32 I = 0; I < Ilots.Num(); ++I)
     {

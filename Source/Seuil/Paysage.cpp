@@ -1177,6 +1177,8 @@ bool FPaysage::BasesConnectees(bool Siege) const
     return false;
 }
 
+#include "Muraille.inl"
+
 bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
 {
     FPaysage Donnees;
@@ -1338,6 +1340,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
         FByzance{Futaie,FVector(128*Pas,69*Pas,Hauteur[CaseLocale(76,48)])}.Sophie();
         FByzance{Futaie,FVector(126*Pas,78*Pas,Hauteur[CaseLocale(74,57)])}.Course();
         #include "Jardins.inl"
+        #include "Fosses.inl"
         #include "Valens.inl"
     }
     Terrain.Envoyer(*Maillage, 0, Terres ? Terres : Materiau, false);

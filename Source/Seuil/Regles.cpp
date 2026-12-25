@@ -504,11 +504,30 @@ void FEmpire::Produire(int32 Camp)
         }
         else if (Type == 1)
         {
-            const FPion* Lieu = Pions.FindByPredicate([Camp, Donnee](const FPion& Pion)
+            const FPion* Lieu=Pions.FindByPredicate([&](const FPion& B){
+                return B.CaseIndex==Entree.CaseIndex && B.PV>0 && B.Camp==Camp && B.Modele==Donnee->Requis;
+            });
+            if(!Lieu)Lieu = Pions.FindByPredicate([Camp, Donnee](const FPion& Pion)
             {
                 return Pion.PV > 0 && Pion.Camp == Camp && Pion.Modele == Donnee->Requis;
             });
-            const int32 Place = Lieu ? TrouverPlace(Lieu->CaseIndex, 4) : INDEX_NONE;
+            int32 Place=INDEX_NONE;
+            if(Lieu && Camp==0){
+                const int O=Lieu->CaseIndex;
+                const int D=Lieu->Modele=="Hall"?4:3;
+                for(int Y:{D,D+1,D-1,D+2}){
+                    for(int X:{0,-1,1,-2,2,-3,3}){
+                        int Q=O+Y*Largeur+X;
+                        if(!Valide(Q) || Distance(O,Q)!=Y+FMath::Abs(X) || Bloquee(Q))continue;
+                        if(Pions.ContainsByPredicate([Q](const FPion& U){
+                            return U.PV>0 && (U.Batiment?Distance(U.CaseIndex,Q)<3:U.CaseIndex==Q);
+                        }))continue;
+                        Place=Q;break;
+                    }
+                    if(Place>=0)break;
+                }
+            }
+            if(Lieu && Place<0)Place=TrouverPlace(Lieu->CaseIndex,4);
             if (Place == INDEX_NONE) Termine = false;
             else {
                 const int32 Id=Creer(Camp,*Donnee,Place);
@@ -597,6 +616,10 @@ void FEmpire::Bouger(FPion& Pion, int32 Destination)
 
 void FEmpire::Ordre(const TArray<int32>& Selection, int32 CaseIndex)
 {
+    if(MurIntact(CaseIndex) && Exterieurs.Contains(CaseIndex-5) && MurIntact(CaseIndex-5)){
+        CaseIndex-=5;
+        Alerte=TEXT("Tir sur le premier rempart qui protège la grande enceinte");
+    }
     if (!Valide(CaseIndex) || Fin >= 0) return;
     int32 Cible = INDEX_NONE;
     for (int32 Index = 0; Index < Pions.Num(); ++Index)
@@ -653,7 +676,7 @@ void FEmpire::Agir(int32 Index)
     if(Pion.Guetteur){
         if(!MurIntact(Pion.CaseIndex)){Pion.PV=0;return;}
         if(Pion.Horloge>0 || !Pion.Force)return;
-        int32 D=Pion.Force==2?7:13,But=-1;
+        int32 D=Exterieurs.Contains(Pion.CaseIndex)?7:Pion.Force==2?7:13,But=-1;
         for(int32 J=0;J<Pions.Num();++J){
             const auto& A=Pions[J];
             if(A.Camp || A.PV<=0 || A.Batiment)continue;
@@ -1032,7 +1055,7 @@ void FEmpire::Pas(bool AutoJoueur)
     }
     for (int32 Index = 0; Index < Pions.Num(); ++Index) Agir(Index);
     if(Siege && !MarcheOuverte){
-        for(const auto& Pair:Murs)if(Pair.Value.PV<=0){MarcheOuverte=true;break;}
+        for(const auto& Pair:Murs)if(Pair.Value.PV<=0 && !Exterieurs.Contains(Pair.Key)){MarcheOuverte=true;break;}
         auto& Palais=Pions[Camps[1].Centre];
         if(!MarcheOuverte && Palais.PV<=0){
             Palais.PV=1;

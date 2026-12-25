@@ -20,6 +20,9 @@ public:
 
     struct FIlot { int32 X,Y,Taille,Angle; FString Nom; };
     TArray<FIlot> Ilots;
+    struct FLigne {bool Avant, Tour, Porte;};
+    TMap<int32,FLigne> Theodose;
+    AActor* ConstruireMur(UWorld* Monde,int32 I) const;
     TBitArray<> Urbain;
     TArray<int32> Sol;
     TArray<int32> Hauteur;

@@ -65,6 +65,9 @@ class FEmpire
 {
 public:
     TMap<int32,FRempart> Murs;
+    TSet<int32> Exterieurs;
+    bool PremiereBreche=false;
+    void PassageTest(int I){Percer(I-5,10000);Percer(I,10000);}
     bool TesterPort() const;
     bool OuvrirPort(const FPaysage& Carte);
     bool MurIntact(int32 I) const {const auto* M=Murs.Find(I);return M && M->PV>0;}
@@ -112,6 +115,7 @@ public:
         int32 Action, CaseIndex, Temps;
     };
 
+    const TArray<FCommande>& FileActive(int I) const {return Camps[0].Files[I];}
     const TArray<FCommande>& Recrues(bool Marine=false) const {return Camps[0].Files[Marine?3:1];}
     bool TerrainLibre(int32 I,int32 Action) const {return !Bloquee(I) && Sol[I]==0 && EspaceLibre(I,Action) && (Action!=13 || Cale(I)>=0);}
 private:

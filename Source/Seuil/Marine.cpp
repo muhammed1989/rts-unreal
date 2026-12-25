@@ -34,7 +34,12 @@ bool FEmpire::OuvrirPort(const FPaysage& Carte)
         const int32 PV=FCString::Atoi(*C[2]);
         if(PV<1)return false;
         if(C[6]=="mur"){
-            Murs.Add(Case,FRempart{PV,PV});
+            int Resistance=PV;
+            if(const auto* Profil=Carte.Theodose.Find(Case);Profil && Profil->Avant){
+                Exterieurs.Add(Case);
+                Resistance=PV/2;
+            }
+            Murs.Add(Case,FRempart{Resistance,Resistance});
             Sol[Case]=2;
             continue;
         }
@@ -167,9 +172,10 @@ bool FEmpire::TesterPort() const
     S.Ordre({B},Mur);
     for(int32 I=0;I<100 && S.MurIntact(Mur);++I)S.Pas(false);
     if(S.Bloquee(Mur)||S.MurIntact(Mur))return false;
+    S.PassageTest(FPaysage::CaseLocale(26,47));
     S.Ordre({R},Mur);
     for(int32 I=0;I<710 && S.Pions[R].CaseIndex!=Mur;++I)S.Pas(false);
-    if(S.Pions[R].CaseIndex!=Mur)return false;
+    if(S.Pions[R].CaseIndex!=Mur){UE_LOG(LogTemp,Error,TEXT("RTS_ACCES mer %d"),S.Pions[R].CaseIndex);return false;}
     S.Ordre({R},Mur+NX);
     for(int32 I=0;I<10;++I)S.Pas(false);
     if(S.Pions[R].CaseIndex!=Mur+NX)return false;
@@ -178,6 +184,7 @@ bool FEmpire::TesterPort() const
     if(S.Pions[E].PV>0)return false;
     FEmpire Terre=*this;
     for(auto& G:Terre.Pions)if(G.Camp==1 && !G.Navire && !G.Batiment)G.Force=0;
+    Terre.PassageTest(FPaysage::CaseLocale(26,47));
     Terre.Ordre({R},Mur);
     for(int32 I=0;I<1050 && Terre.MurIntact(Mur);++I)Terre.Pas(false);
     return !Terre.Bloquee(Mur);
@@ -234,7 +241,10 @@ void FEmpire::Percer(int32 Cible,int32 Degats)
     Mur->PV=FMath::Max(0,Mur->PV-Degats);
     if(!Mur->PV){
         Sol[Cible]=0;
-        Alerte=TEXT("Brèche ouverte · envoyez vos troupes dans la ville");
+        if(Exterieurs.Contains(Cible)){
+            PremiereBreche=true;
+            Alerte=TEXT("Première enceinte percée • visez le grand mur derrière la brèche");
+        }else Alerte=TEXT("Brèche ouverte · envoyez vos troupes dans la ville");
     }
 }
 

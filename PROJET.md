@@ -1,4 +1,15 @@
 # Les Royaumes du Seuil
+## U18 · Double enceinte et production
+
+Branche `u18/theodose-double`. Lancer `Builds/U18/Windows/RoyaumesDuSeuil.exe` et conserver tout le dossier Windows. Campagne → Constantinople 1453 → F7. U17 reste disponible.
+
+- Le front ouest associe un fossé sec, un muret bas, un premier mur et une enceinte plus haute. Les tours quadrangulaires sont décalées. Les parements alternent pierre et brique. Les trois images du producteur et [cette étude de Tufts](https://dl.tufts.edu/downloads/79408857f?filename=z603r889n.pdf#page=57) guident les proportions. La géométrie est originale et adaptée à la grille. Le muret bas est décoratif, le relief affecte le coût du trajet. Les deux enceintes principales sont destructibles indépendamment. Les murs maritimes restent simples.
+- Avec les bombardiers, viser le mur bas puis redonner un ordre sur le grand mur à travers la brèche. Une destruction extérieure seule ne déverrouille plus le palais. Les rues et le terre-plein sont dégagés sur le trajet d’assaut central. L’essai de traversée isole le déplacement avec une percée simulée, l’essai de siège utilise des tirs réels de la simulation.
+- Les recrues cherchent une place libre du côté de la caméra en priorité, à quatre cases pour le centre et trois pour la caserne. Si ce côté est encombré, recherche de proximité habituelle. Les files de construction, de recrutement, de recherche et de marine affichent progression, durée restante et nombre en attente. Un indicateur sur le terrain suit aussi le bâtiment en chantier.
+- Essais Windows avec `-EssaiRTS -Campagne` et selon la vue `-Murs18 -SansHUD -Traverse`, `-Tours18 -SansHUD`, `-Production18`, `-Caserne18` ou `-Front17`. Les deux premières vues utilisent une caméra d’inspection. Les vues de production utilisent la caméra de partie.
+
+Essais U18 • Le villageois sort à quatre cases et le garde à trois. Les deux sont visibles sur les captures RecrueU18 et InfanterieU18. Les composantes de marche et de travail du cycle d’animation sont initialisées à zéro. Progressions simultanées maison et villageois, puis janissaire en caserne. Le siège vérifie 48 sections extérieures, le grand mur intact après la première percée, puis 16 tirs sur la section intérieure, la prise du palais et cinq parcours de rue. Les 21 simulations libres sont passées avant la dernière correction visuelle des poses.
+
 ## U17 · Ports, garnison et sons
 
 Branche `u17/garnison`. Garder tout `Builds/U17/Windows` et lancer RoyaumesDuSeuil.exe. Le siège se lance dans Campagne → Constantinople 1453. Les parties libres gardent leur départ de fondation.

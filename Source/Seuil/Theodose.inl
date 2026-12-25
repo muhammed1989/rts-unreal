@@ -45,12 +45,29 @@
     for(int Y=26;Y<=82;++Y){
         const int X=Limite(Y);
         if(Y>Sud(X) || Y<Nord(X))continue;
-        if(Y==47||Y==64||Y==77){
-            Ilots.Add({X+OrigineX,Y+OrigineY,1,90,TEXT("Seuil")});
-            continue;
+        const bool Porte=Y==47||Y==64||Y==77;
+        const int Niveau=Hauteur[CaseOuest(X,Y)];
+        for(int D=1;D<=11;++D){
+            int J=CaseOuest(X-D,Y);
+            if(Sol[J]==1 || Monuments[J])continue;
+            const bool Traverse=(Y>=43 && Y<=45)||Porte;
+            const int Prof=(D>=8 && D<=10 && !Traverse)?(D==9?236:164):0;
+            const double F=D/12.;
+            const int Versant=FMath::RoundToInt(FMath::Lerp(double(Niveau),double(Hauteur[CaseOuest(X-12,Y)]),F));
+            Hauteur[J]=FMath::Max(18,Versant-Prof);
+            Sol[J]=0;
+            Urbain[J]=Traverse;
         }
-        MurOuest(X,Y,(Y%5==1) || Y==48,90);
-        if(Limite(Y+1)<X && Y!=46)MurOuest(X-1,Y,false,0);
+        for(int D:{0,5}){
+            const int J=CaseOuest(X-D,Y);
+            if(Monuments[J] || Sol[J]==1)continue;
+            const bool Avant=D!=0;
+            const bool Tour=!Porte && (Avant?Y%6==0:Y%6==3);
+            // Les portes sont fermées dans la simulation après validation du terrain.
+            PoserOuest(X-D,Y,1,Tour?TEXT("Bastion"):TEXT("Courtine"),90);
+            Theodose.Add(J,FLigne{Avant,Tour,Porte});
+            if(Porte)Sol[J]=0;
+        }
     }
     for(int X=20;X<42;++X){
         const int Y=Sud(X);
@@ -65,6 +82,7 @@
     int Nombre=0;
     for(int Y=28;Y<78;Y+=3)for(int X=22+(Y%2);X<47;X+=3){
         if(X>=41 && Y>34)continue;
+        if(Y>=42 && Y<=47 && X<=31)continue;
         if(Y==46 || Y==40 || Y==49 || (X>=36 && Y<=31))continue;
         if(X<Limite(Y)+2 || Y+2>=Sud(X+1) || Y<=Nord(X+1)+1)continue;
         bool Constructible = true;
