@@ -109,7 +109,7 @@ bool Munir(TArray<int32>& Sol, TArray<int32>& Hauteur, const FString& Fichier)
     Sol.SetNumUninitialized(Total);
     Hauteur.SetNumUninitialized(Total);
     for(int32 Y=0;Y<Profondeur;++Y)for(int32 X=0;X<Largeur;++X){
-        const int32 U=X-28,V=Y-21,I=X+Y*Largeur;
+        const int32 U=X-52,V=Y-21,I=X+Y*Largeur;
         const int32 D=FMath::Max(FMath::Max(-U,U-111),FMath::Max(-V,V-83));
         if(D<=0){
             Sol[I]=Ancien[U+112*V]; Hauteur[I]=ReliefInitial[U+112*V];continue;
@@ -158,8 +158,8 @@ double Altitude(const TArray<int32>& Hauteur, double X, double Y)
 double AxeSentier(double X, EAspect Aspect)
 {
     constexpr double Centre = 63.0;
-    constexpr double Debut = 40.0;
-    constexpr double Fin = 127.0;
+    constexpr double Debut = 64.0;
+    constexpr double Fin = 151.0;
     const double Courbe = FMath::Sin((X - Debut) * PI / (Fin - Debut));
     switch (Aspect)
     {
@@ -205,7 +205,7 @@ TBitArray<> CasesMonuments(int32 Carte)
         for (int32 J = -1; J <= 1; ++J)
         for (int32 K = -1; K <= 1; ++K)
         {
-            Resultat[Index(X + K+28, Y + J+21)] = true;
+            Resultat[Index(X + K+52, Y + J+21)] = true;
         }
     }
     return Resultat;
@@ -450,7 +450,13 @@ void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitA
         {
             const FLinearColor Pierre = FMath::Lerp(FLinearColor(.202f, .183f, .15f),
                 FLinearColor(.36f, .326f, .275f), FMath::Clamp(.53f + Poussiere * .55f + Detail * .24f, 0.f, 1.f));
-            Couleur = FMath::Lerp(Couleur, Pierre, Poids * .97);
+            // Les bandes claires suivent les façades des ruelles et leurs carrefours.
+            const double BordX=Q.X-.31*FMath::Sin(Q.Y*.47);
+            const double BordY=Q.Y-.36*FMath::Sin(Q.X*.51);
+            const double Rue=FMath::Min(FMath::Abs(FMath::Sin((BordX-2.)*PI/6.)),
+                FMath::Abs(FMath::Sin((BordY-2.)*PI/5.)));
+            const float Usure=1.f-FMath::SmoothStep(.11f,.54f,float(Rue));
+            Couleur = FMath::Lerp(Couleur, Pierre*(.81f+.45f*Usure), Poids * .97);
         }
         Couleur.A = 1.f;
         Terrain.Sommets.Add(FVector(Q.X * Pas, Q.Y * Pas, Z));
@@ -658,10 +664,12 @@ void Bloc(FGeometrie& Decor, FRandomStream& Alea, const FVector& Centre, double 
         if (Filon)
         {
             const FVector Z(0,0,1.8);
-            const FVector A=FMath::Lerp(Sommet,Epaule[I],.46)+Z;
-            const FVector B=FMath::Lerp(Sommet,Epaule[J],.56)+Z;
-            const FVector C=FMath::Lerp(Sommet,Epaule[I],.71)+Z;
-            const FVector D=FMath::Lerp(Sommet,Epaule[J],.81)+Z;
+            const double Veine=.47+.23*FMath::Sin(3.*I+Rotation);
+            const double Suite=.47+.23*FMath::Sin(3.*J+Rotation);
+            const FVector A=FMath::Lerp(Sommet,Epaule[I],Veine)+Z;
+            const FVector B=FMath::Lerp(Sommet,Epaule[J],Suite)+Z;
+            const FVector C=FMath::Lerp(Sommet,Epaule[I],Veine+.115)+Z;
+            const FVector D=FMath::Lerp(Sommet,Epaule[J],Suite+.115)+Z;
             const FLinearColor OrVif(.99f,.575f,.063f);
             Facette(Decor,A,C,D,OrVif);
             Facette(Decor,A,D,B,FLinearColor(.99f,.74f,.193f));
@@ -780,11 +788,14 @@ void Bouquet(FGeometrie& Feuilles, FRandomStream& Alea, const FVector& Centre, c
 void Arbre(FGeometrie& Futaie, FRandomStream& Alea, const FVector& Pied, double Taille, bool Elance, EAspect Aspect)
 {
     const double Hauteur = (Elance ? 730.0 : 505.0) * Taille;
-    const double Portee = (Elance ? 81.0 : 156.0) * Taille;
+    const double Portee = (Elance ? 93.0 : 173.0) * Taille;
     const FLinearColor Ecorce(.177f, .111f, .065f);
     const FLinearColor Vert = Aspect == EAspect::Plateaux ? FLinearColor(.107f, .175f, .057f)
         : Aspect == EAspect::Salines ? FLinearColor(.121f, .217f, .097f) : FLinearColor(.087f, .198f, .049f);
-    const FLinearColor Olive = FMath::Lerp(Vert, FLinearColor(.23f, .27f, .081f), Alea.FRandRange(.03f, .48f));
+    const float Essence=Alea.FRand();
+    const FLinearColor Olive = Elance ? FMath::Lerp(FLinearColor(.031f,.094f,.059f),Vert,Essence)
+        : Essence>.88f ? FMath::Lerp(Vert,FLinearColor(.49f,.31f,.056f),(Essence-.88f)*7.f)
+        : FMath::Lerp(FLinearColor(.038f,.143f,.084f),FLinearColor(.223f,.319f,.065f),Essence);
     const FVector Coude(Alea.FRandRange(-.075f, .075f) * Hauteur, Alea.FRandRange(-.063f, .063f) * Hauteur, .49 * Hauteur);
     const FVector Tronc = Pied + Coude;
     const FVector Cime = Pied + FVector(Coude.X * 1.44, Coude.Y * 1.44, Hauteur);
@@ -881,7 +892,7 @@ void Planter(FGeometrie& Futaie, FGeometrie& Decor, const TArray<int32>& Hauteur
             const double Rayon = Foret.FRandRange(.12f, .36f);
             const FVector2D Q = Centre + FVector2D(FMath::Cos(Direction), FMath::Sin(Direction)) * Rayon;
             const FVector Position(Q.X * Pas, Q.Y * Pas, Relief(Hauteur, Q) - 7.0);
-            const double Taille = I == 0 ? Foret.FRandRange(.61f, 1.08f) : Foret.FRandRange(.36f, .56f);
+            const double Taille = I == 0 ? Foret.FRandRange(.65f, 1.19f) : Foret.FRandRange(.36f, .56f);
             const bool Elance = Foret.FRand() < (Aspect == EAspect::Plateaux ? .69f : .38f);
             Arbre(Futaie, Foret, Position, Taille, Elance, Aspect);
         }
@@ -910,7 +921,7 @@ void Planter(FGeometrie& Futaie, FGeometrie& Decor, const TArray<int32>& Hauteur
     }
 
     const int32 Nombre = Type == Vivres ? 4 : (Type == Falaise ? 2 : 3);
-    FLinearColor TeinteBloc = Type == Or ? FLinearColor(.17f, .136f, .118f)
+    FLinearColor TeinteBloc = Type == Or ? FLinearColor(.27f, .246f, .214f)
         : Type == Vivres ? FLinearColor(.16f, .27f, .055f) : FLinearColor(.29f, .30f, .30f);
     if (Type == Falaise || Type == Pierre)
     {
@@ -923,13 +934,19 @@ void Planter(FGeometrie& Futaie, FGeometrie& Decor, const TArray<int32>& Hauteur
         const double U = X + Alea.FRandRange(-.30f, .30f);
         const double V = Y + Alea.FRandRange(-.30f, .30f);
         const FVector Centre(U * Pas, V * Pas, Relief(Hauteur, FVector2D(U, V)) - 3.0);
-        const double Rayon = Alea.FRandRange(30, 66) * (Type == Falaise || I == 0 ? 1.48 : .88);
-        const double Profil = Type == Falaise ? Alea.FRandRange(.65f, 2.35f) : Alea.FRandRange(.57f, 1.45f);
+        const double Rayon = Type==Or && I==0 ? 116. : Alea.FRandRange(30, 66) * (Type == Falaise || I == 0 ? 1.48 : .88);
+        const double Profil = Type==Or ? .87 : Type == Falaise ? Alea.FRandRange(.65f, 2.35f) : Alea.FRandRange(.57f, 1.45f);
         if(Type!=Vivres) Bloc(Decor, Alea, Centre, Rayon, Rayon * Profil, TeinteBloc, Type==Or);
         if (Type == Or)
         {
-            Bloc(Decor, Alea, Centre + FVector(Rayon * -.36, Rayon * .20, Rayon * Profil * .56),
-                Rayon * .41, Rayon * .53, FLinearColor(.92f, .54f, .046f));
+            for(int Eclat=0;Eclat<5;++Eclat){
+                const double Angle=Eclat*2.4+I;
+                const double DistanceBloc=Alea.FRandRange(92.f,164.f);
+                const FVector2D Offset(FMath::Cos(Angle)*DistanceBloc,FMath::Sin(Angle)*DistanceBloc);
+                const FVector2D Lieu=FVector2D(Centre)+Offset;
+                const double R=Alea.FRandRange(8.f,23.f);
+                Bloc(Decor,Alea,FVector(Lieu,Relief(Hauteur,Lieu/Pas)),R,R*.64,TeinteBloc);
+            }
         }
         if (Type == Vivres)
         {
@@ -1076,7 +1093,7 @@ bool FPaysage::BasesConnectees(bool Siege) const
     {
         return false;
     }
-    const int32 Depart = Index(BaseOuest.X, BaseOuest.Y);
+    const int32 Depart = Siege?CaseLocale(-22,42):Index(BaseOuest.X, BaseOuest.Y);
     const int32 Arrivee = Siege?CaseLocale(79,54):Index(BaseEst.X, BaseEst.Y);
     if (!Praticable(Sol[Depart]) || !Praticable(Sol[Arrivee]))
     {
@@ -1116,7 +1133,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
     FPaysage Donnees;
     const TArray<FEntreeAtlas> Atlas = LireAtlas();
     if (!Monde || !Atlas.IsValidIndex(Carte) || !Munir(Donnees.Sol, Donnees.Hauteur, (!Siege && Carte>=3 ? FString(TEXT("Libre")) : FString()) + Atlas[Carte].Fichier)
-        || !Donnees.BasesConnectees(Siege))
+        || (!Siege && !Donnees.BasesConnectees(false)))
     {
         return false;
     }
@@ -1149,7 +1166,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
     // La rive asiatique d'une partie libre ménage une base. En campagne le détroit
     // et la Corne d'Or sont continus, sans les gués d'équilibrage.
     if(Siege)for(int32 I=0;I<Total;++I){
-        int32 X=I%Largeur-28,Y=I/Largeur-21;
+        int32 X=I%Largeur-52,Y=I/Largeur-21;
         const int32 Rive=FMath::RoundToInt(98.4+1.5*FMath::Sin(.33*Y)+.25*FMath::Max(0,39-Y));
         if(Sol[I]==3 || (Y>=27 && Y<=54 && X>=85 && X<=Rive)
             || (X>=83 && X<98 && Y>=56 && (Y>=67 || X>83+FMath::RoundToInt(2.*FMath::Sin((66-Y)*.3))))){
@@ -1161,6 +1178,19 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
     TArray<FIlot> Asie;
     if(Siege){
         #include "Asie.inl"
+        // Broad western staging ground, with four deposits and a clear siege road.
+        for(int Y=23;Y<=63;++Y)for(int X=-43;X<=15;++X){
+            const int I=CaseLocale(X,Y);
+            const double R=FMath::Max(FMath::Abs(X+22)/14.,FMath::Abs(Y-42)/12.);
+            const double A=FMath::Min(FMath::SmoothStep(1.,1.5,R),FMath::SmoothStep(2.,6.,FMath::Abs(Y-44.)));
+            if(A<.8){
+                Sol[I]=0;
+                Hauteur[I]=FMath::RoundToInt(FMath::Lerp(180.,double(Hauteur[I]),A));
+            }
+        }
+        for(const auto& P:TArray<FIntVector>{{-30,39,4},{-20,48,5},{-26,48,6},{-26,36,7},{-8,39,4},{4,51,6}})
+            for(int X=0;X<2;++X)for(int Y=0;Y<2;++Y)Sol[CaseLocale(P.X+X,P.Y+Y)]=P.Z;
+        for(int Y=36;Y<=40;++Y)for(int X=-33;X<=-30;++X)Sol[CaseLocale(X,Y)]=4;
     }
     UProceduralMeshComponent* Maillage = NewObject<UProceduralMeshComponent>(Support, TEXT("Terrain"));
     Support->SetRootComponent(Maillage);
@@ -1190,7 +1220,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
         TArray<FString> C;
         Rues[I].ParseIntoArray(C,TEXT(","),false);
         if(C.Num()!=6 || FCString::Atoi(*C[0])!=Carte) continue;
-        FIlot Bloc{28+FCString::Atoi(*C[1]),21+FCString::Atoi(*C[2]),FCString::Atoi(*C[3]),FCString::Atoi(*C[5]),C[4]};
+        FIlot Bloc{52+FCString::Atoi(*C[1]),21+FCString::Atoi(*C[2]),FCString::Atoi(*C[3]),FCString::Atoi(*C[5]),C[4]};
         if(Bloc.Taille<1 || Bloc.Taille>Largeur || Bloc.X<0 || Bloc.Y<0 || Bloc.X>Largeur-Bloc.Taille || Bloc.Y>Profondeur-Bloc.Taille)return false;
         if (Bloc.Nom == TEXT("Jardin"))
         {
@@ -1199,7 +1229,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
             continue;
         }
         // Connect the old core to the western neighbourhoods.
-        if(Bloc.X==70 && Bloc.Y>58 && Bloc.Y<87 && (Bloc.Nom=="Courtine" || Bloc.Nom=="Bastion" || Bloc.Nom=="Seuil")){
+        if(Bloc.X==94 && Bloc.Y>58 && Bloc.Y<87 && (Bloc.Nom=="Courtine" || Bloc.Nom=="Bastion" || Bloc.Nom=="Seuil")){
             Sol[Index(Bloc.X,Bloc.Y)]=0;
             continue;
         }
@@ -1216,6 +1246,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
         for(const auto& Lot:Asie)for(int Y=Lot.Y;Y<Lot.Y+Lot.Taille;++Y)
             for(int X=Lot.X;X<Lot.X+Lot.Taille;++X){Monuments[Index(X,Y)]=true;Urbain[Index(X,Y)]=true;}
         #include "Theodose.inl"
+        #include "Quartiers.inl"
         UE_LOG(LogTemp,Display,TEXT("RTS_ASIE maisons=%d"),Asie.Num());
     }
     Modeler(Sol, Hauteur, Urbain, Aspect, Terrain, Riviere);
@@ -1236,8 +1267,8 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
         CourPlantee(Decor, Futaie, FVector(X, Y, Z), Plantation, Aspect);
     }
     if(Siege){
-        FByzance{Futaie,FVector(104*Pas,69*Pas,Hauteur[CaseLocale(76,48)])}.Sophie();
-        FByzance{Futaie,FVector(102*Pas,78*Pas,Hauteur[CaseLocale(74,57)])}.Course();
+        FByzance{Futaie,FVector(128*Pas,69*Pas,Hauteur[CaseLocale(76,48)])}.Sophie();
+        FByzance{Futaie,FVector(126*Pas,78*Pas,Hauteur[CaseLocale(74,57)])}.Course();
         #include "Jardins.inl"
         #include "Valens.inl"
     }

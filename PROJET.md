@@ -1,4 +1,14 @@
 # Les Royaumes du Seuil
+## U14 · Le camp devant les murs
+
+Lancer `Builds/U14/Windows/RoyaumesDuSeuil.exe` en conservant le dossier Windows entier. Branche locale u14/camp.
+
+- Partie libre. Choisir le site ou valider avec Entrée. Quatre villageois et un éclaireur. Sélectionner la halle, cliquer sur Villageois, puis donner un clic droit sur les baies pour affecter les recrues. La file illustrée accepte quatre ordres dans la limite de population.
+- Sélectionner un villageois pour ouvrir les bâtiments. Le survol affiche coûts, conditions et durée. Cliquer sur la vignette puis sur le terrain. Le cadre coloré indique si le centre du lot est disponible. Clic droit pour annuler. B reste une alternative. Un seul dépôt affiche sa réserve. L’épée indique une attaque au clic droit.
+- Campagne → Constantinople 1453. H recentre le camp, F7 le front, F6 la ville. Carte de 192 × 144 cases, départ à 49 colonnes du mur au niveau de la brèche. Les arbalétriers ripostent à 12 cases, les bombardiers visent le mur à 11. Une courtine intacte de 320 PV demande 16 coups de 20. Les remparts suivent sept décrochements supplémentaires. Trente maisons ajoutées. Le tracé reste stylisé sur grille et les sites asiatiques restent décoratifs.
+- Vérification Windows automatisée. 21 duels sur 7 terrains et 3 peuples au quatrième âge avec fin de partie. Brèche, riposte, assaut victorieux et expiration du siège. Cinq trajets de cavalier, six accès topologiques et test du ralliement. Captures hors écran dans Saved/*E14.png. Le survol et les ordres de démonstration sont programmés. Pour reproduire les scènes, utiliser -EssaiRTS -Campagne puis -FileDemo -Apercu, -PlanDemo, -Ouvriers -Apercu, -DepotSeul ou -Percee -Viseur avec -PhotoRTS=chemin_absolu.png.
+- Références de conception fournies par le joueur. https://www.youtube.com/watch?v=1w-gEiR6MaQ (2 min 23, 2 min 26 et 15 min 55), https://www.youtube.com/watch?v=KioKge3DK6E (5 min 12 et 5 min 29). https://www.ageofempires.com/news/age-of-empires-iv-tips-to-help-you-get-started/ pour le ralliement. Les douze portraits proviennent des modèles du projet rendus avec Tools/portraits.py et Blender. Plusieurs actions partagent une image. Aucune image vidéo ou satellite intégrée.
+
 ## U13 · Théodose
 
 Lancer `Builds/U13/Windows/RoyaumesDuSeuil.exe`. Campagne → Constantinople 1453. Au départ, sélectionner les deux bombardiers, puis clic droit sur une courtine de la muraille occidentale. Portée 11 cases contre les murs, 40 dégâts par tir, 16 pas de simulation entre tirs. Une courtine de 320 PV demande huit boulets, une tour de 540 PV en demande quatorze. La garnison se tient désormais au sud du palais, près de l’Hippodrome. F5 parcourt les repères. F6 cadre les deux rives en campagne. Molette pour le dézoom stratégique.

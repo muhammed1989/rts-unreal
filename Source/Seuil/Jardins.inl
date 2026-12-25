@@ -5,7 +5,7 @@
     const FLinearColor Chaux(.54f,.414f,.267f), Brique(.39f,.128f,.059f);
     auto ParterreImperial = [&](double Est, double Sud, bool Vertical, int32 Rang, double Port)
     {
-        const FVector2D Q(Est+28.,Sud+21.);
+        const FVector2D Q(Est+52.,Sud+21.);
         const FVector Axe = Vertical ? FVector(0,1,0) : FVector(1,0,0);
         const FVector Travers(-Axe.Y,Axe.X,0);
         const double Orientation = Vertical ? HALF_PI : 0.;

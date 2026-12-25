@@ -1,0 +1,81 @@
+// Commands live beside the world view, opened directly by selection.
+{
+    Palette=FBox2D(ForceInit);
+    if(!Ordres.IsEmpty() && Pose<0 && !Pause && !Aide && Jeu.Fin<0){
+        constexpr float X=26,Y=128,Col=116,Row=114;
+        const float W=372,D=58+Row*((Ordres.Num()+2)/3);
+        Palette=FBox2D(FVector2D(X,Y),FVector2D(X+W,Y+D));
+        Panneau(X,Y,W,D);
+        Rect(X+1,Y+1,W-2,3,Turquoise);
+        FString Titre=Catalogue?TEXT("Conseil de la cité"):Jeu.Pions[Sel[0]].Nom;
+        Txt(X+15,Y+14,Titre,OrFin,1.14,275);
+        Bouton(121,X+W-44,Y+9,34,30,TEXT("×"));
+        const TCHAR* Descriptions[]={
+            TEXT("Débloque les techniques et unités de l’âge suivant."),
+            TEXT("Récolte les ressources et bâtit votre cité."),
+            TEXT("Fantassin de mêlée pour protéger votre camp."),
+            TEXT("Organise une foire pour stimuler votre économie."),
+            TEXT("Accueille cinq habitants supplémentaires."),
+            TEXT("Recrute vos soldats et améliore leur équipement."),
+            TEXT("Permet d’organiser la foire impériale."),
+            TEXT("Défend les abords et permet de recruter des bombardiers."),
+            TEXT("Unité militaire propre à votre civilisation."),
+            TEXT("Unité rapide pour déborder les lignes adverses."),
+            TEXT("Tire sur les murailles à onze cases de distance."),
+            TEXT("Renforce les attaques des troupes terrestres."),
+            TEXT("Édifice défensif propre à votre civilisation.")
+        };
+        int32 SurImage=-1;
+        for(int32 J=0;J<Ordres.Num();++J){
+            const int32 Id=Ordres[J];
+            const auto* Regle=Jeu.Fiche(Id);
+            const float U=X+13+Col*(J%3),V=Y+46+Row*(J/3);
+            FBox2D Zone(FVector2D(U,V),FVector2D(U+110,V+108));
+            if(Test && J==1 && FParse::Param(FCommandLine::Get(),TEXT("Apercu")))Souris=Zone.GetCenter();
+            const bool Actif=Zone.IsInsideOrOn(Souris);
+            if(Actif)SurImage=Id;
+            const bool Manque=!Regle || Jeu.Actions[Id].Contains(TEXT("manque"));
+            if(Regle)Boutons.Emplace(Zone,Id);
+            Rect(U,V,110,108,Actif?OrFin:Filet);
+            Rect(U+1,V+1,108,106,Actif?FLinearColor(.025,.16,.17):FLinearColor(.012,.049,.063));
+            FString Nom=Regle?Regle->Modele:FString();
+            if(Id==0)Nom=TEXT("Hall");
+            if(Id==3)Nom=TEXT("Bazaar");
+            if(Id==11)Nom=TEXT("GuardC");
+            if(Nom=="RoyalKeep")Nom=TEXT("Keep");
+            if(Nom=="ImperialPalace")Nom=TEXT("Barracks");
+            if(auto* Pic=Portraits.Find(Nom)){
+                DrawTexture(Pic->Get(),(U+13)*K,(V+2)*K,84*K,84*K,0,0,1,1);
+            }
+            if(Id==0)Txt(U+6,V+4,Ages[FMath::Clamp(Jeu.Age,0,3)],Ivoire,1.);
+            Rect(U+1,V+83,108,24,Nuit);
+            Txt(U+6,V+85,Regle?Regle->Nom:FString(TEXT("Âge maximal")),Actif?OrFin:Blanc,.86,99);
+            if(Manque)Rect(U+3,V+3,6,6,Rouge);
+        }
+        if(SurImage>=0){
+            const auto* R=Jeu.Fiche(SurImage);
+            const float U=X+W+10,V=Y+37;
+            Panneau(U,V,438,194);
+            Rect(U,V,3,194,OrFin);
+            Txt(U+16,V+11,R?R->Nom:FString(TEXT("Âge maximal")),OrFin,1.2,331);
+            if(R){
+                Txt(U+360,V+14,FString::Printf(TEXT("%d s"),(R->Temps+4)/5),Ivoire,.96,66);
+                Txt(U+16,V+46,Descriptions[SurImage],Blanc,.93,406);
+                int32 Prix[]={R->Vivres,R->Bois,R->Or,R->Pierre};
+                int N=0;
+                for(int T=0;T<4;++T)if(Prix[T]){
+                    float A=U+27+N++*101;
+                    Icone(T,A,V+89);
+                    Txt(A+18,V+77,FString::FromInt(Prix[T]),Jeu.Stock[T]<Prix[T]?Rouge:Blanc,1.08,56);
+                }
+                FString ResteTexte,Condition;
+                if(!Jeu.Actions[SurImage].Split(TEXT(" · "),&ResteTexte,&Condition,ESearchCase::CaseSensitive,ESearchDir::FromEnd)
+                    || (!Condition.StartsWith(TEXT("manque")) && Condition!=TEXT("acquis") && Condition!=TEXT("en cours")))
+                    Condition=R->Genre=="Batiment"?TEXT("Cliquez puis choisissez le terrain"):TEXT("Cliquez pour lancer la production");
+                if(R->PV>0)Txt(U+16,V+116,FString::Printf(TEXT("%d PV   ·   Attaque de base %d"),R->PV,R->Force),Ivoire,.91,405);
+                Txt(U+16,V+154,Condition,Condition.StartsWith(TEXT("manque"))?Rouge:Turquoise,.91,405);
+            }
+        }
+        if(Test && Image==85)UE_LOG(LogTemp,Display,TEXT("RTS_PALETTE nombre=%d survol=%d"),Ordres.Num(),SurImage);
+    }
+}

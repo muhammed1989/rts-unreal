@@ -8,12 +8,15 @@ class UWorld;
 class FPaysage
 {
 public:
-    static constexpr int32 Largeur = 168;
-    static constexpr int32 Profondeur = 126;
+    static constexpr int32 Largeur = 192;
+    static constexpr int32 Profondeur = 144;
     static constexpr int32 Pas = 300;
-    inline static const FIntPoint BaseOuest{40, 63};
-    inline static const FIntPoint BaseEst{127, 63};
-    static constexpr int32 CaseLocale(int32 X,int32 Y){return X+28+(Y+21)*Largeur;}
+    inline static const FIntPoint BaseOuest{64, 63};
+    inline static const FIntPoint BaseEst{151, 63};
+    static constexpr int32 CaseLocale(int32 X,int32 Y){return X+52+(Y+21)*Largeur;}
+
+    static int32 DebutMarches(){return BaseOuest.X+(BaseEst.X-BaseOuest.X)/3;}
+    static int32 FinMarches(){return BaseEst.X-(BaseEst.X-BaseOuest.X)/3+1;}
 
     struct FIlot { int32 X,Y,Taille,Angle; FString Nom; };
     TArray<FIlot> Ilots;

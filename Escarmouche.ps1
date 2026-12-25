@@ -21,18 +21,18 @@ foreach($script in @('atelier','parvis','armatures','rivage','cites','mahalle','
     }
 }
 if($Exporter){
-    & "$Moteur/Engine/Build/BatchFiles/RunUAT.bat" BuildCookRun "-project=$project" -noP4 -platform=Win64 -clientconfig=Development -build -cook -map=/Game/SeuilU2/Frontiere -stage -pak -archive "-archivedirectory=$PSScriptRoot/Builds/U13" -unattended -utf8output -noeditorcompile -nocompileeditor -iterative
+    & "$Moteur/Engine/Build/BatchFiles/RunUAT.bat" BuildCookRun "-project=$project" -noP4 -platform=Win64 -clientconfig=Development -build -cook -map=/Game/SeuilU2/Frontiere -stage -pak -archive "-archivedirectory=$PSScriptRoot/Builds/U14" -unattended -utf8output -noeditorcompile -nocompileeditor -iterative
     if($LASTEXITCODE){throw 'Export Windows'}
-    Copy-Item Tools/Fluide.cmd Builds/U13/Windows/Fluide.cmd
+    Copy-Item Tools/Fluide.cmd Builds/U14/Windows/Fluide.cmd
 }
 if($Tester){
-    $exe="$PSScriptRoot/Builds/U13/Windows/RoyaumesDuSeuil.exe"
+    $exe="$PSScriptRoot/Builds/U14/Windows/RoyaumesDuSeuil.exe"
     foreach($n in 0..7){
         $log="$PSScriptRoot/Saved/Controle$n.log"
         $mode=if($n -eq 7){'-Campagne'}else{'-Serie'}
         $p=Start-Process -FilePath $exe -ArgumentList @('-EssaiRTS',$mode,'-Traverse',"-Peuple=$($n%3)","-Vallee=$n",('-abslog="'+$log+'"'),'-nosound','-unattended','-windowed','-RenderOffscreen','-benchmark','-fps=30','-benchmarkseconds=5') -WindowStyle Hidden -Wait -PassThru
-        if($p.ExitCode -or !(Test-Path $log) -or (Select-String 'RTS_NO_SKIN|RTS_NO_BONE|RTS_SITE_ABSENT|RTS_MESH' $log -Quiet) -or !(Select-String 'RTS_SKIN Batelier bones=18' $log -Quiet) -or !(Select-String 'RTS_TEST 1' $log -Quiet) -or !(Select-String 'RTS_IDLE end=1' $log -Quiet) -or ($n -lt 7 -and @(Select-String 'RTS_SERIE .*age=4 end=[01]' $log).Count -ne 3)){throw "Echec sur carte $n"}
-        if($n -eq 7 -and (!(Select-String 'RTS_CANON stable=1 coups=8' $log -Quiet) -or !(Select-String 'RTS_DETROIT nord=1 corne=1' $log -Quiet) -or @(Select-String 'RTS_RUE .*atteint=1' $log).Count -ne 5 -or !(Select-String 'RTS_PORT 1 murs=215' $log -Quiet))){throw 'Traversee des quartiers et du port impossible'}
+        if($p.ExitCode -or !(Test-Path $log) -or (Select-String 'RTS_NO_SKIN|RTS_NO_BONE|RTS_SITE_ABSENT|RTS_MESH' $log -Quiet) -or !(Select-String 'RTS_SKIN Batelier bones=18' $log -Quiet) -or !(Select-String 'RTS_RALLIEMENT 1' $log -Quiet) -or !(Select-String 'RTS_PORTRAITS 12' $log -Quiet) -or !(Select-String 'RTS_TEST 1' $log -Quiet) -or !(Select-String 'RTS_IDLE end=1' $log -Quiet) -or ($n -lt 7 -and @(Select-String 'RTS_SERIE .*age=4 end=[01]' $log).Count -ne 3)){throw "Echec sur carte $n"}
+        if($n -eq 7 -and (!(Select-String 'RTS_RIPOSTE 1' $log -Quiet) -or !(Select-String 'RTS_CANON stable=1 coups=16' $log -Quiet) -or !(Select-String 'RTS_DETROIT nord=1 corne=1' $log -Quiet) -or @(Select-String 'RTS_RUE .*atteint=1' $log).Count -ne 5 -or !(Select-String 'RTS_PORT 1 murs=229' $log -Quiet))){throw 'Traversee des quartiers et du port impossible'}
         Select-String 'RTS_' $log|ForEach-Object {$_.Line}
     }
 }

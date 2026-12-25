@@ -167,7 +167,7 @@ bool FEmpire::Init(int32 Civ, const TArray<int32>& InSol, const TArray<int32>& I
         FCamp& Etat = Camps[Camp];
         Etat.Stock = {140, 180, 35, 40};
         const FIntPoint B = Camp == 0 ? FPaysage::BaseOuest : FPaysage::BaseEst;
-        const int32 Base = Campagne && Camp ? FPaysage::CaseLocale(79,54) : B.Y * Largeur + B.X;
+        const int32 Base = Campagne ? (Camp?FPaysage::CaseLocale(79,54):FPaysage::CaseLocale(-22,42)) : B.Y * Largeur + B.X;
         if (Bloquee(Base))
         {
             Alerte = TEXT("Centre du village sur une case bloquée");
@@ -254,10 +254,22 @@ void FEmpire::Constantinople()
     Coeur.Nom=TEXT("Palais byzantin");
     Coeur.PV=Coeur.MaxPV=1453;
     for(int32 I=0;I<8;++I){
-        Creer(0,Regles.FindChecked(I<2?TEXT("Cannon"):TEXT("Janissaire")),FPaysage::CaseLocale(18+I%4,44+I/4));
+        Creer(0,Regles.FindChecked(I<2?TEXT("Cannon"):TEXT("Janissaire")),FPaysage::CaseLocale(-17+I%4,44+I/4));
         Creer(1,Regles.FindChecked(TEXT("Guard")),FPaysage::CaseLocale(77+I%4,58+I/4));
     }
-    Alerte=TEXT("1453 · bombardez une courtine puis détruisez le palais");
+    TArray<int32> Emplacements;
+    Murs.GetKeys(Emplacements);
+    Emplacements.Sort();
+    TArray<int32> Vigies={FPaysage::CaseLocale(27,44)};
+    for(int32 I:Emplacements){
+        if(!Vigies.ContainsByPredicate([I](int32 A){return Distance(A,I)<8;}))Vigies.Add(I);
+    }
+    for(int32 I:Vigies){
+        if(!MurIntact(I))continue;
+        FPion& G=Pions[Creer(1,Regles.FindChecked(TEXT("Guard")),I)];
+        G.Guetteur=true;G.Nom=TEXT("Arbalétrier du rempart");G.Force=5;
+    }
+    Alerte=TEXT("Établissez votre camp · les remparts sont défendus");
     MajInterface();
 }
 
@@ -458,7 +470,10 @@ void FEmpire::Produire(int32 Camp)
             });
             const int32 Place = Lieu ? TrouverPlace(Lieu->CaseIndex, 4) : INDEX_NONE;
             if (Place == INDEX_NONE) Termine = false;
-            else Creer(Camp, *Donnee, Place);
+            else {
+                const int32 Id=Creer(Camp,*Donnee,Place);
+                if(Camp==0 && Pions[Id].Ouvrier && Restant(Ralliement)>0)Ordre({Id},Ralliement);
+            }
         }
         else if (Entree.Action == 0) ++Etat.Age;
         else if (Entree.Action == 3) Etat.Foire = 300;
@@ -557,7 +572,9 @@ void FEmpire::Ordre(const TArray<int32>& Selection, int32 CaseIndex)
     {
         if (!Pions.IsValidIndex(Index)) continue;
         FPion& Pion = Pions[Index];
-        if (Pion.Camp != 0 || Pion.PV <= 0 || Pion.Batiment) continue;
+        if (Pion.Camp != 0 || Pion.PV <= 0 || (Pion.Batiment && Pion.Modele!="Hall")) continue;
+        if(Pion.Modele=="Hall" && Reserve[CaseIndex]<=0){Ralliement=-1;continue;}
+        if(Pion.Modele=="Hall" && Reserve[CaseIndex]>0){Ralliement=CaseIndex;Alerte=TEXT("Les nouveaux villageois rejoindront cette ressource");continue;}
         if(Pion.Navire){
             const bool ViseMur=MurIntact(CaseIndex);
             if(!ViseMur && Cible<0 && !Navigable(CaseIndex)){
@@ -593,6 +610,23 @@ void FEmpire::Agir(int32 Index)
     FCamp& Etat = Camps[Pion.Camp];
     if (Pion.Horloge > 0) --Pion.Horloge;
     if(Pion.Navire){Naviguer(Index);return;}
+    if(Pion.Guetteur){
+        if(!MurIntact(Pion.CaseIndex)){Pion.PV=0;return;}
+        if(Pion.Horloge>0 || !Pion.Force)return;
+        int32 D=13,But=-1;
+        for(int32 J=0;J<Pions.Num();++J){
+            const auto& A=Pions[J];
+            if(A.Camp || A.PV<=0 || A.Batiment)continue;
+            const int32 E=Distance(Pion.CaseIndex,A.CaseIndex);
+            if(E<D){D=E;But=J;}
+        }
+        if(But>=0){
+            auto& A=Pions[But];
+            Pion.Cible=But; Pion.Impact=A.CaseIndex; Pion.Feu=Tour; Pion.Horloge=19;
+            A.PV=FMath::Max(0,A.PV-Pion.Force);
+        }else Pion.Cible=-1;
+        return;
+    }
     if(Pion.Mur>=0){
         if(!MurIntact(Pion.Mur)){Pion.Mur=-1;Pion.Chemin.Reset();}
         else if(Distance(Pion.CaseIndex,Pion.Mur)<=(Pion.Modele=="Cannon"?11:1)){
@@ -616,7 +650,7 @@ void FEmpire::Agir(int32 Index)
         for (int32 Ennemi = 0; Ennemi < Pions.Num(); ++Ennemi)
         {
             const FPion& Adversaire = Pions[Ennemi];
-            if (Adversaire.PV <= 0 || Adversaire.Camp == Pion.Camp || (Adversaire.Navire && Portee==1)) continue;
+            if (Adversaire.PV <= 0 || Adversaire.Guetteur || Adversaire.Camp == Pion.Camp || (Adversaire.Navire && Portee==1)) continue;
             const int32 Ecart = Distance(Pion.CaseIndex, Adversaire.CaseIndex);
             if (Ecart < Proximite)
             {
@@ -631,7 +665,7 @@ void FEmpire::Agir(int32 Index)
             {
                 if (Pion.Horloge == 0)
                 {
-                    Adversaire.PV = FMath::Max(0, Adversaire.PV - Pion.Force - (Etat.Acier ? 5 : 0));
+                    Adversaire.PV = FMath::Max(0, Adversaire.PV - (Pion.Modele=="Cannon"?Pion.Force*2/3:Pion.Force) - (Etat.Acier ? 5 : 0));
                     Pion.Horloge = Pion.Modele == TEXT("Cannon") ? 11 : 6;
                 }
                 return;
@@ -932,7 +966,7 @@ void FEmpire::Pas(bool AutoJoueur)
         if ((!Siege || !Camp) && (Camp == 1 || AutoJoueur) && Tour % 17 == Camp * 3) IA(Camp);
     }
     if(Siege && Tour%15==1){
-        for(auto& G:Pions)if(G.Camp && G.PV>0 && !G.Navire && !G.Batiment){
+        for(auto& G:Pions)if(G.Camp && G.PV>0 && !G.Navire && !G.Batiment && !G.Guetteur){
             int32 D=10;
             for(int32 J=0;J<Pions.Num();++J){
                 const auto& A=Pions[J];
@@ -978,7 +1012,7 @@ void FEmpire::Pas(bool AutoJoueur)
         {
             if(P.PV<=0 || P.Ouvrier || P.Batiment || P.Navire)continue;
             const int32 X=P.CaseIndex%Largeur;
-            if(X<Largeur/3 || X>=Largeur-Largeur/3) continue;
+            if(X<FPaysage::DebutMarches() || X>=FPaysage::FinMarches()) continue;
             const int32 Secteur=FMath::Clamp((P.CaseIndex/Largeur)*3/FPaysage::Profondeur,0,2);
             ++Presence[Secteur][P.Camp];
         }
@@ -1045,6 +1079,16 @@ bool FEmpire::Tester()
     const int32 Bois = Base - 4 * Largeur - 4;
     const int32 PlaceMarche = Base + 5;
     if(Commerce.EspaceLibre(Base+2,6) || !Commerce.EspaceLibre(PlaceMarche,6))return false;
+    {
+        FEmpire Recrues=Commerce;
+        Recrues.Ordre({Camp.Centre},Bois);
+        const int32 Avant=Recrues.Pions.Num();
+        if(!Recrues.Planifier(0,1,Base))return false;
+        for(int I=0;I<65 && Recrues.Pions.Num()==Avant;++I)Recrues.Pas(false);
+        const bool Affecte=Recrues.Pions.Num()>Avant && Recrues.Pions[Avant].Ressource==Bois;
+        UE_LOG(LogTemp,Display,TEXT("RTS_RALLIEMENT %d"),Affecte);
+        if(!Affecte)return false;
+    }
     // Deux cases planes en six pas, même avec une réévaluation économique.
     {
         FEmpire Marche=Commerce;

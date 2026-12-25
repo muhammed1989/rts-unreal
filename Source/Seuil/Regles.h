@@ -47,7 +47,7 @@ class FPaysage;
 struct FRempart { int32 PV,MaxPV; };
 struct FPion
 {
-    bool Navire=false;
+    bool Navire=false, Guetteur=false;
     int32 Mur=-1,Impact=-1,Feu=-100,PorteeMer=0,Cadence=0;
     int32 Camp = 0, PV = 0, MaxPV = 0, CaseIndex = INDEX_NONE;
     FString Modele, Nom;
@@ -73,6 +73,8 @@ public:
     bool Fondable(int32 Case) const;
     bool Fonder(int32 Case);
     void Constantinople();
+    int32 Ralliement=-1;
+    const FRegleEmpire* Fiche(int32 Id) const {return Regle(Id,0);}
     bool Marches=true;
     int32 Points[2]={};
     static constexpr int32 FinDesMarches=4500;
@@ -100,12 +102,14 @@ public:
     FConseil Conseil() const;
     TArray<FString> Actions;
 
-private:
     struct FCommande
     {
         int32 Action, CaseIndex, Temps;
     };
 
+    const TArray<FCommande>& Recrues() const {return Camps[0].Files[1];}
+    bool TerrainLibre(int32 I,int32 Action) const {return !Bloquee(I) && Sol[I]==0 && EspaceLibre(I,Action);}
+private:
     struct FCamp
     {
         int32 Age = 1, Foire = 0, Centre = INDEX_NONE;

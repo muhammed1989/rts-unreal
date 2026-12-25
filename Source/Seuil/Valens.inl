@@ -1,7 +1,7 @@
 // Valens: two tiers of arches with clear spans on the crossing streets.
 {
     const double Z=Hauteur[CaseLocale(36,40)]+105;
-    FByzance Pont{Futaie,FVector(64*Pas,61*Pas,Z)};
+    FByzance Pont{Futaie,FVector(88*Pas,61*Pas,Z)};
     for(int I=-2;I<=2;++I){
         const double X=I*600.;
         Pont.Blocage(X,0,-620,126,126,1257,Pont.Rouge);
@@ -26,7 +26,7 @@
     Pont.Blocage(0,0,668,2550,153,42,Pont.Rouge);
     FRandomStream Verger(145308);
     auto PlanterCour=[&](double X,double Y,bool Fin){
-        const FVector2D Q(X+28,Y+21);
+        const FVector2D Q(X+52,Y+21);
         Arbre(Futaie,Verger,FVector(Q.X*Pas,Q.Y*Pas,Relief(Hauteur,Q)-6),Verger.FRandRange(.48f,.73f),Fin,Aspect);
     };
     for(int I=0;I<11;++I){
@@ -40,7 +40,7 @@
     }
     for(int I=0;I<5;++I)PlanterCour(78.65+I*.65,51.58,true);
     // Blachernae palace, at the high north-west corner.
-    FByzance Palais{Futaie,FVector(68*Pas,51*Pas,630)};
+    FByzance Palais{Futaie,FVector(92*Pas,51*Pas,630)};
     for(int I=-1;I<=1;++I){
         double X=I*285;
         int H=I?450:580;
@@ -52,7 +52,7 @@
         Palais.Calotte(X,0,H+74,I?108:157,I?88:132,18);
     }
     // A public square with a banded porphyry column on the Mese.
-    FByzance Place{Futaie,FVector(65*Pas,70*Pas,Hauteur[CaseLocale(37,49)])};
+    FByzance Place{Futaie,FVector(89*Pas,70*Pas,Hauteur[CaseLocale(37,49)])};
     for(int J=0;J<4;++J)Place.Blocage(0,0,J*23,268-33*J,268-33*J,24,Place.Pierre);
     for(int J=0;J<9;++J){
         Place.Blocage(0,0,92+58*J,82,82,58,FLinearColor(.29f,.08f,.062f));

@@ -1,6 +1,8 @@
 // Theodosian land walls, Blachernai, Mese and the slopes above the Marmara.
 // Local atlas coordinates. All plots outside the old centre have a playable footprint.
 {
+    const int32 OrigineX = FPaysage::CaseLocale(0,0) % Largeur;
+    const int32 OrigineY = FPaysage::CaseLocale(0,0) / Largeur;
     auto CaseOuest=[](int X,int Y){return FPaysage::CaseLocale(X,Y);};
     auto Limite=[](int Y){
         if(Y<44)return 27+(44-Y)*2/3;
@@ -28,7 +30,7 @@
     auto PoserOuest=[&](int X,int Y,int Taille,const TCHAR* Nom,int Angle){
         const int I=CaseOuest(X,Y);
         const int Niveau=Hauteur[I];
-        Ilots.Add({X+28,Y+21,Taille,Angle,Nom});
+        Ilots.Add({X+OrigineX,Y+OrigineY,Taille,Angle,Nom});
         for(int A=0;A<Taille;++A)for(int B=0;B<Taille;++B){
             const int J=CaseOuest(X+A,Y+B);
             Hauteur[J]=Niveau;
@@ -44,7 +46,7 @@
         const int X=Limite(Y);
         if(Y>Sud(X) || Y<Nord(X))continue;
         if(Y==47||Y==64||Y==77){
-            Ilots.Add({X+28,Y+21,1,90,TEXT("Seuil")});
+            Ilots.Add({X+OrigineX,Y+OrigineY,1,90,TEXT("Seuil")});
             continue;
         }
         MurOuest(X,Y,(Y%5==1) || Y==48,90);
@@ -65,8 +67,14 @@
         if(X>=41 && Y>34)continue;
         if(Y==46 || Y==40 || Y==49 || (X>=36 && Y<=31))continue;
         if(X<Limite(Y)+2 || Y+2>=Sud(X+1) || Y<=Nord(X+1)+1)continue;
-        if(Quartier.FRand()>.81f){
-            Jardins.Add(FIntPoint(X+28,Y+21));continue;
+        bool Constructible = true;
+        for (int A=0;A<2;++A) for (int B=0;B<2;++B){
+            const int I=CaseOuest(X+A,Y+B);
+            Constructible &= Sol[I]==0 && !Monuments[I];
+        }
+        if(!Constructible)continue;
+        if(Quartier.FRand()>.83f){
+            Jardins.Add(FIntPoint(X+OrigineX,Y+OrigineY));continue;
         }
         const int Facade=Quartier.RandRange(0,6);
         const int Orientation=90*Quartier.RandRange(0,3);

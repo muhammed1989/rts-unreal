@@ -31,6 +31,9 @@ private:
     TArray<FString> Peuples,Cartes;
     FEmpire Jeu;
     FPaysage Paysage;
+    UPROPERTY() TMap<FString,TObjectPtr<UTexture2D>> Portraits;
+    FBox2D Palette{ForceInit};
+    int32 DepotChoisi=-1;
     TArray<int32> Sel, Groupes[10];
     TMap<int32,AActor*> Fortifications;
     TMap<int32,double> Effondrement;
@@ -59,7 +62,7 @@ private:
     double Echeance=0;
     bool Partie=false,Pause=false,Cadre=false,Test=false,Charge=false,Aide=false;
     FString Rapport,Photo;
-    TArray<TPair<FBox2D,int32>> Boutons,CiblesRessources;
+    TArray<TPair<FBox2D,int32>> Boutons;
     bool Fondation=false;
     FExploration Exploration;
     bool Masque(const FPion& P) const {
