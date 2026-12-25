@@ -573,7 +573,16 @@ void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitA
             const float Grain = .57f + .43f * FMath::PerlinNoise2D(FVector2D(A.X, A.Y) / (Pas * 2.44));
             const FLinearColor Pierre = Aspect == EAspect::Plateaux ? FLinearColor(.32f, .215f, .158f)
                 : FLinearColor(.32f, .31f, .273f);
-            Terrain.Couleurs[I] = FMath::Lerp(Terrain.Couleurs[I], Pierre, RocAffleurant * Grain * .58f);
+            // Plans de rupture clairs, joints sombres et pieds de pente ombrés.
+            const float Pente=FMath::SmoothStep(.019,.235,1.-Terrain.Normales[I].Z);
+            const float Creux=FMath::Clamp(float((Ouest+Est+Nord+Sud-4.*A.Z)/145.),-1.f,1.f);
+            const float Banc=FMath::Abs(FMath::Sin(float(.038*A.Z+.0017*A.X-.0011*A.Y)+Grain*3.f));
+            const float Joint=1.f-FMath::SmoothStep(.07f,.36f,Banc);
+            const float Cassure=FMath::Clamp(.80f+.48f*Grain-.37f*Joint-.18f*Creux,.38f,1.3f);
+            const float RocheVisible=.32f*Pente+.61f*RocAffleurant;
+            Terrain.Couleurs[I] = FMath::Lerp(Terrain.Couleurs[I], Pierre*Cassure, RocheVisible);
+            Terrain.Couleurs[I] *= 1.f-.13f*Creux*Pente;
+            Terrain.Couleurs[I].A=1.f;
         }
         if (X + 1 == Colonnes || Y + 1 == Lignes) continue;
         const int32 B = I + 1;
@@ -924,7 +933,7 @@ void CourPlantee(FGeometrie& Decor, FGeometrie& Futaie, const FVector& Position,
     }
 }
 
-void Planter(FGeometrie& Futaie, FGeometrie& Decor, const TArray<int32>& Hauteur, int32 X, int32 Y, int32 Type, FRandomStream& Alea, EAspect Aspect)
+void Planter(FGeometrie& Futaie, FGeometrie& Decor, const TArray<int32>& SolVoisin, const TArray<int32>& Hauteur, int32 X, int32 Y, int32 Type, FRandomStream& Alea, EAspect Aspect)
 {
     if (Type == Bois)
     {
@@ -964,6 +973,21 @@ void Planter(FGeometrie& Futaie, FGeometrie& Decor, const TArray<int32>& Hauteur
     }
     if (Type == Falaise && Alea.FRand() < .71f)
     {
+        // Éboulis au contact de la prairie. Aucun ajout sur la case de passage.
+        FRandomStream Talus(Index(X,Y)+175247);
+        for(const FIntPoint& D : {FIntPoint(1,0),FIntPoint(-1,0),FIntPoint(0,1),FIntPoint(0,-1)})
+        {
+            if(!DansCarte(X+D.X,Y+D.Y) || SolVoisin[Index(X+D.X,Y+D.Y)]!=Libre)continue;
+            for(int K=0;K<5;++K)
+            {
+                const double T=Talus.FRandRange(-.33f,.33f);
+                const double S=Talus.FRandRange(.22f,.39f);
+                const FVector2D Q(X+D.X*S-D.Y*T,Y+D.Y*S+D.X*T);
+                const double R=Talus.FRandRange(12.f,43.f);
+                Bloc(Decor,Talus,FVector(Q*Pas,Relief(Hauteur,Q)-4.),R,R*.91,
+                    FLinearColor(.29f,.253f,.192f)*Talus.FRandRange(.58f,1.28f));
+            }
+        }
         return;
     }
 
@@ -995,9 +1019,12 @@ void Planter(FGeometrie& Futaie, FGeometrie& Decor, const TArray<int32>& Hauteur
             Grenadier(Futaie,Local,Pied(Angle+I*2.0944,66.),I==0?81.:Local.FRandRange(46.f,64.f));
         return;
     }
-    const double Veine=.34+FMath::PerlinNoise2D(FVector2D(X,Y)*.14);
-    Strate30(Futaie,Local,Pied(Angle,12.),Veine,128.,Type==Or?155.:119.,Type==Or,false);
-    Strate30(Futaie,Local,Pied(Angle+PI,89.),Veine+.21,76.,79.,Type==Or,false);
+    // Un front de taille partagé par les cases voisines, avec un sommet irrégulier.
+    const double Veine=.34+FMath::PerlinNoise2D(FVector2D(X,Y)*.14)+Local.FRandRange(-.7f,.7f);
+    const double TailleRoc=Local.FRandRange(.76f,1.13f);
+    const double Sommet=(Type==Or?198.:168.)*TailleRoc*Local.FRandRange(.72f,1.32f);
+    Strate30(Futaie,Local,Pied(Angle,Local.FRandRange(13.f,45.f)),Veine,147.*TailleRoc,Sommet,Type==Or,false);
+    Strate30(Futaie,Local,Pied(Angle+PI,91.),Veine+.53,93.,Sommet*.54,Type==Or,false);
     for(int I=0;I<5;++I){
         const double A=Angle+I*2.399963;
         Affleurement(Futaie,Local,Pied(A,Local.FRandRange(78.f,121.f)),
@@ -1340,7 +1367,29 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
         #include "Quartiers.inl"
         UE_LOG(LogTemp,Display,TEXT("RTS_ASIE maisons=%d"),Asie.Num());
     }
-    Modeler(Sol, Hauteur, Urbain, Aspect, Terrain, Riviere, Siege);
+    // La simulation garde Hauteur. Seul le coeur des massifs inaccessibles monte.
+    // Le premier anneau reste intact pour raccorder pistes, berges et bâtiments.
+    TArray<int32> RocVisuel=Hauteur;
+    for(int Y=1;Y<Profondeur-1;++Y)
+    for(int X=1;X<Largeur-1;++X)
+    {
+        const int I=Index(X,Y);
+        if(Sol[I]!=Falaise || Hauteur[I]<400)continue;
+        bool Interieur=true;
+        for(int V=-1;V<=1;++V)
+        for(int U=-1;U<=1;++U)
+        {
+            const int J=Index(X+U,Y+V);
+            if(Sol[J]!=Falaise || Urbain[J] || Monuments[J])Interieur=false;
+        }
+        if(!Interieur)continue;
+        const FVector2D Q(X,Y);
+        const double Crete=1.-FMath::Abs(FMath::PerlinNoise2D(Q*.153)*1.7);
+        const double Dent=FMath::PerlinNoise2D(Q*.48);
+        const double Gain=Aspect==EAspect::Plateaux?1.18:.93;
+        RocVisuel[I]+=FMath::RoundToInt(Gain*FMath::Clamp(150.+201.*Crete+124.*Dent,75.,420.));
+    }
+    Modeler(Sol, RocVisuel, Urbain, Aspect, Terrain, Riviere, Siege);
     FRandomStream Alea(11939 + Carte);
     for (int32 Y = 0; Y < Profondeur; ++Y)
     for (int32 X = 0; X < Largeur; ++X)
@@ -1355,7 +1404,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
             Touffes(Decor, Hauteur, X, Y, Aspect, Lisiere);
             if(Siege && !Monuments[Index(X,Y)])Glacis(Decor,Hauteur,X,Y);
         }
-        if (!Monuments[Index(X, Y)]) Planter(Futaie, Decor, Hauteur, X, Y, Type, Alea, Aspect);
+        if (!Monuments[Index(X, Y)]) Planter(Futaie, Decor, Sol, RocVisuel, X, Y, Type, Alea, Aspect);
     }
     for (const FIntPoint& Jardin : Jardins)
     {
