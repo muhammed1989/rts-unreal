@@ -16,7 +16,7 @@ v=node('VertexColor',-800,0)
 d=node('VectorParameter',-800,300,parameter_name='Livree',default_value=u.LinearColor(.04,.40,.48,1))
 pos=node('WorldPosition',-800,550)
 for i,(pin,code) in enumerate([
-('BASE_COLOR','float n=frac(52.982*frac(dot(floor(P*1.1),float3(.067,.00584,.026))));float t=sin(P.z*3+P.x*.42)*sin(P.x*2+P.y*3);float mask=step(C.g*8,C.r)*step(.15,C.r);return lerp(C.rgb,D.rgb,mask)*(.83+.29*n+.08*t);'),
+('BASE_COLOR','float n=frac(52.982*frac(dot(floor(P*1.1),float3(.067,.00584,.026))));float t=sin(P.z*3+P.x*.42)*sin(P.x*2+P.y*3);float mask=step(C.g*2.85,C.r)*step(.14,C.r);float3 base=pow(abs(C.rgb),2.1);return lerp(base,D.rgb,mask)*(.84+.32*n+.08*t);'),
 ('ROUGHNESS','return C.b>C.r*.96?.41:.8;'),
 ('METALLIC','return C.b>C.r*.96?.51:.0;')]):
  inputs=[]

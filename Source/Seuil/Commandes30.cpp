@@ -49,6 +49,8 @@ void UCommandes30::Afficher(const FEmpire& Jeu, const TArray<int32>& Ordres, con
         if(Id==14)Cle=TEXT("GalereAmirale");
         if(Id==19)Cle=TEXT("Cannon");
         if(Cle==TEXT("Rider"))Cle=R->Nom;
+        if(R->Genre=="Recherche")Cle=R->Requis;
+        if(!Portraits.FindRef(Cle))Cle=R->Modele;
         return Portraits.FindRef(Cle).Get();
     };
     int32 Cible=Fermer.IsInsideOrOn(Souris)?-2:INDEX_NONE;

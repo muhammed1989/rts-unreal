@@ -473,7 +473,7 @@ int32 FEmpire::ChercherRessource(int32 Origine, int32 Type) const
 int32 FEmpire::Creer(int32 Camp, const FRegleEmpire& Donnee, int32 CaseIndex)
 {
     FPion Pion;
-    Pion.Planche=Donnee.Planche;Pion.Places=Donnee.Places;Pion.Rayon=Donnee.Portee;Pion.Zone=Donnee.Zone;
+    Pion.Contre=Donnee.Contre;Pion.Planche=Donnee.Planche;Pion.Places=Donnee.Places;Pion.Rayon=Donnee.Portee;Pion.Zone=Donnee.Zone;
     Pion.Role30=Donnee.Effet;Pion.Gain30=Donnee.Bonus;
     if(Donnee.Modele=="Mosque" || Donnee.Effet=="Imam")Pion.Soin=Donnee.Bonus;
     Pion.Camp = Camp;
@@ -487,7 +487,8 @@ int32 FEmpire::Creer(int32 Camp, const FRegleEmpire& Donnee, int32 CaseIndex)
     Pion.Batiment = Donnee.Genre == TEXT("Batiment");
     if (Pion.Batiment)
     {
-        Pion.MaxPV += Pion.MaxPV * Camps[Camp].Peuple.BonusBatiments / 100;
+        const auto& E=Camps[Camp];
+        Pion.MaxPV += Pion.MaxPV * (E.Peuple.BonusBatiments+E.Bonus.FindRef("Imar")+(Pion.Planche==15?E.Bonus.FindRef("Creneaux"):0)) / 100;
         Pion.PV = Pion.MaxPV;
     }
     Pion.Ouvrier = Donnee.Modele == TEXT("Worker") && Donnee.Effet!="Imam";
@@ -579,7 +580,8 @@ bool FEmpire::Planifier(int32 Camp, int32 Action, int32 CaseIndex)
         return false;
     }
     for (int32 Index = 0; Index < 4; ++Index) Etat.Stock[Index] -= Cout(*Donnee, Index);
-    Etat.Files[File].Add({Action, CaseIndex, FMath::Max(1, Donnee->Temps)});
+    const int Gain=Etat.Bonus.FindRef(File==0?"Genie":Donnee->Requis=="Barracks"?"Exercice":"");
+    Etat.Files[File].Add({Action, CaseIndex, FMath::Max(1, Donnee->Temps*100/(100+Gain))});
     if (Camp == 0) Alerte = Donnee->Nom + TEXT(" en file");
     return true;
 }
@@ -846,7 +848,8 @@ void FEmpire::Produire(int32 Camp)
             if(Place<0 || !Pions.ContainsByPredicate([&](const FPion& B){return B.Camp==Camp && B.PV>0 && B.Modele=="ChantierNaval" && B.CaseIndex==Entree.CaseIndex;}))Termine=false;
             else{
                 int32 Id=Creer(Camp,*Donnee,Place);
-                auto& B=Pions[Id];B.Navire=true;B.PorteeMer=B.Modele=="Galere"?8:6;B.Cadence=B.Modele=="Galere"?11:8;
+                auto& B=Pions[Id];B.Navire=true;B.MaxPV+=B.MaxPV*Etat.Bonus.FindRef("Coque")/100;B.PV=B.MaxPV;
+                B.PorteeMer=B.Rayon?B.Rayon:B.Modele=="Galere"?8:6;B.Cadence=B.Modele=="Galere"?11:8;
             }
         }
         else if (Type == 1)
@@ -1141,8 +1144,15 @@ void FEmpire::Agir(int32 Index)
                         if(Pion.Fusil){Pion.Feu=Tour;Pion.Impact=Adversaire.CaseIndex;}
                         const int Mod=Etat.Bonus.FindRef(Portee>1?"Trait":"Lame");
                         const auto& Def=Camps[Adversaire.Camp].Bonus;
-                        const int Resist=Def.FindRef(Adversaire.Modele=="Keep"?"Rempart":"Armure");
+                        const int Resist=Def.FindRef(Adversaire.Modele=="Keep"?"Rempart":"Armure")+(Adversaire.Modele.StartsWith("Guard")?Def.FindRef("Cotte"):0);
+                        const bool Contre=(Pion.Role30=="Pique" && Adversaire.Modele=="Rider") ||
+                            (Pion.Modele=="Rider" && (Adversaire.Modele=="GuardB" || Adversaire.PorteeMur()>1)) ||
+                            (Pion.Role30=="Arc" && Adversaire.Role30=="Pique") ||
+                            ((Pion.Role30=="Perce" || Pion.Fusil) && Adversaire.RangMonte>=2) ||
+                            (Pion.Zone && (Adversaire.Navire||Adversaire.PorteeMur()>1)) ||
+                            (Pion.Role30=="Belier" && Adversaire.Batiment);
                         int Dmg=FMath::Max(1,Pion.Force*(100+Mod-Resist)/100)+(Etat.Acier?5:0);
+                        if(Contre)Dmg+=Dmg*Pion.Contre/100;
                         Adversaire.PV=FMath::Max(0,Adversaire.PV-Dmg);
                         if(Pion.Zone)for(auto& E:Pions)if(&E!=&Adversaire && E.PV>0 && E.Camp!=Pion.Camp && Distance(E.CaseIndex,Adversaire.CaseIndex)<=Pion.Zone)E.PV=FMath::Max(0,E.PV-Dmg/2);
                     }
@@ -1170,7 +1180,7 @@ void FEmpire::Agir(int32 Index)
         const FVector2D But = Position(CaseSuivante);
         const double Denivele = FMath::Abs(Hauteur[CaseSuivante] - Hauteur[Pion.CaseIndex]);
         const double VitesseBase = Pion.Modele == TEXT("Rider") ?
-            (Pion.Eclaireur ? .50 : Pion.RangMonte==1?.44:Pion.RangMonte==3?.29:.36) * (1.0 + Etat.Peuple.BonusCavalerie / 100.0) : (Pion.Ouvrier ? 1.0/3.0 : 0.20);
+            (Pion.Eclaireur ? .50 : Pion.RangMonte==1?.44:Pion.RangMonte==3?.29:.36) * (1.0 + (Etat.Peuple.BonusCavalerie+Etat.Bonus.FindRef("Haras")) / 100.0) : (Pion.Ouvrier ? 1.0/3.0 : 0.20);
         const double Vitesse = VitesseBase /
             (1.0 + Denivele / 190.0 + (Sol[CaseSuivante] == 3 ? 0.3 : 0.0));
         const FVector2D Ecart = But - Pion.Pos;

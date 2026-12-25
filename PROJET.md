@@ -266,3 +266,4 @@ Branche u29/sculpture, Unreal 5.9. Export Builds/U29/Windows/RoyaumesDuSeuil.exe
 Compilation et cuisson Windows réussies, binaire recompilé après correction de la visée, Monture29.bin réexporté. Contrôle en jeu par -EssaiRTS -Campagne -Arsenal24 -Revue26 -SansHUD avec -RevueCentre=2 -Duo29, -RevueCentre=3 -Visee29 et -Tactique29. Captures Saved/*U29.png. Le groupe de revue et la visée forcée sont réservés au test. Pas de capture de mouvement, de rechargement complet ni de benchmark de masse. Les portraits U28 sont plus détaillés que ces modèles.
 J1 ottomans-batiments. Test Windows -Osman30 -EssaiRTS sur 17 bâtiments, 22 unités et 4 âges réussi. Volumes provisoires. Voir docs/osmanli.
 J2 — Centre, maisons, moulin, dépôts et caserne par âge avec kit Blender et LOD. Test Windows OS30 validé.
+J3 — Archerie, écurie, Tophane et forge, contres et couleurs des façades. Test Windows OS30 validé.

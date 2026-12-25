@@ -28,6 +28,7 @@ struct FRegleEmpire : public FTableRowBase
     UPROPERTY() int32 Zone=0;
     UPROPERTY() int32 Bonus=0;
     UPROPERTY() FString Effet;
+    UPROPERTY() int32 Contre=0;
 };
 
 USTRUCT()
@@ -64,12 +65,12 @@ struct FBatiment30 : FConstruction30,FProduction30,FGarnison30,FAttaque30,FDepot
 struct FPion : FBatiment30
 {
     FString Role30;
-    int Gain30=0;
+    int Gain30=0,Contre=0;
     bool Navire=false, Guetteur=false;
     int32 Mur=-1,Impact=-1,Feu=-100,PorteeMer=0,Cadence=0;
     int32 Camp = 0, PV = 0, MaxPV = 0, CaseIndex = INDEX_NONE;
     FString Modele, Nom;
-    int PorteeMur() const {return Modele=="Cannon"?11:Modele=="Catapult"?9:Modele=="Falconet"?6:1;}
+    int PorteeMur() const {if(Role30=="Belier")return 1;return Modele=="Cannon"?11:Modele=="Catapult"?9:Modele=="Falconet"?6:1;}
     bool Fusil=false;
     int RangMonte=0;
     bool Batiment = false, Ouvrier = false, Eclaireur = false;

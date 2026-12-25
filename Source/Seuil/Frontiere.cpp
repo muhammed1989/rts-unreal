@@ -701,7 +701,7 @@ void AFrontHUD::Demarrer(bool Siege)
     }
     if(Test && FParse::Param(FCommandLine::Get(),TEXT("Osman30"))){
         int N=1,E=4;FParse::Value(FCommandLine::Get(),TEXT("Planche="),N);FParse::Value(FCommandLine::Get(),TEXT("Epoque="),E);
-        int J=Jeu.Expo30(N,FMath::Clamp(E,1,4));Sel={J};
+        int J=Jeu.Expo30(N,FMath::Clamp(E,1,4));Sel={FParse::Param(FCommandLine::Get(),TEXT("Batisseur30"))?1:J};
         Centre=Position(Jeu.Pions[J].Pos);
         FVector V=Centre+FVector(0,0,N==1?317:215);
         FVector Eye=V+FVector(1050,1820,1280)*(N==1?1.49:1.04);
@@ -1100,6 +1100,7 @@ void AFrontHUD::Actualiser(float Delta)
             A->SetActorLocation(But);
             continue;
         }
+        if(P.Planche)But.Z+=16;
         if(P.Modele=="ChantierNaval"){
             const int D=Jeu.Cale(P.CaseIndex)-P.CaseIndex;
             A->SetActorRotation(FRotator(0,(P.Planche?180:0)+(D==3? -90:D==-3?90:D>0?0:180),0));
@@ -2299,7 +2300,12 @@ void AFrontHUD::DrawHUD()
         }
         const FString Etape=FString::Printf(TEXT("Miniatures%d"),Jeu.Age);
         if(Civ==0){
-            for(int32 Id:Ordres)ChargerPlanche30(Id);
+            for(int32 Id:Ordres){
+                ChargerPlanche30(Id);
+                if(const auto* R=Jeu.Fiche(Id);R && R->Genre=="Recherche"){
+                    for(int i:Jeu.Options30({},true))if(Jeu.Fiche(i)->Modele==R->Requis)ChargerPlanche30(i);
+                }
+            }
         }
         else if(!Portraits.Contains(Etape)){
             FAtelier24 B;B.Caserne(Clan,Jeu.Age>=3);
