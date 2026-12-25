@@ -53,6 +53,7 @@ struct FPion
     FString Modele, Nom;
     int PorteeMur() const {return Modele=="Cannon"?11:Modele=="Catapult"?9:Modele=="Falconet"?6:1;}
     bool Fusil=false;
+    int RangMonte=0;
     bool Batiment = false, Ouvrier = false, Eclaireur = false;
     FVector2D Pos = FVector2D::ZeroVector;
 

@@ -1,4 +1,8 @@
 # Les Royaumes du Seuil
+## U26 · Cavalerie et uniformes
+Branche u26/cavalerie. Windows dans Builds/U26/Windows. Les rangs II, III et IV de l’écurie ont des coûts, vitesses et statistiques distincts. La garde du Saray se recrute à l’écurie, le janissaire au Saray. Le chevalier royal français et l’éclaireur gardent leurs propres règles. Galop.h génère les montures articulées et les triangles des vignettes. Uniforme26.h contient les portraits, le manteau et les accessoires du janissaire. Références visuelles fournies par le joueur, géométrie locale.
+Contrôle avec -EssaiRTS -Arsenal24 -Focus24=Stable et -Peuple=0, 1 ou 2. Vérifier RTS_CAV26 et RTS_LOT24. -Campagne -Revue26 place les unités en ligne pour les captures. Ces placements ne changent pas les départs normaux.
+
 ## U25 · Dépôts et moulin
 Lancer Builds/U25/Windows/RoyaumesDuSeuil.exe. Le joueur dépose sur le pourtour du centre, avec calcul du trajet et prise en compte des places déjà ciblées. Le moulin conserve son accès existant. Tests RTS_DEPOT25 sur quatre côtés, quatre coins et obstacle en mouvement. -EssaiRTS -Campagne -Moulin25 pour le menu, ajouter -Chantier25 pour la file. -Berger19 pour le curseur décalé.
 

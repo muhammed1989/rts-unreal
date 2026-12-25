@@ -1,7 +1,7 @@
 #include "Frontiere.h"
 #include "VieQuartier.h"
 #include "Fumee.h"
-#include "Atelier24.h"
+#include "Uniforme26.h"
 #include "DrawDebugHelpers.h"
 #include "ImageUtils.h"
 #include "InputKeyEventArgs.h"
@@ -689,6 +689,14 @@ void AFrontHUD::Demarrer(bool Siege)
             break;
         }
     }
+    if(Test && FParse::Param(FCommandLine::Get(),TEXT("Revue26")) && Jeu.Pions.Num()>=5){
+        int Premier=Jeu.Pions.Num()-5;
+        int Decalage=1;
+        FParse::Value(FCommandLine::Get(),TEXT("RevueCentre="),Decalage);
+        const FVector Cible=Position(Jeu.Pions[Premier+FMath::Clamp(Decalage,0,4)].Pos)+FVector(0,0,158);
+        const FVector Oeil=Cible+(Decalage==1?FVector(335,1210,370):FVector(145,645,154));
+        Vue->SetActorLocationAndRotation(Oeil,(Cible-Oeil).Rotation());
+    }
     if(Test && FParse::Param(FCommandLine::Get(),TEXT("PlanDemo"))){
         Sel={1};Action(4);Survol=FPaysage::CaseLocale(-16,40);
     }
@@ -889,7 +897,7 @@ void AFrontHUD::Actualiser(float Delta)
         {
             const bool Variante=Nom=="Worker"?(Corps.Num()%2==0):(Nom=="GuardC" || Corps.Num()%2==0);
             const bool Jardinier=Nom=="Worker" && Corps.Num()%3==1;
-            const bool Orta=Nom=="GuardB" && !P.Camp && Civ==0;
+            const bool Orta=P.Fusil;
             const FString Cle=Orta?TEXT("JanissaireOrta"):Jardinier?TEXT("Maraicher"):Nom=="Worker"?(Variante?TEXT("Tisserand"):TEXT("Batelier")):(Variante?TEXT("Sabreur"):TEXT("Sentinelle"));
             const FString Chemin=FString::Printf(TEXT("/Game/SeuilU2/%s/%s/SkeletalMeshes/%s.%s"),Orta?TEXT("Arsenal"):Jardinier?TEXT("Ateliers"):Variante?TEXT("Port"):TEXT("Mahalle"),*Cle,*Cle,*Cle);
             if(auto* Asset=LoadObject<USkeletalMesh>(nullptr,*Chemin))
@@ -902,6 +910,12 @@ void AFrontHUD::Actualiser(float Delta)
                 B->SetBoundsScale(1.25f);
                 B->RegisterComponent();
                 Rig.Lier(B,Asset);
+                if(P.Fusil){
+                    FUniforme26 Costume;Costume.Dolman();
+                    auto* Habit=Costume.Fixer(A);
+                    Habit->SetCanEverAffectNavigation(false);
+                    Habit->AttachToComponent(B,FAttachmentTransformRules::KeepWorldTransform,TEXT("chest"));
+                }
                 if(P.Fusil || P.Modele=="Guard"){
                     // Les anciens accessoires sont liés aux os de la main.
                     int Main=B->GetBoneIndex(TEXT("hand_r"));
@@ -931,7 +945,7 @@ void AFrontHUD::Actualiser(float Delta)
                 {
                     const FLinearColor Livrees[]={{.018f,.38f,.43f},{.06f,.19f,.8f},{.65f,.34f,.03f}};
                     const float Patine=.76f+.098f*((Corps.Num()*3)%5);
-                    Mat->SetVectorParameterValue(TEXT("Livree"),(P.Camp?FLinearColor(.73f,.045f,.022f):Livrees[Style%3])*Patine);
+                    Mat->SetVectorParameterValue(TEXT("Livree"),(P.Camp?FLinearColor(.73f,.045f,.022f):P.Fusil?FLinearColor(.48f,.014f,.016f):Livrees[Style%3])*Patine);
                 }
             }
             else UE_LOG(LogTemp,Error,TEXT("RTS_NO_SKIN %s"),*Chemin);
@@ -954,7 +968,7 @@ void AFrontHUD::Actualiser(float Delta)
         if(P.Modele=="Cannon" && !P.Camp && Civ==0){
 #include "Sahi.inl"
         }
-        if(Nom=="Sipahi")Montures.FindOrAdd(Corps.Num()).Creer(A,P.Camp!=0);
+        if(Nom=="Sipahi")Montures.FindOrAdd(Corps.Num()).Creer(A,P.Camp!=0,P.RangMonte,Style==0);
         if(P.Modele=="Moulin"){M->SetVisibility(false,false);A->SetActorScale3D(FVector(1.));Ailes.Add(Corps.Num(),FLaine().Ailes(A));}
         if(P.Modele=="House" && Mesh){
             const auto Taille=Mesh->GetBounds().BoxExtent*2;
@@ -1012,6 +1026,8 @@ void AFrontHUD::Actualiser(float Delta)
                 }
             }
         }
+        if(Test && FParse::Param(FCommandLine::Get(),TEXT("Revue26")) && Corps.Num()>=Jeu.Pions.Num()-5)
+            A->SetActorRotation(FRotator(0,P.RangMonte?40:5,0));
         Corps.Add(A); Affiches.Add(Position(P.Pos));Decalages.Add(FVector::ZeroVector);
     }
     // Les unités empruntant exactement la même route se répartissent en rangs.
@@ -2034,7 +2050,7 @@ void AFrontHUD::DrawHUD()
         Rect(244+Onglet*210,H-146,202,2,OrFin);
         if(Onglet==0)Ordres={0,1,3};
         if(Onglet==1)Ordres={4,5,17,6,7,12,13,16};
-        if(Onglet==2)Ordres={2,19,8,9,18,10,11};
+        if(Onglet==2)Ordres={2,19,8,9,20,21,18,10,11};
     }
     else if(Selection)
     {
@@ -2045,7 +2061,7 @@ void AFrontHUD::DrawHUD()
         else if(P.Modele=="Bazaar")Ordres={3};
         else if(P.Modele=="Keep")Ordres={8,18,10,12};
         else if(P.Modele=="Barracks")Ordres={2,19,11};
-        else if(P.Modele=="Stable")Ordres={9};
+        else if(P.Modele=="Stable")Ordres={9,20,21};
     }
     FString Info=FPlatformTime::Seconds()<FinGroupe?RetourGroupe:Pose==13?TEXT("Chantier naval   •   Cliquez sur la rive face à l’eau libre   •   F8 en campagne"):Pose>=0?TEXT("Choisissez le terrain   •   Annuler avec le clic droit"):Jeu.Alerte.EndsWith(Identites[Civ].Bonus)?FString():Jeu.Alerte;
     if(Sel.Num() && Jeu.Pions[Sel[0]].Navire)
@@ -2066,7 +2082,7 @@ void AFrontHUD::DrawHUD()
             const float Fraction=Route?0.f:FMath::Clamp(1.f-(Cmd.Temps-float(Reste*5))/FMath::Max(1,Plan->Temps),0.f,1.f);
             const float U=231.f,V=H-118.f-58.f*LigneFile++;
             Panneau(U,V,315,53);
-            FString Cle=Plan->Modele=="Rider"?TEXT("Sipahi"):Cmd.Action==14?TEXT("GalereAmirale"):Cmd.Action==8 && Civ==0?TEXT("JanissaireOrta"):Plan->Modele;
+            FString Cle=Plan->Requis=="Stable"?Plan->Nom:Plan->Modele=="Rider"?TEXT("Sipahi"):Cmd.Action==14?TEXT("GalereAmirale"):Cmd.Action==8 && Civ==0?TEXT("JanissaireOrta"):Plan->Modele;
             if(Cle.IsEmpty())Cle=Civ==0?TEXT("KonakCivil"):TEXT("Hall");
             if(auto* Pic=Portraits.Find(Cle))DrawTexture(Pic->Get(),(U+4)*K,(V+4)*K,44*K,44*K,0,0,1,1);
             Txt(U+53,V+6,Plan->Nom,Blanc,.94,151);
@@ -2162,6 +2178,17 @@ void AFrontHUD::DrawHUD()
     if(!Ordres.IsEmpty()){
         const FColor Clan=Civ==1?FColor(28,78,157):Civ==2?FColor(204,147,32):FColor(9,124,129);
         if(!Portraits.Contains(TEXT("Stable"))){
+            for(int Id:{9,20,21}){
+                const auto* Plan=Jeu.Fiche(Id);
+                FUniforme26 U;U.Cheval(Plan->Age-1,Civ==0);
+                Portraits.Add(Plan->Nom,Vignette24(U));
+            }
+            FUniforme26 Epee;Epee.Portrait(false,Clan);
+            Portraits.Add(TEXT("Guard"),Vignette24(Epee));
+            if(Civ==0){
+                FUniforme26 Elite;Elite.Portrait(true,Clan);
+                Portraits.Add(TEXT("JanissaireOrta"),Vignette24(Elite));
+            }
             FAtelier24 E;E.Ecurie(Clan);Portraits.Add(TEXT("Stable"),Vignette24(E));
             FAtelier24 C;C.Engin();Portraits.Add(TEXT("Catapult"),Vignette24(C));
             FTopkapi S;S.Palais(Clan);Portraits.Add(TEXT("Saray"),Vignette24(S));

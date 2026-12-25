@@ -20,7 +20,7 @@
             TEXT("Permet d’organiser la foire impériale."),
             TEXT("Forme les élites, catapultes et bombardiers."),
             TEXT("Unité militaire propre à votre civilisation."),
-            TEXT("Unité rapide pour déborder les lignes adverses."),
+            TEXT("Raids rapides, peu de protection."),
             TEXT("Bombarde les remparts à onze cases."),
             TEXT("Renforce les attaques des troupes terrestres."),
             TEXT("Édifice défensif propre à votre civilisation."),
@@ -30,7 +30,9 @@
             TEXT("Dépôt de vivres et point de retour des troupeaux."),
             TEXT("Entraîne les cavaliers dès l’âge II."),
             TEXT("Lance des pierres sur les remparts à neuf cases."),
-            TEXT("Pièce légère de la caserne, portée de six cases sur les murs.")
+            TEXT("Pièce légère de la caserne, portée de six cases sur les murs."),
+            TEXT("Cavalerie de ligne pour charger les flancs."),
+            TEXT("Garde lourde, puissante mais moins rapide.")
         };
         int32 SurImage=-1;
         for(int32 J=0;J<Ordres.Num();++J){
@@ -50,7 +52,7 @@
             if(Id==8 && Civ==0)Nom=TEXT("JanissaireOrta");
             if(Id==14)Nom=TEXT("GalereAmirale");
             if(Id==0)Nom=Civ==0?TEXT("KonakCivil"):TEXT("Hall");
-            if(Nom=="Rider")Nom=TEXT("Sipahi");
+            if(Nom=="Rider")Nom=Regle->Requis=="Stable"?Regle->Nom:FString(TEXT("Sipahi"));
             if(Id==3)Nom=TEXT("Bazaar");
             if(Id==11)Nom=TEXT("GuardC");
             if(Nom=="RoyalKeep")Nom=TEXT("Keep");
@@ -60,6 +62,7 @@
             if(auto* Pic=Portraits.Find(Nom)){
                 DrawTexture(Pic->Get(),(U+13)*K,(V+2)*K,84*K,84*K,0,0,1,1);
             }
+            if(Id==9 || Id==20 || Id==21)Txt(U+5,V+2,Ages[Regle->Age-1],Ivoire,.86f);
             if(Id==0)Txt(U+6,V+4,Ages[FMath::Clamp(Jeu.Age,0,3)],Ivoire,1.);
             Rect(U+1,V+83,108,24,Nuit);
             Txt(U+6,V+85,Regle?Regle->Nom:FString(TEXT("Âge maximal")),Actif?OrFin:Blanc,.86,99);

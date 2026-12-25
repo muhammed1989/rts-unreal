@@ -91,7 +91,7 @@ const TArray<FName>& FEmpire::Commandes()
     static const TArray<FName> Liste = {
         TEXT("Age2"), TEXT("Worker"), TEXT("Guard"), TEXT("Foire"), TEXT("House"),
         TEXT("Barracks"), TEXT("Bazaar"), TEXT("Keep"), TEXT("Janissaire"), TEXT("Rider"),
-        TEXT("Cannon"), TEXT("Acier"), TEXT("Monument"), TEXT("ChantierNaval"), TEXT("Galere"), TEXT("Felouque"), TEXT("Moulin"), TEXT("Stable"), TEXT("Catapult"), TEXT("Falconet")
+        TEXT("Cannon"), TEXT("Acier"), TEXT("Monument"), TEXT("ChantierNaval"), TEXT("Galere"), TEXT("Felouque"), TEXT("Moulin"), TEXT("Stable"), TEXT("Catapult"), TEXT("Falconet"), TEXT("Lancer"), TEXT("Cuirassier")
     };
     return Liste;
 }
@@ -212,6 +212,11 @@ const FRegleEmpire* FEmpire::Regle(int32 Action, int32 Camp) const
     {
         if (Camps[Camp].Age >= 4) return nullptr;
         return Regles.Find(FName(*FString::Printf(TEXT("Age%d"), Camps[Camp].Age + 1)));
+    }
+    if(Camps[Camp].Peuple.Ordre==0){
+        if(Action==9)return Regles.Find(TEXT("Akinci"));
+        if(Action==20)return Regles.Find(TEXT("Sipahi"));
+        if(Action==21)return Regles.Find(TEXT("Kapikulu"));
     }
     if(Action==7){
         const int Culture=Camps[Camp].Peuple.Ordre;
@@ -341,7 +346,7 @@ void FEmpire::Assaut()
         const int J=Rang(0,TEXT("Janissaire"),-7-(Y%2==0),Y);
         if(J>=0){AvantGarde.Add(J);Bouger(Pions[J],Porte-4+Y*Largeur);}
         if(FMath::Abs(Y)>=2){
-            int K=Rang(0,TEXT("Rider"),-9-((Y+12)%3==0),Y);
+            int K=Rang(0,Y%3==0?TEXT("Kapikulu"):Y%3==1?TEXT("Sipahi"):TEXT("Akinci"),-9-((Y+12)%3==0),Y);
             if(K>=0)Cavaliers.Add(K);
         }
         if(FMath::Abs(Y)>2){
@@ -461,6 +466,7 @@ int32 FEmpire::Creer(int32 Camp, const FRegleEmpire& Donnee, int32 CaseIndex)
     Pion.Pos = Position(CaseIndex);
     Pion.Modele = Donnee.Modele;
     Pion.Nom = Donnee.Nom;
+    if(Donnee.Modele=="Rider" && Donnee.Requis=="Stable")Pion.RangMonte=Donnee.Age-1;
     Pion.Fusil=Donnee.Modele=="GuardB" && Camps[Camp].Peuple.Ordre==0 && !Donnee.Genre.Equals(TEXT("Batiment"));
     Pion.Batiment = Donnee.Genre == TEXT("Batiment");
     if (Pion.Batiment)
@@ -1125,7 +1131,7 @@ void FEmpire::Agir(int32 Index)
         const FVector2D But = Position(CaseSuivante);
         const double Denivele = FMath::Abs(Hauteur[CaseSuivante] - Hauteur[Pion.CaseIndex]);
         const double VitesseBase = Pion.Modele == TEXT("Rider") ?
-            (Pion.Eclaireur ? .50 : .36) * (1.0 + Etat.Peuple.BonusCavalerie / 100.0) : (Pion.Ouvrier ? 1.0/3.0 : 0.20);
+            (Pion.Eclaireur ? .50 : Pion.RangMonte==1?.44:Pion.RangMonte==3?.29:.36) * (1.0 + Etat.Peuple.BonusCavalerie / 100.0) : (Pion.Ouvrier ? 1.0/3.0 : 0.20);
         const double Vitesse = VitesseBase /
             (1.0 + Denivele / 190.0 + (Sol[CaseSuivante] == 3 ? 0.3 : 0.0));
         const FVector2D Ecart = But - Pion.Pos;
@@ -1672,6 +1678,20 @@ bool FEmpire::ArsenalTest()
         Creer(0,*Regle(T.Key,0),Q);
     }
     if(!Blocage(0,*Regle(8,0)).IsEmpty()||!Blocage(0,*Regle(9,0)).IsEmpty())return false;
+    for(int Rang=1;Rang<=3;++Rang){
+        FEmpire Epreuve=*this;
+        auto& Etat=Epreuve.Camps[0];
+        int Id=Rang==1?9:Rang==2?20:21;
+        int Q=Epreuve.Pions.FindByPredicate([](const FPion& B){return !B.Camp && B.Modele=="Stable";})->CaseIndex;
+        Etat.Age=Rang;
+        if(Epreuve.Commander(Id,Q))return false;
+        Etat.Age=Rang+1;
+        if(!Epreuve.Commander(Id,Q))return false;
+        for(int T=0;T<125;++T)Epreuve.Produire(0);
+        const auto& Recrue=Epreuve.Pions.Last();
+        if(Recrue.RangMonte!=Rang || Distance(Q,Recrue.CaseIndex)>8)return false;
+        UE_LOG(LogTemp,Display,TEXT("RTS_CAV26 %s age=%d pv=%d attaque=%d"),*Recrue.Nom,Etat.Age,Recrue.PV,Recrue.Force);
+    }
     int Elite=-1;
     for(int Id:{8,9,18,19,10,2}){
         const auto& R=*Regle(Id,0);
@@ -1698,5 +1718,12 @@ bool FEmpire::ArsenalTest()
     Duel.Pions[But].Pos=Position(Duel.Pions[But].CaseIndex);
     Duel.Pions[Cat].Cible=But;
     Duel.Agir(Cat);
+    if(FParse::Param(FCommandLine::Get(),TEXT("Revue26"))){
+        int J=0;
+        for(int Id:{9,20,21,8,2}){
+            int PlaceRevue=Base+12*Largeur+J++-2;
+            Creer(0,*Regle(Id,0),PlaceRevue);
+        }
+    }
     return Duel.Boulets.Num() && Duel.Boulets.Last().Pierre;
 }

@@ -11,7 +11,7 @@ Barracks,Caserne,Barracks,Batiment,1,0,110,0,0,85,Hall,410,0
 Bazaar,Marché,Bazaar,Batiment,2,0,100,0,0,90,Hall,370,0
 Keep,Fort,Keep,Batiment,3,0,90,0,100,120,Barracks,675,16
 Janissaire,Janissaire,GuardB,Unite,3,60,0,40,0,60,Keep,155,22
-Rider,Cavalier,Rider,Unite,2,75,0,55,0,70,Stable,210,29
+Rider,Cavalier léger,Rider,Unite,2,55,0,20,0,50,Stable,135,17
 Cannon,Bombardier,Cannon,Unite,4,0,80,100,0,100,Keep,190,60
 Acier,Acier renforcé,,Recherche,3,0,0,100,35,105,Barracks,0,0
 Monument,Monument impérial,GrandeCoupole,Batiment,4,0,220,150,180,220,Keep,1350,28
@@ -29,3 +29,8 @@ Catapult,Catapulte,Catapult,Unite,3,0,115,40,0,90,Keep,140,38
 Falconet,Fauconneau,Falconet,Unite,3,0,55,50,0,75,Barracks,100,26
 Saray,Saray,Keep,Batiment,3,0,90,0,100,120,Barracks,675,16
 Chateau,Château,Keep,Batiment,3,0,90,0,100,120,Barracks,675,16
+Lancer,Lancier monté,Rider,Unite,3,75,0,55,0,70,Stable,210,29
+Cuirassier,Garde cuirassé,Rider,Unite,4,110,0,95,0,110,Stable,315,41
+Akinci,Akıncı,Rider,Unite,2,55,0,20,0,50,Stable,135,17
+Sipahi,Sipahi,Rider,Unite,3,75,0,55,0,70,Stable,210,29
+Kapikulu,Garde du Saray,Rider,Unite,4,110,0,95,0,110,Stable,315,41
