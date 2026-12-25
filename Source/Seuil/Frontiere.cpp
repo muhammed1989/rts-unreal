@@ -1,7 +1,8 @@
 #include "Frontiere.h"
 #include "VieQuartier.h"
 #include "Fumee.h"
-#include "Charpente.h"
+#include "Atelier24.h"
+#include "DrawDebugHelpers.h"
 #include "ImageUtils.h"
 #include "InputKeyEventArgs.h"
 #include "AtlasTactique.h"
@@ -656,6 +657,27 @@ void AFrontHUD::Demarrer(bool Siege)
         Sel={0};Jeu.Ordre(Sel,FPaysage::CaseLocale(-20,48));
         for(int I=0;I<3;++I)Action(1);
     }
+    if(Test && FParse::Param(FCommandLine::Get(),TEXT("Arsenal24"))){
+        bool Ok=Jeu.ArsenalTest();
+        UE_LOG(LogTemp,Display,TEXT("RTS_LOT24 ok=%d"),Ok);
+        FString Focus=TEXT("Keep");
+        FParse::Value(FCommandLine::Get(),TEXT("Focus24="),Focus);
+        for(int I=0;I<Jeu.Pions.Num();++I)if(!Jeu.Pions[I].Camp && Jeu.Pions[I].Modele==Focus){
+            Sel={I};
+            Centre=Position(Jeu.Pions[I].Pos);Zoom=Focus=="House"?2650:Focus=="Keep"?3150:2350;
+            if(Focus=="House")Centre.X+=300;
+            if(FParse::Param(FCommandLine::Get(),TEXT("Facade24"))){
+                FVector Visee=Centre+FVector(0,0,255);
+                FVector Oeil=Visee+FVector(590,1860,1040);
+                Vue->SetActorLocationAndRotation(Oeil,(Visee-Oeil).Rotation());
+                Sel={I};
+                break;
+            }
+            Cadrer();
+            if(FParse::Param(FCommandLine::Get(),TEXT("Ouvrier24")))Sel={1};
+            break;
+        }
+    }
     if(Test && FParse::Param(FCommandLine::Get(),TEXT("PlanDemo"))){
         Sel={1};Action(4);Survol=FPaysage::CaseLocale(-16,40);
     }
@@ -742,7 +764,8 @@ void AFrontHUD::Actualiser(float Delta)
         OrigineTir+=(ButTir-OrigineTir).GetSafeNormal()*175;
         auto* Boule=Projectiles[Projectile++];
         Boule->SetActorHiddenInGame(false);
-        Boule->SetActorLocation(FMath::Lerp(OrigineTir,ButTir,U)+FVector(0,0,1450*U*(1.-U)));
+        Boule->SetActorScale3D(FVector(Tir.Pierre?1.32:1.));
+        Boule->SetActorLocation(FMath::Lerp(OrigineTir,ButTir,U)+FVector(0,0,(Tir.Pierre?3600:1450)*U*(1.-U)));
     }
     while(Projectile<Projectiles.Num())Projectiles[Projectile++]->SetActorHiddenInGame(true);
     const auto& SitesBatir=Jeu.FileActive(0);
@@ -824,6 +847,8 @@ void AFrontHUD::Actualiser(float Delta)
         const auto& StyleData=Identites[Style];
         if(Siege) Nom=StyleData.Centre=="Hall"?TEXT("KonakCivil"):StyleData.Centre;
         if(Nom=="Rider")Nom=TEXT("Sipahi");
+        if(Nom=="Stable")Nom=TEXT("House");
+        if(Nom=="Catapult"||Nom=="Falconet")Nom=TEXT("Cannon");
         if(Nom=="Moulin")Nom=TEXT("Konak");
         const bool Civil=Nom=="KonakCivil" || Nom=="Sipahi";
         const bool MaisonNeuve=Nom=="House" && StyleData.Centre=="Hall" && P.CaseIndex%4!=0;
@@ -866,6 +891,30 @@ void AFrontHUD::Actualiser(float Delta)
                 B->SetBoundsScale(1.25f);
                 B->RegisterComponent();
                 Rig.Lier(B,Asset);
+                if(P.Fusil || P.Modele=="Guard"){
+                    // Les anciens accessoires sont liés aux os de la main.
+                    int Main=B->GetBoneIndex(TEXT("hand_r"));
+                    if(B->BoneSpaceTransforms.IsValidIndex(Main)){
+                        B->BoneSpaceTransforms[Main].SetScale3D(FVector(.001));
+                        FCharpente Arme;
+                        Arme.Forme({0,0,0},{6,6,6},{181,119,76});
+                        if(P.Fusil){
+                            int Libre=B->GetBoneIndex(TEXT("hand_l"));
+                            if(B->BoneSpaceTransforms.IsValidIndex(Libre))B->BoneSpaceTransforms[Libre].SetScale3D(FVector(.001));
+                            Arme.Bloc({0,12,3},{8,105,9},{106,54,23});
+                            Arme.Bloc({0,-33,-2},{9,31,15},{99,49,21},-14);
+                            Arme.Bloc({0,55,9},{6,114,6},{55,60,62});
+                            for(double D:{8.,38.,62.,109.})Arme.Bloc({0,D,9},{8,4,9},{214,159,61});
+                            Arme.Forme({0,39,1},{6,6,6},{186,119,75});
+                        }else{
+                            Arme.Bloc({0,0,8},{4,5,39},{92,48,20});
+                            Arme.Bloc({0,0,19},{7,32,5},{228,178,65});
+                            Arme.Bloc({0,0,57},{3,8,73},{202,215,223});
+                            Arme.Forme({0,0,94},{1.4,3.8,9},{225,233,238});
+                        }
+                        Rig.Arme=Arme.Fixer(A);
+                    }
+                }
                 auto* Tissu=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SeuilU2/Armatures/M_Habit.M_Habit"));
                 if(auto* Mat=B->CreateDynamicMaterialInstance(0,Tissu))
                 {
@@ -878,6 +927,19 @@ void AFrontHUD::Actualiser(float Delta)
         }
         const double Scale=Nom=="KonakCivil"?1.:Nom=="Sipahi"?1.28:MaisonNeuve?.94:Humain && !P.Camp?(P.Ouvrier?1.19:1.28)*(1.+.014*((Corps.Num()%5)-2)):P.Guetteur?1.56:Humain && P.Camp?1.32:(Nom=="Galere"||Nom=="ChantierNaval")?1.:P.Navire?.76:(Nom=="Konak" || Nom=="Yali")?.94:Nom=="GrandeCoupole"?1.12:P.Modele=="RoyalKeep"?.56:P.Modele=="ImperialPalace"?1.27:Siege ? StyleData.Echelle : P.Batiment?(Nom=="Keep"?.37:Nom=="Hall"?.58:.62f):1.16;
         A->SetActorScale3D(FVector(Scale));
+        if(P.Modele=="Falconet")A->SetActorScale3D(FVector(.79));
+        if(P.Modele=="Catapult"||P.Modele=="Stable"||(P.Modele=="Keep" && Style==0)){
+            M->SetVisibility(false,false);
+            A->SetActorScale3D(FVector(1.));
+            if(P.Modele=="Keep"){
+                FTopkapi Art;Art.Palais(P.Camp?FColor(181,42,37):FColor(7,139,145));Art.Fixer(A);
+            }else{
+                FAtelier24 Art;
+                if(P.Modele=="Stable")Art.Ecurie(P.Camp?FColor(181,42,37):FColor(7,139,145));
+                else Art.Engin();
+                Art.Fixer(A);
+            }
+        }
         if(P.Modele=="Cannon" && !P.Camp && Civ==0){
 #include "Sahi.inl"
         }
@@ -949,13 +1011,27 @@ void AFrontHUD::Actualiser(float Delta)
         if(P.PV>0 && Masque(P)){A->SetActorHiddenInGame(true);continue;}
         if(P.PV>0 && A->IsHidden()){A->SetActorHiddenInGame(false);Affiches[I]=Position(P.Pos);}
         if(P.PV<=0){if(!A->IsHidden()){A->SetActorHiddenInGame(true);if(Silhouettes[I].Peau)Silhouettes[I].Peau->SetComponentTickEnabled(false);}continue;}
-        if(!Jeu.Siege && P.Batiment && (P.Modele=="Hall" || P.Modele=="House" || P.Modele=="Barracks")){
+        if(P.Batiment && ((!Jeu.Siege && P.Modele=="Hall") || P.Modele=="House" || P.Modele=="Barracks")){
             const int Epoque=Jeu.Ere(P.Camp);
             static const FName Etapes[]={TEXT("Hameau22"),TEXT("Bourg22"),TEXT("Fort22"),TEXT("Empire22")};
             if(!A->Tags.Contains(Etapes[Epoque-1])){
                 for(auto Cle:Etapes)A->Tags.Remove(Cle);
                 A->Tags.Add(Etapes[Epoque-1]);
-                FCharpente().Changer(A,Epoque,P.Modele,P.Camp?FColor(174,49,32):Civ==1?FColor(28,78,157):Civ==2?FColor(204,147,32):FColor(9,124,129));
+                const int Culture=P.Camp?(Civ+1)%Peuples.Num():Civ;
+                const FColor Clan=P.Camp?FColor(174,49,32):Civ==1?FColor(28,78,157):Civ==2?FColor(204,147,32):FColor(9,124,129);
+                if((P.Modele=="House" && Culture==0 && Epoque>=3)||P.Modele=="Barracks"){
+                    auto* Racine=A->GetRootComponent();
+                    TArray<USceneComponent*> Pieces;
+                    Racine->GetChildrenComponents(false,Pieces);
+                    for(auto* M:Pieces)if(M->ComponentHasTag(TEXT("Charpente")))M->DestroyComponent();
+                    Racine->SetVisibility(false,true);
+                    FAtelier24 Art;
+                    if(P.Modele=="House")Art.Maison(Epoque,Clan);
+                    else Art.Caserne(Clan,Epoque>=3);
+                    auto* Morceau=Art.Fixer(A);
+                    Morceau->ComponentTags.Add(TEXT("Charpente"));
+                    Morceau->SetRelativeScale3D(FVector(1)/A->GetActorScale3D());
+                }else FCharpente().Changer(A,Epoque,P.Modele,Clan);
                 if(Test)UE_LOG(LogTemp,Display,TEXT("RTS_BOIS22 %s age=%d camp=%d"),*P.Modele,Epoque,P.Camp);
             }
         }
@@ -1046,6 +1122,7 @@ void AFrontHUD::Actualiser(float Delta)
                 Cap=Position({double(QSite%Colonnes),double(QSite/Colonnes)})-But;
                 Outil=true;
             }
+            if(P.Fusil && P.Impact>=0 && Jeu.Temps()-P.Feu<6)Cap=Position({double(P.Impact%Colonnes),double(P.Impact/Colonnes)})-But;
             if(P.Mur>=0)Cap=Position({double(P.Mur%Colonnes),double(P.Mur/Colonnes)})-But;
             if(!Outil && !Bouge && Jeu.Pions.IsValidIndex(P.Cible))Cap=Position(Jeu.Pions[P.Cible].Pos)-But;
             if(AuTravail && Outil){
@@ -1099,6 +1176,12 @@ void AFrontHUD::Actualiser(float Delta)
                     (Bete>=0?Jeu.Brebis[Bete].Sol:Paysage.Sol[P.Ressource]==5);
                 if(Test && I==1 && Image==85)UE_LOG(LogTemp,Display,TEXT("RTS_GESTE outil=%d bas=%d res=%d cap=%s yaw=%.1f vis=%s"),Outil,AGenoux,P.Ressource,*Cap.ToString(),A->GetActorRotation().Yaw,*Rig.Peau->GetRightVector().ToString());
                 if(!Differer)Rig.Animer(C,Attaque,P.Modele=="Worker",Delta*(Reduit?2:1),AGenoux);
+                if(Rig.Arme && !Differer){
+                    FVector Main=Rig.Peau->GetSocketTransform(TEXT("hand_r"),RTS_Actor).GetLocation();
+                    double T=Jeu.Temps()-P.Feu+Reste*5.;
+                    Rig.Arme->SetRelativeLocation(Main);
+                    Rig.Arme->SetRelativeRotation(P.Fusil?FRotator(0,0,T<5?-6-FMath::Max(0.,2.-T)*3:-36):FRotator(0,0,15+48*Attaque));
+                }
             }
             else for(int32 J=0;!Differer && J<M->GetNumMaterials();++J)
             {
@@ -1234,14 +1317,14 @@ void AFrontHUD::Action(int32 Id)
     if(Id==106){Aide=!Aide;return;}
     if(Id==107){GetOwningPlayerController()->ConsoleCommand(TEXT("quit"));return;}
     if(Pause||Jeu.Fin!=-1) return;
-    if(Id==4||Id==5||Id==6||Id==7||Id==12||Id==13||Id==16){
+    if(Id==4||Id==5||Id==6||Id==7||Id==12||Id==13||Id==16||Id==17){
         if(Jeu.Actions[Id].Contains(TEXT("manque"))){Jeu.Alerte=Jeu.Actions[Id];return;}
         Pose=Id;Catalogue=false;Aide=false;return;}
     Pose=-1;
     if(Id==10){
         if(!Sel.Num() || Jeu.Pions[Sel[0]].Modele!="Keep"){
             int Fort=Jeu.Pions.IndexOfByPredicate([](const FPion& B){return !B.Camp && B.PV>0 && B.Modele=="Keep";});
-            if(Fort<0){Jeu.Alerte=TEXT("Artillerie • sélectionnez un villageois et construisez un fort après la caserne");return;}
+            if(Fort<0){Jeu.Alerte=TEXT("Artillerie • construisez le bâtiment suivant après la caserne • ")+Jeu.Fiche(7)->Nom;return;}
             Sel={Fort};Catalogue=false;
         }
     }
@@ -1518,9 +1601,17 @@ void AFrontHUD::Tick(float Delta)
                 const int Avant=Jeu.Pions.Num(),AncienAge=Jeu.Age,Vie=Jeu.Pions[0].PV;
                 Jeu.Pas(Test && !Jeu.Siege);Reste-=.2;
                 SonsDuTour(Avant,AncienAge,Vie);
+                for(const auto& U:Jeu.Pions)if(U.Fusil && U.Feu==Jeu.Temps() && U.Impact>=0){
+                    FVector Debut=Position(U.Pos)+FVector(0,0,146);
+                    FVector Cible=Position({double(U.Impact%Colonnes),double(U.Impact/Colonnes)})+FVector(0,0,146);
+                    if(FVector::Dist2D(Centre,Debut)<Zoom*1.6){
+                        DrawDebugLine(GetWorld(),Debut,Cible,FColor(255,199,97),false,.095f,0,3.f);
+                        DrawDebugPoint(GetWorld(),Debut+(Cible-Debut).GetSafeNormal()*80,8,FColor(255,177,47),false,.12f);
+                    }
+                }
                 for(const auto& Tir:Jeu.Boulets){
                     int T=Jeu.Temps()-Tir.Depart;
-                    if(T!=0 && T!=FEmpire::Vol)continue;
+                    if((T!=0 && T!=FEmpire::Vol)||(Tir.Pierre && !T))continue;
                     const FVector Debut=Position(Tir.Origine)+FVector(0,0,131);
                     const FVector But=Position(Tir.But)+FVector(0,0,Tir.Mur>=0?362:73);
                     FVector Dir=(But-Debut).GetSafeNormal();
@@ -1922,18 +2013,19 @@ void AFrontHUD::DrawHUD()
         Bouton(112,664,H-183,202,38,TEXT("Armée"));
         Rect(244+Onglet*210,H-146,202,2,OrFin);
         if(Onglet==0)Ordres={0,1,3};
-        if(Onglet==1)Ordres={4,5,6,7,12,13,16};
-        if(Onglet==2)Ordres={2,8,9,10,11};
+        if(Onglet==1)Ordres={4,5,17,6,7,12,13,16};
+        if(Onglet==2)Ordres={2,19,8,9,18,10,11};
     }
     else if(Selection)
     {
         const auto& P=Jeu.Pions[Sel[0]];
-        if(P.Ouvrier && !OrdreDonne)Ordres={4,5,6,7,12,13,16};
+        if(P.Ouvrier && !OrdreDonne)Ordres={4,5,17,6,7,12,13,16};
         else if(P.Modele=="Hall")Ordres={0,1,3};
         else if(P.Modele=="ChantierNaval")Ordres={15,14};
         else if(P.Modele=="Bazaar")Ordres={3};
-        else if(P.Modele=="Keep")Ordres={10,12};
-        else if(P.Modele=="Barracks")Ordres={2,8,9,11,10};
+        else if(P.Modele=="Keep")Ordres={8,18,10,12};
+        else if(P.Modele=="Barracks")Ordres={2,19,11};
+        else if(P.Modele=="Stable")Ordres={9};
     }
     FString Info=FPlatformTime::Seconds()<FinGroupe?RetourGroupe:Pose==13?TEXT("Chantier naval   •   Cliquez sur la rive face à l’eau libre   •   F8 en campagne"):Pose>=0?TEXT("Choisissez le terrain   •   Annuler avec le clic droit"):Jeu.Alerte.EndsWith(Identites[Civ].Bonus)?FString():Jeu.Alerte;
     if(Sel.Num() && Jeu.Pions[Sel[0]].Navire)
@@ -2046,6 +2138,25 @@ void AFrontHUD::DrawHUD()
             if(Test && Image==85)UE_LOG(LogTemp,Display,TEXT("RTS_PLAN libre=%d"),Libre);
         }
         if(Test && Image==85)UE_LOG(LogTemp,Display,TEXT("RTS_FILE %d cible=%d"),Attente.Num(),Jeu.Ralliement);
+    }
+    if(!Ordres.IsEmpty()){
+        const FColor Clan=Civ==1?FColor(28,78,157):Civ==2?FColor(204,147,32):FColor(9,124,129);
+        if(!Portraits.Contains(TEXT("Stable"))){
+            FAtelier24 E;E.Ecurie(Clan);Portraits.Add(TEXT("Stable"),Vignette24(E));
+            FAtelier24 C;C.Engin();Portraits.Add(TEXT("Catapult"),Vignette24(C));
+            FTopkapi S;S.Palais(Clan);Portraits.Add(TEXT("Saray"),Vignette24(S));
+        }
+        const FString Etape=FString::Printf(TEXT("Miniatures%d"),Jeu.Age);
+        if(!Portraits.Contains(Etape)){
+            FAtelier24 B;B.Caserne(Clan,Jeu.Age>=3);
+            auto* Pic=Vignette24(B);Portraits.Add(Etape,Pic);Portraits.Add(TEXT("Barracks"),Pic);
+            if(Civ==0){
+                FAtelier24 Maison;
+                if(Jeu.Age>=3)Maison.Maison(Jeu.Age,Clan);
+                else Maison.Logis(0,0,463,390,Jeu.Age==1?258:322,Jeu.Age==2,Clan);
+                Portraits.Add(TEXT("House"),Vignette24(Maison));
+            }
+        }
     }
     #include "Palette.inl"
     if(Test && FParse::Param(FCommandLine::Get(),TEXT("Viseur"))){

@@ -98,7 +98,8 @@ void AFrontHUD::SonsDuTour(int Avant,int AncienAge,int Vie){
         Jouer(P.Batiment?TEXT("cloche"):TEXT("isci"),2,.48f);
     }
     for(const auto& P:Jeu.Pions)if(P.Feu==Jeu.Temps() && (P.Pos-FVector2D(Centre.X/300.,Centre.Y/300.)).SizeSquared()<400.){
-        if(P.Modele=="Cannon"||P.Navire)Jouer(TEXT("top"),3,.38f);
+        if(P.Fusil)Jouer(TEXT("top"),3,.12f);
+        else if(P.Modele=="Cannon"||P.Modele=="Falconet"||P.Navire)Jouer(TEXT("top"),3,.38f);
         else if(P.Guetteur)Jouer(TEXT("ok"),4,.18f);
     }
 }

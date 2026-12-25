@@ -4,23 +4,28 @@ Age3,Âge des Forteresses,,Recherche,2,245,0,100,0,160,Barracks,0,0
 Age4,Âge des Empires,,Recherche,3,320,0,190,90,220,Keep,0,0
 Hall,Centre du village,Hall,Batiment,1,0,0,0,0,0,,1100,0
 Worker,Villageois,Worker,Unite,1,40,0,0,0,45,Hall,70,4
-Guard,Garde,Guard,Unite,1,50,25,0,0,55,Barracks,120,14
+Guard,Épéiste,Guard,Unite,1,50,25,0,0,55,Barracks,120,14
 Foire,Foire impériale,,Recherche,2,0,30,35,0,30,Bazaar,0,0
 House,Maison,House,Batiment,1,0,65,0,0,60,Hall,260,0
 Barracks,Caserne,Barracks,Batiment,1,0,110,0,0,85,Hall,410,0
 Bazaar,Marché,Bazaar,Batiment,2,0,100,0,0,90,Hall,370,0
 Keep,Fort,Keep,Batiment,3,0,90,0,100,120,Barracks,675,16
-Janissaire,Janissaire,GuardB,Unite,2,60,0,40,0,60,Barracks,155,22
-Rider,Cavalier,Rider,Unite,3,75,0,55,0,70,Barracks,210,29
+Janissaire,Janissaire,GuardB,Unite,3,60,0,40,0,60,Keep,155,22
+Rider,Cavalier,Rider,Unite,2,75,0,55,0,70,Stable,210,29
 Cannon,Bombardier,Cannon,Unite,4,0,80,100,0,100,Keep,190,60
 Acier,Acier renforcé,,Recherche,3,0,0,100,35,105,Barracks,0,0
 Monument,Monument impérial,GrandeCoupole,Batiment,4,0,220,150,180,220,Keep,1350,28
-ChevalierRoyal,Chevalier royal,Rider,Unite,2,80,0,40,0,70,Barracks,205,27
+ChevalierRoyal,Chevalier royal,Rider,Unite,3,80,0,40,0,70,Keep,205,27
 DonjonRoyal,Donjon royal,RoyalKeep,Batiment,4,0,160,130,220,210,Keep,1450,26
-Hallebardier,Hallebardier impérial,GuardC,Unite,2,55,35,20,0,60,Barracks,175,25
+Hallebardier,Hallebardier impérial,GuardC,Unite,3,55,35,20,0,60,Keep,175,25
 PalaisImperial,Palais impérial,ImperialPalace,Batiment,4,0,210,105,205,235,Keep,1300,30
 ChantierNaval,Chantier naval,ChantierNaval,Batiment,2,0,130,0,30,85,,780,0
 Felouque,Felouque,Felouque,Navire,2,0,65,20,0,56,ChantierNaval,310,38
 Galere,Galère,Galere,Navire,3,0,105,45,0,95,ChantierNaval,480,64
 Scout,Éclaireur,Rider,Unite,1,0,0,0,0,0,,110,10
 Moulin,Moulin,Moulin,Batiment,1,0,85,0,0,60,,450,0
+Stable,Écurie,Stable,Batiment,2,0,95,0,15,80,Hall,395,0
+Catapult,Catapulte,Catapult,Unite,3,0,115,40,0,90,Keep,140,38
+Falconet,Fauconneau,Falconet,Unite,3,0,55,50,0,75,Barracks,100,26
+Saray,Saray,Keep,Batiment,3,0,90,0,100,120,Barracks,675,16
+Chateau,Château,Keep,Batiment,3,0,90,0,100,120,Barracks,675,16

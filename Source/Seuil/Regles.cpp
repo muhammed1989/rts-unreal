@@ -86,7 +86,7 @@ const TArray<FName>& FEmpire::Commandes()
     static const TArray<FName> Liste = {
         TEXT("Age2"), TEXT("Worker"), TEXT("Guard"), TEXT("Foire"), TEXT("House"),
         TEXT("Barracks"), TEXT("Bazaar"), TEXT("Keep"), TEXT("Janissaire"), TEXT("Rider"),
-        TEXT("Cannon"), TEXT("Acier"), TEXT("Monument"), TEXT("ChantierNaval"), TEXT("Galere"), TEXT("Felouque"), TEXT("Moulin")
+        TEXT("Cannon"), TEXT("Acier"), TEXT("Monument"), TEXT("ChantierNaval"), TEXT("Galere"), TEXT("Felouque"), TEXT("Moulin"), TEXT("Stable"), TEXT("Catapult"), TEXT("Falconet")
     };
     return Liste;
 }
@@ -207,6 +207,10 @@ const FRegleEmpire* FEmpire::Regle(int32 Action, int32 Camp) const
     {
         if (Camps[Camp].Age >= 4) return nullptr;
         return Regles.Find(FName(*FString::Printf(TEXT("Age%d"), Camps[Camp].Age + 1)));
+    }
+    if(Action==7){
+        const int Culture=Camps[Camp].Peuple.Ordre;
+        return Regles.Find(Culture==0?TEXT("Saray"):Culture==1?TEXT("Chateau"):TEXT("Keep"));
     }
     if (Action==10 && Camps[Camp].Peuple.Nom==TEXT("Ottomans"))return Regles.Find(TEXT("Sahi"));
     if (Action == 8) return Regles.Find(Camps[Camp].Peuple.Speciale);
@@ -379,7 +383,7 @@ FString FEmpire::Blocage(int32 Camp, const FRegleEmpire& Donnee) const
     if (Etat.Age < Donnee.Age) Manques.Add(FString::Printf(TEXT("âge %s"), Ages[Donnee.Age - 1]));
     if (!Donnee.Requis.IsEmpty() && Compter(Camp, Donnee.Requis) == 0)
     {
-        const FRegleEmpire* Requis = Regles.Find(FName(*Donnee.Requis));
+        const FRegleEmpire* Requis = Donnee.Requis=="Keep"?Regle(7,Camp):Regles.Find(FName(*Donnee.Requis));
         Manques.Add(Requis ? Requis->Nom : Donnee.Requis);
     }
     for (int32 Index = 0; Index < 4; ++Index)
@@ -452,6 +456,7 @@ int32 FEmpire::Creer(int32 Camp, const FRegleEmpire& Donnee, int32 CaseIndex)
     Pion.Pos = Position(CaseIndex);
     Pion.Modele = Donnee.Modele;
     Pion.Nom = Donnee.Nom;
+    Pion.Fusil=Donnee.Modele=="GuardB" && Camps[Camp].Peuple.Ordre==0 && !Donnee.Genre.Equals(TEXT("Batiment"));
     Pion.Batiment = Donnee.Genre == TEXT("Batiment");
     if (Pion.Batiment)
     {
@@ -881,7 +886,7 @@ void FEmpire::Bouger(FPion& Pion, int32 Destination)
     Pion.Chemin.Reset();
     Pion.Prochain = 0;
     if (!Valide(Destination) || !Valide(Pion.CaseIndex)) return;
-    const int32 Rayon=Pion.Modele=="Cannon" && Pion.Mur==Destination ? 11 : (Bloquee(Destination)?1:0);
+    const int32 Rayon=Pion.Mur==Destination ? Pion.PorteeMur() : (Bloquee(Destination)?1:0);
     const int32 Depart = Pion.CaseIndex;
     Pion.Pos = Position(Depart);
 
@@ -1029,11 +1034,11 @@ void FEmpire::Agir(int32 Index)
     }
     if(Pion.Mur>=0){
         if(!MurIntact(Pion.Mur)){Pion.Mur=-1;Pion.Chemin.Reset();}
-        else if(Distance(Pion.CaseIndex,Pion.Mur)<=(Pion.Modele=="Cannon"?11:1)){
+        else if(Distance(Pion.CaseIndex,Pion.Mur)<=Pion.PorteeMur()){
             Pion.Chemin.Reset(); Frapper(Pion,Pion.Mur);return;
         }
     }
-    const int32 Portee = Pion.Modele == TEXT("Cannon") ? 8 :
+    const int32 Portee = Pion.Modele == TEXT("Cannon") ? 8 : Pion.Modele=="Catapult"?7:Pion.Modele=="Falconet"||Pion.Fusil?5:
         (Pion.Modele == TEXT("GuardB") || Pion.Batiment ? 3 : 1);
 
     const bool Reconnaitre=Pion.Eclaireur && Pion.Cible<0 && Pion.Chemin.IsValidIndex(Pion.Prochain);
@@ -1065,11 +1070,14 @@ void FEmpire::Agir(int32 Index)
             {
                 if (Pion.Horloge == 0)
                 {
-                    if(Pion.Modele=="Cannon"){
+                    if(Pion.PorteeMur()>1){
                         Pion.Feu=Tour;
-                        Boulets.Add(FBoulet{Pion.Pos,Adversaire.Pos,Cible,-1,Pion.Force*2/3+(Etat.Acier?5:0),Tour});
-                    }else Adversaire.PV=FMath::Max(0,Adversaire.PV-Pion.Force-(Etat.Acier?5:0));
-                    Pion.Horloge = Pion.Modele == TEXT("Cannon") ? 11 : 6;
+                        Boulets.Add(FBoulet{Pion.Pos,Adversaire.Pos,Cible,-1,Pion.Force*2/3+(Etat.Acier?5:0),Tour,Pion.Modele=="Catapult"});
+                    }else {
+                        if(Pion.Fusil){Pion.Feu=Tour;Pion.Impact=Adversaire.CaseIndex;}
+                        Adversaire.PV=FMath::Max(0,Adversaire.PV-Pion.Force-(Etat.Acier?5:0));
+                    }
+                    Pion.Horloge = Pion.Modele=="Catapult"?14:Pion.PorteeMur()>1?11:Pion.Fusil?8:6;
                 }
                 return;
             }
@@ -1307,12 +1315,12 @@ FEmpire::FConseil FEmpire::Conseil() const
     const TCHAR* Or[]={
         TEXT("Réservez le bois de la maison et récoltez des vivres."),
         TEXT("Profitez du bonus minier pour financer l’âge III et les janissaires."),
-        TEXT("Gardez de l’or pour l’âge IV et de la pierre pour le fort."),
+        TEXT("Gardez de l’or pour l’âge IV et de la pierre pour le Saray."),
         TEXT("Utilisez l’or excédentaire pour le siège après le monument.")};
     const TCHAR* Cheval[]={
         TEXT("Gardez du bois pour la maison et des vivres pour les recrues."),
-        TEXT("Partagez vivres et or entre les chevaliers et le prochain âge."),
-        TEXT("Assurez la pierre du fort avant de renforcer la cavalerie."),
+        TEXT("Élevez une écurie pour vos cavaliers avant le prochain âge."),
+        TEXT("Réservez la pierre du château pour les chevaliers royaux."),
         TEXT("Préservez les vivres de la cavalerie et le bois des bombardiers.")};
     const TCHAR* Defense[]={
         TEXT("Coupez du bois pour la maison et une caserne près du gué."),
@@ -1600,3 +1608,46 @@ bool FEmpire::Tester()
     return true;
 }
 
+
+bool FEmpire::ArsenalTest()
+{
+    auto& C=Camps[0];
+    C.Stock={2000,2000,2000,2000};
+    C.Age=4;
+    int Base=Pions[C.Centre].CaseIndex;
+    if(Planifier(0,9,Base)||Planifier(0,8,Base)||Planifier(0,18,Base))return false;
+    for(auto T: {TPair<int,int>(4,-9),TPair<int,int>(4,-7),TPair<int,int>(5,-3),TPair<int,int>(17,2),TPair<int,int>(7,7)}){
+        int Q=Base+T.Value-6*Largeur;
+        if(T.Key==4)Q=Base+(T.Value+9)+7*Largeur;
+        if(T.Key==5)Q=Base-6+3*Largeur;
+        Creer(0,*Regle(T.Key,0),Q);
+    }
+    if(!Blocage(0,*Regle(8,0)).IsEmpty()||!Blocage(0,*Regle(9,0)).IsEmpty())return false;
+    int Elite=-1;
+    for(int Id:{8,9,18,19,10,2}){
+        const auto& R=*Regle(Id,0);
+        const int Q=Pions.FindByPredicate([&](const FPion& B){return !B.Camp && B.Modele==R.Requis;})->CaseIndex;
+        int N=Pions.Num();
+        if(!Commander(Id,Q))return false;
+        for(int T=0;T<R.Temps+2;++T)Produire(0);
+        if(Pions.Num()!=N+1||Pions.Last().Nom!=R.Nom||Distance(Q,Pions.Last().CaseIndex)>8)return false;
+        if(Id==8)Elite=N;
+    }
+    MajInterface();
+    UE_LOG(LogTemp,Display,TEXT("RTS_ARSENAL24 %s recrues=6 fusil=%d"),*Regle(7,0)->Nom,Pions[Elite].Fusil);
+    FEmpire Duel=*this;
+    const int Q=Duel.Pions[Elite].CaseIndex;
+    const int But=Duel.Creer(1,Duel.Regles.FindChecked(TEXT("Guard")),Q+5);
+    Duel.Pions[Elite].Cible=But;
+    if(C.Peuple.Ordre==0){
+        int Avant=Duel.Pions[But].PV;
+        Duel.Agir(Elite);
+        if(Duel.Pions[Elite].Impact!=Q+5||Duel.Pions[But].PV>=Avant)return false;
+    }
+    const int Cat=Duel.Pions.IndexOfByPredicate([](const FPion& P){return P.Modele=="Catapult";});
+    Duel.Pions[But].CaseIndex=Duel.Pions[Cat].CaseIndex+6;
+    Duel.Pions[But].Pos=Position(Duel.Pions[But].CaseIndex);
+    Duel.Pions[Cat].Cible=But;
+    Duel.Agir(Cat);
+    return Duel.Boulets.Num() && Duel.Boulets.Last().Pierre;
+}

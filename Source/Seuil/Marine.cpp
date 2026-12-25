@@ -223,15 +223,15 @@ void FEmpire::Frapper(FPion& P,int32 Cible)
 {
     auto* Mur=Murs.Find(Cible);
     if(!Mur || Mur->PV<=0 || P.Horloge>0)return;
-    const bool Canon=P.Modele=="Cannon";
+    const bool Canon=P.PorteeMur()>1;
     P.Horloge=P.Navire?P.Cadence:Canon?16:6;
     P.Feu=Tour;
     if(Canon){
-        Boulets.Add(FBoulet{P.Pos,XYMer(Cible),-1,Cible,P.Force/3,Tour});
+        Boulets.Add(FBoulet{P.Pos,XYMer(Cible),-1,Cible,P.Force/3,Tour,P.Modele=="Catapult"});
         return;
     }
     P.Impact=Cible;
-    Percer(Cible,P.Force);
+    Percer(Cible,P.Fusil?2:P.Force);
 }
 
 void FEmpire::Percer(int32 Cible,int32 Degats)

@@ -16,18 +16,21 @@
             TEXT("Fantassin de mêlée pour protéger votre camp."),
             TEXT("Organise une foire pour stimuler votre économie."),
             TEXT("Accueille cinq habitants supplémentaires."),
-            TEXT("Recrute vos soldats et améliore leur équipement."),
+            TEXT("Forme épéistes et artilleurs. Améliore les armes."),
             TEXT("Permet d’organiser la foire impériale."),
-            TEXT("Défend les abords et permet de recruter des bombardiers."),
+            TEXT("Forme les élites, catapultes et bombardiers."),
             TEXT("Unité militaire propre à votre civilisation."),
             TEXT("Unité rapide pour déborder les lignes adverses."),
-            TEXT("Produit au fort • tir de siège à onze cases."),
+            TEXT("Bombarde les remparts à onze cases."),
             TEXT("Renforce les attaques des troupes terrestres."),
             TEXT("Édifice défensif propre à votre civilisation."),
             TEXT("Posez sur la côte pour construire votre flotte."),
             TEXT("Galère lourde pour bombarder les défenses côtières."),
             TEXT("Navire léger pour explorer les chenaux."),
-            TEXT("Dépôt de vivres et point de retour des troupeaux.")
+            TEXT("Dépôt de vivres et point de retour des troupeaux."),
+            TEXT("Entraîne les cavaliers dès l’âge II."),
+            TEXT("Lance des pierres sur les remparts à neuf cases."),
+            TEXT("Pièce légère de la caserne, portée de six cases sur les murs.")
         };
         int32 SurImage=-1;
         for(int32 J=0;J<Ordres.Num();++J){
@@ -53,13 +56,14 @@
             if(Id==11)Nom=TEXT("GuardC");
             if(Nom=="RoyalKeep")Nom=TEXT("Keep");
             if(Nom=="ImperialPalace")Nom=TEXT("Barracks");
+            if(Id==7 && Civ==0)Nom=TEXT("Saray");
+            if(Id==19)Nom=TEXT("Cannon");
             if(auto* Pic=Portraits.Find(Nom)){
                 DrawTexture(Pic->Get(),(U+13)*K,(V+2)*K,84*K,84*K,0,0,1,1);
             }
             if(Id==0)Txt(U+6,V+4,Ages[FMath::Clamp(Jeu.Age,0,3)],Ivoire,1.);
             Rect(U+1,V+83,108,24,Nuit);
             Txt(U+6,V+85,Regle?Regle->Nom:FString(TEXT("Âge maximal")),Actif?OrFin:Blanc,.86,99);
-            if(Id==10 && Sel.Num() && Jeu.Pions[Sel[0]].Modele=="Barracks"){Rect(U+1,V+1,108,20,Nuit);Txt(U+9,V+2,TEXT("Au fort"),OrFin,.88,93);}
             if(Manque)Rect(U+3,V+3,6,6,Rouge);
         }
         if(SurImage>=0){
@@ -70,7 +74,7 @@
             Txt(U+16,V+11,R?R->Nom:FString(TEXT("Âge maximal")),OrFin,1.2,331);
             if(R){
                 Txt(U+360,V+14,FString::Printf(TEXT("%d s"),(R->Temps+4)/5),Ivoire,.96,66);
-                Txt(U+16,V+46,Descriptions[SurImage],Blanc,.93,406);
+                Txt(U+16,V+46,SurImage==8 && Civ==0?TEXT("Janissaire du Saray • fusil à cinq cases."):Descriptions[SurImage],Blanc,.93,406);
                 int32 Prix[]={R->Vivres,R->Bois,R->Or,R->Pierre};
                 int N=0;
                 for(int T=0;T<4;++T)if(Prix[T]){

@@ -10,6 +10,7 @@ struct FSilhouette
     struct FJoint { int32 Index; FQuat Parent,Repos; };
     TArray<FJoint> Os;
     FVector Bassin;
+    USceneComponent* Arme=nullptr;
     double Impact=0,TempsRepos=0,Accroupi=0;
     void Lier(UPoseableMeshComponent* Mesh,USkeletalMesh* Asset)
     {

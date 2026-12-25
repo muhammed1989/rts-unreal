@@ -1,4 +1,10 @@
 # Les Royaumes du Seuil
+## U24 · Demeures et recrutement
+Sur u24/saray, lancer Builds/U24/Windows/RoyaumesDuSeuil.exe avec le répertoire Windows complet.
+Les maisons ottomanes suivent le camp, du bois au colombage puis à deux versions de la maison à encorbellement. Les deux derniers modèles partagent les mêmes cotes. La campagne utilise l’âge IV. Le Saray est une interprétation de Topkapı d’après les références fournies, distincte du monument impérial.
+Caserne pour épéistes, fauconneaux et acier. Écurie dès II pour les cavaliers. Après la caserne, Saray ottoman, château français ou fort germain dès III pour l’élite et la catapulte, bombardier dès IV. La clé interne Keep reste commune. Files militaires partagées comme avant.
+Test -EssaiRTS -Arsenal24 avec -Peuple=0, 1 ou 2. Le test place les bâtiments sur la carte et fournit les ressources, puis exerce la vraie file de recrutement. RTS_LOT24 valide les prérequis, six recrutements, une pierre et, chez les Ottomans, un tir de fusil. -Focus24=House ou Keep et -Facade24 pour les captures. Les essais ne font pas partie des départs normaux.
+
 ## U22Ville · Rues et quais de Constantinople
 
 L’export de comparaison `Builds/U22Ville/Windows/RoyaumesDuSeuil.exe` correspond au commit `acc9168`, avant les changements de caméra U23. Ouvrir Campagne, puis Constantinople 1453. F6 donne la vue générale. F5 parcourt les repères dont le port. F3 masque ou rétablit l’interface.

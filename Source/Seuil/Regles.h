@@ -51,6 +51,8 @@ struct FPion
     int32 Mur=-1,Impact=-1,Feu=-100,PorteeMer=0,Cadence=0;
     int32 Camp = 0, PV = 0, MaxPV = 0, CaseIndex = INDEX_NONE;
     FString Modele, Nom;
+    int PorteeMur() const {return Modele=="Cannon"?11:Modele=="Catapult"?9:Modele=="Falconet"?6:1;}
+    bool Fusil=false;
     bool Batiment = false, Ouvrier = false, Eclaireur = false;
     FVector2D Pos = FVector2D::ZeroVector;
 
@@ -84,7 +86,7 @@ public:
     void Constantinople();
     void Assaut();
     int Renforts=0;
-    struct FBoulet { FVector2D Origine,But; int32 Cible, Mur, Degats, Depart; };
+    struct FBoulet { FVector2D Origine,But; int32 Cible, Mur, Degats, Depart; bool Pierre=false; };
     TArray<FBoulet> Boulets;
     static constexpr int32 Vol=4;
     int32 Cale(int32 I,bool Libre=false) const;
@@ -105,6 +107,7 @@ public:
     void Transhumance();
     int DepotVivres(const FPion& P) const;
     int AlignerMaison(int I) const;
+    bool ArsenalTest();
     bool TesterTravail() const;
     void Ordre(const TArray<int32>& Selection, int32 CaseIndex);
     void Pas(bool AutoJoueur = false);

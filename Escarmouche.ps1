@@ -21,13 +21,13 @@ foreach($script in @('atelier','parvis','armatures','rivage','cites','mahalle','
     }
 }
 if($Exporter){
-    & "$Moteur/Engine/Build/BatchFiles/RunUAT.bat" BuildCookRun "-project=$project" -noP4 -platform=Win64 -clientconfig=Development -build -cook -map=/Game/SeuilU2/Frontiere -stage -pak -archive "-archivedirectory=$PSScriptRoot/Builds/U22" -unattended -utf8output -noeditorcompile -nocompileeditor -iterative
+    & "$Moteur/Engine/Build/BatchFiles/RunUAT.bat" BuildCookRun "-project=$project" -noP4 -platform=Win64 -clientconfig=Development -build -cook -map=/Game/SeuilU2/Frontiere -stage -pak -archive "-archivedirectory=$PSScriptRoot/Builds/U24" -unattended -utf8output -noeditorcompile -nocompileeditor -iterative
     if($LASTEXITCODE){throw 'Export Windows'}
-    Copy-Item Tools/Fluide.cmd Builds/U23/Windows/Fluide.cmd
-    Copy-Item Tools/Assaut.cmd Builds/U23/Windows/Assaut.cmd
+    Copy-Item Tools/Fluide.cmd Builds/U24/Windows/Fluide.cmd
+    Copy-Item Tools/Assaut.cmd Builds/U24/Windows/Assaut.cmd
 }
 if($Tester){
-    $exe="$PSScriptRoot/Builds/U23/Windows/RoyaumesDuSeuil.exe"
+    $exe="$PSScriptRoot/Builds/U24/Windows/RoyaumesDuSeuil.exe"
     foreach($n in 0..7){
         $log="$PSScriptRoot/Saved/Controle$n.log"
         $mode=if($n -eq 7){'-Campagne -Groupes'}else{'-Serie'}
