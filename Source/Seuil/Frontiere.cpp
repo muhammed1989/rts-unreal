@@ -170,6 +170,12 @@ void AFrontHUD::Demarrer(bool Siege)
         auto* ImageOrdre=FImageUtils::ImportFileAsTexture2D(FPaths::ProjectContentDir()/TEXT("Portail/Ordres")/(FString(Nom)+TEXT(".png")));
         if(ImageOrdre)Portraits.Add(Nom,ImageOrdre);
     }
+    if(Civ==0)for(const TCHAR* Nom:{TEXT("Janissaire-U28"),TEXT("Cavalier-U28")}){
+        if(!Portraits.Contains(Nom)){
+            auto* Illustration=FImageUtils::ImportFileAsTexture2D(FPaths::ProjectContentDir()/TEXT("Portraits28")/(FString(Nom)+TEXT(".png")));
+            if(Illustration)Portraits.Add(Nom,Illustration);
+        }
+    }
     UE_LOG(LogTemp,Display,TEXT("RTS_PORTRAITS %d"),Portraits.Num());
     FLaine Moulin;
     Moulin.MiniatureMoulin();

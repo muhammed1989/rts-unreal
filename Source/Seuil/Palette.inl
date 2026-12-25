@@ -34,6 +34,10 @@
             TEXT("Cavalerie de ligne pour charger les flancs."),
             TEXT("Garde lourde, puissante mais moins rapide.")
         };
+        auto Illustration=[&](int Id)->UTexture2D*{
+            if(Civ!=0 || (Id!=8 && Id!=21))return nullptr;
+            return Portraits.FindRef(Id==8?TEXT("Janissaire-U28"):TEXT("Cavalier-U28")).Get();
+        };
         int32 SurImage=-1;
         for(int32 J=0;J<Ordres.Num();++J){
             const int32 Id=Ordres[J];
@@ -42,6 +46,7 @@
             FBox2D Zone(FVector2D(U,V),FVector2D(U+110,V+108));
             if(Test && Id==10 && FParse::Param(FCommandLine::Get(),TEXT("Sahi21")))Souris=Zone.GetCenter();
             if(Test && J==1 && FParse::Param(FCommandLine::Get(),TEXT("Apercu")))Souris=Zone.GetCenter();
+            if(Test && Illustration(Id) && FParse::Param(FCommandLine::Get(),TEXT("Portrait28")))Souris=Zone.GetCenter();
             const bool Actif=Zone.IsInsideOrOn(Souris);
             if(Actif)SurImage=Id;
             const bool Manque=!Regle || Jeu.Actions[Id].Contains(TEXT("manque"));
@@ -59,7 +64,11 @@
             if(Nom=="ImperialPalace")Nom=TEXT("Barracks");
             if(Id==7 && Civ==0)Nom=TEXT("Saray");
             if(Id==19)Nom=TEXT("Cannon");
-            if(auto* Pic=Portraits.Find(Nom)){
+            if(auto* Portrait=Illustration(Id)){
+                const float Large=Id==8?.43f:.68f;
+                DrawTexture(Portrait,(U+2)*K,(V+2)*K,106*K,81*K,.49f-Large*.5f,0,Large,Large*1.5f*81/106);
+                if(Id==21)Rect(U+2,V+2,29,21,Nuit);
+            }else if(auto* Pic=Portraits.Find(Nom)){
                 DrawTexture(Pic->Get(),(U+13)*K,(V+2)*K,84*K,84*K,0,0,1,1);
             }
             if(Id==9 || Id==20 || Id==21)Txt(U+5,V+2,Ages[Regle->Age-1],Ivoire,.86f);
@@ -71,6 +80,13 @@
         if(SurImage>=0){
             const auto* R=Jeu.Fiche(SurImage);
             const float U=X+W+10,V=Y+37;
+            if(auto* Portrait=Illustration(SurImage)){
+                const float Large=FMath::Min(426.f,(H-V-208.f)*1.5f);
+                if(Large>150){
+                    Panneau(U,V+194,Large+12,Large/1.5f+12);
+                    DrawTexture(Portrait,(U+6)*K,(V+200)*K,Large*K,Large*K/1.5f,0,0,1,1);
+                }
+            }
             Panneau(U,V,438,194);
             Rect(U,V,3,194,OrFin);
             Txt(U+16,V+11,R?R->Nom:FString(TEXT("Âge maximal")),OrFin,1.2,331);

@@ -257,3 +257,6 @@ Test -EssaiRTS dans UnrealEditor -game. Sur la carte CSV, les deux camps piloté
 
 ## U27 · Figures ottomanes
 Unreal 5.9, u27/figures. Figures27.inl partage un visage procédural entre cavaliers et janissaires. Caftan, gants, fusil, armure et harnachement modifiés. Export local Builds/U27/Windows (contenu U26 identique, binaire recompilé). Quatre captures Saved/*U27.png avec -EssaiRTS -Campagne -Arsenal24, dont trois avec -Revue26. RTS_LOT24 ok=1. Rendu stylisé, animations en combat et performances en masse non évaluées.
+
+## U28 · Portraits ottomans
+Deux illustrations originales ImageGen dans Content/Portraits28, chargées pour les vignettes et le survol du janissaire au Saray et du garde à l’écurie. Modèles 3D U27 inchangés. Export Builds/U28/Windows avec binaire recompilé et portraits NonUFS. Vérifié dans Unreal avec -EssaiRTS -Campagne -Arsenal24 -Portrait28 -Focus24=Keep ou Stable. Captures Saved/SarayU28.png et Saved/EcurieU28.png.
