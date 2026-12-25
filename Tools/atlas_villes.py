@@ -18,7 +18,7 @@ ROWS = [
     ("Paris.csv", "Paris", "paris", 0., 56),
 ]
 SITES = [
-    (3, 76, 48, "GrandeCoupole"), (3, 69, 31, "Galata"),
+    (3, 76, 48, "GrandeCoupole"), (3, 69, 23, "Galata"), (3, 74, 57, "Hippodrome"),
     (4, 69, 45, "Amphitheatre"), (5, 66, 35, "Parthenon"),
     (6, 57, 42, "Cathedrale"),
 ]
@@ -64,12 +64,14 @@ def scenery(number, x, y):
         wet = min(abs(x - arm1), abs(x - arm2)) - 2.8 - y * .025
         hills = [(5, 2, 25, 16, 550), (107, 77, 16, 15, 810), (107, 2, 13, 12, 660)]
     elif number == 3:
-        strait = distance(x, y, [(84, -8), (92, 15), (88, 35), (86, 51), (93, 65), (98, 91)]) - (5.0 + .9 * math.sin(.089 * y))
-        horn = distance(x, y, [(29, 14), (41, 18), (54, 25), (65, 25), (75, 32), (88, 38)]) - 3.2
-        marmara = 77.0 - y - 4.8 * math.sin(x * .085)
+        # West bank of the Bosphorus abuts the peninsula; Galata is north of the Golden Horn.
+        strait = distance(x, y, [(91,-8),(98,13),(95,33),(92,48),(94,60),(100,74),(105,91)]) - (8.5 + 2.4 * math.sin(.077 * y))
+        horn = distance(x, y, [(25,13),(35,18),(43,25),(53,30),(64,32),(73,34),(92,40)]) - (3.4 + .025 * x)
+        marmara = 75.0 - y - 4.0 * math.sin((x - 7) * .074) - 1.3 * math.cos(x * .19)
         wet = min(strait, horn, marmara)
-        hills = [(21, 14, 16, 12, 1450), (59, 12, 13, 9, 1060), (53, 63, 24, 11, 1550),
-                 (74, 44, 13, 12, 810), (108, 26, 13, 18, 1400)]
+        hills = [(20, 12, 19, 13, 1440), (53, 12, 13, 11, 1040), (67, 22, 8, 8, 1020),
+                 (55, 56, 23, 12, 850), (72, 49, 13, 11, 1100), (107, 21, 14, 17, 1790),
+                 (104, 57, 14, 11, 970)]
     elif number == 4:
         wet = distance(x, y, [(44, -6), (50, 16), (58, 25), (56, 41), (47, 53), (55, 65), (65, 72), (64, 92)]) - 3.15
         hills = [(16, 14, 19, 9, 950), (85, 15, 26, 18, 1190), (68, 36, 7, 7, 580),
@@ -126,6 +128,25 @@ for i,(x,y) in enumerate([(60,42),(62,42),(65,42),(67,42),(60,45),(67,44),
     QUARTIERS.append((3,x,y,2,("Konak","Han","Yali","Lokanta")[i%4],(i%4)*90))
 QUARTIERS.extend([(3,64,46,1,"Cesme",0),(3,74,49,1,"Cesme",0)])
 
+def emprise(x, y, demi_x, demi_y):
+    return {(x + i, y + j) for i in range(-demi_x, demi_x + 1) for j in range(-demi_y, demi_y + 1)}
+
+
+SOCLES_ISTANBUL = {(76,48): (2,2,620), (69,23): (1,1,920), (74,57): (2,4,430)}
+PALAIS = emprise(79,54,1,1)
+GARDES = {(x,y) for x in range(77,81) for y in range(58,60)}
+ISSUES = {(78,60),(79,60),(78,61),(79,61)} | {(x,y) for x in range(74,81) for y in (51,52)} | {(77,y) for y in range(51,60)}
+RESERVES = PALAIS | GARDES | set().union(*(emprise(x,y,u,v) for (x,y),(u,v,_) in SOCLES_ISTANBUL.items()))
+
+
+def cote_ville(x,y):
+    # The seven-hill landscape is compressed to this playable peninsula.
+    buttes = [(48,49,6,7,130),(49,59,7,5,170),(55,45,7,5,195),(58,57,7,6,195),
+              (65,46,6,6,240),(68,57,7,6,185),(76,48,8,7,435)]
+    altitude = 195 + sum(z * bulge(x,y,a,b,u,v) for a,b,u,v,z in buttes)
+    return round(195 + (altitude-195) * smooth((67-y)/7))
+
+
 PROMENADES_HISTORIQUES = [
     (3, 61, 47, 68, 47),
     (3, 64, 42, 64, 45),
@@ -163,6 +184,23 @@ ENTREES = [(52,37),(68,37),(50,66),(63,66),(76,66),(42,47),(42,58),(82,47),(82,5
 def cellules_promenees(trajets):
     return {(int(x + i * (u - x) / 100 + .5), int(y + i * (v - y) / 100 + .5))
             for _, x, y, u, v in trajets for i in range(101)}
+
+
+def degager_trajets(trajets, obstacles):
+    resultat = []
+    for carte,x,y,u,v in trajets:
+        points = [(x+i*(u-x)/100,y+i*(v-y)/100) for i in range(101)]
+        debut = None
+        for i,p in enumerate(points + [None]):
+            if p is not None and (int(p[0]+.5),int(p[1]+.5)) not in obstacles:
+                if debut is None:
+                    debut = p
+            elif debut is not None:
+                fin = points[i-1]
+                if math.dist(debut,fin) >= .6:
+                    resultat.append((carte,*[round(t,4) for t in (*debut,*fin)]))
+                debut = None
+    return resultat
 
 
 def desserte(free, origin):
@@ -255,11 +293,18 @@ def capitale():
     for x,y,kind,angle in [(50,70,'Galere',0),(60,71,'Galere',8),(70,70,'Felouque',-12),
                            (77,70,'Felouque',10),(56,76,'Felouque',-21),(73,77,'Galere',18)]:
         lots.append((3,x,y,1,kind,angle))
-    reserved = cellules_promenees(PROMENADES_HISTORIQUES) | DESTINATIONS
+    def empreinte_lot(ligne):
+        _,x,y,n,_,_ = ligne
+        return {(x+i,y+j) for i in range(n) for j in range(n)}
+
+    lots = [lot for lot in lots if lot[4] in ("Forum","Quai","Ponton","Galere","Felouque")
+            or not (empreinte_lot(lot) & (RESERVES | ISSUES))]
+    busy = set().union(*(empreinte_lot(lot) for lot in lots if lot[4] != "Forum"))
+    anciennes_rues = degager_trajets(PROMENADES_HISTORIQUES, RESERVES)
+    reserved = cellules_promenees(anciennes_rues) | DESTINATIONS | RESERVES | ISSUES
     for a,b in ENTREES:
         reserved.update((x,y) for x in range(a-2,a+3) for y in range(b-2,b+3))
-    sites = {(x+dx,y+dy) for n,x,y,_ in SITES if n==3
-             for dx in range(-1,2) for dy in range(-1,2)}
+    sites = RESERVES
     interior = {(x,y) for x in range(43,82) for y in range(38,66)}
     free = interior - busy - sites
     courtyards = [(47,44),(51,51),(56,47),(59,59),(67,59),(72,62),
@@ -296,8 +341,11 @@ def capitale():
         if added >= 24:
             break
 
-    trajets = PROMENADES_HISTORIQUES + allees(free-jardins)
+    trajets = anciennes_rues + allees(free-jardins)
     print("Istanbul", len(lots), "entries,", added, "new houses,", len(jardins), "gardens,", len(trajets), "walks")
+    # Terraced settlement on the northern bank, clear of the tower's footprint.
+    for j,(x,y) in enumerate([(62,20),(65,21),(65,24),(68,18),(71,18),(73,21),(76,22),(73,24),(76,25),(79,23)]):
+        lots.append((3,x,y,2,("Konak","Han","Yali")[j%3],(j%4)*90))
     return lots, trajets
 
 
@@ -309,25 +357,33 @@ def urbaniser(number,grid,forbidden):
     for n,x,y,size,name,angle in QUARTIERS:
         if n!=number:continue
         if name in ('Ponton','Felouque','Galere','Seuil','Jardin'):continue
+        if y<30:
+            level=grid[x,y][1]
+            for p in ((x,y),(x+1,y),(x,y+1),(x+1,y+1)):
+                assert p not in forbidden and grid[p][0]!=1, p
+                grid[p]=(2,level)
+                forbidden.add(p)
+            continue
         paving=name in ('Forum','Quai')
+        base = cote_ville(x + (size-1)/2,y + (size-1)/2)
         for a in range(x,x+size):
             for b in range(y,y+size):
                 p=a,b
                 if paving:
                     if p in forbidden:continue
-                    grid[p]=(0,195)
+                    grid[p]=(0,195 if name == "Quai" else cote_ville(a,b))
                     forbidden.add(p)
                 else:
                     if a==82:forbidden.add(p)
                     assert p in forbidden and (grid[p][0]==0 or a==82) and p not in blocks,p
                     blocks.add(p)
-                    grid[p]=(2,195)
+                    grid[p]=(2,base)
     if blocks:
         for x,y in list(forbidden):
             for a,b in neighbours((x,y)):
                 kind,z=grid[a,b]
                 if (a,b) not in forbidden and kind!=1:
-                    grid[a,b]=(0,195)
+                    grid[a,b]=(0,cote_ville(a,b))
         for x in range(42,83):
             for y in range(68,84):grid[x,y]=(1,-130)
         for y in range(68,84):
@@ -335,8 +391,11 @@ def urbaniser(number,grid,forbidden):
                 if y>76 or x<86:grid[x,y]=(1,-130)
         for y in range(38,66):
             if grid[82,y][0]!=2:
-                grid[82,y]=(0,195)
+                grid[82,y]=(0,cote_ville(82,y))
                 forbidden.add((82,y))
+        for p in PALAIS | GARDES:
+            grid[p] = (0, 495 if p in PALAIS else cote_ville(*p))
+            forbidden.add(p)
         reachable=reach(grid,STARTS[0])
         assert all(p in reachable for p in forbidden if grid[p][0]==0),[p for p in forbidden if grid[p][0]==0 and p not in reachable][:9]
         assert DESTINATIONS <= reachable.keys()
@@ -377,13 +436,19 @@ def generate(number, amplitude, other_crossing, libre=False):
 
     forbidden = set()
     for x, y in sites:
-        base_z = 195 if (number, x, y) != (5, 66, 35) else 295
-        for dy in range(-1, 2):
-            for dx in range(-1, 2):
-                p = (x + dx, y + dy)
-                grid[p] = (2, base_z)
-                forbidden.add(p)
+        default = (1, 1, 295 if number == 5 else 195)
+        demi_x, demi_y, base_z = SOCLES_ISTANBUL.get((x,y), default) if number == 3 else default
+        for p in emprise(x,y,demi_x,demi_y):
+            grid[p] = (2, base_z)
+            forbidden.add(p)
 
+    if number==3 and not libre:
+        for x in range(58,83):
+            for y in range(15,29):
+                kind,z=grid[x,y]
+                if (x,y) in forbidden or kind in (1,3):continue
+                dist=math.hypot((x-69)*.56, y-23)
+                grid[x,y]=(kind,round(max(z,920-150*max(0,dist-1))))
     if not libre: urbaniser(number,grid,forbidden)
     for x, y in marches:
         kind, z = grid[x, y]
@@ -427,8 +492,11 @@ def verify(number, grid):
         assert any(grid[p][0] == 3 for p in d)
         assert all(grid[x, y] == (0, 170) for x, y in grid if math.hypot(x-origin[0], y-origin[1]) <= 5)
         for x, y in places(number):
-            assert all(grid[x+dx, y+dy][0] == 2 for dx in (-1, 0, 1) for dy in (-1, 0, 1))
-            assert any(q in d for q in ((x+2, y), (x-2, y), (x, y+2), (x, y-2))), (number, x, y)
+            sx, sy, _ = SOCLES_ISTANBUL.get((x,y),(1,1,0)) if number == 3 else (1,1,0)
+            socle = emprise(x,y,sx,sy)
+            assert all(grid[p][0] == 2 for p in socle)
+            assert len({grid[p][1] for p in socle}) == 1
+            assert any(q in d for p in socle for q in neighbours(p)), (number, x, y)
         economy = []
         for kind in range(4, 8):
             local = {(x, y) for (x, y), (k, z) in grid.items() if k == kind
@@ -462,14 +530,14 @@ def main():
             assert STARTS[1] in reach(virgin, STARTS[0])
             maps.append(("Libre"+filename, virgin))
     for filename, grid in maps:
-        if istanbul_only and filename != 'Istanbul.csv':
+        if istanbul_only and filename not in ('Istanbul.csv','LibreIstanbul.csv'):
             continue
         save(filename, HEADERS, ((x, y, *grid[x, y]) for y in range(HEIGHT) for x in range(WIDTH)))
     save("Quartiers.csv", ("carte","x","y","taille","modele","angle"), QUARTIERS)
     save("Promenades.csv", ("carte","x1","y1","x2","y2"), TRAJETS)
     if not istanbul_only:
         save("Atlas.csv", ("fichier", "nom", "paysage"), (row[:3] for row in ROWS))
-        save("Sites.csv", ("carte", "x", "y", "modele"), SITES)
+    save("Sites.csv", ("carte", "x", "y", "modele"), SITES)
 
 
 if __name__ == "__main__":

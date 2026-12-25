@@ -77,7 +77,7 @@ public:
     int32 Points[2]={};
     static constexpr int32 FinDesMarches=4500;
     int32 RestantSecondes() const {return FMath::Max(0,(FinDesMarches-Tour+4)/5);}
-    bool Init(int32 Civ, const TArray<int32>& Sol, const TArray<int32>& Hauteur);
+    bool Init(int32 Civ, const TArray<int32>& Sol, const TArray<int32>& Hauteur, bool Campagne=false);
     void Commander(int32 Action, int32 CaseIndex);
     void Ordre(const TArray<int32>& Selection, int32 CaseIndex);
     void Pas(bool AutoJoueur = false);

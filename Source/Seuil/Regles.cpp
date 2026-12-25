@@ -103,7 +103,7 @@ TArray<FString> FEmpire::Peuples()
     return Noms;
 }
 
-bool FEmpire::Init(int32 Civ, const TArray<int32>& InSol, const TArray<int32>& InHauteur)
+bool FEmpire::Init(int32 Civ, const TArray<int32>& InSol, const TArray<int32>& InHauteur, bool Campagne)
 {
     *this = FEmpire{};
     if (InSol.Num() != NombreCases || InHauteur.Num() != NombreCases)
@@ -167,13 +167,14 @@ bool FEmpire::Init(int32 Civ, const TArray<int32>& InSol, const TArray<int32>& I
         FCamp& Etat = Camps[Camp];
         Etat.Stock = {140, 180, 35, 40};
         const FIntPoint B = Camp == 0 ? FPaysage::BaseOuest : FPaysage::BaseEst;
-        const int32 Base = B.Y * Largeur + B.X;
+        const int32 Base = Campagne && Camp ? FPaysage::CaseLocale(79,54) : B.Y * Largeur + B.X;
         if (Bloquee(Base))
         {
             Alerte = TEXT("Centre du village sur une case bloquée");
             return false;
         }
         Etat.Centre = Creer(Camp, Regles.FindChecked(TEXT("Hall")), Base);
+        if(Campagne && Camp)continue;
         for (int32 Ouvrier = 0; Ouvrier < 4; ++Ouvrier)
         {
             const int32 Place = TrouverPlace(Base + Ouvrier - 1 + 3 * Largeur, 3);
@@ -225,7 +226,7 @@ int32 FEmpire::Population(int32 Camp) const
 
 bool FEmpire::Fondable(int32 Case) const
 {
-    if(!Valide(Case) || Sol[Case]!=0 || Distance(Case,12+42*Largeur)>4)return false;
+    if(!Valide(Case) || Sol[Case]!=0 || Distance(Case,FPaysage::CaseLocale(12,42))>4)return false;
     for(const auto& P:Pions)if(!P.Batiment && Distance(Case,P.CaseIndex)<2)return false;
     return true;
 }
@@ -248,13 +249,13 @@ void FEmpire::Constantinople()
     Camps[1].Peuple.Nom=TEXT("Byzance");
     for(auto& P:Pions)if(P.Camp && !P.Navire)P.PV=0;
     auto& Coeur=Pions[Camps[1].Centre];
-    Coeur.CaseIndex=73+53*Largeur;
+    Coeur.CaseIndex=FPaysage::CaseLocale(79,54);
     Coeur.Pos=Position(Coeur.CaseIndex);
     Coeur.Nom=TEXT("Palais byzantin");
     Coeur.PV=Coeur.MaxPV=1453;
     for(int32 I=0;I<8;++I){
-        Creer(0,Regles.FindChecked(I<2?TEXT("Cannon"):TEXT("Janissaire")),34+I%4+(44+I/4)*Largeur);
-        Creer(1,Regles.FindChecked(TEXT("Guard")),69+I%4+(53+I/4)*Largeur);
+        Creer(0,Regles.FindChecked(I<2?TEXT("Cannon"):TEXT("Janissaire")),FPaysage::CaseLocale(18+I%4,44+I/4));
+        Creer(1,Regles.FindChecked(TEXT("Guard")),FPaysage::CaseLocale(77+I%4,58+I/4));
     }
     Alerte=TEXT("1453 · bombardez une courtine puis détruisez le palais");
     MajInterface();
@@ -480,7 +481,7 @@ void FEmpire::Bouger(FPion& Pion, int32 Destination)
     Pion.Chemin.Reset();
     Pion.Prochain = 0;
     if (!Valide(Destination) || !Valide(Pion.CaseIndex)) return;
-    const bool Adjacent = Bloquee(Destination);
+    const int32 Rayon=Pion.Modele=="Cannon" && Pion.Mur==Destination ? 11 : (Bloquee(Destination)?1:0);
     const int32 Depart = Pion.CaseIndex;
     Pion.Pos = Position(Depart);
 
@@ -510,7 +511,7 @@ void FEmpire::Bouger(FPion& Pion, int32 Destination)
         const int32 Case = Ouvert[Meilleur];
         Ouvert.RemoveAtSwap(Meilleur, 1, EAllowShrinking::No);
         Marquee[Case] = false;
-        if (Distance(Case, Destination) <= (Adjacent ? 1 : 0))
+        if (Distance(Case, Destination) <= Rayon)
         {
             Arrivee = Case;
             break;
@@ -594,14 +595,15 @@ void FEmpire::Agir(int32 Index)
     if(Pion.Navire){Naviguer(Index);return;}
     if(Pion.Mur>=0){
         if(!MurIntact(Pion.Mur)){Pion.Mur=-1;Pion.Chemin.Reset();}
-        else if(Distance(Pion.CaseIndex,Pion.Mur)<=(Pion.Modele=="Cannon"?5:1)){
-            Frapper(Pion,Pion.Mur);return;
+        else if(Distance(Pion.CaseIndex,Pion.Mur)<=(Pion.Modele=="Cannon"?11:1)){
+            Pion.Chemin.Reset(); Frapper(Pion,Pion.Mur);return;
         }
     }
-    const int32 Portee = Pion.Modele == TEXT("Cannon") ? 4 :
+    const int32 Portee = Pion.Modele == TEXT("Cannon") ? 8 :
         (Pion.Modele == TEXT("GuardB") || Pion.Batiment ? 3 : 1);
 
-    if (Pion.Force > 0 && (!Pion.Ouvrier || Pion.Cible != INDEX_NONE))
+    const bool Reconnaitre=Pion.Eclaireur && Pion.Cible<0 && Pion.Chemin.IsValidIndex(Pion.Prochain);
+    if (!Reconnaitre && Pion.Force > 0 && (!Pion.Ouvrier || Pion.Cible != INDEX_NONE))
     {
         int32 Cible = Pion.Cible;
         if (!Pions.IsValidIndex(Cible) || Pions[Cible].PV <= 0)
@@ -941,7 +943,7 @@ void FEmpire::Pas(bool AutoJoueur)
         }
         if(Tour%450==1 && Tour>450){
             for(int32 I=0;I<3;++I){
-                const int32 Id=Creer(1,Regles.FindChecked(TEXT("Guard")),44+I+47*Largeur);
+                const int32 Id=Creer(1,Regles.FindChecked(TEXT("Guard")),FPaysage::CaseLocale(44+I,47));
                 Pions[Id].Cible=Camps[0].Centre;
             }
         }

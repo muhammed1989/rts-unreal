@@ -41,7 +41,7 @@ bool FEmpire::OuvrirPort(const FPaysage& Carte)
         B.Modele=Lot.Nom; B.Nom=C[1]; B.PV=B.MaxPV=PV;
         B.Force=FCString::Atoi(*C[3]); B.PorteeMer=FCString::Atoi(*C[4]);
         B.Cadence=FCString::Atoi(*C[5]);
-        B.Camp=Lot.X>=FCString::Atoi(*C[6])?1:0;
+        B.Camp=Lot.X-28>=FCString::Atoi(*C[6])?1:0;
         B.CaseIndex=Case; B.Pos=XYMer(Case);
         Pions.Add(B);
     }
@@ -52,17 +52,22 @@ bool FEmpire::TesterPort() const
 {
     if(Murs.IsEmpty())return true;
     FEmpire S=*this;
-    const int32 B=S.Pions.IndexOfByPredicate([](const FPion& P){return P.Navire && P.CaseIndex==60+71*NX;});
+    const int32 B=S.Pions.IndexOfByPredicate([](const FPion& P){return P.Navire && P.CaseIndex==FPaysage::CaseLocale(60,71);});
     const int32 E=S.Pions.IndexOfByPredicate([](const FPion& P){return P.Navire && P.Camp==1;});
     const int32 R=S.Pions.IndexOfByPredicate([](const FPion& P){return P.Eclaireur && P.Camp==0;});
     if(B<0||R<0||E<0)return false;
-    const int32 Mur=59+66*NX;
+    FEmpire Passage=S;
+    const bool Detroit=Passage.Cap(Passage.Pions[B],FPaysage::CaseLocale(95,10),0);
+    const bool Corne=Passage.Cap(Passage.Pions[B],FPaysage::CaseLocale(63,32),0);
+    UE_LOG(LogTemp,Display,TEXT("RTS_DETROIT nord=%d corne=%d"),Detroit,Corne);
+    if(!Detroit || !Corne)return false;
+    const int32 Mur=FPaysage::CaseLocale(59,66);
     if(!S.MurIntact(Mur)||!S.Bloquee(Mur))return false;
-    S.Ordre({B},50+50*NX);
+    S.Ordre({B},FPaysage::CaseLocale(50,50));
     if(S.Pions[B].Destination!=-1)return false;
-    S.Ordre({B},55+71*NX);
+    S.Ordre({B},FPaysage::CaseLocale(55,71));
     if(S.Pions[B].Destination!=-1)return false;
-    const int32 Mer=58+74*NX;
+    const int32 Mer=FPaysage::CaseLocale(58,74);
     S.Ordre({B},Mer);
     for(int32 I=0;I<60 && S.Pions[B].CaseIndex!=Mer;++I){
         S.Pas(false);
@@ -121,8 +126,8 @@ void FEmpire::Frapper(FPion& P,int32 Cible)
     auto* Mur=Murs.Find(Cible);
     if(!Mur || Mur->PV<=0 || P.Horloge>0)return;
     const bool Canon=P.Modele=="Cannon";
-    Mur->PV=FMath::Max(0,Mur->PV-(Canon?P.Force*3:P.Force));
-    P.Horloge=P.Navire?P.Cadence:Canon?11:6;
+    Mur->PV=FMath::Max(0,Mur->PV-(Canon?P.Force*2/3:P.Force));
+    P.Horloge=P.Navire?P.Cadence:Canon?16:6;
     P.Impact=Cible;P.Feu=Tour;
     if(!Mur->PV){
         Sol[Cible]=0;

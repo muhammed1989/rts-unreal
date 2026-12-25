@@ -83,26 +83,49 @@ bool Munir(TArray<int32>& Sol, TArray<int32>& Hauteur, const FString& Fichier)
 {
     TArray<FString> Lignes;
     if (!FFileHelper::LoadFileToStringArray(Lignes, *(FPaths::ProjectContentDir() / TEXT("Vallees") / Fichier))
-        || Lignes.Num() != Total + 1 || Lignes[0] != TEXT("x,y,sol,hauteur_cm"))
+        || Lignes.Num() != 112*84 + 1 || Lignes[0] != TEXT("x,y,sol,hauteur_cm"))
     {
         return false;
     }
 
     Sol.Reserve(Total);
     Hauteur.Reserve(Total);
-    for (int32 I = 0; I < Total; ++I)
+    for (int32 I = 0; I < 112*84; ++I)
     {
         TArray<FString> Champs;
         Lignes[I + 1].ParseIntoArray(Champs, TEXT(","), false);
         int32 X, Y, Type, Z;
         if (Champs.Num() != 4 || !LexTryParseString(X, *Champs[0]) || !LexTryParseString(Y, *Champs[1])
             || !LexTryParseString(Type, *Champs[2]) || !LexTryParseString(Z, *Champs[3])
-            || X != I % Largeur || Y != I / Largeur || Type < Libre || Type > Pierre)
+            || X != I % 112 || Y != I / 112 || Type < Libre || Type > Pierre)
         {
             return false;
         }
         Sol.Add(Type);
         Hauteur.Add(Z);
+    }
+    const auto Ancien=MoveTemp(Sol);
+    const auto ReliefInitial=MoveTemp(Hauteur);
+    Sol.SetNumUninitialized(Total);
+    Hauteur.SetNumUninitialized(Total);
+    for(int32 Y=0;Y<Profondeur;++Y)for(int32 X=0;X<Largeur;++X){
+        const int32 U=X-28,V=Y-21,I=X+Y*Largeur;
+        const int32 D=FMath::Max(FMath::Max(-U,U-111),FMath::Max(-V,V-83));
+        if(D<=0){
+            Sol[I]=Ancien[U+112*V]; Hauteur[I]=ReliefInitial[U+112*V];continue;
+        }
+        // Prolonger les cours d'eau aux lisières et ouvrir des vallons exploitables.
+        const FVector2D Q(X,Y);
+        const double N=FMath::PerlinNoise2D(Q*.071);
+        const double J=FMath::PerlinNoise2D(Q*.133);
+        const int32 A=FMath::Clamp(U+FMath::RoundToInt(N*D*.6),0,111);
+        const int32 B=FMath::Clamp(V+FMath::RoundToInt(J*D*.6),0,83);
+        const int32 Ref=A+112*B;
+        const bool Mer=Ancien[Ref]==1 || Ancien[Ref]==3;
+        const double Poids=FMath::SmoothStep(0.,8.,double(D));
+        Hauteur[I]=Mer?-190:FMath::RoundToInt(FMath::Lerp(double(ReliefInitial[Ref]),290.+296.*N+118.*J,Poids));
+        Sol[I]=Mer?1:(J>.49 && D>=3?4:0);
+        if(!Mer && D>6 && X%16<2 && Y%14<2)Sol[I]=5+((X/16+Y/14)%3);
     }
     return true;
 }
@@ -134,9 +157,9 @@ double Altitude(const TArray<int32>& Hauteur, double X, double Y)
 
 double AxeSentier(double X, EAspect Aspect)
 {
-    constexpr double Centre = 42.0;
-    constexpr double Debut = 12.0;
-    constexpr double Fin = 99.0;
+    constexpr double Centre = 63.0;
+    constexpr double Debut = 40.0;
+    constexpr double Fin = 127.0;
     const double Courbe = FMath::Sin((X - Debut) * PI / (Fin - Debut));
     switch (Aspect)
     {
@@ -182,7 +205,7 @@ TBitArray<> CasesMonuments(int32 Carte)
         for (int32 J = -1; J <= 1; ++J)
         for (int32 K = -1; K <= 1; ++K)
         {
-            Resultat[Index(X + K, Y + J)] = true;
+            Resultat[Index(X + K+28, Y + J+21)] = true;
         }
     }
     return Resultat;
@@ -281,6 +304,35 @@ double Relief(const TArray<int32>& Hauteur, const FVector2D& Q)
     return Z + 21.0 * Ancrage * Agitation * FMath::PerlinNoise2D(Q * .81);
 }
 
+double PoidsDuPavage(const TBitArray<>& Pavage, const FVector2D& Q)
+{
+    if (Pavage.Num() != Total) return 0.0;
+    const int32 X = FMath::FloorToInt(Q.X);
+    const int32 Y = FMath::FloorToInt(Q.Y);
+    const auto Bit = [&](int32 A, int32 B)
+    {
+        return DansCarte(A, B) && Pavage[Index(A, B)] ? 1.0 : 0.0;
+    };
+    const double U = FMath::SmoothStep(0.0, 1.0, Q.X - X);
+    const double V = FMath::SmoothStep(0.0, 1.0, Q.Y - Y);
+    return FMath::Lerp(FMath::Lerp(Bit(X, Y), Bit(X + 1, Y), U),
+        FMath::Lerp(Bit(X, Y + 1), Bit(X + 1, Y + 1), U), V);
+}
+
+double ReliefPave(const TArray<int32>& Hauteur, const FVector2D& Q, double Poids)
+{
+    if (Poids <= 0.0) return Relief(Hauteur, Q);
+    const auto Plateau = [](double Coordonnee)
+    {
+        const double Origine = FMath::FloorToInt(Coordonnee);
+        return Origine + FMath::SmoothStep(.22, .78, Coordonnee - Origine);
+    };
+    const double X = FMath::Lerp(Q.X, Plateau(Q.X), Poids);
+    const double Y = FMath::Lerp(Q.Y, Plateau(Q.Y), Poids);
+    const double Z = Altitude(Hauteur, X, Y);
+    return Poids >= 1.0 ? Z : FMath::Lerp(Relief(Hauteur,Q), Z, Poids);
+}
+
 void TriangleEau(FGeometrie& Riviere, const FVector& A, const FVector& B, const FVector& C,
     const float (&Immersion)[3], EAspect Aspect)
 {
@@ -362,8 +414,8 @@ void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitA
     for (int32 X = 0; X < Colonnes; ++X)
     {
         const FVector2D Q(X / double(Resolution) - 5.0, Y / double(Resolution) - 5.0);
-        const int32 Tuile=Index(FMath::Clamp(FMath::RoundToInt(Q.X),0,Largeur-1),FMath::Clamp(FMath::RoundToInt(Q.Y),0,Profondeur-1));
-        const double Z = Pavage[Tuile]?Hauteur[Tuile]:Relief(Hauteur, Q);
+        const double Poids = PoidsDuPavage(Pavage, Q);
+        const double Z = ReliefPave(Hauteur, Q, Poids);
         const FVector2D Distorsion(FMath::PerlinNoise2D(Q * 1.37), FMath::PerlinNoise2D(Q * 1.37 + FVector2D(8.7, 3.1)));
         FLinearColor Couleur = Fondre(Couleurs, Q + Distorsion * .42);
         const float Source = Fondre(Lit, Q + Distorsion * .17);
@@ -385,7 +437,7 @@ void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitA
             FLinearColor(.76f, 1.08f, .89f), PositionHumide);
         Couleur *= FMath::Lerp(FLinearColor::White, Nuance, .23f + .63f * Prairie);
         Couleur *= 1.f + .23f * Humidite + .17f * Poussiere + .09f * Detail;
-        if (!Pavage[Tuile])
+        if (Poids < 1.0)
         {
             const float Argile = FMath::SmoothStep(.14f, .5f, Poussiere - Humidite * .62f);
             const float Herbage = FMath::SmoothStep(.13f, .47f, Humidite + Detail * .33f) * Prairie;
@@ -393,6 +445,12 @@ void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitA
                 : FLinearColor(.31f, .234f, .139f);
             Couleur = FMath::Lerp(Couleur, Ocre, Argile * .36f * (1.f - Rive));
             Couleur = FMath::Lerp(Couleur, FLinearColor(.16f, .235f, .089f), Herbage * .25f);
+        }
+        if (Poids > 0.0)
+        {
+            const FLinearColor Pierre = FMath::Lerp(FLinearColor(.202f, .183f, .15f),
+                FLinearColor(.36f, .326f, .275f), FMath::Clamp(.53f + Poussiere * .55f + Detail * .24f, 0.f, 1.f));
+            Couleur = FMath::Lerp(Couleur, Pierre, Poids * .97);
         }
         Couleur.A = 1.f;
         Terrain.Sommets.Add(FVector(Q.X * Pas, Q.Y * Pas, Z));
@@ -442,6 +500,136 @@ void Facette(FGeometrie& Decor, const FVector& A, const FVector& B, const FVecto
     Decor.Ajouter(C, Normale, Couleur);
     Decor.Triangle(Premier, Premier + 1, Premier + 2);
 }
+
+// Procedural masonry for the 1453 scenario, dimensions in centimetres.
+struct FByzance
+{
+    FGeometrie& G;
+    FVector O;
+    const FLinearColor Pierre{.61f,.48f,.33f}, Rouge{.39f,.136f,.064f}, Plomb{.15f,.185f,.20f}, Ombre{.036f,.029f,.024f}, Or{.88f,.51f,.11f};
+    void Face(FVector A,FVector B,FVector C,FVector D,FLinearColor T){
+        Facette(G,O+A,O+B,O+C,T);
+        Facette(G,O+A,O+C,O+D,T);
+    }
+    void Blocage(double X,double Y,double Z,double L,double P,double H,FLinearColor T,double Angle=0){
+        FVector U(FMath::Cos(Angle),FMath::Sin(Angle),0),V(-U.Y,U.X,0),W(0,0,H);
+        U*=L*.5;V*=P*.5;
+        FVector B(X,Y,Z);
+        const FVector Coins[]={B-U-V,B+U-V,B+U+V,B-U+V};
+        for(int I=0;I<4;++I){
+            const auto A=Coins[I],C=Coins[(I+1)%4];
+            Face(A,C,C+W,A+W,T);
+        }
+        Face(Coins[0]+W,Coins[1]+W,Coins[2]+W,Coins[3]+W,T);
+    }
+    void Calotte(double X,double Y,double Z,double R,double H,int N){
+        for(int I=0;I<N;++I){
+            const double A=2.*PI*I/N,B=2.*PI*(I+1)/N;
+            auto Point=[&](double Angle,double F){
+                return FVector(X+R*FMath::Cos(Angle)*FMath::Cos(F),Y+R*FMath::Sin(Angle)*FMath::Cos(F),Z+H*FMath::Sin(F));
+            };
+            const FVector Bas(0,0,-R*.28);
+            Face(Point(A,0)+Bas,Point(B,0)+Bas,Point(B,0),Point(A,0),Pierre);
+            Blocage(X+R*FMath::Cos(A),Y+R*FMath::Sin(A),Z-R*.255,10,R*3./N,R*.21,Ombre,A);
+            for(int J=0;J<8;++J){
+                double F=J*PI/16,E=(J+1)*PI/16;
+                Face(Point(A,F),Point(B,F),Point(B,E),Point(A,E),Plomb*(I%2?.94f:1.13f));
+            }
+        }
+        Blocage(X,Y,Z+H-3,13,13,32,Or);
+    }
+    void Sophie(){
+        Blocage(0,0,-65,1420,1210,91,Pierre);
+        Blocage(0,0,24,1280,1060,362,Rouge);
+        for(int I=0;I<6;++I)Blocage(0,0,51+I*57,1290,1070,11,Pierre);
+        Blocage(0,0,385,1320,1090,25,Plomb);
+        Blocage(0,0,409,748,748,295,Rouge);
+        for(int S:{-1,1}){
+            Calotte(S*387,0,532,296,228,28);
+            for(int D:{-1,1}){
+                Blocage(S*340,D*355,338,144,167,430,Pierre);
+                Blocage(S*340,D*355,760,155,179,25,Plomb);
+                Calotte(S*507,D*342,442,137,109,16);
+            }
+            for(int I=-6;I<=6;++I){
+                double X=I*93;
+                Blocage(X,S*544,43,33,83,338,Pierre);
+                for(int J=0;J<2;++J)Blocage(X+43,S*538,92+148*J,34,11,91,Ombre);
+            }
+            for(int I=-4;I<=4;++I){
+                double X=I*55;
+                Blocage(X,S*378,423,25,10,223-FMath::Abs(I)*19,Ombre);
+                Blocage(S*649,I*102,68,17,45,213,Ombre);
+            }
+        }
+        Calotte(0,0,757,331,226,40);
+        Blocage(0,0,1004,11,11,66,Or);
+        Blocage(0,0,1042,47,10,10,Or);
+    }
+    // Three storeys on the curved retaining wall. Local X points outwards.
+    void Arcade(double X,double Y,double Angle,double Portee){
+        const double C=FMath::Cos(Angle),S=FMath::Sin(Angle);
+        auto Pilier=[&](double U,double V,double Z,double L,double D,double H,FLinearColor Couleur){
+            Blocage(X+C*U-S*V,Y+S*U+C*V,Z,L,D,H,Couleur,Angle);
+        };
+        Pilier(-21,0,-36,53,Portee+1,388,Rouge);
+        for(int Etage=0;Etage<3;++Etage){
+            const double Bas=Etage*110.;
+            Pilier(5,0,Bas,32,Portee+2,12,Pierre);
+            Pilier(7,0,Bas+11,7,Portee*.72,65,Ombre);
+            Pilier(14,-Portee*.5,Bas+10,18,12,75,Pierre);
+            Pilier(14,-Portee*.5,Bas+73,24,17,8,Pierre);
+            for(int J=0;J<8;++J){
+                const double A=PI*J/8,B=PI*(J+1)/8;
+                auto Q=[&](double T,double R){
+                    return FVector(X+12*C-S*R*FMath::Cos(T),Y+12*S+C*R*FMath::Cos(T),Bas+75+R*FMath::Sin(T));
+                };
+                Facette(G,O+Q(A,0),O+Q(A,Portee*.35),O+Q(B,Portee*.35),Ombre);
+                Face(Q(A,Portee*.35),Q(A,Portee*.46),Q(B,Portee*.46),Q(B,Portee*.35),J%2?Pierre:Rouge);
+            }
+        }
+        Pilier(0,0,329,72,Portee+2,18,Pierre);
+        Pilier(-15,0,349,66,Portee+2,21,Rouge);
+    }
+    void Course(){
+        Blocage(0,-201,-85,1230,1970,96,Pierre);
+        Blocage(0,-150,11,868,2050,6,FLinearColor(.43f,.28f,.147f));
+        for(int S:{-1,1})for(int I=0;I<24;++I){
+            if(I==8 || I==19)continue;
+            double Y=I*78-1135;
+            for(int J=0;J<8;++J)Blocage(S*(414+J*25),Y,8,26,78,34+J*36,Pierre*(I%3?.84f:.95f));
+            Arcade(S*640,Y,S<0?PI:0.,78);
+            if(I%8!=1){
+                Blocage(S*595,Y,295,22,22,129,Pierre);
+                Blocage(S*612,Y,421,115,79,22,Rouge);
+            }
+        }
+        for(int I=0;I<32;++I){
+            const double A=PI*(I+.5)/32;
+            Arcade(640*FMath::Cos(A),694+640*FMath::Sin(A),A,64);
+            for(int J=0;J<8;++J){
+                double R=414+J*25;
+                Blocage(R*FMath::Cos(A),694+R*FMath::Sin(A),4,26,R*.102,38+J*36,Pierre,A);
+            }
+            const FVector Centre(0,694,14);
+            Facette(G,Centre+O,Centre+O+FVector(416*FMath::Cos(A-.051),416*FMath::Sin(A-.051),0),Centre+O+FVector(416*FMath::Cos(A+.051),416*FMath::Sin(A+.051),0),FLinearColor(.43f,.28f,.147f));
+        }
+        for(int I=-5;I<=5;++I){
+            Blocage(I*101,-1140,0,96,125,183,Pierre);
+            Blocage(I*101,-1075,4,70,10,135,Ombre);
+            Blocage(I*101,-1140,180,102,148,34,Rouge);
+        }
+        Blocage(0,-157,17,92,1470,28,Rouge);
+        for(int S:{-1,1}){
+            double Y=-157+S*555;
+            Blocage(0,Y,42,158,158,36,Pierre);
+            Blocage(0,Y,78,109,109,62,Plomb);
+            for(int I=0;I<22;++I)Blocage(0,Y,140+I*19,65-I*1.6,65-I*1.6,20,S<0?Rouge:Pierre);
+            Blocage(0,Y,558,17,17,23,Or);
+        }
+        for(int J=0;J<30;++J)Blocage(0,-157,42+J*6,39,23,8,Plomb,J*.4);
+    }
+};
 
 void Bloc(FGeometrie& Decor, FRandomStream& Alea, const FVector& Centre, double Rayon, double Taille, FLinearColor Couleur, bool Filon=false)
 {
@@ -868,9 +1056,8 @@ void Eclairer(UWorld* Monde, TArray<TWeakObjectPtr<AActor>>& Acteurs)
 
 double FPaysage::AltitudeVisuelle(const FVector2D& Q) const
 {
-    const int32 X=FMath::RoundToInt(Q.X),Y=FMath::RoundToInt(Q.Y);
-    if(DansCarte(X,Y) && Urbain.Num()==Total && Urbain[Index(X,Y)])return Hauteur[Index(X,Y)]+2.3;
-    return FMath::Max(NiveauEau-9.,Relief(Hauteur,Q));
+    const double Poids = PoidsDuPavage(Urbain, Q);
+    return FMath::Max(NiveauEau - 9.0, ReliefPave(Hauteur, Q, Poids) + 2.3 * Poids);
 }
 
 TArray<FString> FPaysage::Cartes()
@@ -883,14 +1070,14 @@ TArray<FString> FPaysage::Cartes()
     return Noms;
 }
 
-bool FPaysage::BasesConnectees() const
+bool FPaysage::BasesConnectees(bool Siege) const
 {
     if (Sol.Num() != Total)
     {
         return false;
     }
     const int32 Depart = Index(BaseOuest.X, BaseOuest.Y);
-    const int32 Arrivee = Index(BaseEst.X, BaseEst.Y);
+    const int32 Arrivee = Siege?CaseLocale(79,54):Index(BaseEst.X, BaseEst.Y);
     if (!Praticable(Sol[Depart]) || !Praticable(Sol[Arrivee]))
     {
         return false;
@@ -929,7 +1116,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
     FPaysage Donnees;
     const TArray<FEntreeAtlas> Atlas = LireAtlas();
     if (!Monde || !Atlas.IsValidIndex(Carte) || !Munir(Donnees.Sol, Donnees.Hauteur, (!Siege && Carte>=3 ? FString(TEXT("Libre")) : FString()) + Atlas[Carte].Fichier)
-        || !Donnees.BasesConnectees())
+        || !Donnees.BasesConnectees(Siege))
     {
         return false;
     }
@@ -959,7 +1146,22 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
     Acteurs.Add(Support);
     Sol = MoveTemp(Donnees.Sol);
     Hauteur = MoveTemp(Donnees.Hauteur);
+    // La rive asiatique d'une partie libre ménage une base. En campagne le détroit
+    // et la Corne d'Or sont continus, sans les gués d'équilibrage.
+    if(Siege)for(int32 I=0;I<Total;++I){
+        int32 X=I%Largeur-28,Y=I/Largeur-21;
+        const int32 Rive=FMath::RoundToInt(98.4+1.5*FMath::Sin(.33*Y)+.25*FMath::Max(0,39-Y));
+        if(Sol[I]==3 || (Y>=27 && Y<=54 && X>=85 && X<=Rive)
+            || (X>=83 && X<98 && Y>=56 && (Y>=67 || X>83+FMath::RoundToInt(2.*FMath::Sin((66-Y)*.3))))){
+            Sol[I]=1;
+            Hauteur[I]=-182;
+        }
+    }
 
+    TArray<FIlot> Asie;
+    if(Siege){
+        #include "Asie.inl"
+    }
     UProceduralMeshComponent* Maillage = NewObject<UProceduralMeshComponent>(Support, TEXT("Terrain"));
     Support->SetRootComponent(Maillage);
     Support->AddInstanceComponent(Maillage);
@@ -988,12 +1190,17 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
         TArray<FString> C;
         Rues[I].ParseIntoArray(C,TEXT(","),false);
         if(C.Num()!=6 || FCString::Atoi(*C[0])!=Carte) continue;
-        FIlot Bloc{FCString::Atoi(*C[1]),FCString::Atoi(*C[2]),FCString::Atoi(*C[3]),FCString::Atoi(*C[5]),C[4]};
+        FIlot Bloc{28+FCString::Atoi(*C[1]),21+FCString::Atoi(*C[2]),FCString::Atoi(*C[3]),FCString::Atoi(*C[5]),C[4]};
         if(Bloc.Taille<1 || Bloc.Taille>Largeur || Bloc.X<0 || Bloc.Y<0 || Bloc.X>Largeur-Bloc.Taille || Bloc.Y>Profondeur-Bloc.Taille)return false;
         if (Bloc.Nom == TEXT("Jardin"))
         {
             if (Bloc.Taille != 1 || Sol[Index(Bloc.X, Bloc.Y)] != Libre) return false;
             Jardins.Add(FIntPoint(Bloc.X, Bloc.Y));
+            continue;
+        }
+        // Connect the old core to the western neighbourhoods.
+        if(Bloc.X==70 && Bloc.Y>58 && Bloc.Y<87 && (Bloc.Nom=="Courtine" || Bloc.Nom=="Bastion" || Bloc.Nom=="Seuil")){
+            Sol[Index(Bloc.X,Bloc.Y)]=0;
             continue;
         }
         Ilots.Add(Bloc);
@@ -1003,6 +1210,13 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
             Monuments[Index(X,Y)]=true;
             Urbain[Index(X,Y)]=true;
         }
+    }
+    if(Siege){
+        Ilots.Append(Asie);
+        for(const auto& Lot:Asie)for(int Y=Lot.Y;Y<Lot.Y+Lot.Taille;++Y)
+            for(int X=Lot.X;X<Lot.X+Lot.Taille;++X){Monuments[Index(X,Y)]=true;Urbain[Index(X,Y)]=true;}
+        #include "Theodose.inl"
+        UE_LOG(LogTemp,Display,TEXT("RTS_ASIE maisons=%d"),Asie.Num());
     }
     Modeler(Sol, Hauteur, Urbain, Aspect, Terrain, Riviere);
     FRandomStream Alea(11939 + Carte);
@@ -1020,6 +1234,12 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
         const double X = Jardin.X * Pas + Plantation.FRandRange(-17.f, 17.f);
         const double Y = Jardin.Y * Pas + Plantation.FRandRange(-17.f, 17.f);
         CourPlantee(Decor, Futaie, FVector(X, Y, Z), Plantation, Aspect);
+    }
+    if(Siege){
+        FByzance{Futaie,FVector(104*Pas,69*Pas,Hauteur[CaseLocale(76,48)])}.Sophie();
+        FByzance{Futaie,FVector(102*Pas,78*Pas,Hauteur[CaseLocale(74,57)])}.Course();
+        #include "Jardins.inl"
+        #include "Valens.inl"
     }
     Terrain.Envoyer(*Maillage, 0, Terres ? Terres : Materiau, false);
     auto* Courant=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SeuilU2/Atelier/M_Courant.M_Courant"));
