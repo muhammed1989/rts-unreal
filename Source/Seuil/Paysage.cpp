@@ -319,11 +319,11 @@ void TriangleEau(FGeometrie& Riviere, const FVector& A, const FVector& B, const 
         const float Ecume = (1.f - FMath::SmoothStep(0.f, 16.f, Bord[I]))
             * FMath::SmoothStep(.13f, .52f, Veine + Remous * .42f);
         const FLinearColor Fond = Aspect == EAspect::Salines ? FLinearColor(.025f, .148f, .174f) : FLinearColor(.012f, .094f, .132f);
-        const FLinearColor Lisiere = FMath::Lerp(FLinearColor(.092f, .257f, .215f),
-            FLinearColor(.17f, .365f, .295f), FMath::Clamp(.48f + Veine, 0.f, 1.f));
+        const FLinearColor Lisiere = FMath::Lerp(FLinearColor(.097f, .265f, .244f),
+            FLinearColor(.145f, .322f, .285f), FMath::Clamp(.48f + Veine, 0.f, 1.f));
         const FLinearColor Surface = FMath::Lerp(Lisiere, Fond, ProfondeurEau);
-        const FLinearColor Couleur = FMath::Lerp(Surface, FLinearColor(.36f, .49f, .40f), Ecume * .65f);
-        const FVector Normale(Veine * .075, Remous * .046, 1.0);
+        const FLinearColor Couleur = FMath::Lerp(Surface, FLinearColor(.32f, .405f, .385f), Ecume * .38f);
+        const FVector Normale(Veine * .043, Remous * .03, 1.0);
         Riviere.Ajouter({P.X, P.Y, NiveauEau + .35}, Normale.GetSafeNormal(), Couleur);
     }
     for (int32 I = 1; I + 1 < Nombre; ++I)
@@ -385,6 +385,15 @@ void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitA
             FLinearColor(.76f, 1.08f, .89f), PositionHumide);
         Couleur *= FMath::Lerp(FLinearColor::White, Nuance, .23f + .63f * Prairie);
         Couleur *= 1.f + .23f * Humidite + .17f * Poussiere + .09f * Detail;
+        if (!Pavage[Tuile])
+        {
+            const float Argile = FMath::SmoothStep(.14f, .5f, Poussiere - Humidite * .62f);
+            const float Herbage = FMath::SmoothStep(.13f, .47f, Humidite + Detail * .33f) * Prairie;
+            const FLinearColor Ocre = Aspect == EAspect::Salines ? FLinearColor(.37f, .326f, .232f)
+                : FLinearColor(.31f, .234f, .139f);
+            Couleur = FMath::Lerp(Couleur, Ocre, Argile * .36f * (1.f - Rive));
+            Couleur = FMath::Lerp(Couleur, FLinearColor(.16f, .235f, .089f), Herbage * .25f);
+        }
         Couleur.A = 1.f;
         Terrain.Sommets.Add(FVector(Q.X * Pas, Q.Y * Pas, Z));
         Terrain.Couleurs.Add(Couleur);
@@ -508,8 +517,8 @@ void Rameau(FGeometrie& Bois, const FVector& Pied, const FVector& Pointe, double
 
 void Bouquet(FGeometrie& Feuilles, FRandomStream& Alea, const FVector& Centre, const FVector& Rayons, FLinearColor Teinte)
 {
-    constexpr int32 Cotes = 8;
-    constexpr int32 Niveaux = 4;
+    constexpr int32 Cotes = 7;
+    constexpr int32 Niveaux = 3;
     const int32 Debut = Feuilles.Sommets.Num();
     const float Pigment = Alea.FRandRange(.82f, 1.23f);
     const double Rotation = Alea.FRandRange(0.f, 2.f * PI);
@@ -520,8 +529,8 @@ void Bouquet(FGeometrie& Feuilles, FRandomStream& Alea, const FVector& Centre, c
     for (int32 J = 0; J < Cotes; ++J)
     {
         const double Angle = Rotation + I * Torsion + 2.0 * PI * (J + .27 * I) / Cotes;
-        const double Z = -.65 + .44 * I + .105 * FMath::Sin(Angle * 3.0 + I * .76);
-        const double Lobes = 1.0 + .22 * FMath::Cos(Angle * 3.0 + I * .59) + .11 * FMath::Sin(Angle * 5.0 - I);
+        const double Z = -.61 + .59 * I + .127 * FMath::Sin(Angle * 3.0 + I * .76);
+        const double Lobes = 1.0 + .17 * FMath::Cos(Angle * 3.0 + I * .59) + .09 * FMath::Sin(Angle * 5.0 - I);
         const double Ceinture = FMath::Sqrt(1.0 - Z * Z) * Lobes;
         const FVector N(FMath::Cos(Angle) * Ceinture, FMath::Sin(Angle) * Ceinture, Z);
         const double Exposition = .92 + .16 * Z + .15 * FMath::Sin(Angle * 3.0 + 1.84 * I);
@@ -547,22 +556,36 @@ void Bouquet(FGeometrie& Feuilles, FRandomStream& Alea, const FVector& Centre, c
         Feuilles.Triangle(A + (Niveaux - 1) * Cotes, B + (Niveaux - 1) * Cotes, Sommet);
     }
 
-    // Franges groupées aux extrémités, avec orientation et normales différentes du volume central.
-    for (int32 I = 0; I < 11; ++I)
+    for (int32 Grappe = 0; Grappe < 4; ++Grappe)
     {
-        const double Angle = Rotation + I * 2.399963;
-        const double Z = Alea.FRandRange(-.30f, .62f);
-        const FVector D(FMath::Cos(Angle), FMath::Sin(Angle), 0);
-        const FVector Tangente(-D.Y, D.X, 0);
-        const FVector P = Centre + (D * FMath::Sqrt(1.0 - Z * Z) + FVector(0, 0, Z)) * Rayons;
-        const double Envergure = Rayons.X * Alea.FRandRange(.13f, .26f);
-        const FVector N = (D * .45 + FVector::UpVector).GetSafeNormal();
-        const int32 A = Feuilles.Ajouter(P - D * Envergure * .9, N, Teinte * (.81f * Pigment));
-        Feuilles.Ajouter(P + Tangente * Envergure, N, Teinte * (1.05f * Pigment));
-        Feuilles.Ajouter(P + D * Envergure * 1.95 + FVector(0, 0, Envergure * .51), N, Teinte * (1.30f * Pigment));
-        Feuilles.Ajouter(P - Tangente * Envergure * .78, N, Teinte * (.91f * Pigment));
-        Feuilles.Triangle(A, A + 3, A + 2);
-        Feuilles.Triangle(A, A + 2, A + 1);
+        const double Angle = Rotation + Grappe * 2.399963;
+        const double Z = Alea.FRandRange(-.32f, .82f);
+        const FVector VersBord(FMath::Cos(Angle), FMath::Sin(Angle), 0);
+        const FVector Tangente(-VersBord.Y, VersBord.X, 0);
+        const FVector Radiale = VersBord * FMath::Sqrt(1.0 - Z * Z) + FVector(0, 0, Z);
+        const FVector Ancre = Centre + (Radiale * Alea.FRandRange(.76f, .96f) + Fleche * Z) * Rayons;
+        for (int32 Feuille = 0; Feuille < 3; ++Feuille)
+        {
+            const double Ouverture = (Feuille - 1) * Alea.FRandRange(.40f, .72f);
+            const FVector Direction = (VersBord + Tangente * Ouverture
+                + FVector(0, 0, Alea.FRandRange(-.18f, .64f))).GetSafeNormal();
+            const FVector Traverse = FVector::CrossProduct(FVector::UpVector, Direction).GetSafeNormal();
+            const FVector N = FVector::CrossProduct(Direction, Traverse).GetSafeNormal();
+            const double Longueur = Rayons.X * Alea.FRandRange(.24f, .47f);
+            const double LargeurFeuille = Longueur * Alea.FRandRange(.18f, .38f);
+            const FVector Pied = Ancre + Tangente * (Ouverture * Longueur * .32);
+            const FVector Milieu = Pied + Direction * (Longueur * .47);
+            const float Eclat = Pigment * Alea.FRandRange(.89f, 1.21f);
+            const int32 A = Feuilles.Ajouter(Pied, N, Teinte * (.73f * Eclat));
+            Feuilles.Ajouter(Milieu + Traverse * LargeurFeuille, N, Teinte * (1.05f * Eclat));
+            Feuilles.Ajouter(Pied + Direction * Longueur, N, Teinte * (1.18f * Eclat));
+            Feuilles.Ajouter(Milieu - Traverse * LargeurFeuille, N, Teinte * (.87f * Eclat));
+            Feuilles.Ajouter(Milieu + N * (LargeurFeuille * .34), N, Teinte * (1.24f * Eclat));
+            Feuilles.Triangle(A, A + 4, A + 1);
+            Feuilles.Triangle(A + 1, A + 4, A + 2);
+            Feuilles.Triangle(A + 2, A + 4, A + 3);
+            Feuilles.Triangle(A + 3, A + 4, A);
+        }
     }
 }
 
@@ -936,10 +959,11 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte)
     for (const FVector& P : Riviere.Sommets)
     {
         const FVector2D Q(P.X / Pas, P.Y / Pas);
-        const FVector2D Onde(FMath::PerlinNoise2D(Q * .137),
-            FMath::PerlinNoise2D(Q * .119 + FVector2D(23.2, 6.7)));
-        const FVector2D Flux(.89 * Q.X + .31 * Q.Y, .82 * Q.Y - .27 * Q.X);
-        Riviere.UV0.Add(Flux * (Pas / 1550.0) + Onde * .94);
+        const FVector2D Courbe(FMath::PerlinNoise2D(Q * .068 + FVector2D(4.3, 1.7)),
+            FMath::PerlinNoise2D(Q * .081 + FVector2D(23.2, 6.7)));
+        const FVector2D Onde(FMath::PerlinNoise2D(Q * .207), FMath::PerlinNoise2D(Q * .173 + FVector2D(10.3, 9.1)));
+        const FVector2D Flux(.48 * Q.X + .47 * Q.Y, .43 * Q.Y - .53 * Q.X);
+        Riviere.UV0.Add(Flux * (Pas / 1550.0) + Courbe * 1.48 + Onde * .36);
     }
     Riviere.Envoyer(*Maillage, 1, Courant?Courant:Materiau, false);
     Decor.Envoyer(*Maillage, 2, Materiau, false);

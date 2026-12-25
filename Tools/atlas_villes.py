@@ -126,11 +126,68 @@ for i,(x,y) in enumerate([(60,42),(62,42),(65,42),(67,42),(60,45),(67,44),
     QUARTIERS.append((3,x,y,2,("Konak","Han","Yali","Lokanta")[i%4],(i%4)*90))
 QUARTIERS.extend([(3,64,46,1,"Cesme",0),(3,74,49,1,"Cesme",0)])
 
+def capitale():
+    from random import Random
+    rand=Random(1453)
+    lots=[(3,x,y,10,'Forum',0) for x in range(42,82,10) for y in range(37,67,10)]
+    busy=set()
+    def lot(x,y,kind,size=1,angle=0):
+        footprint={(a,b) for a in range(x,x+size) for b in range(y,y+size)}
+        assert not busy.intersection(footprint),(x,y,kind)
+        busy.update(footprint)
+        lots.append((3,x,y,size,kind,angle))
+    for _,x,y,size,name,angle in QUARTIERS[3:]:
+        lot(x,y,name,size,angle)
+    # Continuous crenellated walls. The arches are traversable.
+    for y in [37,66]:
+        for x in range(42,83):
+            gates=(50,63,76) if y==66 else (52,68)
+            if any(abs(x-g)<=1 for g in gates):
+                if x in gates:lots.append((3,x,y,1,'Seuil',0))
+                continue
+            tower=x in [42,82,57,72] or any(abs(x-g)==2 for g in gates)
+            lot(x,y,'Bastion' if tower else 'Courtine')
+    for x in [42,82]:
+        for y in range(38,66):
+            if min(abs(y-47),abs(y-58))<=1:
+                if y in [47,58]:lots.append((3,x,y,1,'Seuil',90))
+                continue
+            lot(x,y,'Bastion' if y in [41,45,49,54,56,60,64] else 'Courtine',1,90)
+    for x,y in [(51,42),(57,53),(70,60),(46,61),(74,39),(62,39)]:
+        lot(x,y,'Bains',2)
+    facades=['MaisonRose','MaisonOcre','MaisonSaule','MaisonBleue','Konak','Han','Yali','Lokanta']
+    for y in [39,42,44,49,52,55,60,63]:
+        for x in [44,46,49,53,55,58,60,64,66,69,72,74,78,80]:
+            if (59<=x<=68 and 42<=y<=50) or (x>=69 and y in [42,44,49,52]):continue
+            if any((x+i,y+j) in busy for i in range(-1,2) for j in range(2)):continue
+            if rand.random()<.08:continue
+            lot(x,y,rand.choice(facades),2,90*rand.randrange(4))
+    for x,y in [(45,54),(48,42),(64,56),(74,61),(52,56),(59,62),(68,42)]:
+        if (x,y) not in busy:lot(x,y,'Cesme')
+    for y in [57,64,39,45,50]:
+        for x in [44,47,54,58,60,65,68,72,78,80]:
+            if y in (45,50) and x>=58:continue
+            if (x,y) not in busy and rand.random()<.6:lot(x,y,'Etal',1,90*rand.randrange(2))
+    for x in range(42,83):
+        lots.append((3,x,67,1,'Quai',0))
+        if x%4==0 and x not in (76,80):lot(x,65,'Fret')
+    for x in [46,55,65,74,80]:
+        for y in range(68,73 if x%2 else 72):
+            lots.append((3,x,y,1,'Ponton',0))
+    for x,y,kind,angle in [(50,70,'Galere',0),(60,71,'Galere',8),(70,70,'Felouque',-12),
+                           (77,70,'Felouque',10),(56,76,'Felouque',-21),(73,77,'Galere',18)]:
+        lots.append((3,x,y,1,kind,angle))
+    print('Istanbul',Counter(q[4] for q in lots))
+    return lots
+
+QUARTIERS=capitale()
+
 def urbaniser(number,grid,forbidden):
     blocks=set()
     for n,x,y,size,name,angle in QUARTIERS:
         if n!=number:continue
-        paving=name in ("Dallage","Place","Passage")
+        if name in ('Ponton','Felouque','Galere','Seuil'):continue
+        paving=name in ('Forum','Quai')
         for a in range(x,x+size):
             for b in range(y,y+size):
                 p=a,b
@@ -139,7 +196,8 @@ def urbaniser(number,grid,forbidden):
                     grid[p]=(0,195)
                     forbidden.add(p)
                 else:
-                    assert p in forbidden and grid[p][0]==0 and p not in blocks,p
+                    if a==82:forbidden.add(p)
+                    assert p in forbidden and (grid[p][0]==0 or a==82) and p not in blocks,p
                     blocks.add(p)
                     grid[p]=(2,195)
     if blocks:
@@ -148,8 +206,17 @@ def urbaniser(number,grid,forbidden):
                 kind,z=grid[a,b]
                 if (a,b) not in forbidden and kind!=1:
                     grid[a,b]=(0,195)
+        for x in range(42,83):
+            for y in range(68,84):grid[x,y]=(1,-130)
+        for y in range(68,84):
+            for x in range(83,89):
+                if y>76 or x<86:grid[x,y]=(1,-130)
+        for y in range(38,66):
+            if grid[82,y][0]!=2:
+                grid[82,y]=(0,195)
+                forbidden.add((82,y))
         reachable=reach(grid,STARTS[0])
-        assert all(p in reachable for p in forbidden if grid[p][0]==0)
+        assert all(p in reachable for p in forbidden if grid[p][0]==0),[p for p in forbidden if grid[p][0]==0 and p not in reachable][:9]
         with (OUT / 'Promenades.csv').open(encoding='utf-8') as file:
             for path in csv.DictReader(file):
                 if int(path['carte'])!=number:continue

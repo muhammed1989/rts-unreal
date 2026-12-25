@@ -1,5 +1,9 @@
 # Sources de la scène
 
+## U11 · Enceinte et port
+
+Sources originales. Générer les 15 maillages et leurs textures via `python SourceArt/port.py`, les deux personnages avec `python Tools/porteurs.py` dans l’environnement Python de Blender. Les modèles préfabriqués sont versionnés dans `SourceArt/Port` et `SourceArt/Hommes`. L’import Unreal passe par `Tools/port.py`. Le tracé stylisé, les portes et les emprises viennent de `Tools/atlas_villes.py`. Aucun fond cartographique ni modèle tiers ajouté.
+
 ## U10 · Istanbul
 
 Créations originales du projet. Les huit maillages de `SourceArt/Mahalle` et leurs textures de calcaire, bois et tuiles sont générés par `python SourceArt/mahalle.py` (Pillow, NumPy). Les fichiers Blender et glTF de Batelier et Sentinelle viennent de `Tools/personnages.py`. Import par `Tools/mahalle.py` pour Unreal 5.9. Les façades et le plan des rues sont une interprétation libre. Aucun modèle ou fond de carte tiers ajouté.

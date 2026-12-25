@@ -1,4 +1,14 @@
 # Les Royaumes du Seuil
+## U11 · Istanbul, les murailles et le port
+
+Lancer `Builds/U11Port/Windows/RoyaumesDuSeuil.exe`, puis **Partie libre → Istanbul**. F5 parcourt la coupole, Galata, le marché, le port, la porte maritime, la porte occidentale et l’avenue des bains. H revient au village et E à l’éclaireur.
+
+L’enceinte mesure 41 × 30 cases sur une carte de 112 × 84. Les courtines et les 32 tours bloquent le déplacement. Neuf portes, dont trois vers le quai, restent ouvertes. Les places et les rues restent non constructibles. Le quartier compte 68 maisons et boutiques de huit types, six bains, sept fontaines et quatorze étals. Le port de Marmara offre une promenade de 41 cases, cinq pontons et six voiliers. Les navires restent à quai, les remparts sont neutres et permanents, les 28 passants sont décoratifs. Le plan est une interprétation originale pour la stratégie.
+
+Les nouveaux personnages sont un sabreur (9 748 triangles) et un tisserand (8 450 triangles). Ils alternent avec les modèles U10 et reprennent le même squelette de 18 os. Les bâtiments partagent les mêmes maillages en mémoire, avec un acteur distinct pour conserver les matériaux importés. Les arbres portent des grappes de feuilles et les courants de l’eau suivent deux échelles de turbulence.
+
+Contrôles U11Port. Les 21 duels automatisés sur les sept cartes atteignent l’âge IV et se terminent. Les sept tests de joueur inactif se soldent par une défaite. Le cavalier rejoint les cinq destinations, dont le quai et la sortie ouest. Parcours clavier F5, H et E vérifié. Test hors écran de 200 images avec 160 unités ajoutées près du village, 79,95 images/s pendant cette exécution. Captures dans `Saved/*11b.png`. Les rues suivent une grille régulière et les navires ne sont pas pilotables.
+
 ## U10 · Istanbul, les deux quartiers
 
 Ouvrir `Builds/U10Istanbul/Windows/RoyaumesDuSeuil.exe` ou `Fluide.cmd`. Sélectionner **Partie libre**, **Istanbul** et lancer. F5 visite le quartier de la coupole, Galata, puis la place du marché à l’ouest. Dézoomer pour voir les deux quartiers et la rue qui les relie. H revient au village, E sélectionne le cavalier.
