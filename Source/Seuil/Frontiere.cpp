@@ -171,6 +171,9 @@ void AFrontHUD::Demarrer(bool Siege)
         if(ImageOrdre)Portraits.Add(Nom,ImageOrdre);
     }
     UE_LOG(LogTemp,Display,TEXT("RTS_PORTRAITS %d"),Portraits.Num());
+    FLaine Moulin;
+    Moulin.MiniatureMoulin();
+    Portraits.Add(TEXT("Moulin"),Vignette24(Moulin));
     const TCHAR* Ateliers[]={TEXT("Mercier"),TEXT("Teinturerie"),TEXT("Entrepot")};
     int32 AteliersPlaces=0;
     TMap<FString,UStaticMesh*> Series;
@@ -565,6 +568,14 @@ void AFrontHUD::Demarrer(bool Siege)
             for(int I=1;I<=4;++I)Jeu.Ordre({I},Jeu.Moutons[I-1]);
             for(int T=0;T<160;++T){Jeu.Pas();if(Jeu.Pions[1].Retour && Jeu.Pions[1].CaseIndex%Colonnes>=Base%Colonnes-3)break;}
             Centre=Position(Jeu.Pions[0].Pos);Zoom=4000;Cadrer();
+        }
+        if(FParse::Param(Opt,TEXT("Moulin25"))){
+            const int Q=Base-8+5*Colonnes;
+            Sel={1};
+            Jeu.Commander(16,Q,Sel);
+            if(!FParse::Param(Opt,TEXT("Chantier25")))
+                for(int T=0;T<230 && Jeu.FileActive(0).Num();++T)Jeu.Pas();
+            Centre=Position({double(Q%Colonnes-1),double(Q/Colonnes+1)});Zoom=2700;Cadrer();
         }
         if(FParse::Param(Opt,TEXT("Moulin20"))){
             int Q=Base-8+5*Colonnes;
@@ -1856,22 +1867,31 @@ void AFrontHUD::DrawHUD()
     auto Sujet=[&](float x,float y,FLinearColor c){
         Rond(x,y-5,3.8,c);Rect(x-5,y,10,6,c);Rect(x-7,y+3,14,5,c);
     };
-    auto Icone=[&](int Type,float x,float y){
+    auto Icone=[&](int Type,float x,float y,float Echelle=1.f){
+        auto LigneIcone=[&](float a,float b,float u,float v,FLinearColor teinte,float e){
+            Trait(x+(a-x)*Echelle,y+(b-y)*Echelle,x+(u-x)*Echelle,y+(v-y)*Echelle,teinte,e*Echelle);
+        };
+        auto PointIcone=[&](float a,float b,float r,FLinearColor teinte){
+            Rond(x+(a-x)*Echelle,y+(b-y)*Echelle,r*Echelle,teinte);
+        };
+        auto BlocIcone=[&](float a,float b,float u,float v,FLinearColor teinte){
+            Rect(x+(a-x)*Echelle,y+(b-y)*Echelle,u*Echelle,v*Echelle,teinte);
+        };
         if(Type==0){
-            Trait(x,y,x+4,y-10,OrFin,2);Trait(x+3,y-7,x+12,y-11,FLinearColor(.24,.63,.1),5);
-            for(int j:{-1,1}){Rond(x+4*j,y+2,7,FLinearColor(.73,.043,.027));Rond(x+4*j-2,y-1,2,FLinearColor(1,.41,.13));}
+            LigneIcone(x,y,x+4,y-10,OrFin,2);LigneIcone(x+3,y-7,x+12,y-11,FLinearColor(.24,.63,.1),5);
+            for(int j:{-1,1}){PointIcone(x+4*j,y+2,7,FLinearColor(.73,.043,.027));PointIcone(x+4*j-2,y-1,2,FLinearColor(1,.41,.13));}
         }else if(Type==1){
             for(int j:{0,1,2}){
                 float U=x-9+j*4,V=y+4+(j==1?-6:1);
-                Trait(U,V,U+13,V-7,FLinearColor(.53,.19,.04),8);
-                Trait(U,V-2,U+13,V-9,FLinearColor(.92,.48,.12),2);
-                Rond(U,V,4,FLinearColor(.92,.55,.22));Rond(U,V,2,FLinearColor(.42,.14,.026));
+                LigneIcone(U,V,U+13,V-7,FLinearColor(.53,.19,.04),8);
+                LigneIcone(U,V-2,U+13,V-9,FLinearColor(.92,.48,.12),2);
+                PointIcone(U,V,4,FLinearColor(.92,.55,.22));PointIcone(U,V,2,FLinearColor(.42,.14,.026));
             }
         }else{
             for(int j:{0,1,2}){
                 float U=x+(j-1)*7,V=y+(j==1?-6:4);
                 auto C=Type==2?FLinearColor(.98,.51,.025):FLinearColor(.45,.54,.64);
-                Rect(U-6,V-2,12,7,C*.63);Rect(U-5,V-4,9,6,C);Rect(U-3,V-5,7,2,Type==2?FLinearColor(1,.87,.26):Blanc);
+                BlocIcone(U-6,V-2,12,7,C*.63);BlocIcone(U-5,V-4,9,6,C);BlocIcone(U-3,V-5,7,2,Type==2?FLinearColor(1,.87,.26):Blanc);
             }
         }
     };
@@ -2186,9 +2206,9 @@ void AFrontHUD::DrawHUD()
     if(!Pause && !Aide && !Cadre && !GlisseCarte && !Hostile && Pose<0 && Jeu.Restant(Survol)>0 && Genre(Survol)>=0
         && !(Palette.bIsValid && Palette.IsInsideOrOn(Souris)) && !(MiniVisible && Souris.X>L-290 && Souris.Y>H-260)
         && Sel.ContainsByPredicate([&](int I){return Jeu.Pions.IsValidIndex(I) && Jeu.Pions[I].Ouvrier;})){
-        PC->CurrentMouseCursor=EMouseCursor::None;
-        const float X=Souris.X,Y=Souris.Y;
-        Rond(X,Y,21,OrFin);Rond(X,Y,19,Nuit);Icone(Genre(Survol),X,Y);
+        // Laisser le pointeur sur la cible, déporter le pictogramme vers l’extérieur.
+        const float X=Souris.X+(Souris.X>L-46?-30:30),Y=Souris.Y+(Souris.Y<50?29:-29);
+        Rond(X,Y,11,OrFin);Rond(X,Y,10,Nuit);Icone(Genre(Survol),X,Y,.56f);
         if(Test && Image==85)UE_LOG(LogTemp,Display,TEXT("RTS_CURSEUR %d"),Genre(Survol));
     }
     if(!Info.IsEmpty())

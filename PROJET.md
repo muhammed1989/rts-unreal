@@ -1,4 +1,7 @@
 # Les Royaumes du Seuil
+## U25 · Dépôts et moulin
+Lancer Builds/U25/Windows/RoyaumesDuSeuil.exe. Le joueur dépose sur le pourtour du centre, avec calcul du trajet et prise en compte des places déjà ciblées. Le moulin conserve son accès existant. Tests RTS_DEPOT25 sur quatre côtés, quatre coins et obstacle en mouvement. -EssaiRTS -Campagne -Moulin25 pour le menu, ajouter -Chantier25 pour la file. -Berger19 pour le curseur décalé.
+
 ## U24 · Demeures et recrutement
 Sur u24/saray, lancer Builds/U24/Windows/RoyaumesDuSeuil.exe avec le répertoire Windows complet.
 Les maisons ottomanes suivent le camp, du bois au colombage puis à deux versions de la maison à encorbellement. Les deux derniers modèles partagent les mêmes cotes. La campagne utilise l’âge IV. Le Saray est une interprétation de Topkapı d’après les références fournies, distincte du monument impérial.

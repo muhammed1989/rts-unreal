@@ -28,6 +28,11 @@ namespace
         return FMath::Abs(A % Largeur - B % Largeur) + FMath::Abs(A / Largeur - B / Largeur);
     }
 
+    int EcartCentre(int Q,int Centre)
+    {
+        return FMath::Max(FMath::Abs(Q%Largeur-Centre%Largeur),FMath::Abs(Q/Largeur-Centre/Largeur));
+    }
+
     int32 Cout(const FRegleEmpire& Donnee, int32 Index)
     {
         const int32 Couts[] = {Donnee.Vivres, Donnee.Bois, Donnee.Or, Donnee.Pierre};
@@ -752,7 +757,7 @@ bool FEmpire::TesterTravail() const{
     int Depots=0;
     for(int T=0;T<800 && Berger.Stock[0]<Nourriture+144;++T){
         const int Ancien=Berger.Stock[0];Berger.Pas();
-        if(Berger.Stock[0]>Ancien && Berger.Pions[O].CaseIndex/Largeur==Base/Largeur+3)++Depots;
+        if(Berger.Stock[0]>Ancien && EcartCentre(Berger.Pions[O].CaseIndex,Base)==3)++Depots;
     }
     UE_LOG(LogTemp,Display,TEXT("RTS_DEPOT19 %d"),Depots);
     const int Gain=Berger.Stock[0]-Nourriture;
@@ -870,7 +875,9 @@ void FEmpire::Produire(int32 Camp)
 void FEmpire::Bouger(FPion& Pion, int32 Destination)
 {
     const int CentreDepot=DepotVivres(Pion);
-    if(Pion.Ouvrier && Pion.Metier>=0 && Pion.Retour && Destination==CentreDepot && !Pion.Camp){
+    const bool RetourDepot=Pion.Ouvrier && Pion.Retour && Destination==CentreDepot && !Pion.Camp;
+    const bool ToutAutour=RetourDepot && CentreDepot==Pions[Camps[0].Centre].CaseIndex;
+    if(RetourDepot && !ToutAutour){
         // Répartir les arrivées devant le porche. Ne jamais réserver une case bloquée.
         int Meilleur=MAX_int32;
         for(int X=-2;X<=2;++X){
@@ -898,7 +905,15 @@ void FEmpire::Bouger(FPion& Pion, int32 Destination)
     Ouvert.Add(Depart);
     Marquee[Depart] = true;
 
+    // Une seule recherche vers le périmètre complet, angles inclus.
+    auto Estimation=[&](int Q){
+        if(!ToutAutour)return Distance(Q,Destination);
+        const int X=FMath::Abs(Q%Largeur-Destination%Largeur);
+        const int Y=FMath::Abs(Q/Largeur-Destination/Largeur);
+        return FMath::Max(0,X-3)+FMath::Max(0,Y-3);
+    };
     int32 Arrivee = INDEX_NONE;
+    int CoutDepot=MAX_int32;
     while (!Ouvert.IsEmpty())
     {
         int32 Meilleur = 0;
@@ -906,7 +921,7 @@ void FEmpire::Bouger(FPion& Pion, int32 Destination)
         for (int32 Index = 0; Index < Ouvert.Num(); ++Index)
         {
             const int32 Case = Ouvert[Index];
-            const int32 Note = CoutCase[Case] + 10 * Distance(Case, Destination);
+            const int32 Note = CoutCase[Case] + 10 * Estimation(Case);
             if (Note < Priorite)
             {
                 Priorite = Note;
@@ -916,7 +931,15 @@ void FEmpire::Bouger(FPion& Pion, int32 Destination)
         const int32 Case = Ouvert[Meilleur];
         Ouvert.RemoveAtSwap(Meilleur, 1, EAllowShrinking::No);
         Marquee[Case] = false;
-        if (Distance(Case, Destination) <= Rayon)
+        if(ToutAutour && Priorite>=CoutDepot)break;
+        if(ToutAutour && EcartCentre(Case,Destination)==3 && !Bloquee(Case)){
+            int Note=CoutCase[Case];
+            for(const auto& Autre:Pions)if(&Autre!=&Pion && Autre.PV>0 &&
+                (Autre.CaseIndex==Case || (Autre.Retour && !Autre.Chemin.IsEmpty() && Autre.Chemin.Last()==Case)))Note+=12;
+            if(Note<CoutDepot){Arrivee=Case;CoutDepot=Note;}
+            if(Note==CoutCase[Case])break;
+        }
+        if (!ToutAutour && Distance(Case, Destination) <= Rayon)
         {
             Arrivee = Case;
             break;
@@ -930,6 +953,7 @@ void FEmpire::Bouger(FPion& Pion, int32 Destination)
             const bool SousToit=Pion.Ouvrier && Pion.Metier>=0 && !Pion.Camp &&
                 FMath::Abs(Voisin%Largeur-CentreDepot%Largeur)<=2 &&
                 FMath::Abs(Voisin/Largeur-CentreDepot/Largeur)<=2;
+            if(ToutAutour && SousToit && EcartCentre(Case,CentreDepot)>=3)continue;
             const int32 Nouveau = CoutCase[Case] + Difficulte + (SousToit?120:0) + (Sol[Voisin] == 3 ? 4 : 0);
             if (Nouveau >= CoutCase[Voisin]) continue;
             CoutCase[Voisin] = Nouveau;
@@ -1120,7 +1144,9 @@ void FEmpire::Agir(int32 Index)
     if (Pion.Retour)
     {
         const bool Porche=Pion.CaseIndex/Largeur==Centre/Largeur+3 && FMath::Abs(Pion.CaseIndex%Largeur-Centre%Largeur)<=2;
-        if (!Porche && Distance(Pion.CaseIndex, Centre) > 1)
+        const bool HallJoueur=!Pion.Camp && Centre==Pions[Etat.Centre].CaseIndex;
+        if (HallJoueur ? EcartCentre(Pion.CaseIndex,Centre)!=3 || Bloquee(Pion.CaseIndex)
+                        : !Porche && Distance(Pion.CaseIndex, Centre) > 1)
         {
             if (Tour % 37 == Index % 37) Bouger(Pion, Centre);
             return;
@@ -1149,7 +1175,7 @@ void FEmpire::Agir(int32 Index)
                     Bouger(Pion,Q);
                     if(!Pion.Chemin.IsEmpty() || Distance(Q,Pion.CaseIndex)<=1)Pion.Ressource=Q;
                 }
-                if(Pion.Ressource<0 && !Pion.Camp)Alerte=TEXT("Gisement épuisé • villageois disponible devant le centre");
+                if(Pion.Ressource<0 && !Pion.Camp)Alerte=TEXT("Gisement épuisé • villageois disponible près du centre");
             }
         }
         return;
@@ -1563,6 +1589,29 @@ bool FEmpire::Tester()
     for (int32 Etape = 0; Etape < Commerce.Regle(3, 0)->Temps; ++Etape) Commerce.Produire(0);
     if (Camp.Foire != 300) return false;
 
+    for(int Direction:{1,-1,Largeur,-Largeur,Largeur+1,Largeur-1,-Largeur+1,-Largeur-1,0}){
+        FEmpire Essai=Commerce;
+        Essai.Camps[0].Foire=0;
+        auto& V=Essai.Pions[Villageois];
+        int Sens=Direction?Direction:-Largeur;
+        for(int Y=-7;Y<=7;++Y)for(int X=-7;X<=7;++X){
+            int Q=Base+X+Y*Largeur;
+            Essai.Sol[Q]=0;Essai.Hauteur[Q]=0;
+        }
+        for(auto& Autre:Essai.Pions)if(&Autre!=&V && Autre.CaseIndex!=Base && EcartCentre(Autre.CaseIndex,Base)<=7)Autre.PV=0;
+        V.CaseIndex=Base+6*Sens;V.Pos=Position(V.CaseIndex);
+        V.Metier=V.TypeCharge=1;V.Ressource=V.CaseIndex;V.Charge=24;V.Retour=true;
+        Essai.Sol[V.Ressource]=5;Essai.Reserve[V.Ressource]=180;
+        Essai.Bouger(V,Base);
+        if(!Direction){
+            Essai.Sol[Base+3*Sens]=1; // obstacle apparu en cours de trajet
+        }
+        int Avant=Essai.Camps[0].Stock[1];
+        for(int T=0;T<70 && V.Charge;++T)Essai.Agir(Villageois);
+        if(V.Charge || Essai.Camps[0].Stock[1]!=Avant+24 || V.Destination!=V.Ressource ||
+            (Direction?V.CaseIndex!=Base+3*Sens:V.CaseIndex/Largeur!=Base/Largeur-3 || V.CaseIndex==Base+3*Sens))return false;
+    }
+    UE_LOG(LogTemp,Display,TEXT("RTS_DEPOT25 faces=4 angles=4 obstacle=1"));
     auto DeposerApresReaffectation = [&Commerce, &Camp, Base, Villageois, Bois](int32 GainAttendu)
     {
         FPion& Pion = Commerce.Pions[Villageois];
@@ -1574,7 +1623,7 @@ bool FEmpire::Tester()
         const int32 AvantBois = Camp.Stock[1];
         Commerce.Ordre({Villageois}, Bois);
         for(int T=0;T<50 && Pion.Charge>0;++T)Commerce.Agir(Villageois);
-        return Pion.CaseIndex/Largeur==Base/Largeur+3 && Pion.Charge == 0 && Pion.Destination == Bois &&
+        return EcartCentre(Pion.CaseIndex,Base)==3 && Pion.Charge == 0 && Pion.Destination == Bois &&
             Camp.Stock[2] - AvantOr == GainAttendu && Camp.Stock[1] == AvantBois;
     };
     if (!DeposerApresReaffectation(42)) return false;

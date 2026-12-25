@@ -66,7 +66,7 @@ struct FLaine {
         }
         return Fixer(A,{39,38,92});
     }
-    UProceduralMeshComponent* Ailes(AActor* A){
+    void TourDuMoulin(){
         // Tour maçonnée, corniche en bois et couverture conique de tuiles.
         auto Bande=[&](double Z,double H,double Bas,double Haut,FColor Couleur){
             for(int J=0;J<36;++J){
@@ -92,13 +92,25 @@ struct FLaine {
         }
         Forme({0,177,106},{39,15,83},{76,41,20});
         Forme({0,173,464},{19,52,19},{95,48,23});
-        Fixer(A);
+    }
+    void RotorMoulin(double Angle=0){
         for(int I=0;I<4;++I){
-            FRotator R(90*I,0,0);
+            FRotator R(90*I+Angle,0,0);
             Forme(R.RotateVector({0,0,114}),{7,7,143},{97,53,24},R);
             for(int J=0;J<10;++J)Forme(R.RotateVector({26,0,75.+J*18}),{29,5,16},{235,210,157},R);
         }
         Forme({0,0,0},{22,18,22},{107,58,27});
+    }
+    void MiniatureMoulin(){
+        TourDuMoulin();
+        const int Premier=V.Num();
+        RotorMoulin(33);
+        for(int I=Premier;I<V.Num();++I)V[I]+=FVector(0,222,464);
+    }
+    UProceduralMeshComponent* Ailes(AActor* A){
+        TourDuMoulin();
+        Fixer(A);
+        RotorMoulin();
         return Fixer(A,{0,222,464});
     }
 };
