@@ -254,3 +254,6 @@ Mesure hors écran à 1600 × 900 sur RTX 2070 SUPER, 57,57 images/s sur 200 ima
 ## U3 · Vallée des Cyprès
 Branche u3/royaumes, Unreal 5.9. Le quartier U2 reste accessible par Ouvrir.ps1. Tools/vallee.py crée Frontiere et son matériau. Lancer la carte par défaut en mode jeu. F sélectionne les villageois, G l’armée, clic droit pour commander. Les constructions se placent au clic suivant.
 Test -EssaiRTS dans UnrealEditor -game. Sur la carte CSV, les deux camps pilotés ont atteint la victoire du joueur à l’âge IV en 2495 pas avec foire. Sans ordre du joueur, défaite à 2012 pas. Tester() vérifie aussi la progression et les deux fins sur grille témoin. Capture Saved/U3b.png. Cuisson Windows initiale en cours, non validée à ce jalon.
+
+## U27 · Figures ottomanes
+Unreal 5.9, u27/figures. Figures27.inl partage un visage procédural entre cavaliers et janissaires. Caftan, gants, fusil, armure et harnachement modifiés. Export local Builds/U27/Windows (contenu U26 identique, binaire recompilé). Quatre captures Saved/*U27.png avec -EssaiRTS -Campagne -Arsenal24, dont trois avec -Revue26. RTS_LOT24 ok=1. Rendu stylisé, animations en combat et performances en masse non évaluées.

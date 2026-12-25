@@ -910,7 +910,16 @@ void AFrontHUD::Actualiser(float Delta)
                 B->SetBoundsScale(1.25f);
                 B->RegisterComponent();
                 Rig.Lier(B,Asset);
-                if(P.Fusil){
+                if(P.Fusil && B->GetBoneIndex(TEXT("head"))>=0){
+                    const int IndexTete=B->GetBoneIndex(TEXT("head"));
+                    B->BoneSpaceTransforms[IndexTete].SetScale3D(FVector(.001));
+                    B->RefreshBoneTransforms();
+                    FGalop::FPeau Traits;
+                    FGalop::Visage(Traits,{0,0,161},false,true);
+                    FUniforme26 Visage;
+                    Visage.Integrer(Traits);
+                    auto* Tete=Visage.Fixer(A);
+                    Tete->AttachToComponent(B,FAttachmentTransformRules::KeepWorldTransform,TEXT("head"));
                     FUniforme26 Costume;Costume.Dolman();
                     auto* Habit=Costume.Fixer(A);
                     Habit->SetCanEverAffectNavigation(false);
@@ -921,17 +930,31 @@ void AFrontHUD::Actualiser(float Delta)
                     int Main=B->GetBoneIndex(TEXT("hand_r"));
                     if(B->BoneSpaceTransforms.IsValidIndex(Main)){
                         B->BoneSpaceTransforms[Main].SetScale3D(FVector(.001));
-                        FCharpente Arme;
-                        Arme.Forme({0,0,0},{6,6,6},{181,119,76});
+                        FUniforme26 Arme;
                         if(P.Fusil){
                             int Libre=B->GetBoneIndex(TEXT("hand_l"));
                             if(B->BoneSpaceTransforms.IsValidIndex(Libre))B->BoneSpaceTransforms[Libre].SetScale3D(FVector(.001));
-                            Arme.Bloc({0,12,3},{8,105,9},{106,54,23});
-                            Arme.Bloc({0,-33,-2},{9,31,15},{99,49,21},-14);
-                            Arme.Bloc({0,55,9},{6,114,6},{55,60,62});
-                            for(double D:{8.,38.,62.,109.})Arme.Bloc({0,D,9},{8,4,9},{214,159,61});
-                            Arme.Forme({0,39,1},{6,6,6},{186,119,75});
+                            FGalop::FPeau Fusil;
+                            Fusil.Profil(FGalop::Cuir,{{{0,-51,-7},2,6},{{0,-47,-7},3,7},{{0,-27,0},2,4},{{0,-8,3},3,4},{{0,78,4},2,2}});
+                            Fusil.Trait({0,-8,7},{0,111,7},2.4,FGalop::Fer,.74);
+                            for(double D:{8.,38.,62.,109.})Fusil.Trait({0,D,7},{0,D+1.6,7},2.44,FGalop::Bronze);
+                            Fusil.Ovale({0,111,7},{1.4,.31,1.4},FGalop::Noir);
+                            Fusil.Profil(FGalop::Cuir,{{{0,-21,-4},1,1},{{0,13,-12},1,1},{{0,42,-10},1,1},{{0,72,3},1,1}});
+                            Fusil.Trait({3,-6,5},{3,-9,13},1.3,FGalop::Bronze);
+                            Arme.Integrer(Fusil);
+                            FCharpente Gant;
+                            for(auto* MainGant:{&Gant,static_cast<FCharpente*>(&Arme)}){
+                                MainGant->Forme({0,0,0},{4.6,5.5,4.7},{103,55,33});
+                                for(int J=0;J<4;++J)MainGant->Forme({2.,-3.+J*2,2},{3.6,1.21,3.8},{148,81,46});
+                                MainGant->Forme({-3,1,3},{2.1,4,2.4},{136,73,43});
+                            }
+                            if(Libre>=0){
+                                B->RefreshBoneTransforms();
+                                auto* Paume=Gant.Fixer(A,B->GetSocketTransform(TEXT("hand_l"),RTS_Actor).GetLocation());
+                                Paume->AttachToComponent(B,FAttachmentTransformRules::KeepWorldTransform,TEXT("hand_l"));
+                            }
                         }else{
+                            Arme.Forme({0,0,0},{6,6,6},{181,119,76});
                             Arme.Bloc({0,0,8},{4,5,39},{92,48,20});
                             Arme.Bloc({0,0,19},{7,32,5},{228,178,65});
                             Arme.Bloc({0,0,57},{3,8,73},{202,215,223});

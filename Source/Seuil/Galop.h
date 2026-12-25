@@ -81,6 +81,7 @@ struct FGalop
     inline static const C Bai{.185f,.061f,.025f}, Ombre{.086f,.024f,.011f}, Noir{.014f,.009f,.009f},
         Cuir{.07f,.033f,.016f},Bronze{.69f,.37f,.089f},Fer{.20f,.24f,.28f},Clair{.58f,.64f,.64f},
         Lin{.83f,.73f,.52f},Peau{.58f,.29f,.13f},Ivoire{.95f,.89f,.72f};
+    #include "Figures27.inl"
     C Drap,Robe=Bai,Crins=Noir,Jarret=Ombre;
     void Creer(AStaticMeshActor* A,bool Ennemi,int Rang=0,bool Ottoman=false)
     {
@@ -118,12 +119,15 @@ struct FGalop
         for(double K:{-1.,1.})Corps.Ovale({K*18,-42,157},{3,8.9,8.9},Cuir);
         // Les lames suivent séparément le bassin, le poitrail et le cou.
         if(Elite){
-            for(int J=0;J<10;++J){
-                double Y=-94.+J*16.5;
-                double W=J==0?31.:J==9?33.:39.;
-                double Z=J<3?124.:120.;
-                Corps.Profil(J%2?Acier:Fer,{{{0,Y,Z},W-3,38},{{0,Y+8,Z},W,41},{{0,Y+16,Z},W+1,42}},16);
-                Corps.Profil(J%3==0?Bronze:Clair,{{{0,Y+15,Z},W+1,42},{{0,Y+17,Z},W+1,42}},16);
+            // Barde ajustée au galbe des flancs, lamelles chevauchantes rivetées.
+            for(int J=0;J<27;++J){
+                double Y=-96.+J*6.;
+                auto Gabarit=[](double A){return 39.-11.*FMath::Exp(-FMath::Square((A+99.)/14.))-4.*FMath::Exp(-FMath::Square((A+39.)/17.))-9.*FMath::Exp(-FMath::Square((A-77.)/14.));};
+                double W=Gabarit(Y),B=Gabarit(Y+6),Z=122.-3*FMath::Sin((Y+50.)*.035);
+                Corps.Profil(Fer*float(.86+.06*(J%4)),{{{0,Y,Z},W,40},{{0,Y+5,Z},B+1,42},{{0,Y+6,Z},B,41}},24);
+                Corps.Profil(J%6?Acier:Bronze,{{{0,Y+4.6,Z},B+1.1,42.2},{{0,Y+5.4,Z},B+1.1,42.2}},24);
+                for(double K:{-1.,1.})for(double H:{-18.,0.,18.})
+                    Corps.Ovale({K*(W+.7)*FMath::Sqrt(1.-H*H/1764.),Y+2,Z+H},{.88,.8,.82},Bronze,6);
             }
             Corps.Ovale({0,66,120},{32,21,34},Fer,14);
             Corps.Ovale({0,86,121},{13,4,13},Or);
@@ -179,13 +183,12 @@ struct FGalop
 
         Soldat.Profil(Habit,{{{0,-12,158},24,19},{{0,-12,168},23,18},{{0,-9,184},16,13},
             {{0,-6,203},23,15},{{0,-4,213},19,12},{{0,-3,216},8,9}},16);
-        Soldat.Ovale({0,-9,182},{20,16,6},Cuir);
+        Soldat.Profil(Cuir,{{{0,-9,178},20,16},{{0,-9,185},19,16}},20);
+        for(double Z:{178.,184.})Soldat.Profil(Bronze,{{{0,-9,Z},20,16.3},{{0,-9,Z+.6},20,16.3}},20);
         Soldat.Ovale({0,6,182},{5,2,4},Bronze);
         for(int J=0;J<6;++J)Soldat.Trait({-12,7,188.+J*4},{12,7,188.+J*4},1.6,J%2?Fer:Bronze);
         Soldat.Ovale({0,-2,217},{9,9,13},Fer);
-        Soldat.Ovale({0,1,230},{10,11,13},Peau,14);
-        Soldat.Ovale({0,5,222},{9,8,7.5},Noir);
-        Soldat.Trait({0,11,233},{0,14,227},2.1,Peau);
+        Visage(Soldat,{0,2,230},true,false);
         if(Leger){
             Soldat.Ovale({0,-1,244},{13,14,13},Ottoman?Grenat:Drap,16);
             Soldat.Ovale({0,-1,237},{16,17,5},Ottoman?Ivoire:Cuir,16);
@@ -194,12 +197,12 @@ struct FGalop
             Soldat.Trait({-15,-19,209},{15,-20,209},6,Drap);
             Soldat.Trait({0,-19,209},{0,-41,173},10,Drap,1.3);
         }else if(Elite){
-            Soldat.Profil(Acier,{{{0,0,234},14,15},{{0,0,245},13,13},{{0,0,258},6,6},{{0,0,271},.6,.6}},18);
-            Soldat.Ovale({0,0,237},{15,16,4},Or,16);
-            Soldat.Trait({0,15,236},{0,13,225},1.4,Bronze);
-            Soldat.Trait({0,0,267},{0,-8,282},3,Ottoman?Or:Drap);
-            for(int J=0;J<4;++J)
-                Soldat.Ovale({0,-7,188.+J*6},{20.+J,16,5},J==2?Bronze:Acier,14);
+            Soldat.Profil(Fer,{{{0,0,233},10,12},{{0,0,238},10.4,12},{{0,0,244},8.7,9},{{0,0,248},5,5},{{0,0,251},1,1}},24);
+            Soldat.Profil(Bronze,{{{0,0,234},10.7,12.4},{{0,0,235},10.7,12.4}},24);
+            Soldat.Trait({0,12,237},{0,13,226},.86,Bronze);
+            Soldat.Trait({0,0,247},{0,0,256},1.7,Bronze,.1);
+            for(int J=-2;J<3;J++)Soldat.Profil(J?Cuir:Bronze,{{{0,0,251},1,1},{{J*.6,-9,259},1,1},{{J*1.,-19,257},.9,.9},{{J*1.4,-32,241.+J*3},.08,.08}});
+            Soldat.Profil(Fer,{{{0,-9,185},18,14},{{0,-8,194},22,16},{{0,-6,203},24,17},{{0,-5,210},22,15},{{0,-4,215},11,12}},20);
         }else{
         Soldat.Profil(Fer,{{{0,-1,234},13,14},{{0,-1,244},11,12},{{0,-1,251},5,5},{{0,-1,259},.5,.5}},16);
         Soldat.Ovale({0,-1,257},{2,2,3},Bronze);
@@ -223,29 +226,33 @@ struct FGalop
         }
         for(double K:{-1.,1.})
         {
-            Soldat.Trait({K*1.5,12,233},{K*7,10,233},.9,Noir);
-            Soldat.Ovale({K*4,11.4,231},{1.6,.6,.75},Noir);
-            Soldat.Trait({K*1,13,226},{K*7,11,224},1.4,Noir);
-            Soldat.Trait({K*10,-3,234},{K*10,-5,216},4,Fer);
             Soldat.Trait({K*14,-10,167},{K*40,16,144},11,Habit,.78);
-            Soldat.Trait({K*40,16,144},{K*40,1,110},8,Cuir,.68);
+            Soldat.Trait({K*40,16,144},{K*40,1,110},7,Cuir,.64);
             Soldat.Trait({K*40,17,144},{K*40,13,136},9,Noir);
             Soldat.Ovale({K*40,7,110},{6,13,5},Noir);
             Soldat.Trait({K*46,7,108},{K*40,-6,156},1.5,Bronze);
             Soldat.Trait({K*32,7,105},{K*48,7,105},1.7,Fer);
             const V Main(K*16,31,192);
-            Soldat.Trait({K*18,-5,208},{K*27,1,182},8.8,Habit,.72);
-            Soldat.Ovale({K*21,-4,207},{10,13,9},Leger?Habit:Fer);
-            for(int J=0;J<3;++J)
-            {
-                Soldat.Ovale({K*(22+J),-4.+J,206.-J*3},{10.-J,13.-J,4},J==2?Bronze:Leger?Habit:Elite?Acier:Fer);
-                Soldat.Ovale({K*39,11.-J*4,137.-J*3},{8,10,3},J==0?Bronze:Cuir);
+            Soldat.Profil(Habit,{{{K*16,-5,208},7,7},{{K*20,-4,205},8.6,9},{{K*24,-2,195},7.6,7},{{K*27,1,183},6,6},{{K*27,4,182},6,6}});
+            Soldat.Profil(Leger?Habit:Fer,{{{K*27,0,182},5,6},{{K*26,8,184},6.6,6.8},{{K*19,24,190},4.6,5}, {Main,4,4}});
+            Soldat.Trait({K*21,19,188},{K*18,27,191},5.7,Cuir,.84);
+            if(!Leger)for(int J=0;J<4;J++){
+                double X=K*(19+J*1.25),Z=213.-J*3.1;
+                Soldat.Profil(J==3?Bronze:Fer,{{{X, -4,Z},7,9},{{X,-4,Z-3.5},9.4,11}},14);
             }
-            Soldat.Trait({K*27,1,190},{K*28,1,194},8.9,Bronze);
-            Soldat.Trait({K*20,-8,165},{K*42,13,149},6.5,Leger?Habit:Fer,.76);
-            Soldat.Trait({K*27,1,182},Main,7.5,Cuir,.71);
-            Soldat.Trait({K*26,6,184},{K*18,24,190},7,Fer,.82);
-            Soldat.Ovale(Main,{5.8,7,5.8},Peau);
+            for(int J=0;J<4;J++)Soldat.Ovale(Main+V(K*3,2,2.4-1.6*J),{1.6,4,.98},Cuir);
+            Soldat.Ovale(Main,{4.4,5,4.6},Cuir);
+        }
+        if(Elite){
+            for(int I=-4;I<=4;I++){
+                double Z=199.+I*2.9;
+                Soldat.Profil(I%4?Fer:Bronze,{{{-18,4,Z},.57,.57},{{-10,9,Z},.68,.68},{{0,11,Z-1},.75,.75},{{10,9,Z},.68,.68},{{18,4,Z},.57,.57}});
+            }
+        }
+        for(double K:{-1.,1.}){
+            Soldat.Trait({K*15,5,210},{-K*4,11,190},1.3,Cuir);
+            Soldat.Trait({K*12,7,207},{K*7,9,202},1.55,Bronze);
+            for(int J=0;J<5;J++)Soldat.Trait({K*39,11-J*1.6,139-J*3.2},{K*40,10-J*1.6,137-J*3.2},7.8,J?Cuir:Bronze,.89);
         }
         Soldat.Envoyer();
         Actualiser(0,0,0);
@@ -307,9 +314,9 @@ struct FGalop
                 const V Coude=Hanche*.55+Genou*.45-Pli*(Avant?6.:20.);
                 Membres.Profil(Robe,{{Hanche+V(0,0,16),9,12},{Hanche,14,20},{Coude,10,13},{Genou,6,6}},10);
                 Membres.Ovale(Genou,{6.3,6.6,7},Jarret,10);
-                Membres.Trait(Genou,Pied,5.6,Jarret,.7);
+                Membres.Profil(Jarret,{{Genou,5.9,6.7},{Genou*.74+Pied*.26,4.1,5.3},{Genou*.25+Pied*.75,3.8,4.6},{Pied,5.3,6.5}},12);
                 Membres.Ovale(Pied,{5,6,6},K>0?Lin:Noir,8);
-                Membres.Profil(Noir,{{Pied+V(0,3,-12),6,8},{Pied+V(0,2,-10),6,8},{Pied,5,5}},8);
+                Membres.Profil(Noir,{{Pied+V(0,3,-12),7.5,9.5},{Pied+V(0,2,-10),7.4,9.3},{Pied,5,5}},8);
             }
         }
         const V Queue=CorpsVers({0,-92,143});
