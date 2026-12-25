@@ -127,6 +127,7 @@ bool FEmpire::Init(int32 Civ, const TArray<int32>& InSol, const TArray<int32>& I
 
     UDataTable* Table = NewObject<UDataTable>();
     Table->RowStruct = FRegleEmpire::StaticStruct();
+    Table->bIgnoreMissingFields=true;
     const TArray<FString> Erreurs = Table->CreateTableFromCSVString(Csv);
     if (!Erreurs.IsEmpty())
     {
@@ -143,6 +144,11 @@ bool FEmpire::Init(int32 Civ, const TArray<int32>& InSol, const TArray<int32>& I
         return false;
     }
 
+    if(!FFileHelper::LoadFileToString(Csv,*(FPaths::ProjectContentDir()/TEXT("Osmanli/Empire30.csv"))))return false;
+    auto* OT=NewObject<UDataTable>();OT->RowStruct=FRegleEmpire::StaticStruct();
+    for(const FString& Msg:OT->CreateTableFromCSVString(Csv)){UE_LOG(LogTemp,Error,TEXT("OS30 %s"),*Msg);return false;}
+    OT->ForeachRow<FRegleEmpire>(TEXT("Osmanli"),[this](FName Key,const FRegleEmpire& R){Osman.Add(Key,R);});
+    if(!Osman.Contains(TEXT("30")))return false;
     const TArray<FPeupleEmpire> ListePeuples = ChargerPeuples();
     if (ListePeuples.Num() < 2 || !ListePeuples.IsValidIndex(Civ))
     {
@@ -183,7 +189,7 @@ bool FEmpire::Init(int32 Civ, const TArray<int32>& InSol, const TArray<int32>& I
             Alerte = TEXT("Centre du village sur une case bloquée");
             return false;
         }
-        Etat.Centre = Creer(Camp, Regles.FindChecked(TEXT("Hall")), Base);
+        Etat.Centre = Creer(Camp, Etat.Peuple.Ordre==0?*Regle(30,Camp):Regles.FindChecked(TEXT("Hall")), Base);
         if(Campagne && Camp)continue;
         for (int32 Ouvrier = 0; Ouvrier < 4; ++Ouvrier)
         {
@@ -207,6 +213,10 @@ bool FEmpire::Init(int32 Civ, const TArray<int32>& InSol, const TArray<int32>& I
 
 const FRegleEmpire* FEmpire::Regle(int32 Action, int32 Camp) const
 {
+    if(Camps[Camp].Peuple.Ordre==0){
+        if(!Action)return Osman.Find(FName(*FString::Printf(TEXT("Age%d"),Camps[Camp].Age+1)));
+        if(auto* O=Osman.Find(FName(*FString::FromInt(Action))))return O;
+    }
     if (!Commandes().IsValidIndex(Action)) return nullptr;
     if (Action == 0)
     {
@@ -383,6 +393,7 @@ void FEmpire::Assaut()
 
 int32 FEmpire::Capacite(int32 Camp) const
 {
+    if(!Camps[Camp].Peuple.Ordre)return FMath::Min(200,(Siege?6:0)+(Camp?0:Renforts)+Regle(30,Camp)->Bonus*Compter(Camp,"Hall")+Regle(4,Camp)->Bonus*Compter(Camp,"House"));
     return (Siege?16:8) + (Camp?0:Renforts) + 5 * Compter(Camp, TEXT("House"));
 }
 
@@ -390,8 +401,10 @@ FString FEmpire::Blocage(int32 Camp, const FRegleEmpire& Donnee) const
 {
     const FCamp& Etat = Camps[Camp];
     TArray<FString> Manques;
+    if(Donnee.Genre=="Recherche" && Etat.Bonus.Contains(Donnee.Effet))return TEXT("déjà acquis");
+    if(Donnee.Effet=="Hero" && (Etat.Files[1].ContainsByPredicate([](const FCommande& C){return C.Action==38;}) || Pions.ContainsByPredicate([Camp](const FPion& P){return P.Camp==Camp && P.PV>0 && P.Role30=="Hero";})))return TEXT("agha unique");
     if (Etat.Age < Donnee.Age) Manques.Add(FString::Printf(TEXT("âge %s"), Ages[Donnee.Age - 1]));
-    if (!Donnee.Requis.IsEmpty() && Compter(Camp, Donnee.Requis) == 0)
+    if (!Donnee.Requis.IsEmpty() && Compter(Camp, Donnee.Requis) == 0 && !(Donnee.Genre=="Unite" && !Etat.Peuple.Ordre && (Donnee.Requis=="Stable"||Donnee.Requis=="Barracks"||Donnee.Requis=="Archery") && Compter(Camp,"Keep")))
     {
         const FRegleEmpire* Requis = Donnee.Requis=="Keep"?Regle(7,Camp):Regles.Find(FName(*Donnee.Requis));
         Manques.Add(Requis ? Requis->Nom : Donnee.Requis);
@@ -460,6 +473,9 @@ int32 FEmpire::ChercherRessource(int32 Origine, int32 Type) const
 int32 FEmpire::Creer(int32 Camp, const FRegleEmpire& Donnee, int32 CaseIndex)
 {
     FPion Pion;
+    Pion.Planche=Donnee.Planche;Pion.Places=Donnee.Places;Pion.Rayon=Donnee.Portee;Pion.Zone=Donnee.Zone;
+    Pion.Role30=Donnee.Effet;Pion.Gain30=Donnee.Bonus;
+    if(Donnee.Modele=="Mosque" || Donnee.Effet=="Imam")Pion.Soin=Donnee.Bonus;
     Pion.Camp = Camp;
     Pion.PV = Pion.MaxPV = Donnee.PV;
     Pion.CaseIndex = CaseIndex;
@@ -474,7 +490,8 @@ int32 FEmpire::Creer(int32 Camp, const FRegleEmpire& Donnee, int32 CaseIndex)
         Pion.MaxPV += Pion.MaxPV * Camps[Camp].Peuple.BonusBatiments / 100;
         Pion.PV = Pion.MaxPV;
     }
-    Pion.Ouvrier = Donnee.Modele == TEXT("Worker");
+    Pion.Ouvrier = Donnee.Modele == TEXT("Worker") && Donnee.Effet!="Imam";
+    if(!Donnee.Effet.IsEmpty())Pion.Fusil=Donnee.Effet=="Fusil";
     Pion.Force = Donnee.Force;
     return Pions.Add(MoveTemp(Pion));
 }
@@ -548,7 +565,7 @@ bool FEmpire::Planifier(int32 Camp, int32 Action, int32 CaseIndex)
         }
         if (Action == 3 && Etat.Foire > 0) Manque = TEXT("foire déjà active");
         if (Action == 11 && Etat.Acier) Manque = TEXT("recherche terminée");
-        if (Action == 12 && (Pions.ContainsByPredicate([Camp, Donnee](const FPion& Pion)
+        if (Action == 12 && Etat.Peuple.Ordre!=0 && (Pions.ContainsByPredicate([Camp, Donnee](const FPion& Pion)
         {
             return Pion.PV > 0 && Pion.Camp == Camp && Pion.Nom == Donnee->Nom;
         }) || Etat.Files[0].ContainsByPredicate([](const FCommande& Entree)
@@ -594,9 +611,9 @@ void FEmpire::Paturages(){
 int FEmpire::DepotVivres(const FPion& P) const
 {
     int Base=Pions[Camps[P.Camp].Centre].CaseIndex;
-    if(P.Metier!=0 || P.Camp)return Base;
+    if(!P.Ouvrier)return Base;
     const int Origine=Valide(P.Ressource)?P.Ressource:P.CaseIndex;
-    for(const auto& B:Pions)if(B.PV>0 && B.Camp==P.Camp && B.Modele=="Moulin" &&
+    for(const auto& B:Pions)if(B.PV>0 && B.Camp==P.Camp && B.Accepte(B.Modele,P.Retour?P.TypeCharge:P.Metier) &&
         Distance(B.CaseIndex,Origine)<Distance(Base,Origine))Base=B.CaseIndex;
     return Base;
 }
@@ -696,6 +713,7 @@ bool FEmpire::Commander(int32 Action, int32 CaseIndex,const TArray<int32>& Selec
         }
         if(Batisseur<0){Alerte=TEXT("Sélectionnez un villageois pour construire");return false;}
     }
+    if(!Construction && Plan)for(int I:Selection)if(Pions.IsValidIndex(I)&&Pions[I].Batiment&&!Pions[I].Camp){CaseIndex=Pions[I].CaseIndex;break;}
     const bool Ok=Planifier(0,Action,CaseIndex);
     if(Ok && Construction){
         auto& File=Camps[0].Files[0];
@@ -834,7 +852,7 @@ void FEmpire::Produire(int32 Camp)
         else if (Type == 1)
         {
             const FPion* Lieu=Pions.FindByPredicate([&](const FPion& B){
-                return B.CaseIndex==Entree.CaseIndex && B.PV>0 && B.Camp==Camp && B.Modele==Donnee->Requis;
+                return B.CaseIndex==Entree.CaseIndex && B.PV>0 && B.Camp==Camp && (B.Modele==Donnee->Requis || (B.Modele=="Keep" && !Etat.Peuple.Ordre && (Donnee->Requis=="Barracks"||Donnee->Requis=="Stable"||Donnee->Requis=="Archery")));
             });
             if(!Lieu)Lieu = Pions.FindByPredicate([Camp, Donnee](const FPion& Pion)
             {
@@ -859,11 +877,25 @@ void FEmpire::Produire(int32 Camp)
             if(Lieu && Place<0)Place=TrouverPlace(Lieu->CaseIndex,4);
             if (Place == INDEX_NONE) Termine = false;
             else {
+                const int Destination=Lieu?Lieu->Point30:-1;
                 const int32 Id=Creer(Camp,*Donnee,Place);
-                if(Camp==0 && Pions[Id].Ouvrier && Restant(Ralliement)>0)Ordre({Id},Ralliement);
+                if(Camp==0 && Valide(Destination))Ordre({Id},Destination);
+                else if(Camp==0 && Pions[Id].Ouvrier && Restant(Ralliement)>0)Ordre({Id},Ralliement);
             }
         }
         else if (Entree.Action == 0) ++Etat.Age;
+        else if(Donnee->Effet=="Achat")Etat.Stock[1]+=Donnee->Bonus;
+        else if(Donnee->Effet=="Vente")Etat.Stock[2]+=Donnee->Bonus;
+        else if(Donnee->Effet=="Champ"){
+            int Q=TrouverPlace(Entree.CaseIndex+3*Largeur,4);
+            if(Q<0)Termine=false;else{Sol[Q]=5;Reserve[Q]=Donnee->Bonus;}
+        }
+        else if(!Donnee->Effet.IsEmpty()){
+            Etat.Bonus.Add(Donnee->Effet,Donnee->Bonus);
+            for(auto& P:Pions)if(P.Camp==Camp && P.PV>0 && ((P.Batiment && Donnee->Effet=="Imar")||(P.Modele=="Tower" && Donnee->Effet=="Creneaux")||(P.Navire && Donnee->Effet=="Coque"))){
+                int Gain=P.MaxPV*Donnee->Bonus/100;P.PV+=Gain;P.MaxPV+=Gain;
+            }
+        }
         else if (Entree.Action == 3) Etat.Foire = 300;
         else if (Entree.Action == 11) Etat.Acier = true;
 
@@ -1044,6 +1076,8 @@ void FEmpire::Agir(int32 Index)
     if (Pion.PV <= 0) return;
     FCamp& Etat = Camps[Pion.Camp];
     if (Pion.Horloge > 0) --Pion.Horloge;
+    Activite30(Index);
+    if(Pion.Abri30>=0)return;
     if(Pion.Navire){Naviguer(Index);return;}
     if(Pion.Guetteur){
         if(!MurIntact(Pion.CaseIndex)){Pion.PV=0;return;}
@@ -1068,7 +1102,7 @@ void FEmpire::Agir(int32 Index)
             Pion.Chemin.Reset(); Frapper(Pion,Pion.Mur);return;
         }
     }
-    const int32 Portee = Pion.Modele == TEXT("Cannon") ? 8 : Pion.Modele=="Catapult"?7:Pion.Modele=="Falconet"||Pion.Fusil?5:
+    const int32 Portee = Pion.Rayon ? Pion.Rayon+(Pion.Zone?Etat.Bonus.FindRef("Calibre"):Pion.Modele=="GuardB"?Etat.Bonus.FindRef("Visee"):0) : Pion.Modele == TEXT("Cannon") ? 8 : Pion.Modele=="Catapult"?7:Pion.Modele=="Falconet"||Pion.Fusil?5:
         (Pion.Modele == TEXT("GuardB") || Pion.Batiment ? 3 : 1);
 
     const bool Reconnaitre=Pion.Eclaireur && Pion.Cible<0 && Pion.Chemin.IsValidIndex(Pion.Prochain);
@@ -1085,7 +1119,7 @@ void FEmpire::Agir(int32 Index)
         for (int32 Ennemi = 0; Ennemi < Pions.Num(); ++Ennemi)
         {
             const FPion& Adversaire = Pions[Ennemi];
-            if (Adversaire.PV <= 0 || Adversaire.Guetteur || Adversaire.Camp == Pion.Camp || (Adversaire.Navire && Portee==1)) continue;
+            if (Adversaire.PV <= 0 || Adversaire.Abri30>=0 || Adversaire.Guetteur || Adversaire.Camp == Pion.Camp || (Adversaire.Navire && Portee==1)) continue;
             const int32 Ecart = Distance(Pion.CaseIndex, Adversaire.CaseIndex);
             if (Ecart < Proximite)
             {
@@ -1102,12 +1136,17 @@ void FEmpire::Agir(int32 Index)
                 {
                     if(Pion.PorteeMur()>1){
                         Pion.Feu=Tour;
-                        Boulets.Add(FBoulet{Pion.Pos,Adversaire.Pos,Cible,-1,Pion.Force*2/3+(Etat.Acier?5:0),Tour,Pion.Modele=="Catapult"});
+                        Boulets.Add(FBoulet{Pion.Pos,Adversaire.Pos,Cible,-1,Pion.Force*2*(100+Etat.Bonus.FindRef("Poudre")+Etat.Bonus.FindRef("Fonte"))/300+(Etat.Acier?5:0),Tour,Pion.Modele=="Catapult"});
                     }else {
                         if(Pion.Fusil){Pion.Feu=Tour;Pion.Impact=Adversaire.CaseIndex;}
-                        Adversaire.PV=FMath::Max(0,Adversaire.PV-Pion.Force-(Etat.Acier?5:0));
+                        const int Mod=Etat.Bonus.FindRef(Portee>1?"Trait":"Lame");
+                        const auto& Def=Camps[Adversaire.Camp].Bonus;
+                        const int Resist=Def.FindRef(Adversaire.Modele=="Keep"?"Rempart":"Armure");
+                        int Dmg=FMath::Max(1,Pion.Force*(100+Mod-Resist)/100)+(Etat.Acier?5:0);
+                        Adversaire.PV=FMath::Max(0,Adversaire.PV-Dmg);
+                        if(Pion.Zone)for(auto& E:Pions)if(&E!=&Adversaire && E.PV>0 && E.Camp!=Pion.Camp && Distance(E.CaseIndex,Adversaire.CaseIndex)<=Pion.Zone)E.PV=FMath::Max(0,E.PV-Dmg/2);
                     }
-                    Pion.Horloge = Pion.Modele=="Catapult"?14:Pion.PorteeMur()>1?11:Pion.Fusil?8:6;
+                    Pion.Horloge = Pion.Zone?22:Pion.Modele=="Catapult"?14:Pion.PorteeMur()>1?11:Pion.Fusil?8:6;
                 }
                 return;
             }
@@ -1160,7 +1199,8 @@ void FEmpire::Agir(int32 Index)
         const int32 Type = Pion.TypeCharge;
         if (Pion.Charge > 0 && Type != INDEX_NONE)
         {
-            Etat.Stock[Type] += Pion.Charge + (Type == 2 ? Pion.Charge * Etat.Peuple.BonusOr / 100 : 0)
+            const int Gain=Etat.Bonus.FindRef(Type==0?"Nourriture":Type==1?"Bois":"Minerai")+Etat.Bonus.FindRef(Type==0?"Irrigation":Type==1?"Scie":"Puits");
+            Etat.Stock[Type] += Pion.Charge*(100+Gain)/100 + (Type == 2 ? Pion.Charge * Etat.Peuple.BonusOr / 100 : 0)
                 + (Etat.Foire > 0 ? Pion.Charge / 2 : 0);
         }
         Pion.Viande=false;
@@ -1222,7 +1262,7 @@ void FEmpire::Agir(int32 Index)
     Pion.Charge += Recolte;
     Pion.TypeCharge = TypeRecolte;
     Pion.Horloge = 5;
-    if (Pion.Charge >= 24 || Reserve[Pion.Ressource] == 0)
+    if (Pion.Charge >= 24*(100+Etat.Bonus.FindRef("Charge"))/100 || Reserve[Pion.Ressource] == 0)
     {
         Pion.Retour = true;
         Bouger(Pion, Centre);
@@ -1391,7 +1431,7 @@ void FEmpire::MajInterface()
     Pop = Population(0);
     Limite = Capacite(0);
     Actions.Reset();
-    for (int32 Action = 0; Action < Commandes().Num(); ++Action)
+    for (int32 Action = 0; Action < (Etat.Peuple.Ordre==0?70:Commandes().Num()); ++Action)
     {
         const FRegleEmpire* Donnee = Regle(Action, 0);
         if (!Donnee)
@@ -1727,3 +1767,5 @@ bool FEmpire::ArsenalTest()
     }
     return Duel.Boulets.Num() && Duel.Boulets.Last().Pierre;
 }
+
+#include "Osmanli30.inl"

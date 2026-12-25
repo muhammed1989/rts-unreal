@@ -42,7 +42,7 @@ struct FSilhouette
                 *Monde[Os[2].Index].GetLocation().ToString(),*Monde[Os[6].Index].GetLocation().ToString());
         }
     }
-    void Animer(const FVector& C,double Cible,bool Civil,double Dt,bool RecolteBasse=false)
+    void Animer(const FVector& C,double ButImpact,bool Civil,double Dt,bool RecolteBasse=false)
     {
         auto& Pose=Peau->BoneSpaceTransforms;
         if(!Pose.Num())return;
@@ -56,7 +56,7 @@ struct FSilhouette
         TempsRepos+=Dt;
         const double Veille=FMath::Sin(TempsRepos*1.16+Os[0].Index+C.X*.18)*(1-m)*(1-C.Z);
         double Outil=Civil?C.Z*(1-m):0, Levee=Outil*(.5+.5*s);
-        Impact=FMath::FInterpTo(Impact,Cible,Dt,13.);
+        Impact=FMath::FInterpTo(Impact,ButImpact,Dt,13.);
         const double Choc=Impact;
         double Frappe=Choc*(1-Choc)*4;
         Pose[Os[0].Index].SetTranslation(Bassin+Os[0].Parent.UnrotateVector(FVector(1.7*c*m,0,-6.8*s*s*m-1.6*Outil)));
@@ -130,3 +130,4 @@ struct FSilhouette
         Peau->MarkRefreshTransformDirty();
     }
 };
+

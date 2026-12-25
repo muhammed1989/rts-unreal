@@ -1,0 +1,71 @@
+Name,Nom,Modele,Genre,Age,Vivres,Bois,Or,Pierre,Temps,Requis,PV,Force,Description,Planche,Places,Portee,Zone,Bonus,Effet
+Age2,Fondation,,Recherche,1,400,0,200,0,120,Hall,0,0,Passer à l’âge suivant,0,0,0,0,0,
+Age3,Essor,,Recherche,2,1200,0,600,0,180,Hall,0,0,Passer à l’âge suivant,0,0,0,0,0,
+Age4,Empire,,Recherche,3,2400,0,1200,0,240,Hall,0,0,Passer à l’âge suivant,0,0,0,0,0,
+30,Centre,Hall,Batiment,1,0,400,0,300,133,,2500,0,"Tous dépôts, villageois et passage d’âge",1,10,0,0,10,
+4,Maison,House,Batiment,1,0,50,0,0,63,,400,0,Loge dix habitants,2,0,0,0,10,
+5,Caserne,Barracks,Batiment,1,0,150,0,0,90,,1200,0,Infanterie de ligne et janissaires,3,0,0,0,0,
+22,Archerie,Archery,Batiment,2,0,150,0,0,90,,1200,0,Tireurs et arbalétriers,4,0,0,0,0,
+17,Écurie,Stable,Batiment,2,0,150,0,0,90,,1200,0,Cavalerie légère et lourde,5,0,0,0,0,
+23,Tophane,Arsenal,Batiment,3,0,200,100,0,100,,1500,0,Fonderie de canons et engins de siège,6,0,0,0,0,
+12,Mosquée,Mosque,Batiment,3,0,200,0,100,96,,1400,0,Soigne les alliés proches,7,0,7,0,4,
+24,Médersa,Academy,Batiment,2,0,200,100,0,83,,1000,0,Ingénierie et urbanisme,8,0,0,0,0,
+25,Forge,Smith,Batiment,2,0,150,0,0,76,,800,0,Améliore armes et armures,9,0,0,0,0,
+6,Bazar,Bazaar,Batiment,2,0,150,0,0,76,,800,0,Commerce et caravanes,10,0,0,0,0,
+16,Moulin,Moulin,Batiment,1,0,50,0,0,70,,600,0,Dépôt de nourriture et cultures,11,0,0,0,0,
+26,Scierie,Lumber,Batiment,1,0,50,0,0,70,,600,0,Dépôt de bois et outillage,12,0,0,0,0,
+27,Camp minier,Mine,Batiment,1,0,50,0,0,70,,600,0,Dépôt de pierre et d’or,13,0,0,0,0,
+13,Arsenal naval,ChantierNaval,Batiment,1,0,150,0,0,83,,1000,0,Sur la côte uniquement,14,0,0,0,0,
+28,Tour de guet,Tower,Batiment,2,0,100,0,100,90,,1200,24,Abrite cinq fantassins,15,5,9,0,0,
+7,Hisar,Keep,Batiment,3,0,0,0,800,216,,5000,42,Forteresse et garde du corps,16,15,10,0,0,
+29,Tour à canon,BombardTower,Batiment,4,0,0,150,350,123,,2200,94,Boulet explosif contre les groupes,17,0,11,2,0,
+1,Villageois,Worker,Unite,1,40,0,0,0,45,Hall,70,4,Villageois,0,0,1,0,0,Travail
+2,Yaya,Guard,Unite,1,50,20,0,0,45,Barracks,120,14,Yaya,0,0,1,0,0,Melee
+8,Janissaire,GuardB,Unite,3,65,0,40,0,65,Barracks,165,23,Janissaire,0,0,1,0,0,Melee
+9,Akıncı,Rider,Unite,2,55,0,20,0,55,Stable,135,17,Akıncı,0,0,1,0,0,Cheval
+10,Şahi,Cannon,Unite,4,0,110,150,0,75,Arsenal,230,75,Şahi,0,0,9,0,0,Canon
+14,Galère,Galere,Navire,2,0,105,45,0,55,ChantierNaval,480,64,Galère,0,0,8,0,0,Mer
+15,Transport,Felouque,Navire,1,0,65,0,0,45,ChantierNaval,220,0,Transport,0,0,0,0,8,Transport
+18,Catapulte,Catapult,Unite,3,0,115,40,0,65,Arsenal,140,38,Catapulte,0,0,7,0,0,Siege
+19,Balyemez,Falconet,Unite,4,0,85,60,0,75,Arsenal,130,40,Balyemez,0,0,7,0,0,Canon
+20,Sipahi,Rider,Unite,3,75,0,55,0,65,Stable,210,29,Sipahi,0,0,1,0,0,Cheval
+21,Sipahi lourd,Rider,Unite,4,110,0,95,0,75,Stable,315,41,Sipahi lourd,0,0,1,0,0,Cuirasse
+31,Azap lancier,GuardC,Unite,2,55,30,0,0,55,Barracks,115,16,Azap lancier,0,0,1,0,0,Pique
+32,Azap archer,GuardB,Unite,2,45,35,0,0,55,Archery,85,13,Azap archer,0,0,5,0,0,Arc
+33,Arbalétrier,GuardB,Unite,3,60,20,35,0,65,Archery,105,19,Arbalétrier,0,0,6,0,0,Perce
+34,Fusilier janissaire,GuardB,Unite,4,75,0,60,0,75,Archery,145,30,Fusilier janissaire,0,0,7,0,0,Fusil
+35,Bélier,Catapult,Unite,3,0,100,15,0,65,Arsenal,320,32,Bélier,0,0,1,0,0,Belier
+36,Imam,Worker,Unite,3,0,0,90,0,65,Mosque,90,0,Imam,0,0,5,0,6,Imam
+37,Caravane,Rider,Unite,2,0,70,30,0,55,Bazaar,105,0,Caravane,0,0,0,0,20,Caravane
+38,Agha des janissaires,GuardC,Unite,3,140,0,165,0,65,Keep,440,48,Agha des janissaires,0,0,1,0,0,Hero
+39,Barque de pêche,Felouque,Navire,1,0,55,0,0,45,ChantierNaval,145,0,Barque de pêche,0,0,0,0,8,Peche
+40,Brûlot,Felouque,Navire,3,0,90,40,0,65,ChantierNaval,340,85,Brûlot,0,0,3,0,0,Feu
+41,Galion armé,Galere,Navire,4,0,170,110,0,75,ChantierNaval,670,98,Galion armé,0,0,11,0,0,Mer
+42,Brouette,,Recherche,1,0,0,40,0,45,Hall,0,0,Brouette +25,0,0,0,0,25,Charge
+43,Labour,,Recherche,1,0,0,40,0,45,Moulin,0,0,Labour +15,0,0,0,0,15,Nourriture
+44,Hache double,,Recherche,1,0,0,40,0,45,Lumber,0,0,Hache double +15,0,0,0,0,15,Bois
+45,Pioche,,Recherche,1,0,0,40,0,45,Mine,0,0,Pioche +15,0,0,0,0,15,Minerai
+46,Routes commerciales,,Recherche,2,0,0,80,0,45,Bazaar,0,0,Routes commerciales +20,0,0,0,0,20,Commerce
+47,Filets,,Recherche,1,0,0,40,0,45,ChantierNaval,0,0,Filets +25,0,0,0,0,25,Filet
+48,Coque renforcée,,Recherche,2,0,0,80,0,45,ChantierNaval,0,0,Coque renforcée +20,0,0,0,0,20,Coque
+49,Cotte de mailles,,Recherche,1,0,0,40,0,45,Barracks,0,0,Cotte de mailles +10,0,0,0,0,10,Cotte
+50,Exercice,,Recherche,2,0,0,80,0,45,Barracks,0,0,Exercice +15,0,0,0,0,15,Exercice
+51,Tir lointain,,Recherche,2,0,0,80,0,45,Archery,0,0,Tir lointain +1,0,0,0,0,1,Visee
+52,Élevage,,Recherche,2,0,0,80,0,45,Stable,0,0,Élevage +10,0,0,0,0,10,Haras
+53,Lames,,Recherche,2,0,0,80,0,45,Smith,0,0,Lames +10,0,0,0,0,10,Lame
+54,Pointes,,Recherche,2,0,0,80,0,45,Smith,0,0,Pointes +10,0,0,0,0,10,Trait
+55,Armure,,Recherche,2,0,0,80,0,45,Smith,0,0,Armure +10,0,0,0,0,10,Armure
+56,Poudre,,Recherche,3,0,0,120,0,45,Arsenal,0,0,Poudre +15,0,0,0,0,15,Poudre
+57,Fondation pieuse,,Recherche,3,0,0,120,0,45,Mosque,0,0,Fondation pieuse +30,0,0,0,0,30,Fondation
+58,Ingénierie,,Recherche,3,0,0,120,0,45,Academy,0,0,Ingénierie +20,0,0,0,0,20,Genie
+59,Fonte des canons,,Recherche,4,0,0,160,0,45,Academy,0,0,Fonte des canons +10,0,0,0,0,10,Fonte
+60,Urbanisme,,Recherche,2,0,0,80,0,45,Academy,0,0,Urbanisme +10,0,0,0,0,10,Imar
+61,Créneaux en pierre,,Recherche,2,0,0,80,0,45,Tower,0,0,Créneaux en pierre +25,0,0,0,0,25,Creneaux
+62,Gros calibre,,Recherche,4,0,0,160,0,45,BombardTower,0,0,Gros calibre +1,0,0,0,0,1,Calibre
+63,Remparts,,Recherche,3,0,0,120,0,45,Keep,0,0,Remparts +20,0,0,0,0,20,Rempart
+64,Champ,,Recherche,1,0,75,0,0,45,Moulin,0,0,Champ +650,0,0,0,0,650,Champ
+65,Vendre du bois,,Recherche,2,0,100,0,0,10,Bazaar,0,0,Vendre du bois +40,0,0,0,0,40,Vente
+66,Acheter du bois,,Recherche,2,0,0,60,0,10,Bazaar,0,0,Acheter du bois +100,0,0,0,0,100,Achat
+67,Irrigation,,Recherche,2,0,0,80,0,45,Moulin,0,0,Irrigation +15,0,0,0,0,15,Irrigation
+68,Scie,,Recherche,2,0,0,80,0,45,Lumber,0,0,Scie +15,0,0,0,0,15,Scie
+69,Étaiement,,Recherche,2,0,0,80,0,45,Mine,0,0,Étaiement +15,0,0,0,0,15,Puits

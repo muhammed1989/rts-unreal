@@ -21,6 +21,13 @@ struct FRegleEmpire : public FTableRowBase
     UPROPERTY() FString Requis;
     UPROPERTY() int32 PV = 0;
     UPROPERTY() int32 Force = 0;
+    UPROPERTY() FString Description;
+    UPROPERTY() int32 Planche=0;
+    UPROPERTY() int32 Places=0;
+    UPROPERTY() int32 Portee=0;
+    UPROPERTY() int32 Zone=0;
+    UPROPERTY() int32 Bonus=0;
+    UPROPERTY() FString Effet;
 };
 
 USTRUCT()
@@ -45,8 +52,19 @@ struct FPeupleEmpire : public FTableRowBase
 
 class FPaysage;
 struct FRempart { int32 PV,MaxPV; };
-struct FPion
+struct FConstruction30 { int32 Planche=0; };
+struct FProduction30 { int32 Point30=-1; };
+struct FGarnison30 { int32 Abri30=-1, Places=0, Refuge=-1; };
+struct FAttaque30 { int32 Rayon=0, Zone=0; };
+struct FDepot30 { bool Accepte(const FString& M,int T) const {
+    return M=="Hall" || (T==0 && M=="Moulin") || (T==1 && M=="Lumber") || ((T==2||T==3) && M=="Mine");
+}};
+struct FSoin30 {int Soin=0;};
+struct FBatiment30 : FConstruction30,FProduction30,FGarnison30,FAttaque30,FDepot30,FSoin30 {};
+struct FPion : FBatiment30
 {
+    FString Role30;
+    int Gain30=0;
     bool Navire=false, Guetteur=false;
     int32 Mur=-1,Impact=-1,Feu=-100,PorteeMer=0,Cadence=0;
     int32 Camp = 0, PV = 0, MaxPV = 0, CaseIndex = INDEX_NONE;
@@ -73,6 +91,12 @@ struct FBrebis {
 class FEmpire
 {
 public:
+    TArray<int32> Options30(const TArray<int32>& Selection,bool Construction) const;
+    void Rallier30(int32 Index,int32 Case);
+    void Abriter30(const TArray<int32>& Selection,int32 Index);
+    void Sortir30(int32 Index);
+    static bool Test30();
+    int Expo30(int Numero,int Epoque);
     TMap<int32,FRempart> Murs;
     TSet<int32> Exterieurs;
     bool PremiereBreche=false;
@@ -143,7 +167,8 @@ public:
     int Ere(int Equipe) const {return Camps[Equipe].Age;}
     bool TerrainLibre(int32 I,int32 Action) const {return !Bloquee(I) && Sol[I]==0 && EspaceLibre(I,Action) && (Action!=13 || Cale(I)>=0);}
 private:
-    struct FCamp
+    struct FRecherche30 { TMap<FString,int> Bonus; };
+    struct FCamp : FRecherche30
     {
         int32 Age = 1, Foire = 0, Centre = INDEX_NONE;
         bool Acier = false;
@@ -152,6 +177,8 @@ private:
         TArray<FCommande> Files[4];
     };
 
+    TMap<FName,FRegleEmpire> Osman;
+    void Activite30(int I);
     FCamp Camps[2];
     TArray<int32> Sol, Hauteur, Reserve;
     TMap<FName, FRegleEmpire> Regles;

@@ -10,6 +10,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Galop.h"
 #include "Laine.h"
+#include "Commandes30.h"
 #include "Frontiere.generated.h"
 
 UCLASS()
@@ -59,6 +60,8 @@ private:
     FEmpire Jeu;
     FPaysage Paysage;
     UPROPERTY() TMap<FString,TObjectPtr<UTexture2D>> Portraits;
+    UPROPERTY() TObjectPtr<UCommandes30> Commandes30;
+    int32 Depart30=INDEX_NONE;
     FBox2D Palette{ForceInit};
     int32 DepotChoisi=-1;
     TArray<int32> Sel, Groupes[10];
@@ -102,7 +105,7 @@ private:
     bool Fondation=false;
     FExploration Exploration;
     bool Masque(const FPion& P) const {
-        return (Fondation && P.Batiment) || (!Jeu.Siege && P.Camp && !Exploration.Visible(P.CaseIndex));
+        return P.Abri30>=0 || (Fondation && P.Batiment) || (!Jeu.Siege && P.Camp && !Exploration.Visible(P.CaseIndex));
     }
     void Demarrer(bool Siege=false);
     void Actualiser(float Delta);

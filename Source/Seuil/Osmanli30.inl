@@ -1,0 +1,113 @@
+TArray<int32> FEmpire::Options30(const TArray<int32>& Selection,bool Construction) const
+{
+    TArray<int32> Liste;
+    for(int A=0;A<Actions.Num();++A){
+        auto* R=Fiche(A);
+        if(!R)continue;
+        if(Construction){if(R->Planche)Liste.Add(A);continue;}
+        if(R->Planche || R->Requis.IsEmpty())continue;
+        for(int I:Selection)if(Pions.IsValidIndex(I)){
+            const auto& P=Pions[I];
+            if(P.PV<=0 || P.Camp || !P.Batiment)continue;
+            if(P.Modele==R->Requis || (P.Modele=="Keep" && R->Genre=="Unite" && (R->Requis=="Barracks" || R->Requis=="Stable" || R->Requis=="Archery"))){Liste.Add(A);break;}
+        }
+    }
+    Liste.Sort([this](int X,int Y){return Fiche(X)->Planche<Fiche(Y)->Planche;});
+    return Liste;
+}
+void FEmpire::Rallier30(int32 I,int32 Q){
+    if(Pions.IsValidIndex(I) && !Pions[I].Camp && Pions[I].Batiment && Valide(Q))Pions[I].Point30=Q;
+}
+void FEmpire::Abriter30(const TArray<int32>& Selection,int32 Index){
+    if(!Pions.IsValidIndex(Index))return;
+    auto& B=Pions[Index];
+    if(!B.Places || B.Camp || B.PV<=0)return;
+    for(int I:Selection)if(Pions.IsValidIndex(I)){
+        auto& P=Pions[I];
+        if(P.Camp || P.Navire || P.Batiment || P.PV<=0 || (B.Planche==1&&!P.Ouvrier) || (B.Planche==15&&(P.Modele=="Rider"||P.PorteeMur()>1)))continue;
+        P.Refuge=Index;P.Cible=P.Ressource=-1;P.Retour=false;
+        Bouger(P,TrouverPlace(B.CaseIndex,3));
+    }
+}
+void FEmpire::Sortir30(int32 Index){
+    if(Index<0 || !Pions.IsValidIndex(Index))return;
+    for(auto& P:Pions)if(P.Abri30==Index||P.Refuge==Index){
+        P.Refuge=P.Abri30=-1;
+        if(Valide(Pions[Index].Point30))Bouger(P,Pions[Index].Point30);
+    }
+}
+void FEmpire::Activite30(int I){
+    auto& P=Pions[I];auto& C=Camps[P.Camp];
+    if(P.Abri30>=0 && Pions[P.Abri30].PV<=0)P.Abri30=-1;
+    if(P.Refuge>=0 && Distance(P.CaseIndex,Pions[P.Refuge].CaseIndex)<=3){
+        if(Pions[P.Refuge].PV>0 && Algo::CountIf(Pions,[&](const FPion& U){return U.PV>0 && U.Abri30==P.Refuge;})<Pions[P.Refuge].Places){
+            P.Abri30=P.Refuge;P.Chemin.Reset();
+        }
+        P.Refuge=-1;
+    }
+    if(P.Soin && Tour%5==0)for(auto& U:Pions)if(U.Camp==P.Camp && !U.Navire && !U.Batiment && U.PV>0 && Distance(U.CaseIndex,P.CaseIndex)<=P.Rayon)
+        U.PV=FMath::Min(U.MaxPV,U.PV+P.Soin*(100+C.Bonus.FindRef("Fondation"))/100);
+    if(P.Role30=="Peche" && Tour%25==0 && Compter(P.Camp,"ChantierNaval"))C.Stock[0]+=P.Gain30*(100+C.Bonus.FindRef("Filet"))/100;
+    if(P.Role30=="Caravane" && Tour%5==0 && !P.Chemin.IsValidIndex(P.Prochain)){
+        int But=-1,D=0;
+        for(const auto& B:Pions)if(B.PV>0 && B.Camp==P.Camp && B.Modele=="Bazaar" && Distance(B.CaseIndex,P.CaseIndex)>D){But=B.CaseIndex;D=Distance(But,P.CaseIndex);}
+        if(D>4){
+            if(Valide(P.Impact) && Distance(P.Impact,P.CaseIndex)<=3)C.Stock[2]+=P.Gain30*(100+C.Bonus.FindRef("Commerce"))/100;
+            P.Impact=But;Bouger(P,TrouverPlace(But,3));
+        }
+    }
+}
+
+int FEmpire::Expo30(int Numero,int Epoque){
+    Camps[0].Age=Epoque;
+    int Orig=Pions[0].CaseIndex+Largeur*10;
+    for(int A=0;A<Actions.Num();++A)if(auto* R=Fiche(A);R && R->Planche==Numero){
+        int I=Creer(0,*R,Orig);MajInterface();return I;
+    }
+    return 0;
+}
+bool FEmpire::Test30(){
+    FEmpire S;TArray<int> T;T.Init(0,NombreCases);
+    if(!S.Init(0,T,T))return false;
+    auto& C=S.Camps[0];C.Stock.Init(99999,4);
+    int Nb=0,U=0;
+    for(int E=1;E<=4;++E){
+        for(int A=1;A<70;++A){
+            auto* R=S.Fiche(A);
+            if(!R||!R->Planche)continue;
+            if(R->Age>E && S.Blocage(0,*R).IsEmpty())return false;
+            if(R->Age!=E)continue;
+            int Q=(30+Nb/5*10)*Largeur+40+Nb%5*10;
+            if(A==13){
+                if(S.Planifier(0,A,Q))return false;
+                for(int J=1;J<=9;++J)S.Sol[Q+J]=1;
+            }
+            int StockBois=C.Stock[1];
+            S.Pions[1].CaseIndex=Q+2*Largeur;S.Pions[1].Pos=Position(Q+2*Largeur);
+            if(!S.Commander(A,Q,{1})){UE_LOG(LogTemp,Error,TEXT("OS30 construction %d %s"),A,*S.Alerte);return false;}
+            for(int J=0;J<R->Temps+2;++J)S.Produire(0);
+            if(S.Pions.Last().Modele!=R->Modele||S.Pions.Last().PV!=R->PV||C.Stock[1]!=StockBois-R->Bois)return false;
+            ++Nb;
+        }
+        if(E<4){
+            if(!S.Planifier(0,0,S.Pions[0].CaseIndex))return false;
+            while(C.Files[2].Num())S.Produire(0);
+            if(C.Age!=E+1)return false;
+        }
+    }
+    for(int A=1;A<70;++A)if(auto* R=S.Fiche(A);R && (R->Genre=="Unite"||R->Genre=="Navire")){
+        const auto* B=S.Pions.FindByPredicate([R](const FPion& P){return P.Modele==R->Requis && !P.Camp;});
+        if(!B||!S.Planifier(0,A,B->CaseIndex))return false;
+        for(int J=0;J<R->Temps+2;++J)S.Produire(0);
+        if(S.Pions.Last().Nom!=R->Nom){UE_LOG(LogTemp,Error,TEXT("OS30 unité %d"),A);return false;}
+        S.Pions.Last().PV=0;++U;
+    }
+    UE_LOG(LogTemp,Display,TEXT("OS30 batiments=%d unites=%d age=%d"),Nb,U,C.Age);
+    return Nb==17 && U==22;
+}
+#if WITH_DEV_AUTOMATION_TESTS
+#include "Misc/AutomationTest.h"
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOsmanTest,"Seuil.Osmanli.ConstructionProduction",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FOsmanTest::RunTest(const FString&){return TestTrue(TEXT("17 édifices et quatre âges"),FEmpire::Test30());}
+#endif
+
