@@ -141,6 +141,7 @@ void AFrontHUD::Demarrer()
     {
         Jeu.Ordre({1,2,3,4},34*64+9);
     }
+    if(Test && FParse::Param(FCommandLine::Get(),TEXT("Conseil")))Action(106);
     if(Test && FParse::Param(FCommandLine::Get(),TEXT("Chantier"))){Sel={1};Catalogue=true;Onglet=1;}
     if(Test && FParse::Param(FCommandLine::Get(),TEXT("Ouvriers")))Sel={1,2,3,4};
     if(Test && FParse::Param(FCommandLine::Get(),TEXT("SansCarte"))) MiniVisible=false;
@@ -379,7 +380,7 @@ void AFrontHUD::Action(int32 Id)
     if(Id==106){Aide=!Aide;return;}
     if(Id==107){GetOwningPlayerController()->ConsoleCommand(TEXT("quit"));return;}
     if(Pause||Jeu.Fin!=-1) return;
-    if(Id==4||Id==5||Id==6||Id==7||Id==12){Pose=Id;Catalogue=false;return;}
+    if(Id==4||Id==5||Id==6||Id==7||Id==12){Pose=Id;Catalogue=false;Aide=false;return;}
     Pose=-1;
     Jeu.Commander(Id,24*64+9);
 }
@@ -406,6 +407,7 @@ void AFrontHUD::Entree(float Delta)
     if(Touche(EKeys::Escape)){if(Pause)Action(104);else if(Pose>=0)Pose=-1;else if(Catalogue)Catalogue=false;else if(Aide)Aide=false;else if(Sel.Num())Sel.Reset();else Action(104);}
     if(Pause)return;
     if(Touche(EKeys::E))Action(115);
+    if(Touche(EKeys::J))Action(106);
     if(Touche(EKeys::M))Action(108);
     if(Touche(EKeys::B))Action(109);
     if(Touche(EKeys::H)||Touche(EKeys::Home))Action(113);
@@ -414,7 +416,7 @@ void AFrontHUD::Entree(float Delta)
         || (Souris.Y>H-212 && Souris.X<216) || (Souris.Y>H-58 && Souris.X<1104 && (Souris.X<408 || Sel.Num() || !Jeu.FileInfo.StartsWith(TEXT("Aucune"))))
         || (MiniVisible && Souris.X>L-290 && Souris.Y>H-260)
         || (Catalogue && Souris.Y>H-196 && Souris.X>238 && Souris.X<1120)
-        || (Aide && Souris.X<620 && Souris.Y<300);
+        || (Aide && Souris.X<620 && Souris.Y<481);
     auto Bas=[PC](FKey T){return PC->IsInputKeyDown(T);};
     FVector D((Bas(EKeys::Right)||Bas(EKeys::D))-(Bas(EKeys::Left)||Bas(EKeys::Q)||Bas(EKeys::A)),
         (Bas(EKeys::Down)||Bas(EKeys::S))-(Bas(EKeys::Up)||Bas(EKeys::Z)||Bas(EKeys::W)),0);
@@ -682,12 +684,13 @@ void AFrontHUD::DrawHUD()
     };
     const TCHAR* Ages[]={TEXT("I"),TEXT("II"),TEXT("III"),TEXT("IV")};
     Panneau(L/2-56,0,112,45);
+    Boutons.Emplace(FBox2D(FVector2D(L/2-56,0),FVector2D(L/2+56,45)),106);
     Txt(L/2-39,9,TEXT("ÂGE"),Ivoire,.98);
     Txt(L/2+6,4,Ages[FMath::Clamp(Jeu.Age-1,0,3)],OrFin,1.5);
     Panneau(12,12,315,59);
     Txt(24,18,Peuples[Civ],OrFin,1.06,290);
     Txt(24,43,TEXT("Détruire la halle adverse à l’est"),Blanc,.87,290);
-    Bouton(106,L-303,12,80,37,TEXT("Aide"));Bouton(105,L-219,12,70,37,FString::Printf(TEXT("× %g"),Vitesse));
+    Bouton(106,L-320,12,97,37,TEXT("Aide [J]"));Bouton(105,L-219,12,70,37,FString::Printf(TEXT("× %g"),Vitesse));
     Bouton(104,L-145,12,133,37,TEXT("Pause  [Espace]"));
     int Recolte[4]={},Inactifs=0;
     const TCHAR* Noms[]={TEXT("Vivres"),TEXT("Bois"),TEXT("Or"),TEXT("Pierre")};
@@ -806,12 +809,31 @@ void AFrontHUD::DrawHUD()
     }
     if(Aide)
     {
-        Rect(16,90,600,202,Fond);
+        Panneau(16,90,600,202);
         Txt(32,106,TEXT("Détruire la halle adverse à l’est. Protéger la vôtre."),OrFin);
         Txt(32,146,TEXT("Rouge : vivres     Vert : bois     Jaune : or     Blanc : pierre"),Blanc,.9f);
         Txt(32,183,TEXT("ZQSD ou flèches • Maj accélère • Molette pour zoomer"),Blanc,.9f);
         Txt(32,220,TEXT("Glisser au clic milieu ou sur la carte • H revient à la cité"),Blanc,.9f);
         Txt(32,257,TEXT("M Carte    B Ordres    F Villageois    G Armée    Tab Vitesse"),Turquoise,.9f);
+    }
+    if(Aide)
+    {
+        const auto Guide=Jeu.Conseil();
+        Panneau(16,298,600,181);
+        Txt(32,311,Jeu.Age<4?TEXT("PROCHAIN ÂGE"):TEXT("OBJECTIF IMPÉRIAL"),Turquoise,.86f,165);
+        Txt(211,307,Guide.Objectif,OrFin,1.15f,260);
+        if(Guide.Disponible)Bouton(Guide.Action,480,304,124,34,Guide.Action==12?TEXT("Placer"):TEXT("Lancer"));
+        for(int i=0;i<4;++i)
+        {
+            const float X=34+143*i;
+            int Prix=Guide.Prix[i];
+            Icone(i,X+9,363);
+            Txt(X+29,351,Prix?FString::Printf(TEXT("%d / %d"),Jeu.Stock[i],Prix):TEXT("—"),Blanc,.94f,100);
+            Rect(X,384,126,4,Filet);
+            if(Prix)Rect(X,384,126.f*FMath::Min(Jeu.Stock[i],Prix)/Prix,4,Turquoise);
+        }
+        Txt(32,398,Guide.Etat,Guide.Disponible?Turquoise:OrFin,.95f,566);
+        Txt(32,435,Guide.Priorite,Blanc,.94f,566);
     }
     if(Pause||Jeu.Fin>=0)
     {

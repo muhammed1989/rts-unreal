@@ -1,4 +1,10 @@
 # Les Royaumes du Seuil
+## U8a · Conseil économique
+
+Premier passage de nuit terminé le 25 décembre. Lancer `Builds/U8a/Windows/RoyaumesDuSeuil.exe`. U8 conservé. J, le bouton Aide ou un clic sur l’âge ouvre le conseil. Les stocks, coûts, bâtiments manquants et délais viennent des règles et des files du joueur. Les conseils varient selon le peuple et l’âge. Au quatrième âge, le monument puis le bombardier remplacent le prochain âge. Aucune modification des coûts ni des ordres automatiques.
+
+Vérifié dans l’export sur les trois cartes et les quatre âges (Saved/Conseil8a0.png à Conseil8a3.png). Les douze combinaisons peuple et âge passent le contrôle des coûts, les neuf duels atteignent l’âge IV et se terminent. Les clics Lancer et Placer n’ont pas été testés manuellement. Second passage restant pour la marche et la lisibilité des ressources sur trois cartes, puis arrêter la programmation.
+
 ## U8 · Éclaireur et paysages
 
 La version Windows se lance avec `Builds/U8/Windows/RoyaumesDuSeuil.exe`. Garder le dossier Windows complet avec son mode Fluide. U7 est conservé. Pour reconstruire, utiliser `./Escarmouche.ps1 -Exporter -Tester`. Les changements du graphe des matériaux exigent de rejouer Tools/rivage.py depuis Unreal si M_Courant est déjà présent.

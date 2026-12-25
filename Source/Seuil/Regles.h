@@ -72,6 +72,14 @@ public:
     int32 Age = 1, Pop = 0, Limite = 0, Fin = -1;
     TArray<int32> Stock;
     FString Alerte, FileInfo;
+    struct FConseil
+    {
+        FString Objectif, Etat, Priorite;
+        int32 Prix[4]={};
+        int32 Action=0;
+        bool Disponible=false;
+    };
+    FConseil Conseil() const;
     TArray<FString> Actions;
 
 private:

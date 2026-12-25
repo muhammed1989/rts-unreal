@@ -742,6 +742,50 @@ void FEmpire::IA(int32 Camp)
     }
 }
 
+FEmpire::FConseil FEmpire::Conseil() const
+{
+    FConseil C;
+    const auto& Camp=Camps[0];
+    const int32 Niveau=FMath::Clamp(Camp.Age-1,0,3);
+    const TCHAR* Or[]={
+        TEXT("Réservez le bois de la maison et récoltez des vivres."),
+        TEXT("Profitez du bonus minier pour financer l’âge III et les janissaires."),
+        TEXT("Gardez de l’or pour l’âge IV et de la pierre pour le fort."),
+        TEXT("Utilisez l’or excédentaire pour le siège après le monument.")};
+    const TCHAR* Cheval[]={
+        TEXT("Gardez du bois pour la maison et des vivres pour les recrues."),
+        TEXT("Partagez vivres et or entre les chevaliers et le prochain âge."),
+        TEXT("Assurez la pierre du fort avant de renforcer la cavalerie."),
+        TEXT("Préservez les vivres de la cavalerie et le bois des bombardiers.")};
+    const TCHAR* Defense[]={
+        TEXT("Coupez du bois pour la maison et une caserne près du gué."),
+        TEXT("Réservez l’or de l’âge III avant de former les hallebardiers."),
+        TEXT("Exploitez la pierre pour fortifier le passage et atteindre l’âge IV."),
+        TEXT("Protégez les carrières pour financer le palais et les forts.")};
+    C.Priorite=Camp.Peuple.BonusOr>0?Or[Niveau]:Camp.Peuple.BonusCavalerie>0?Cheval[Niveau]:Defense[Niveau];
+    if(Niveau==3)
+    {
+        const auto* Monument=Regle(12,0);
+        C.Action=Monument && Pions.ContainsByPredicate([Monument](const FPion& P){
+            return P.Camp==0 && P.PV>0 && P.Nom==Monument->Nom;
+        })?10:12;
+    }
+    const auto* R=Regle(C.Action,0);
+    if(!R)return C;
+    C.Objectif=R->Nom;
+    const auto& File=Camp.Files[TypeFile(*R)];
+    for(int i=0;i<File.Num();++i)if(File[i].Action==C.Action)
+    {
+        C.Etat=i?TEXT("En attente dans la file"):FString::Printf(TEXT("En cours   ·   %d s restantes"),(File[i].Temps+4)/5);
+        return C;
+    }
+    for(int i=0;i<4;++i)C.Prix[i]=Cout(*R,i);
+    FString Manque=Blocage(0,*R);
+    C.Disponible=Manque.IsEmpty();
+    C.Etat=C.Disponible?FString::Printf(TEXT("Prêt   ·   %d s"),(R->Temps+4)/5):TEXT("Il manque   ·   ")+Manque;
+    return C;
+}
+
 void FEmpire::MajInterface()
 {
     const FCamp& Etat = Camps[0];
@@ -835,6 +879,19 @@ bool FEmpire::Tester()
 
     FEmpire Commerce;
     if (!Commerce.Init(0, Terrain, Altitude)) return false;
+    for(int Peuple=0;Peuple<3;++Peuple)
+    {
+        FEmpire Exemple;
+        if(!Exemple.Init(Peuple,Terrain,Altitude))return false;
+        for(int Niveau=1;Niveau<=4;++Niveau)
+        {
+            Exemple.Camps[0].Age=Niveau;
+            auto Guide=Exemple.Conseil();
+            auto* R=Exemple.Regle(Niveau==4?12:0,0);
+            if(!R || Guide.Objectif!=R->Nom || Guide.Priorite.IsEmpty())return false;
+            for(int i=0;i<4;++i)if(Guide.Prix[i]!=Cout(*R,i))return false;
+        }
+    }
     FCamp& Camp = Commerce.Camps[0];
     Camp.Age = 2;
     const int32 Base = Commerce.Pions[Camp.Centre].CaseIndex;
