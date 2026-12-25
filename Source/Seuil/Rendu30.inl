@@ -22,7 +22,7 @@ if(Disponible){
             A->SetActorRotation(FRotator(0,180,0));
             auto* Mat30=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SeuilU2/Batiments30/M_Faience.M_Faience"));
             if(auto* Instance=Bloc30->CreateDynamicMaterialInstance(0,Mat30))
-                Instance->SetVectorParameterValue(TEXT("Livree"),P.Camp?FLinearColor(.62,.035,.01):FLinearColor(.01,.38,.38));
+                Instance->SetVectorParameterValue(TEXT("Livree"),P.Camp?FLinearColor(.62f,.035f,.01f):FLinearColor(.01f,.38f,.38f));
             const double Facteur=N==1?1.67:N==2?.91:1.12;
             A->SetActorScale3D(FVector(Facteur));
             A->Tags.Add(Etiquette);

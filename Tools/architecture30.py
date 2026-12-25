@@ -28,6 +28,10 @@ class Model:
   t=angle*pi/180
   def r(q):return [(x+i*w*cos(t)-j*d*sin(t),y+i*w*sin(t)+j*d*cos(t),z+q*h) for i,j in [(-.5,-.5),(.5,-.5),(.5,.5),(-.5,.5)]]
   self.prism(r(-.5),r(.5),c)
+ def tube(self,A,B,r,c):
+  t=unit(sub(B,A));u=unit(cross(t,(0,0,1)));v=cross(t,u)
+  def ring(p):return [add(p,add(mul(u,r*cos(i*pi/8)),mul(v,r*sin(i*pi/8)))) for i in range(16)]
+  self.prism(ring(A),ring(B),c)
  def beam(self,A,B,r,c):
   t=unit(sub(B,A));u=unit(cross(t,(0,0,1) if abs(t[2])<.95 else (1,0,0)));v=cross(t,u)
   def ring(p):return [add(p,add(mul(u,i*r),mul(v,j*r))) for i,j in [(-1,-1),(1,-1),(1,1),(-1,1)]]
@@ -112,9 +116,15 @@ class Model:
   self.cyl(x,y,z,16,42,'oak',12)
   for j in (5,32):self.cyl(x,y,z+j,17,4,'iron',12)
  def dome(self,x,y,z,r):
-  for j in range(8):
-   a,b=j*pi/16,(j+1)*pi/16
-   self.cyl(x,y,z+sin(a)*r,r*cos(a),r*(sin(b)-sin(a)),'lead',24,r*cos(b))
+  # Un seul volume fermé, sans les disques intérieurs des anciens anneaux.
+  for j in range(9):
+   t=j*pi/18
+   ring=[(x+r*cos(t)*cos(i*pi/12),y+r*cos(t)*sin(i*pi/12),z+r*sin(t)) for i in range(24)]
+   if j:
+    for i in range(24):self.face('787e85' if i%2 else '686c74',prev[i-1],prev[i],ring[i],ring[i-1])
+   else:self.face('lead',*ring[::-1])
+   prev=ring
+  for i in range(24):self.face('lead',prev[i-1],prev[i],(x,y,z+r))
   self.cyl(x,y,z+r-2,3,23,'gold',8,1);self.ball(x,y,z+r+10,5,5,5,'gold')
  def frieze(self,x,y,z,w):
   self.box(x,y,z,w,5,16,'blue')
@@ -200,7 +210,17 @@ def make(n,a):
  elif n==7:
   h=130+a*48
   m.wall(0,-119,0,432,365,h)
-  m.dome(0,-124,h,143)
+  c(0,-124,h,152,45,'light',24)
+  for i in range(24):
+   t=i*pi/12
+   b(151*cos(t),-124+151*sin(t),h+22,6,16,30,'wood',i*15)
+  m.dome(0,-124,h+44,143)
+  if a>=3:
+   for j in range(5):m.window(j*79-158,67,h-64,28,40)
+   for s in (-1,1):
+    for j in range(4):b(s*220,-240+77*j,h*.68,9,27,64,'dark')
+    m.banner(s*203,86,h-14)
+   m.frieze(0,69,199,413)
   for i in range(-2,3):
    m.arch(i*85,134,0,85,121)
    m.window(i*79,65,136,35,52)
@@ -224,7 +244,14 @@ def make(n,a):
   for j in range(16):
    r=184-j*3
    c(-90,-40,j*31,r,6,'blue' if a==4 and j%5==0 else 'stone',20,r)
-  for j in range(9):c(-90,-40,500+j*16,178-19*j,20,'tile' if a>1 else 'straw',24,160-19*j)
+  c(-90,-40,494,180,158,'tile' if a>1 else 'straw',32,3)
+  for i in range(32):
+   t=i*pi/16
+   m.beam((-90+180*cos(t),-40+180*sin(t),494),(-90,-40,650),3,'brick' if a>1 else 'oak')
+  for j in range(7):
+   for i in range(10):
+    t=i*pi/5
+    b(-90+(182-3*j)*cos(t),-40+(182-3*j)*sin(t),34+j*31,5,21,19,'stone',i*36)
   m.wing(173,-30,195,225,171)
   for j in range(4):
    m.barrel(107+42*j,132,0)
@@ -254,6 +281,7 @@ if __name__=='__main__':
  bpy.context.scene.unit_settings.scale_length=.01
  for n in range(1,18):
   for a in range(3 if n==17 else 1,5):
+   if '--retouche' in sys.argv and n not in (6,7,11,16,17):continue
    name=f'OS_{n:02}_{a}'
    if (dest/(name+'.fbx')).exists() and '--force' not in sys.argv:continue
    bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete()
@@ -276,6 +304,5 @@ if __name__=='__main__':
     mod=ob.modifiers.new('Detail','SUBSURF');mod.subdivision_type='SIMPLE';mod.levels=1
     bpy.ops.object.modifier_apply(modifier=mod.name)
    print(name,triangles(),flush=True)
-   bpy.ops.export_scene.fbx(filepath=str(dest/(name+'.fbx')),use_selection=True,axis_forward='-Y',axis_up='Z',bake_anim=False,colors_type='SRGB')
+   bpy.ops.export_scene.fbx(filepath=str(dest/(name+'.fbx')),use_selection=True,axis_forward='-Y',axis_up='Z',bake_anim=False,mesh_smooth_type='FACE',colors_type='SRGB')
    bpy.data.orphans_purge(do_recursive=True)
-

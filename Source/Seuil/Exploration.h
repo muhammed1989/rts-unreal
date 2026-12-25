@@ -17,7 +17,7 @@ struct FExploration
 
             const int32 CentreX = Pion.CaseIndex % FPaysage::Largeur;
             const int32 CentreY = Pion.CaseIndex / FPaysage::Largeur;
-            const int32 Rayon = Pion.Eclaireur ? 12 : 6;
+            const int32 Rayon = Pion.Eclaireur ? 12 : Pion.Planche==15?Pion.Rayon+3:6;
             const int32 RayonCarre = Rayon * Rayon;
             const int32 XMin = FMath::Max(0, CentreX - Rayon);
             const int32 YMin = FMath::Max(0, CentreY - Rayon);

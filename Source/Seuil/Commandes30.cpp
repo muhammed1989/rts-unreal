@@ -178,7 +178,7 @@ void UCommandes30::Afficher(const FEmpire& Jeu, const TArray<int32>& Ordres, con
             FString Description=R->Description;
             if(Description.IsEmpty())
             {
-                if(Cible==8)Description=TEXT("Janissaire du Saray. Tire au fusil à cinq cases.");
+                if(Cible==8)Description=TEXT("Janissaire de la caserne. Combat au corps à corps.");
                 else if(Cible==21)Description=TEXT("Garde lourde à cheval pour tenir la ligne.");
                 else if(Cible==0)Description=TEXT("Débloque les techniques et unités de l’âge suivant.");
                 else if(Cible==1)Description=TEXT("Récolte les ressources et bâtit votre cité.");

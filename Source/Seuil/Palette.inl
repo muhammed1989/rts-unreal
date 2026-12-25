@@ -8,7 +8,7 @@
         Panneau(X,Y,W,D);
         Rect(X+1,Y+1,W-2,3,Turquoise);
         FString Titre=Catalogue?TEXT("Conseil de la cité"):Jeu.Pions[Sel[0]].Nom;
-        Txt(X+15,Y+14,Titre,OrFin,1.14,275);
+        Txt(X+15,Y+14,Titre,OrFin,1.14f,275);
         Bouton(121,X+W-44,Y+9,34,30,TEXT("×"));
         const TCHAR* Descriptions[]={
             TEXT("Débloque les techniques et unités de l’âge suivant."),
@@ -52,7 +52,7 @@
             const bool Manque=!Regle || Jeu.Actions[Id].Contains(TEXT("manque"));
             if(Regle)Boutons.Emplace(Zone,Id);
             Rect(U,V,110,108,Actif?OrFin:Filet);
-            Rect(U+1,V+1,108,106,Actif?FLinearColor(.025,.16,.17):FLinearColor(.012,.049,.063));
+            Rect(U+1,V+1,108,106,Actif?FLinearColor(.025f,.16f,.17f):FLinearColor(.012f,.049f,.063f));
             FString Nom=Regle?Regle->Modele:FString();
             if(Id==8 && Civ==0)Nom=TEXT("JanissaireOrta");
             if(Id==14)Nom=TEXT("GalereAmirale");
@@ -74,7 +74,7 @@
             if(Id==9 || Id==20 || Id==21)Txt(U+5,V+2,Ages[Regle->Age-1],Ivoire,.86f);
             if(Id==0)Txt(U+6,V+4,Ages[FMath::Clamp(Jeu.Age,0,3)],Ivoire,1.);
             Rect(U+1,V+83,108,24,Nuit);
-            Txt(U+6,V+85,Regle?Regle->Nom:FString(TEXT("Âge maximal")),Actif?OrFin:Blanc,.86,99);
+            Txt(U+6,V+85,Regle?Regle->Nom:FString(TEXT("Âge maximal")),Actif?OrFin:Blanc,.86f,99);
             if(Manque)Rect(U+3,V+3,6,6,Rouge);
         }
         if(SurImage>=0){
@@ -89,23 +89,23 @@
             }
             Panneau(U,V,438,194);
             Rect(U,V,3,194,OrFin);
-            Txt(U+16,V+11,R?R->Nom:FString(TEXT("Âge maximal")),OrFin,1.2,331);
+            Txt(U+16,V+11,R?R->Nom:FString(TEXT("Âge maximal")),OrFin,1.2f,331);
             if(R){
-                Txt(U+360,V+14,FString::Printf(TEXT("%d s"),(R->Temps+4)/5),Ivoire,.96,66);
-                Txt(U+16,V+46,SurImage==8 && Civ==0?TEXT("Janissaire du Saray • fusil à cinq cases."):Descriptions[SurImage],Blanc,.93,406);
+                Txt(U+360,V+14,FString::Printf(TEXT("%d s"),(R->Temps+4)/5),Ivoire,.96f,66);
+                Txt(U+16,V+46,SurImage==8 && Civ==0?TEXT("Janissaire du Saray • fusil à cinq cases."):Descriptions[SurImage],Blanc,.93f,406);
                 int32 Prix[]={R->Vivres,R->Bois,R->Or,R->Pierre};
                 int N=0;
                 for(int T=0;T<4;++T)if(Prix[T]){
                     float A=U+27+N++*101;
                     Icone(T,A,V+89);
-                    Txt(A+18,V+77,FString::FromInt(Prix[T]),Jeu.Stock[T]<Prix[T]?Rouge:Blanc,1.08,56);
+                    Txt(A+18,V+77,FString::FromInt(Prix[T]),Jeu.Stock[T]<Prix[T]?Rouge:Blanc,1.08f,56);
                 }
                 FString ResteTexte,Condition;
                 if(!Jeu.Actions[SurImage].Split(TEXT(" · "),&ResteTexte,&Condition,ESearchCase::CaseSensitive,ESearchDir::FromEnd)
                     || (!Condition.StartsWith(TEXT("manque")) && Condition!=TEXT("acquis") && Condition!=TEXT("en cours")))
                     Condition=R->Genre=="Batiment"?TEXT("Cliquez puis choisissez le terrain"):TEXT("Cliquez pour lancer la production");
-                if(R->PV>0)Txt(U+16,V+116,FString::Printf(TEXT("%d PV   ·   Attaque de base %d"),R->PV,R->Force),Ivoire,.91,405);
-                Txt(U+16,V+154,Condition,Condition.StartsWith(TEXT("manque"))?Rouge:Turquoise,.91,405);
+                if(R->PV>0)Txt(U+16,V+116,FString::Printf(TEXT("%d PV   ·   Attaque de base %d"),R->PV,R->Force),Ivoire,.91f,405);
+                Txt(U+16,V+154,Condition,Condition.StartsWith(TEXT("manque"))?Rouge:Turquoise,.91f,405);
             }
         }
         if(Test && Image==85)UE_LOG(LogTemp,Display,TEXT("RTS_PALETTE nombre=%d survol=%d"),Ordres.Num(),SurImage);

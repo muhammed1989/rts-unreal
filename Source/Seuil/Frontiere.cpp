@@ -1,4 +1,5 @@
 #include "Frontiere.h"
+#include "NavigationSystem.h"
 #include "VieQuartier.h"
 #include "Fumee.h"
 #include "Uniforme26.h"
@@ -310,7 +311,7 @@ void AFrontHUD::Demarrer(bool Siege)
             Sites.Add(Position({52+FCString::Atod(*V[1]),21+FCString::Atod(*V[2])}));
     }
     if(Test && FParse::Param(FCommandLine::Get(),TEXT("Osman30"))){
-        const bool Ok=FEmpire::Test30();
+        const bool Ok=FEmpire::Test30() && (!FParse::Param(FCommandLine::Get(),TEXT("Strategie30")) || FEmpire::TestIA30());
         UE_LOG(LogTemp,Display,TEXT("RTS_TEST %d Osman30"),Ok);
     }
     else if(Test)
@@ -700,12 +701,17 @@ void AFrontHUD::Demarrer(bool Siege)
         }
     }
     if(Test && FParse::Param(FCommandLine::Get(),TEXT("Osman30"))){
+        if(FParse::Param(FCommandLine::Get(),TEXT("Charge30"))){
+            Jeu.Charge30();
+            Centre=Position({75,64});Zoom=32000;Cadrer();Sel.Reset();
+        }else{
         int N=1,E=4;FParse::Value(FCommandLine::Get(),TEXT("Planche="),N);FParse::Value(FCommandLine::Get(),TEXT("Epoque="),E);
         int J=Jeu.Expo30(N,FMath::Clamp(E,1,4));Sel={FParse::Param(FCommandLine::Get(),TEXT("Batisseur30"))?1:J};
         Centre=Position(Jeu.Pions[J].Pos);
-        FVector V=Centre+FVector(0,0,N==1?317:215);
-        FVector Eye=V+FVector(1050,1820,1280)*(N==1?1.49:1.04);
+        FVector V=Centre+FVector(0,0,N==15?502:N==1?317:245);
+        FVector Eye=V+FVector(1050,1820,1280)*(N==15?1.6:N==1?1.49:1.22);
         Vue->SetActorLocationAndRotation(Eye,(V-Eye).Rotation());
+    }
     }
     if(Test && FParse::Param(FCommandLine::Get(),TEXT("Revue26")) && Jeu.Pions.Num()>=5){
         int Premier=Jeu.Pions.Num()-5;
@@ -785,6 +791,21 @@ FVector AFrontHUD::Position(const FVector2D& P) const
 }
 void AFrontHUD::Actualiser(float Delta)
 {
+    for(int Q:Jeu.Champs30){
+        if(!Champs30.Contains(Q)){
+            auto* Champ=GetWorld()->SpawnActor<AStaticMeshActor>();
+            auto* SolChamp=Champ->GetStaticMeshComponent();
+            SolChamp->SetMobility(EComponentMobility::Movable);
+            SolChamp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Champ->SetActorLocation(Position({double(Q%Colonnes),double(Q/Colonnes)}));
+            FAtelier24 Culture;
+            Culture.Bloc({0,0,4},{286,286,13},FColor(103,64,35));
+            for(int J=-4;J<=4;++J)for(int RangBle=-7;RangBle<=7;++RangBle)
+                Culture.Bloc({J*30.,RangBle*17.,23},{11,12,30.+(J*RangBle)%12},FColor(206,162,69));
+            Culture.Fixer(Champ);Champs30.Add(Q,Champ);
+        }
+        Champs30[Q]->SetActorHiddenInGame(!Jeu.Restant(Q));Paysage.Sol[Q]=Jeu.Restant(Q)?5:0;
+    }
     HorlogeRue+=Delta*Vitesse;
     int Projectile=0;
     for(const auto& Tir:Jeu.Boulets){
@@ -1817,6 +1838,16 @@ void AFrontHUD::Tick(float Delta)
         const FString Cliche=Image==85?Photo:Photo.Replace(TEXT(".png"),*FString::Printf(TEXT("-%03d.png"),Image));
         FScreenshotRequest::RequestScreenshot(Cliche,true,false);
     }
+    if(Test && FParse::Param(FCommandLine::Get(),TEXT("Charge30"))){
+        if(Image==100)DebutMesure=FPlatformTime::Seconds();
+        if(Image==300)UE_LOG(LogTemp,Display,TEXT("OS30 PERF 200 batiments %.2f fps"),200/(FPlatformTime::Seconds()-DebutMesure));
+    }
+    if(Test && (Image==82 || Image==290)){
+        auto* NS=FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
+        FNavLocation NavPoint;
+        bool Hit=NS && NS->ProjectPointToNavigation(Position(Jeu.Pions[1].Pos),NavPoint,FVector(450,450,900));
+        UE_LOG(LogTemp,Display,TEXT("OS30 projection navigation=%d nav=%d systeme=%d"),Hit,NS && NS->GetDefaultNavDataInstance()!=nullptr,NS!=nullptr);
+    }
     if(Charge && Image==80)
     {
         int32 Nombre=0;
@@ -1909,15 +1940,15 @@ void AFrontHUD::DrawHUD()
             }
         }
     }
-    const FLinearColor Nuit(.004,.012,.024,.95),Filet(.41,.285,.108,.9),Ivoire(.96,.87,.61);
+    const FLinearColor Nuit(.004f,.012f,.024f,.95f),Filet(.41f,.285f,.108f,.9f),Ivoire(.96f,.87f,.61f);
     auto Panneau=[&](float x,float y,float w,float h){
-        Rect(x,y,w,h,Nuit);Rect(x,y,w,1.3,Filet);Rect(x,y,1,h,Filet);Rect(x+w-1,y,1,h,Filet);
+        Rect(x,y,w,h,Nuit);Rect(x,y,w,1.3f,Filet);Rect(x,y,1,h,Filet);Rect(x+w-1,y,1,h,Filet);
     };
     auto Trait=[&](float x,float y,float u,float v,FLinearColor c,float e){DrawLine(x*K,y*K,u*K,v*K,c,K*e);};
     auto Rond=[&](float x,float y,float r,FLinearColor c){
         for(int i=-int(r);i<=int(r);i++){
             float l=FMath::Sqrt(FMath::Max(0.f,r*r-i*i));
-            Rect(x-l,y+i,2*l,1.15,c);
+            Rect(x-l,y+i,2*l,1.15f,c);
         }
     };
     for(const auto& Pair:Fortifications){
@@ -1956,15 +1987,15 @@ void AFrontHUD::DrawHUD()
             FVector2D E;
             if(!PC->ProjectWorldLocationToScreen(A+(B-A)*U+FVector(0,0,1450*U*(1.-U)),E)){Visible=false;continue;}
             E/=K;
-            if(Visible)Trait(Precedent.X,Precedent.Y,E.X,E.Y,FLinearColor(1,.66,.23,.055*J),3);
+            if(Visible)Trait(Precedent.X,Precedent.Y,E.X,E.Y,FLinearColor(1,.66f,.23f,.055*J),3);
             Precedent=E;Visible=true;
-            if(J<12)Rond(E.X,E.Y,8-J*.46,FLinearColor(.71,.66,.58,.18));
+            if(J<12)Rond(E.X,E.Y,8-J*.46,FLinearColor(.71f,.66f,.58f,.18f));
             else if(T<1){Rond(E.X,E.Y,8,OrFin);Rond(E.X,E.Y,6,Nuit);Rond(E.X-2,E.Y-2,2,Blanc);}
             else for(int N=0;N<15;++N)Trait(E.X,E.Y,E.X+35*FMath::Cos(N*2.4),E.Y+35*FMath::Sin(N*2.4),OrFin,3);
         }
     }
     auto Sujet=[&](float x,float y,FLinearColor c){
-        Rond(x,y-5,3.8,c);Rect(x-5,y,10,6,c);Rect(x-7,y+3,14,5,c);
+        Rond(x,y-5,3.8f,c);Rect(x-5,y,10,6,c);Rect(x-7,y+3,14,5,c);
     };
     auto Icone=[&](int Type,float x,float y,float Echelle=1.f){
         auto LigneIcone=[&](float a,float b,float u,float v,FLinearColor teinte,float e){
@@ -1977,27 +2008,27 @@ void AFrontHUD::DrawHUD()
             Rect(x+(a-x)*Echelle,y+(b-y)*Echelle,u*Echelle,v*Echelle,teinte);
         };
         if(Type==0){
-            LigneIcone(x,y,x+4,y-10,OrFin,2);LigneIcone(x+3,y-7,x+12,y-11,FLinearColor(.24,.63,.1),5);
-            for(int j:{-1,1}){PointIcone(x+4*j,y+2,7,FLinearColor(.73,.043,.027));PointIcone(x+4*j-2,y-1,2,FLinearColor(1,.41,.13));}
+            LigneIcone(x,y,x+4,y-10,OrFin,2);LigneIcone(x+3,y-7,x+12,y-11,FLinearColor(.24f,.63f,.1f),5);
+            for(int j:{-1,1}){PointIcone(x+4*j,y+2,7,FLinearColor(.73f,.043f,.027f));PointIcone(x+4*j-2,y-1,2,FLinearColor(1,.41f,.13f));}
         }else if(Type==1){
             for(int j:{0,1,2}){
                 float U=x-9+j*4,V=y+4+(j==1?-6:1);
-                LigneIcone(U,V,U+13,V-7,FLinearColor(.53,.19,.04),8);
-                LigneIcone(U,V-2,U+13,V-9,FLinearColor(.92,.48,.12),2);
-                PointIcone(U,V,4,FLinearColor(.92,.55,.22));PointIcone(U,V,2,FLinearColor(.42,.14,.026));
+                LigneIcone(U,V,U+13,V-7,FLinearColor(.53f,.19f,.04f),8);
+                LigneIcone(U,V-2,U+13,V-9,FLinearColor(.92f,.48f,.12f),2);
+                PointIcone(U,V,4,FLinearColor(.92f,.55f,.22f));PointIcone(U,V,2,FLinearColor(.42f,.14f,.026f));
             }
         }else{
             for(int j:{0,1,2}){
                 float U=x+(j-1)*7,V=y+(j==1?-6:4);
-                auto C=Type==2?FLinearColor(.98,.51,.025):FLinearColor(.45,.54,.64);
-                BlocIcone(U-6,V-2,12,7,C*.63);BlocIcone(U-5,V-4,9,6,C);BlocIcone(U-3,V-5,7,2,Type==2?FLinearColor(1,.87,.26):Blanc);
+                auto C=Type==2?FLinearColor(.98f,.51f,.025f):FLinearColor(.45f,.54f,.64f);
+                BlocIcone(U-6,V-2,12,7,C*.63f);BlocIcone(U-5,V-4,9,6,C);BlocIcone(U-3,V-5,7,2,Type==2?FLinearColor(1,.87f,.26f):Blanc);
             }
         }
     };
     if(Fondation){
         Panneau(L/2-325,24,650,80);
-        Txt(L/2-295,35,TEXT("Fonder votre cité   ·   cliquez sur un terrain libre près du départ"),OrFin,1.08,600);
-        Txt(L/2-295,68,TEXT("À 4 cases du centre au maximum   /   Entrée : emplacement conseillé   /   Échap : retour"),Blanc,.87,600);
+        Txt(L/2-295,35,TEXT("Fonder votre cité   ·   cliquez sur un terrain libre près du départ"),OrFin,1.08f,600);
+        Txt(L/2-295,68,TEXT("À 4 cases du centre au maximum   /   Entrée : emplacement conseillé   /   Échap : retour"),Blanc,.87f,600);
         for(int32 X=60;X<=68;++X)for(int32 Y=59;Y<=67;++Y){
             const int32 Case=X+Y*Colonnes;
             FVector2D E;
@@ -2015,12 +2046,12 @@ void AFrontHUD::DrawHUD()
     const TCHAR* Ages[]={TEXT("I"),TEXT("II"),TEXT("III"),TEXT("IV")};
     Panneau(L/2-56,0,112,45);
     Boutons.Emplace(FBox2D(FVector2D(L/2-56,0),FVector2D(L/2+56,45)),106);
-    Txt(L/2-39,9,TEXT("ÂGE"),Ivoire,.98);
+    Txt(L/2-39,9,TEXT("ÂGE"),Ivoire,.98f);
     Txt(L/2+6,4,Ages[FMath::Clamp(Jeu.Age-1,0,3)],OrFin,1.5);
     Panneau(12,12,315,59);
     const int32 Secondes=Jeu.RestantSecondes();
     Txt(24,18,Jeu.Siege?FString::Printf(TEXT("Constantinople 1453     %02d:%02d"),Secondes/60,Secondes%60):Jeu.Marches?FString::Printf(TEXT("%s   %02d:%02d    %d / %d"),*Peuples[Civ],Secondes/60,Secondes%60,Jeu.Points[0],Jeu.Points[1]):Peuples[Civ],OrFin,1.0,290);
-    Txt(24,43,Jeu.Siege?(Jeu.MarcheOuverte?TEXT("Détruire le palais byzantin"):Jeu.PremiereBreche?TEXT("Percer le mur intérieur"):TEXT("Percer la première enceinte")):Jeu.Marches?TEXT("Tenir le centre ou détruire la halle"):TEXT("Détruire la halle adverse à l’est"),Blanc,.87,290);
+    Txt(24,43,Jeu.Siege?(Jeu.MarcheOuverte?TEXT("Détruire le palais byzantin"):Jeu.PremiereBreche?TEXT("Percer le mur intérieur"):TEXT("Percer la première enceinte")):Jeu.Marches?TEXT("Tenir le centre ou détruire la halle"):TEXT("Détruire la halle adverse à l’est"),Blanc,.87f,290);
     Bouton(106,L-320,12,97,37,TEXT("Aide [J]"));Bouton(105,L-219,12,70,37,FString::Printf(TEXT("× %g"),Vitesse));
     Bouton(104,L-145,12,133,37,TEXT("Pause  [Espace]"));
     int Recolte[4]={},Inactifs=0;
@@ -2041,8 +2072,8 @@ void AFrontHUD::DrawHUD()
                 const int R=Genre(DepotChoisi);
                 const float X=FMath::Clamp(float(E.X)-98.f,5.f,L-203),Y=E.Y-51;
                 Panneau(X,Y,196,40); Icone(R,X+22,Y+19);
-                Txt(X+43,Y+10,Jeu.Moutons.Contains(DepotChoisi)?(Jeu.Brebis[Jeu.Moutons.IndexOfByKey(DepotChoisi)].Sol?TEXT("Viande"):TEXT("Mouton")):Noms[R],Ivoire,.98,80);
-                Txt(X+128,Y+8,FString::FromInt(Jeu.Restant(DepotChoisi)),Blanc,1.08,60);
+                Txt(X+43,Y+10,Jeu.Moutons.Contains(DepotChoisi)?(Jeu.Brebis[Jeu.Moutons.IndexOfByKey(DepotChoisi)].Sol?TEXT("Viande"):TEXT("Mouton")):Noms[R],Ivoire,.98f,80);
+                Txt(X+128,Y+8,FString::FromInt(Jeu.Restant(DepotChoisi)),Blanc,1.08f,60);
                 if(Test && Image==85)UE_LOG(LogTemp,Display,TEXT("RTS_DEPOT unique=%d reste=%d"),DepotChoisi,Jeu.Restant(DepotChoisi));
             }
         }
@@ -2050,15 +2081,15 @@ void AFrontHUD::DrawHUD()
     const float Bas=H-209;
     Panneau(12,Bas,200,197);
     Sujet(34,Bas+19,OrFin);
-    Txt(54,Bas+9,FString::Printf(TEXT("%d / %d"),Jeu.Pop,Jeu.Limite),Blanc,1.05);
+    Txt(54,Bas+9,FString::Printf(TEXT("%d / %d"),Jeu.Pop,Jeu.Limite),Blanc,1.05f);
     Bouton(114,122,Bas+4,84,29,FString::Printf(TEXT("%d libre%s"),Inactifs,Inactifs>1?TEXT("s"):TEXT("")));
     for(int i=0;i<4;i++){
         float y=Bas+38+39*i;
-        Rect(18,y,188,1,FLinearColor(.11,.12,.12));
+        Rect(18,y,188,1,FLinearColor(.11f,.12f,.12f));
         Icone(i,34,y+19);
-        Txt(54,y+10,Noms[i],Ivoire,.84,55);
-        Txt(109,y+8,FString::FromInt(Jeu.Stock[i]),Blanc,1.08,48);
-        Sujet(172,y+18,Turquoise);Txt(186,y+9,FString::FromInt(Recolte[i]),Turquoise,.9,21);
+        Txt(54,y+10,Noms[i],Ivoire,.84f,55);
+        Txt(109,y+8,FString::FromInt(Jeu.Stock[i]),Blanc,1.08f,48);
+        Sujet(172,y+18,Turquoise);Txt(186,y+9,FString::FromInt(Recolte[i]),Turquoise,.9f,21);
     }
     if(MiniVisible)
     {
@@ -2119,10 +2150,10 @@ void AFrontHUD::DrawHUD()
         Panneau(408,H-55,694,43);
         if(Selection){
             auto& P=Jeu.Pions[Sel[0]];
-            Txt(420,H-47,FString::Printf(TEXT("%s   × %d      %d / %d PV"),*P.Nom,Sel.Num(),P.PV,P.MaxPV),Ivoire,.96,303);
+            Txt(420,H-47,FString::Printf(TEXT("%s   × %d      %d / %d PV"),*P.Nom,Sel.Num(),P.PV,P.MaxPV),Ivoire,.96f,303);
             Rect(420,H-24,294,3,Filet);Rect(420,H-24,294.f*P.PV/FMath::Max(1,P.MaxPV),3,Turquoise);
         }
-        Txt(Selection?738:428,H-43,Jeu.FileInfo,Blanc,.92,Selection?350:650);
+        Txt(Selection?738:428,H-43,Jeu.FileInfo,Blanc,.92f,Selection?350:650);
     }
     const bool Edifice30=Civ==0 && Selection && Sel.Num()==1 && Jeu.Pions[Sel[0]].Batiment && !Catalogue;
     if(Edifice30 && !Aide && !Pause && Pose<0)
@@ -2199,13 +2230,13 @@ void AFrontHUD::DrawHUD()
             FString Cle=Plan->Requis=="Stable"?Plan->Nom:Plan->Modele=="Rider"?TEXT("Sipahi"):Cmd.Action==14?TEXT("GalereAmirale"):Cmd.Action==8 && Civ==0?TEXT("JanissaireOrta"):Plan->Modele;
             if(Cle.IsEmpty())Cle=Civ==0?TEXT("KonakCivil"):TEXT("Hall");
             if(auto* Pic=Portraits.Find(Cle))DrawTexture(Pic->Get(),(U+4)*K,(V+4)*K,44*K,44*K,0,0,1,1);
-            Txt(U+53,V+6,Plan->Nom,Blanc,.94,151);
-            Txt(U+205,V+6,Route?FString(TEXT("En route")):FString::Printf(TEXT("%d %% · %d s"),int(Fraction*100),(Cmd.Temps+4)/5),OrFin,.89,100);
+            Txt(U+53,V+6,Plan->Nom,Blanc,.94f,151);
+            Txt(U+205,V+6,Route?FString(TEXT("En route")):FString::Printf(TEXT("%d %% · %d s"),int(Fraction*100),(Cmd.Temps+4)/5),OrFin,.89f,100);
             Rect(U+53,V+32,249,10,Filet);
             Rect(U+53,V+32,249*Fraction,10,Turquoise);
             if(File.Num()>1){
                 Panneau(U+318,V,48,53);
-                Txt(U+326,V+15,FString::Printf(TEXT("+%d"),File.Num()-1),OrFin,.94,38);
+                Txt(U+326,V+15,FString::Printf(TEXT("+%d"),File.Num()-1),OrFin,.94f,38);
             }
             if(Type==1 || Type==3 || Type==2){
                 int CentreFile=Cmd.CaseIndex;
@@ -2218,8 +2249,8 @@ void AFrontHUD::DrawHUD()
                     E/=K;
                     const float X=E.X-123,Y=FMath::Max(64.f,float(E.Y)-42)+(Type==2?54:0);
                     Panneau(X,Y,246,49);
-                    Txt(X+9,Y+4,Plan->Nom,Blanc,.98,130);
-                    Txt(X+144,Y+4,FString::Printf(TEXT("%d %% · %d s"),int(Fraction*100),(Cmd.Temps+4)/5),OrFin,.92,94);
+                    Txt(X+9,Y+4,Plan->Nom,Blanc,.98f,130);
+                    Txt(X+144,Y+4,FString::Printf(TEXT("%d %% · %d s"),int(Fraction*100),(Cmd.Temps+4)/5),OrFin,.92f,94);
                     Rect(X+9,Y+30,228,11,Filet);Rect(X+9,Y+30,228*Fraction,11,Turquoise);
                 }
             }
@@ -2291,7 +2322,7 @@ void AFrontHUD::DrawHUD()
                     DrawTexture(Pic,(Point.X-Taille*.5)*K,(Point.Y-Taille*.76)*K,Taille*K,Taille*K,0,0,1,1,Filtre);
                 }
                 Panneau(Point.X-88,Point.Y+19,176,27);
-                Txt(Point.X-80,Point.Y+22,Libre?Plan->Nom:FString(TEXT("Terrain indisponible")),Teinte,.93,160);
+                Txt(Point.X-80,Point.Y+22,Libre?Plan->Nom:FString(TEXT("Terrain indisponible")),Teinte,.93f,160);
             }
             if(Test && Image==85)UE_LOG(LogTemp,Display,TEXT("RTS_PLAN libre=%d"),Libre);
         }
@@ -2360,7 +2391,7 @@ void AFrontHUD::DrawHUD()
         return Jeu.Pions.IsValidIndex(I) && !Jeu.Pions[I].Batiment && (!MurVise || !Jeu.Pions[I].Ouvrier);
     })){
         float X=Souris.X+25,Y=Souris.Y-23;
-        Rond(X,Y,23,Nuit);Rond(X,Y,20,FLinearColor(.47,.032,.012));
+        Rond(X,Y,23,Nuit);Rond(X,Y,20,FLinearColor(.47f,.032f,.012f));
         Trait(X-10,Y+11,X+11,Y-11,Blanc,5);
         Trait(X-11,Y+1,X,Y+12,OrFin,4);
         Trait(X-12,Y+13,X-6,Y+7,OrFin,4);
@@ -2379,7 +2410,7 @@ void AFrontHUD::DrawHUD()
     {
         float Y=82;
         float Largeur,Hauteur;
-        GetTextSize(Info,Largeur,Hauteur,GEngine->GetLargeFont(),.9);
+        GetTextSize(Info,Largeur,Hauteur,GEngine->GetLargeFont(),.9f);
         float W=FMath::Min(862.f,Largeur+32);
         if(!Catalogue && !Ordres.Num())Y=82;
         float X=Y==82?(L-W)*.5:244;
@@ -2425,4 +2456,3 @@ void AFrontHUD::DrawHUD()
         Bouton(107,X,Y+192,456,48,TEXT("Quitter"));
     }
 }
-

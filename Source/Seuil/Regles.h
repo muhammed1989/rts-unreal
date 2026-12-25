@@ -97,6 +97,9 @@ public:
     void Abriter30(const TArray<int32>& Selection,int32 Index);
     void Sortir30(int32 Index);
     static bool Test30();
+    static bool TestIA30();
+    void Charge30();
+    void IA30(int Camp);
     int Expo30(int Numero,int Epoque);
     TMap<int32,FRempart> Murs;
     TSet<int32> Exterieurs;
@@ -125,6 +128,7 @@ public:
     int32 RestantSecondes() const {return FMath::Max(0,(FinDesMarches-Tour+4)/5);}
     bool Init(int32 Civ, const TArray<int32>& Sol, const TArray<int32>& Hauteur, bool Campagne=false);
     bool Commander(int32 Action, int32 CaseIndex,const TArray<int32>& Selection={});
+    TArray<int> Champs30;
     TArray<int32> Moutons;
     void Paturages();
     TArray<FBrebis> Brebis;

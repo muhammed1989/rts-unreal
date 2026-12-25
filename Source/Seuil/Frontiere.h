@@ -74,6 +74,7 @@ private:
     int DernierSite=-1,AncienneEtape=-1;
     TMap<int32,double> Effondrement;
     int32 NavireActif=-1;
+    TMap<int,AActor*> Champs30;
     TArray<AActor*> Corps,Projectiles;
     TArray<FSilhouette> Silhouettes;
     TArray<FVector> Affiches,Cycles,Decalages;

@@ -128,8 +128,8 @@ struct FToison {
         Corps->SetActorScale3D(FVector(1.43+.06*(Id%3)));
         FLaine M;
         FColor Laine(238,226,196),Peau(76,51,39),Sabot(37,27,22);
-        M.Forme({0,-4,60},{29,54,33},Laine,{},38,.047);
-        M.Forme({0,36,71},{23,25,31},Laine,{0,0,0},22,.04);
+        M.Forme({0,-4,60},{29,54,33},Laine,{},38,.047f);
+        M.Forme({0,36,71},{23,25,31},Laine,{0,0,0},22,.04f);
         M.Forme({0,-55,55},{7,8,16},Laine);
         for(int I=0;I<80;++I){
             const double A=I*2.4,Z=I/40.-1,D=FMath::Sqrt(1-Z*Z);
@@ -139,7 +139,7 @@ struct FToison {
         M.Forme({0,15,2},{13,19,14},Peau);
         M.Forme({0,26,-6},{10,18,10},{97,68,51},{0,0,0});
         M.Forme({0,41,-10},{9,5,6},Sabot);
-        M.Forme({0,11,12},{15,15,10},Laine,{},16,.045);
+        M.Forme({0,11,12},{15,15,10},Laine,{},16,.045f);
         for(int X:{-1,1}){
             M.Forme({19.*X,9,7},{13,5,4},Peau,{0,0,0});
             M.Forme({11.*X,23,4},{2.5,3,3},FColor::Black);
@@ -153,7 +153,7 @@ struct FToison {
             Pattes[I]=M.Fixer(Corps,{I%2?14.:-14.,I<2?-34.:29.,46});
         }
         // Peau étendue, quartiers et côtes visibles au fil de la récolte.
-        M.Forme({0,0,4},{36,62,6},Laine,{},26,.04);
+        M.Forme({0,0,4},{36,62,6},Laine,{},26,.04f);
         for(int X:{-1,1})for(int Y:{-1,1})M.Forme({X*24.,Y*44.,3},{13,27,5},Laine,{0.,-23.*X*Y,0.});
         M.Forme({0,0,11},{7,47,5},{205,176,132});
         for(int K=-3;K<=3;++K)for(int X:{-1,1})

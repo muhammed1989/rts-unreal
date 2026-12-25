@@ -177,7 +177,7 @@ void FSeuilPortal::Draw(AHUD* Hud,UCanvas* Canvas,FVector2D Mouse,float L,float 
             Text(76,469,Mines?TEXT("Récoltez d’abord des vivres et du bois. Repérez un filon proche."):
                 Raid?TEXT("Envoyez votre cavalier repérer deux chemins vers le camp adverse."):
                 TEXT("Repérez un passage étroit et récoltez du bois pour la caserne."),17,Ivory);
-            Text(76,496,Mines?TEXT("À l’âge II, utilisez l’or de la mine pour recruter des janissaires."):
+            Text(76,496,Mines?TEXT("À l’âge III, formez les janissaires à la caserne."):
                 Raid?TEXT("À l’âge II, lancez vos chevaliers sur le flanc le moins défendu."):
                 TEXT("Placez-la en retrait et postez vos gardes à l’entrée du passage."),17,Muted);
         }

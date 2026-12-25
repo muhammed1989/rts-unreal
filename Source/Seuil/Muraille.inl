@@ -12,7 +12,7 @@ AActor* FPaysage::ConstruireMur(UWorld* Monde,int32 I) const
     const double Long=T?(A?417.:485.):310.;
     const double Centre=T?-(Ep-(A?176.:272.))*.39:0;
     const double Face=Centre-Ep/2;
-    const FLinearColor Pierre(.57,.495,.407),Brique(.35,.143,.088),Joint(.305,.247,.184),Noir(.043,.029,.019);
+    const FLinearColor Pierre(.57f,.495f,.407f),Brique(.35f,.143f,.088f),Joint(.305f,.247f,.184f),Noir(.043f,.029f,.019f);
     auto Bloc=[&](double U,double V,double Z,double D,double W,double Haut,FLinearColor C){
         B.Blocage(U,V,Z,D,W,Haut,C);
     };
@@ -69,7 +69,7 @@ AActor* FPaysage::ConstruireMur(UWorld* Monde,int32 I) const
         Bloc(Face-10,0,-65,17,192,253,Noir);
         for(int J=-5;J<=5;J++){
             double V=J*15.;
-            Bloc(Face-21,V,-45,10,14,205+FMath::Sqrt(85*85-V*V),FLinearColor(.19,.074,.032));
+            Bloc(Face-21,V,-45,10,14,205+FMath::Sqrt(85*85-V*V),FLinearColor(.19f,.074f,.032f));
         }
         for(int S:{-1,1})Bloc(Face-19,104*S,-45,46,36,207,Pierre);
         for(int J=0;J<15;++J){

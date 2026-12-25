@@ -1229,6 +1229,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
     Support->AddInstanceComponent(Maillage);
     // Le sol reçoit les ombres. Éviter les auto-ombres sur l'eau et les brins.
     Maillage->SetCastShadow(false);
+    Maillage->SetCanEverAffectNavigation(false);
     Maillage->RegisterComponent();
 
     UProceduralMeshComponent* Foret = NewObject<UProceduralMeshComponent>(Support, TEXT("Futaie"));
@@ -1314,7 +1315,31 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
         #include "Fosses.inl"
         #include "Valens.inl"
     }
-    Terrain.Envoyer(*Maillage, 0, Terres ? Terres : Materiau, true);
+    Terrain.Envoyer(*Maillage, 0, Terres ? Terres : Materiau, false);
+    // Une surface de navigation par bloc, sans les détails des berges et du couvert végétal.
+    constexpr int BlocNav=24;
+    for(int Y0=0;Y0<Profondeur;Y0+=BlocNav)for(int X0=0;X0<Largeur;X0+=BlocNav){
+        FGeometrie Surface;
+        int W=FMath::Min(BlocNav,Largeur-X0),H=FMath::Min(BlocNav,Profondeur-Y0);
+        for(int Y=0;Y<=H;++Y)for(int X=0;X<=W;++X){
+            double U=X0+X-.5,V=Y0+Y-.5;
+            Surface.Ajouter({U*Pas,V*Pas,AltitudeVisuelle({U,V})},FVector::UpVector,FLinearColor::White);
+        }
+        for(int Y=0;Y<H;++Y)for(int X=0;X<W;++X){
+            int Code=Sol[Index(X0+X,Y0+Y)];
+            if(Code!=0 && Code!=3)continue;
+            int Q=Y*(W+1)+X;
+            Surface.Triangle(Q,Q+1,Q+W+2);Surface.Triangle(Q,Q+W+2,Q+W+1);
+        }
+        if(!Surface.Triangles.Num())continue;
+        auto* NavSol=NewObject<UProceduralMeshComponent>(Support);
+        NavSol->SetupAttachment(Maillage);NavSol->SetVisibility(false);NavSol->SetCastShadow(false);
+        NavSol->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+        NavSol->SetCollisionResponseToAllChannels(ECR_Ignore);
+        NavSol->SetCollisionResponseToChannel(ECC_Pawn,ECR_Block);
+        Surface.Envoyer(*NavSol,0,nullptr,true);
+        Support->AddInstanceComponent(NavSol);NavSol->RegisterComponent();
+    }
     if(auto* Navigation=FNavigationSystem::GetCurrent<UNavigationSystemV1>(Support->GetWorld())){
         auto* Limites=Support->GetWorld()->SpawnActor<ANavMeshBoundsVolume>();
         if(Limites){
@@ -1326,6 +1351,9 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
             Zone30->SetWorldLocation(Emprise.Origin);
             Limites->AddInstanceComponent(Zone30);Zone30->RegisterComponent();
             Navigation->OnNavigationBoundsUpdated(Limites);
+
+            Navigation->Build();
+            UE_LOG(LogTemp,Display,TEXT("OS30 bounds %s nav=%d"),*Limites->GetComponentsBoundingBox(true).ToString(),Navigation->GetDefaultNavDataInstance()!=nullptr);
         }
     }
     auto* Courant=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SeuilU2/Atelier/M_Courant.M_Courant"));

@@ -119,11 +119,11 @@ def construire(m, n, a):
         for k in (-1, 1):
             box(*p(0, 29*k, -19), 14*e, 101*e, 52*e, 'wood', -degrees(t))
             for l in (-36, 36):
-                beam(p(l, 36*k, -34), p(l, 47*k, -34), 21*e, 'iron')
-        beam(p(-58), p(99), 24*e, 'gold' if a == 4 else 'iron')
+                m.tube(p(l, 36*k, -34), p(l, 47*k, -34), 21*e, 'iron')
+        m.tube(p(-58), p(99), 24*e, 'gold' if a == 4 else 'iron')
         for l in (-58, -37, 24, 86):
-            beam(p(l), p(l+9), 29*e, 'dark' if a < 3 else 'oak')
-        beam(p(98), p(101), 18*e, 'black')
+            m.tube(p(l), p(l+9), 29*e, 'dark' if a < 3 else 'oak')
+        m.tube(p(98), p(101), 18*e, 'black')
 
     if n in (3, 4, 5):
         h = 163+9*a
@@ -411,9 +411,9 @@ def construire(m, n, a):
                 for k in (-1,1):
                     box(298*sin(t)+27*k*cos(t),298*cos(t)-27*k*sin(t),z,9,17,82,pierre,-j*30)
                 box(*radial(298,z+41),61,21,12,'light',-j*30)
-                beam(radial(278,z-11),radial(351,z-7),16,'iron')
-                beam(radial(341,z-8),radial(351,z-7),19,'oak')
-                beam(radial(350,z-7),radial(354,z-7),12,'black')
+                m.tube(radial(278,z-11),radial(351,z-7),16,'iron')
+                m.tube(radial(341,z-8),radial(351,z-7),19,'oak')
+                m.tube(radial(350,z-7),radial(354,z-7),12,'black')
         cyl(0,0,h-51,303,29,bande,32)
         cyl(0,0,h-22,315,24,pierre,32)
         cyl(0,0,h+2,285,4,'wood' if a<4 else 'stone',32)

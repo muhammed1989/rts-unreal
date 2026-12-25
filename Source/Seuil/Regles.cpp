@@ -401,12 +401,14 @@ FString FEmpire::Blocage(int32 Camp, const FRegleEmpire& Donnee) const
 {
     const FCamp& Etat = Camps[Camp];
     TArray<FString> Manques;
-    if(Donnee.Genre=="Recherche" && Etat.Bonus.Contains(Donnee.Effet))return TEXT("déjà acquis");
+    if(Donnee.Requis=="Smith" && Etat.Bonus.FindRef(Donnee.Effet)>=Donnee.Bonus*(Etat.Age-1))return TEXT("niveau maximal pour cet âge");
+    if(Donnee.Requis!="Smith" && Donnee.Genre=="Recherche" && Etat.Bonus.Contains(Donnee.Effet))return TEXT("déjà acquis");
     if(Donnee.Effet=="Hero" && (Etat.Files[1].ContainsByPredicate([](const FCommande& C){return C.Action==38;}) || Pions.ContainsByPredicate([Camp](const FPion& P){return P.Camp==Camp && P.PV>0 && P.Role30=="Hero";})))return TEXT("agha unique");
     if (Etat.Age < Donnee.Age) Manques.Add(FString::Printf(TEXT("âge %s"), Ages[Donnee.Age - 1]));
     if (!Donnee.Requis.IsEmpty() && Compter(Camp, Donnee.Requis) == 0 && !(Donnee.Genre=="Unite" && !Etat.Peuple.Ordre && (Donnee.Requis=="Stable"||Donnee.Requis=="Barracks"||Donnee.Requis=="Archery") && Compter(Camp,"Keep")))
     {
         const FRegleEmpire* Requis = Donnee.Requis=="Keep"?Regle(7,Camp):Regles.Find(FName(*Donnee.Requis));
+        if(!Etat.Peuple.Ordre)for(auto& R:Osman)if(R.Value.Planche && R.Value.Modele==Donnee.Requis){Requis=&R.Value;break;}
         Manques.Add(Requis ? Requis->Nom : Donnee.Requis);
     }
     for (int32 Index = 0; Index < 4; ++Index)
@@ -892,10 +894,10 @@ void FEmpire::Produire(int32 Camp)
         else if(Donnee->Effet=="Vente")Etat.Stock[2]+=Donnee->Bonus;
         else if(Donnee->Effet=="Champ"){
             int Q=TrouverPlace(Entree.CaseIndex+3*Largeur,4);
-            if(Q<0)Termine=false;else{Sol[Q]=5;Reserve[Q]=Donnee->Bonus;}
+            if(Q<0)Termine=false;else{Sol[Q]=5;Reserve[Q]=Donnee->Bonus;Champs30.AddUnique(Q);}
         }
         else if(!Donnee->Effet.IsEmpty()){
-            Etat.Bonus.Add(Donnee->Effet,Donnee->Bonus);
+            Etat.Bonus.FindOrAdd(Donnee->Effet)+=Donnee->Bonus;
             for(auto& P:Pions)if(P.Camp==Camp && P.PV>0 && ((P.Batiment && Donnee->Effet=="Imar")||(P.Modele=="Tower" && Donnee->Effet=="Creneaux")||(P.Navire && Donnee->Effet=="Coque"))){
                 int Gain=P.MaxPV*Donnee->Bonus/100;P.PV+=Gain;P.MaxPV+=Gain;
             }
@@ -1164,7 +1166,9 @@ void FEmpire::Agir(int32 Index)
                             ((Pion.Role30=="Perce" || Pion.Fusil) && Adversaire.RangMonte>=2) ||
                             (Pion.Zone && (Adversaire.Navire||Adversaire.PorteeMur()>1)) ||
                             (Pion.Role30=="Belier" && Adversaire.Batiment);
-                        int Dmg=FMath::Max(1,Pion.Force*(100+Mod-Resist)/100)+(Etat.Acier?5:0);
+                        int Moral=0;
+                        if(!Etat.Peuple.Ordre)for(const auto& Ami:Pions)if(Ami.PV>0 && Ami.Camp==Pion.Camp && Ami.Role30=="Imam" && Distance(Ami.CaseIndex,Pion.CaseIndex)<=Ami.Rayon){Moral=Ami.Gain30;break;}
+                        int Dmg=FMath::Max(1,Pion.Force*(100+Mod+Moral-Resist)/100)+(Etat.Acier?5:0);
                         if(Contre)Dmg+=Dmg*Pion.Contre/100;
                         Adversaire.PV=FMath::Max(0,Adversaire.PV-Dmg);
                         if(Pion.Zone)for(auto& E:Pions)if(&E!=&Adversaire && E.PV>0 && E.Camp!=Pion.Camp && Distance(E.CaseIndex,Adversaire.CaseIndex)<=Pion.Zone)E.PV=FMath::Max(0,E.PV-Dmg/2);
@@ -1277,6 +1281,7 @@ void FEmpire::Agir(int32 Index)
     }
     const int32 Recolte = FMath::Min(6, Reserve[Pion.Ressource]);
     Reserve[Pion.Ressource] -= Recolte;
+    if(!Reserve[Pion.Ressource] && Champs30.Contains(Pion.Ressource))Sol[Pion.Ressource]=0;
     if(!Reserve[Pion.Ressource] && Animal>=0){
         Sol[Pion.Ressource]=Brebis[Animal].Fond;
         Moutons[Animal]=-1;
@@ -1292,8 +1297,12 @@ void FEmpire::Agir(int32 Index)
     }
 }
 
+void FEmpire::IA30(int Camp){
+#include "Strategie30.inl"
+}
 void FEmpire::IA(int32 Camp)
 {
+    if(!Camps[Camp].Peuple.Ordre && !Siege){IA30(Camp);return;}
     FCamp& Etat = Camps[Camp];
     const int32 Base = Pions[Etat.Centre].CaseIndex;
     const int32 NombreOuvriers = Compter(Camp, TEXT("Worker"));
@@ -1410,8 +1419,8 @@ FEmpire::FConseil FEmpire::Conseil() const
     const TCHAR* Or[]={
         TEXT("Réservez le bois de la maison et récoltez des vivres."),
         TEXT("Profitez du bonus minier pour financer l’âge III et les janissaires."),
-        TEXT("Gardez de l’or pour l’âge IV et de la pierre pour le Saray."),
-        TEXT("Utilisez l’or excédentaire pour le siège après le monument.")};
+        TEXT("Gardez de l’or pour l’âge IV et de la pierre pour le Hisar."),
+        TEXT("La Tophane forme le Şahi. La mosquée soigne vos troupes.")};
     const TCHAR* Cheval[]={
         TEXT("Gardez du bois pour la maison et des vivres pour les recrues."),
         TEXT("Élevez une écurie pour vos cavaliers avant le prochain âge."),
@@ -1536,6 +1545,10 @@ void FEmpire::Pas(bool AutoJoueur)
             Palais.PV=1;
             Alerte=TEXT("Ouvrez une brèche pour faire tomber le palais");
         }
+    }
+    for(int Camp=0;Camp<2;++Camp)if(Pions[Camps[Camp].Centre].PV<=0 && !Camps[Camp].Peuple.Ordre){
+        int Relais=Pions.IndexOfByPredicate([Camp](const FPion& B){return B.Camp==Camp && B.Planche==1 && B.PV>0;});
+        if(Relais>=0)Camps[Camp].Centre=Relais;
     }
     if (Pions[Camps[0].Centre].PV <= 0)
     {
@@ -1705,11 +1718,14 @@ bool FEmpire::Tester()
         FEmpire Partie;
         if (!Partie.Init(Gagnant, Terrain, Altitude)) return false;
         Partie.Marches=false;
+        // Réserves suffisantes pour quatre âges sur ce terrain de test à deux gisements par type.
+        for(auto& Q:Partie.Reserve)if(Q>0)Q=9000;
         for (int32 Etape = 0; Etape < 4800 && Partie.Fin < 0; ++Etape)
         {
             Partie.Pas(true);
             if (Partie.Camps[0].Age == 4 && Partie.Camps[1].Age == 4) break;
         }
+        UE_LOG(LogTemp,Display,TEXT("RTS_PROGRESSION ages=%d,%d fin=%d"),Partie.Camps[0].Age,Partie.Camps[1].Age,Partie.Fin);
         if (Partie.Camps[0].Age != 4 || Partie.Camps[1].Age != 4 || Partie.Fin >= 0) return false;
 
         // Isoler la résolution du combat après la progression autonome des deux villages.

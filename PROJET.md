@@ -269,3 +269,7 @@ J2 — Centre, maisons, moulin, dépôts et caserne par âge avec kit Blender et
 J3 — Archerie, écurie, Tophane et forge, contres et couleurs des façades. Test Windows OS30 validé.
 J4 — Marché, médersa, mosquée et port, pêche et transports. Test Windows OS30 validé.
 J5 — Fortifications, dégâts de zone, ruines et intégration de la navigation. Test Windows OS30 validé.
+
+## J6 — Bâtiments ottomans
+
+Branche ottomans-batiments. Export Builds/U30/Windows. Essais et décisions dans docs/osmanli. Dans l’export Win64, construction de 17 bâtiments, 22 unités, 28 commandes de recherche ou économiques et progression à IV. IA testée sur terrain riche avec port, caserne, arsenal et neuf militaires. Test hors écran de 200 bâtiments à 100,50 images/s sur RTX 2070 SUPER en 1600 × 900 avec les réglages du script Tools/VerifierOsmanli.ps1. Projection NavMesh réussie. Tests historiques solo et siège réussis dans Saved/BaseJeuU30.log et Saved/CampagneJeuU30.log. Aucune mesure de bataille complète à cette densité. Les captures de présentation utilisent des bâtiments placés par scénario.

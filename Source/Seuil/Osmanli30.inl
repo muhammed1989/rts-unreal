@@ -154,8 +154,36 @@ bool FEmpire::Test30(){
     UE_LOG(LogTemp,Display,TEXT("OS30 batiments=%d unites=%d age=%d"),Nb,U,C.Age);
     return Nb==17 && U==22;
 }
+void FEmpire::Charge30(){
+    Camps[0].Age=4;
+    int Liste[]={4,4,4,4,5,6,7,12,16,17,22,23,24,25,26,27,28,29};
+    for(int I=0;I<199;++I)Creer(0,*Fiche(Liste[I%UE_ARRAY_COUNT(Liste)]),(42+(I/20)*5)*Largeur+28+(I%20)*5);
+    MajInterface();
+}
+bool FEmpire::TestIA30(){
+    FEmpire S;TArray<int> T;T.Init(0,NombreCases);
+    const int O=FPaysage::BaseEst.Y*Largeur+FPaysage::BaseEst.X;
+    for(int D=0;D<4;++D)for(int J=0;J<10;++J){
+        int Q=O+((D%2)?1:-1)*(6+J)+((D>1)?1:-1)*5*Largeur;
+        T[Q]=4+D;
+    }
+    for(int J=10;J<26;++J)for(int X=-14;X<14;++X)T[O+J*Largeur+X]=1;
+    TArray<int> H;H.Init(0,NombreCases);
+    if(!S.Init(2,T,H))return false;
+    S.Marches=false;
+    for(int J=0;J<6200 && S.Fin<0;++J){
+        S.Pas();
+        if(J%1000==999)UE_LOG(LogTemp,Display,TEXT("OS30 IA t=%d age=%d stock=%d/%d/%d/%d pop=%d"),J,S.Camps[1].Age,S.Camps[1].Stock[0],S.Camps[1].Stock[1],S.Camps[1].Stock[2],S.Camps[1].Stock[3],S.Population(1));
+        if(S.Camps[1].Age==4 && S.Compter(1,"Arsenal") && S.Compter(1,"ChantierNaval"))break;
+    }
+    UE_LOG(LogTemp,Display,TEXT("OS30 IA age=%d caserne=%d port=%d arsenal=%d armée=%d"),S.Camps[1].Age,S.Compter(1,"Barracks"),S.Compter(1,"ChantierNaval"),S.Compter(1,"Arsenal"),S.Population(1)-S.Compter(1,"Worker"));
+    return S.Camps[1].Age>=3 && S.Compter(1,"Barracks") && S.Population(1)>S.Compter(1,"Worker")+1;
+}
 #if WITH_DEV_AUTOMATION_TESTS
+
 #include "Misc/AutomationTest.h"
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOsmanIA,"Seuil.Osmanli.Strategie",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FOsmanIA::RunTest(const FString&){return TestTrue(TEXT("IA ottomane"),FEmpire::TestIA30());}
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOsmanTest,"Seuil.Osmanli.ConstructionProduction",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FOsmanTest::RunTest(const FString&){return TestTrue(TEXT("17 édifices et quatre âges"),FEmpire::Test30());}
 #endif
