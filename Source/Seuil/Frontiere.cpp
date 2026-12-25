@@ -1042,6 +1042,23 @@ void AFrontHUD::Actualiser(float Delta)
         auto& P=Jeu.Pions[I]; auto* A=Corps[I];
         if(P.PV>0 && (Masque(P)||P.Abri30>=0)){A->SetActorHiddenInGame(true);continue;}
         if(P.PV>0 && A->IsHidden()){A->SetActorHiddenInGame(false);Affiches[I]=Position(P.Pos);}
+        if(P.PV<=0 && P.Planche && !Masque(P)){
+            if(!A->Tags.Contains(TEXT("Ruines30"))){
+                A->Tags.Add(TEXT("Ruines30"));
+                A->SetActorEnableCollision(false);
+                A->GetRootComponent()->SetVisibility(false,true);
+                FAtelier24 Gravats;
+                FRandomStream Hasard(P.CaseIndex);
+                for(int J=0;J<100;++J){
+                    double x=Hasard.FRandRange(-287,287),y=Hasard.FRandRange(-287,287);
+                    Gravats.Bloc({x,y,Hasard.FRandRange(3,37)},{Hasard.FRandRange(20,88),Hasard.FRandRange(18,45),Hasard.FRandRange(9,53)},J%5==1?FColor(123,63,38):J%4==0?FColor(72,49,38):FColor(149,135,118));
+                }
+                Gravats.Fixer(A)->SetVisibility(true);
+                A->SetActorLocation(Position(P.Pos)-FVector(0,0,9));
+                A->SetActorRotation(FRotator(2,7,-2));
+            }
+            continue;
+        }
         if(P.PV<=0){if(!A->IsHidden()){A->SetActorHiddenInGame(true);if(Silhouettes[I].Peau)Silhouettes[I].Peau->SetComponentTickEnabled(false);}continue;}
         if(P.Planche){
             #include "Rendu30.inl"

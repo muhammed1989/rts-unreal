@@ -1,6 +1,6 @@
 // Lots visibles dans ce jalon. Les autres gardent le volume du prototype.
 const int N=P.Planche;
-const bool Disponible=N==1||N==2||N==3||N==11||N==12||N==13||N==4||N==5||N==6||N==9||N==7||N==8||N==10||N==14;
+const bool Disponible=N==1||N==2||N==3||N==11||N==12||N==13||N==4||N==5||N==6||N==9||N==7||N==8||N==10||N==14||N==15||N==16||N==17;
 if(Disponible){
     const int Epoque=Jeu.Ere(P.Camp);
     const FString Cle30=FString::Printf(TEXT("OS_%02d_%d"),N,Epoque);
@@ -15,6 +15,10 @@ if(Disponible){
             auto* Bloc30=CastChecked<AStaticMeshActor>(A)->GetStaticMeshComponent();
             Bloc30->bDisallowNanite=true;
             Bloc30->SetStaticMesh(Modele30);
+            Bloc30->SetCollisionResponseToAllChannels(ECR_Ignore);
+            Bloc30->SetCollisionResponseToChannel(ECC_Pawn,ECR_Block);
+            Bloc30->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+            Bloc30->SetCanEverAffectNavigation(true);
             A->SetActorRotation(FRotator(0,180,0));
             auto* Mat30=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SeuilU2/Batiments30/M_Faience.M_Faience"));
             if(auto* Instance=Bloc30->CreateDynamicMaterialInstance(0,Mat30))

@@ -13,6 +13,9 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "ProceduralMeshComponent.h"
+#include "NavigationSystem.h"
+#include "NavMesh/NavMeshBoundsVolume.h"
+#include "Components/BoxComponent.h"
 
 namespace
 {
@@ -1311,7 +1314,20 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
         #include "Fosses.inl"
         #include "Valens.inl"
     }
-    Terrain.Envoyer(*Maillage, 0, Terres ? Terres : Materiau, false);
+    Terrain.Envoyer(*Maillage, 0, Terres ? Terres : Materiau, true);
+    if(auto* Navigation=FNavigationSystem::GetCurrent<UNavigationSystemV1>(Support->GetWorld())){
+        auto* Limites=Support->GetWorld()->SpawnActor<ANavMeshBoundsVolume>();
+        if(Limites){
+            const auto Emprise=Maillage->Bounds;
+            auto* Zone30=NewObject<UBoxComponent>(Limites);
+            Zone30->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Zone30->SetCanEverAffectNavigation(false);
+            Zone30->SetBoxExtent(Emprise.BoxExtent+FVector(100,100,1500));
+            Zone30->SetWorldLocation(Emprise.Origin);
+            Limites->AddInstanceComponent(Zone30);Zone30->RegisterComponent();
+            Navigation->OnNavigationBoundsUpdated(Limites);
+        }
+    }
     auto* Courant=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SeuilU2/Atelier/M_Courant.M_Courant"));
     Riviere.UV0.Reserve(Riviere.Sommets.Num());
     for (const FVector& P : Riviere.Sommets)

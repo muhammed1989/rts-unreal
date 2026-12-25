@@ -114,6 +114,23 @@ bool FEmpire::Test30(){
         if(S.Pions.Last().Nom!=R->Nom){UE_LOG(LogTemp,Error,TEXT("OS30 unité %d"),A);return false;}
         S.Pions.Last().PV=0;++U;
     }
+    const int TourGuet=S.Pions.IndexOfByPredicate([](const FPion& P){return P.Planche==15;});
+    const int TourCanon=S.Pions.IndexOfByPredicate([](const FPion& P){return P.Planche==17;});
+    int Soldat=S.Creer(0,*S.Fiche(2),S.Pions[TourGuet].CaseIndex+2);
+    S.Abriter30({Soldat},TourGuet);S.Agir(Soldat);
+    if(S.Pions[Soldat].Abri30!=TourGuet)return false;
+    S.Sortir30(TourGuet);if(S.Pions[Soldat].Abri30!=-1)return false;
+    const int CibleA=S.Creer(1,*S.Fiche(2),S.Pions[TourCanon].CaseIndex+4);
+    const int CibleB=S.Creer(1,*S.Fiche(2),S.Pions[TourCanon].CaseIndex+5);
+    S.Agir(TourCanon);
+    if(S.Pions[CibleA].PV>=S.Pions[CibleA].MaxPV || S.Pions[CibleB].PV>=S.Pions[CibleB].MaxPV)return false;
+    const int QTour=S.Pions[TourGuet].CaseIndex;
+    if(!S.Bloquee(QTour))return false;
+    S.Pions[TourGuet].PV=0;
+    if(S.Bloquee(QTour))return false;
+    S.Pions[TourGuet].PV=S.Pions[TourGuet].MaxPV;
+    UE_LOG(LogTemp,Display,TEXT("OS30 garnison=1 zone=1 liberation=1"));
+    S.Pions[CibleA].PV=S.Pions[CibleB].PV=0;
     int Recherches=0;
     for(int A=42;A<70;++A){
         auto* R=S.Fiche(A);
@@ -142,4 +159,5 @@ bool FEmpire::Test30(){
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOsmanTest,"Seuil.Osmanli.ConstructionProduction",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FOsmanTest::RunTest(const FString&){return TestTrue(TEXT("17 édifices et quatre âges"),FEmpire::Test30());}
 #endif
+
 
