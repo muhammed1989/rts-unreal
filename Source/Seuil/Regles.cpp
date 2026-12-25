@@ -201,7 +201,8 @@ bool FEmpire::Init(int32 Civ, const TArray<int32>& InSol, const TArray<int32>& I
             }
             Creer(Camp, Regles.FindChecked(TEXT("Worker")), Place);
         }
-        const int32 Depart = TrouverPlace(Base + (Camp==0?4:-4), 3);
+        // Les canons du siège sont déployés deux lignes au sud-est du centre.
+        const int32 Depart = TrouverPlace(Base + (Camp==0?5:-5) + (Campagne?0:2*Largeur), 1);
         if(Depart==INDEX_NONE){Alerte=TEXT("Départ de l’éclaireur bloqué");return false;}
         const int32 Cavalier=Creer(Camp,Regles.FindChecked(TEXT("Scout")),Depart);
         Pions[Cavalier].Eclaireur=true;
@@ -257,7 +258,7 @@ int32 FEmpire::Population(int32 Camp) const
 bool FEmpire::Fondable(int32 Case) const
 {
     if(!Valide(Case) || Sol[Case]!=0 || Distance(Case,FPaysage::CaseLocale(12,42))>4)return false;
-    for(const auto& P:Pions)if(!P.Batiment && Distance(Case,P.CaseIndex)<2)return false;
+    for(const auto& P:Pions)if(!P.Batiment && EcartCentre(Case,P.CaseIndex)<(P.Eclaireur?4:3))return false;
     return true;
 }
 bool FEmpire::Fonder(int32 Case)

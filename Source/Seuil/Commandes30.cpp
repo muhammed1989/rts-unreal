@@ -26,16 +26,18 @@ void UCommandes30::Afficher(const FEmpire& Jeu, const TArray<int32>& Ordres, con
     if(!Toiles)return;
     if(GetVisibility()!=ESlateVisibility::HitTestInvisible)SetVisibility(ESlateVisibility::HitTestInvisible);
     // Le HUD travaille en 1600 × 900 au minimum. Les positions UMG incluent déjà le DPI.
-    constexpr float X=26,Y=128,Col=116,Row=114;
-    const int32 Colonnes=Ordres.Num()>12?5:Ordres.Num()>9?4:3;
-    const float W=24+Col*Colonnes,D=Ordres.IsEmpty()?97.f:58+Row*((Ordres.Num()+Colonnes-1)/Colonnes);
+    constexpr float X=220,Col=82,Row=74;
+    const int32 Colonnes=FMath::Clamp(Ordres.Num(),3,7);
+    const float W=16+Col*Colonnes,D=Ordres.IsEmpty()?88.f:43+Row*((Ordres.Num()+Colonnes-1)/Colonnes);
+    const bool Conseil=Titre==TEXT("Conseil de la cité");
+    const float Y=H-D-(Conseil?190.f:62.f);
     const float E=K/FMath::Max(.01f,UWidgetLayoutLibrary::GetViewportScale(this));
     Palette=FBox2D(FVector2D(X,Y),FVector2D(X+W,Y+D));
-    const FBox2D Fermer(FVector2D(X+W-44,Y+9),FVector2D(X+W-10,Y+39));
+    const FBox2D Fermer(FVector2D(X+W-44,Y+5),FVector2D(X+W-10,Y+33));
     Boutons.Emplace(Fermer,121);
     auto Zone=[&](int32 J){
-        const FVector2D P(X+13+Col*(J%Colonnes),Y+46+Row*(J/Colonnes));
-        return FBox2D(P,P+FVector2D(110,108));
+        const FVector2D P(X+9+Col*(J%Colonnes),Y+37+Row*(J/Colonnes));
+        return FBox2D(P,P+FVector2D(78,70));
     };
     auto Portrait=[&](int32 Id)->UTexture2D*{
         const auto* R=Jeu.Fiche(Id);
@@ -130,9 +132,9 @@ void UCommandes30::Afficher(const FEmpire& Jeu, const TArray<int32>& Ordres, con
     Rect(X,Y,W,D,Filet);
     Rect(X+1,Y+1,W-2,D-2,Nuit);
     Rect(X+1,Y+1,W-2,3,Vert);
-    Texte(X+14,Y+7,W-73,34,Titre,OrFin,16);
-    Rect(X+W-44,Y+9,34,30,Cible==-2?Actif:Fond);
-    Texte(X+W-44,Y+9,34,30,TEXT("×"),Cible==-2?OrFin:Blanc,17,true);
+    Texte(X+11,Y+4,W-60,30,Titre,OrFin,13);
+    Rect(X+W-44,Y+5,34,28,Cible==-2?Actif:Fond);
+    Texte(X+W-44,Y+5,34,28,TEXT("×"),Cible==-2?OrFin:Blanc,17,true);
     for(int32 J=0;J<Ordres.Num();++J)
     {
         const int32 Id=Ordres[J];
@@ -141,30 +143,30 @@ void UCommandes30::Afficher(const FEmpire& Jeu, const TArray<int32>& Ordres, con
         const float U=float(P.X),V=float(P.Y);
         const bool Choisi=Id==Cible;
         const bool Manque=!R || (Jeu.Actions.IsValidIndex(Id) && Jeu.Actions[Id].Contains(TEXT("manque")));
-        Rect(U,V,110,108,Choisi?OrFin:Filet);
-        Rect(U+1,V+1,108,106,Choisi?Actif:Fond);
+        Rect(U,V,78,70,Choisi?OrFin:Filet);
+        Rect(U+1,V+1,76,68,Choisi?Actif:Fond);
         if(auto* Pic=Portrait(Id))
         {
             const float Rapport=float(Pic->GetSizeX())/FMath::Max(1,Pic->GetSizeY());
-            const float Large=FMath::Min(106.f,80.f*Rapport);
+            const float Large=FMath::Min(74.f,50.f*Rapport);
             const float Haut=Large/FMath::Max(.01f,Rapport);
-            Rect(U+55-Large/2,V+42-Haut/2,Large,Haut,C::White,Pic);
+            Rect(U+39-Large/2,V+26-Haut/2,Large,Haut,C::White,Pic);
         }
-        Rect(U+1,V+82,108,25,Nuit);
-        Texte(U+4,V+82,102,24,R?R->Nom:FString(TEXT("Âge maximal")),Choisi?OrFin:Blanc,12,true);
-        if(R && (Id==0 || R->Age>1))
+        Rect(U+1,V+51,76,18,Nuit);
+        Texte(U+2,V+51,74,18,R?R->Nom:FString(TEXT("Âge maximal")),Choisi?OrFin:Blanc,10,true);
+        if(R && (Id==0 || R->Age>Jeu.Age))
         {
             Rect(U+2,V+2,29,21,Nuit);
             Texte(U+2,V+2,29,21,Ages[FMath::Clamp(Id==0?Jeu.Age:R->Age-1,0,3)],Blanc,11,true);
         }
-        if(Manque)Rect(U+98,V+5,7,7,Rouge);
+        if(Manque)Rect(U+68,V+4,6,6,Rouge);
     }
     if(Ordres.IsEmpty())
         Texte(X+14,Y+47,W-28,35,TEXT("Clic droit sur le terrain pour rallier"),Vert,12);
     if(Cible>=0)
     {
         constexpr float Large=448,Info=238;
-        const float U=FMath::Min(X+W+10,L-Large-12),V=Y+37;
+        const float U=FMath::Min(X+W+8,L-Large-12),V=Y+D-Info;
         const auto* R=Jeu.Fiche(Cible);
         const float Haut=R?Info:54.f;
         Rect(U,V,Large,Haut,Filet);

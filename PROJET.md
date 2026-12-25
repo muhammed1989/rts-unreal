@@ -273,3 +273,6 @@ J5 — Fortifications, dégâts de zone, ruines et intégration de la navigation
 ## J6 — Bâtiments ottomans
 
 Branche ottomans-batiments. Export Builds/U30/Windows. Essais et décisions dans docs/osmanli. Dans l’export Win64, construction de 17 bâtiments, 22 unités, 28 commandes de recherche ou économiques et progression à IV. IA testée sur terrain riche avec port, caserne, arsenal et neuf militaires. Test hors écran de 200 bâtiments à 100,50 images/s sur RTX 2070 SUPER en 1600 × 900 avec les réglages du script Tools/VerifierOsmanli.ps1. Projection NavMesh réussie. Tests historiques solo et siège réussis dans Saved/BaseJeuU30.log et Saved/CampagneJeuU30.log. Aucune mesure de bataille complète à cette densité. Les captures de présentation utilisent des bâtiments placés par scénario.
+
+## Départ et commandes U31
+L’export U30 ouvre directement la carte avec le centre. Le paramètre -Fondation réactive le placement manuel. L’éclaireur est séparé du centre et des canons. Le panneau ottoman en bas filtre les plans selon l’âge. Captures vérifiées à 1600 × 900 avec -Ouvriers dans Saved/Depart31U30.png et Saved/Siege31U30.png. Les deux scénarios donnent RTS_TEST 1.

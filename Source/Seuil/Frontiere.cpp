@@ -162,7 +162,7 @@ void AFrontHUD::Demarrer(bool Siege)
         Centre=FVector(32*300,64*300,0);Zoom=5600;Cadrer();
     }
     Jeu.Paturages();
-    Fondation=!Siege && !Charge && (!Test || FParse::Param(FCommandLine::Get(),TEXT("Fondation")));
+    Fondation=!Siege && !Charge && FParse::Param(FCommandLine::Get(),TEXT("Fondation"));
     Exploration=FExploration{};
     Exploration.Voir(Jeu.Pions);
     UE_LOG(LogTemp,Display,TEXT("RTS_MODE siege=%d fondation=%d adversaire_visible=%d"),Siege,Fondation,Exploration.Visible(Jeu.Pions[6].CaseIndex));
@@ -2197,6 +2197,11 @@ void AFrontHUD::DrawHUD()
     if(Jeu.MurIntact(Survol))
         Info=FString::Printf(TEXT("%s   %d PV   ·   Clic droit pour attaquer"),Jeu.Exterieurs.Contains(Survol)?TEXT("Mur extérieur"):Paysage.Theodose.Contains(Survol)?TEXT("Grand mur"):TEXT("Rempart"),Jeu.Murs.FindChecked(Survol).PV);
     // Les portraits sont calculés hors jeu depuis les mêmes maillages que les bâtiments.
+    // Montrer les plans de cette époque même si les matériaux manquent.
+    if(Civ==0)Ordres.RemoveAll([&](int32 Id){
+        const auto* Plan=Jeu.Fiche(Id);
+        return Plan && Plan->Genre=="Batiment" && Plan->Age>Jeu.Age;
+    });
     auto ChargerPlanche30=[&](int32 Id){
         if(Civ!=0 || Id<0)return;
         const auto* Plan=Jeu.Fiche(Id);
@@ -2225,7 +2230,7 @@ void AFrontHUD::DrawHUD()
             if(!Plan)continue;
             const bool Route=Type==0 && Cmd.Ouvrier>=0 && !Cmd.SurPlace;
             const float Fraction=Route?0.f:FMath::Clamp(1.f-(Cmd.Temps-float(Reste*5))/FMath::Max(1,Plan->Temps),0.f,1.f);
-            const float U=Edifice30?554.f:231.f,V=H-118.f-58.f*LigneFile++;
+            const float U=Civ==0 && (Edifice30 || Ordres.Num()) && Pose<0?818.f:231.f,V=H-118.f-58.f*LigneFile++;
             Panneau(U,V,315,53);
             FString Cle=Plan->Requis=="Stable"?Plan->Nom:Plan->Modele=="Rider"?TEXT("Sipahi"):Cmd.Action==14?TEXT("GalereAmirale"):Cmd.Action==8 && Civ==0?TEXT("JanissaireOrta"):Plan->Modele;
             if(Cle.IsEmpty())Cle=Civ==0?TEXT("KonakCivil"):TEXT("Hall");
