@@ -399,19 +399,35 @@ int32 FEmpire::Creer(int32 Camp, const FRegleEmpire& Donnee, int32 CaseIndex)
     return Pions.Add(MoveTemp(Pion));
 }
 
+int FEmpire::AlignerMaison(int I) const {
+    if(!Valide(I))return I;
+    int But=I,Meilleur=3;
+    auto Accoler=[&](int Q){
+        const int DX=I%Largeur-Q%Largeur,DY=I/Largeur-Q/Largeur;
+        if(!DX && !DY)return;
+        int C=Q+(FMath::Abs(DX)>=FMath::Abs(DY)?(DX>0?2:-2):(DY>0?2:-2)*Largeur);
+        if(Valide(C) && Distance(Q,C)==2 && Distance(C,I)<Meilleur && TerrainLibre(C,4)){
+            But=C;Meilleur=Distance(C,I);
+        }
+    };
+    for(const auto& P:Pions)if(!P.Camp && P.PV>0 && P.Modele=="House")Accoler(P.CaseIndex);
+    for(const auto& C:Camps[0].Files[0])if(C.Action==4)Accoler(C.CaseIndex);
+    return But;
+}
+
 bool FEmpire::EspaceLibre(int32 CaseIndex, int32 Action) const
 {
-    const auto Proche=[CaseIndex,Action](int32 Autre,bool Grand)
+    const auto Proche=[CaseIndex,Action](int32 Autre,bool Grand,bool Maison)
     {
-        const int32 Marge=Grand || Action==12 ? 5 : Action==7 ? 4 : 3;
+        const int32 Marge=Grand || Action==12 ? 5 : Action==7 ? 4 : Maison && Action==4 ? 2 : 3;
         return FMath::Max(FMath::Abs(CaseIndex%Largeur-Autre%Largeur),
                            FMath::Abs(CaseIndex/Largeur-Autre/Largeur))<Marge;
     };
     for(const auto& P:Pions)
-        if(P.PV>0 && P.Batiment && Proche(P.CaseIndex,P.MaxPV>=1000 || P.Modele==TEXT("Keep")))return false;
+        if(P.PV>0 && P.Batiment && Proche(P.CaseIndex,P.MaxPV>=1000 || P.Modele==TEXT("Keep"),P.Modele=="House"))return false;
     for(const auto& Etat:Camps)
         for(const auto& C:Etat.Files[0])
-            if(Proche(C.CaseIndex,C.Action==12 || C.Action==7))return false;
+            if(Proche(C.CaseIndex,C.Action==12 || C.Action==7,C.Action==4))return false;
     return true;
 }
 
@@ -471,10 +487,87 @@ bool FEmpire::Planifier(int32 Camp, int32 Action, int32 CaseIndex)
     return true;
 }
 
-void FEmpire::Commander(int32 Action, int32 CaseIndex)
+void FEmpire::Paturages(){
+    if(!Moutons.IsEmpty())return;
+    for(int Camp=0;Camp<(Siege?1:2);++Camp){
+        const int Base=Pions[Camps[Camp].Centre].CaseIndex;
+        int Nombre=0;
+        for(int D=5;D<=9 && Nombre<4;++D)for(int Y:{1,2,0,3,-1,4}){
+            const int Q=Base+(Camp?D:-D)+Y*Largeur;
+            if(Nombre==4 || !Valide(Q) || Sol[Q]!=0 || Bloquee(Q) || Bloquee(Q+Largeur)
+                || Pions.ContainsByPredicate([Q](const FPion& P){return P.CaseIndex==Q;})
+                || Moutons.ContainsByPredicate([Q](int Autre){return Distance(Q,Autre)<2;}))continue;
+            Moutons.Add(Q);Reserve[Q]=120;Sol[Q]=5;++Nombre;
+        }
+    }
+}
+
+bool FEmpire::Commander(int32 Action, int32 CaseIndex,const TArray<int32>& Selection)
 {
-    Planifier(0, Action, CaseIndex);
+    const auto* Plan=Regle(Action,0);
+    const bool Construction=Plan && TypeFile(*Plan)==0;
+    int Batisseur=-1;
+    if(Construction){
+        int Meilleur=MAX_int32;
+        for(int I=0;I<Pions.Num();++I){
+            const auto& P=Pions[I];
+            if(P.PV<=0 || P.Camp || !P.Ouvrier || (!Selection.IsEmpty() && !Selection.Contains(I)))continue;
+            int Score=Distance(P.CaseIndex,CaseIndex)+(P.Ressource>=0?15:0);
+            if(Score<Meilleur){Batisseur=I;Meilleur=Score;}
+        }
+        if(Batisseur<0){Alerte=TEXT("Sélectionnez un villageois pour construire");return false;}
+    }
+    const bool Ok=Planifier(0,Action,CaseIndex);
+    if(Ok && Construction){
+        auto& File=Camps[0].Files[0];
+        File.Last().Ouvrier=Batisseur;
+        if(File.Num()==1)Alerte=TEXT("Le villageois rejoint le chantier");
+    }
     MajInterface();
+    return Ok;
+}
+
+bool FEmpire::TesterTravail() const{
+    if(!Siege)return true;
+    FEmpire S=*this;
+    const int O=1,Base=S.Pions[0].CaseIndex,Q=Base-8+5*Largeur;
+    int Avant=S.Stock[1];
+    if(!S.Commander(4,Q,{O})){UE_LOG(LogTemp,Warning,TEXT("RTS_FAIL19 0 %s"),*S.Alerte);return false;}
+    S.Pas();
+    auto& F=S.Camps[0].Files[0];
+    if(!F.Num() || F[0].Ouvrier!=O || F[0].SurPlace || F[0].Temps!=S.Fiche(4)->Temps){UE_LOG(LogTemp,Warning,TEXT("RTS_FAIL19 1 %s"),*S.Alerte);return false;}
+    FEmpire Annulation=S;Annulation.Ordre({O},Base+5*Largeur);Annulation.Pas();
+    if(Annulation.Stock[1]!=Avant||Annulation.FileActive(0).Num()){UE_LOG(LogTemp,Warning,TEXT("RTS_FAIL19 2 %s"),*S.Alerte);return false;}
+    const int Voisin=S.AlignerMaison(Q-3);
+    if(Voisin!=Q-2 || !S.Commander(4,Voisin,{O})){UE_LOG(LogTemp,Warning,TEXT("RTS_FAIL19 3 %s"),*S.Alerte);return false;}
+    bool SurPlace=false;
+    for(int T=0;T<350 && F.Num();++T){
+        S.Pas();
+        if(F.Num() && F[0].SurPlace){
+            if(Distance(S.Pions[O].CaseIndex,F[0].CaseIndex)>2)return false;
+            SurPlace=true;
+        }
+    }
+    const bool Maisons=SurPlace && S.Compter(0,TEXT("House"))==Compter(0,TEXT("House"))+2;
+    if(Moutons.Num()<4)return false;
+    FEmpire Berger=*this;
+    const int Nourriture=Berger.Stock[0];
+    Berger.Ordre({O},Moutons[0]);
+    int Depots=0;
+    for(int T=0;T<800 && Berger.Stock[0]<Nourriture+144;++T){
+        const int Ancien=Berger.Stock[0];Berger.Pas();
+        if(Berger.Stock[0]>Ancien && Berger.Pions[O].CaseIndex/Largeur==Base/Largeur+3)++Depots;
+    }
+    UE_LOG(LogTemp,Display,TEXT("RTS_DEPOT19 %d"),Depots);
+    const int Gain=Berger.Stock[0]-Nourriture;
+    UE_LOG(LogTemp,Display,TEXT("RTS_TRAVAIL chantier=%d mitoyennes=%d moutons=%d vivres=%d"),SurPlace,Maisons,Moutons.Num(),Gain);
+    FEmpire Groupe=*this;
+    Groupe.Ordre({1,2,3,4},Moutons[0]);
+    for(int T=0;T<480 && Groupe.Stock[0]<Nourriture+360;++T)Groupe.Pas();
+    int Actifs=0;
+    for(int I=1;I<=4;++I)if(Groupe.Pions[I].Ressource>=0)++Actifs;
+    UE_LOG(LogTemp,Display,TEXT("RTS_GROUPE19 actifs=%d gain=%d"),Actifs,Groupe.Stock[0]-Nourriture);
+    return Actifs==4 && Groupe.Stock[0]>=Nourriture+360 && Maisons && Depots>=6 && Gain>=144 && !Berger.Restant(Moutons[0]);
 }
 
 void FEmpire::Produire(int32 Camp)
@@ -483,7 +576,36 @@ void FEmpire::Produire(int32 Camp)
     for (int32 Type = 0; Type < 4; ++Type)
     {
         TArray<FCommande>& File = Etat.Files[Type];
-        if (File.IsEmpty() || --File[0].Temps > 0) continue;
+        if(File.IsEmpty())continue;
+        FCommande& C=File[0];
+        if(Type==0 && C.Ouvrier>=0){
+            auto& B=Pions[C.Ouvrier];
+            bool Annule=B.PV<=0;
+            if(!Annule && C.Poste<0){
+                // Chercher une place atteignable au bord du chantier, face à la caméra.
+                for(int D:{2*Largeur,2,-2,-2*Largeur,Largeur,-1,1,-Largeur}){
+                    const int Q=C.CaseIndex+D;
+                    if(!Valide(Q)||Bloquee(Q)||Distance(C.CaseIndex,Q)>2)continue;
+                    FPion Test=B;
+                    Bouger(Test,Q);
+                    if(Test.Chemin.IsEmpty() && B.CaseIndex!=Q)continue;
+                    B.Ressource=B.Cible=B.Mur=-1;B.Retour=false;
+                    Bouger(B,Q);C.Poste=Q;break;
+                }
+                Annule=C.Poste<0;
+            }
+            if(!Annule && B.CaseIndex!=C.Poste){
+                C.SurPlace=false;
+                if(B.Chemin.IsValidIndex(B.Prochain))continue;
+                Annule=true;
+            }
+            if(Annule){
+                if(const auto* R=Regle(C.Action,Camp))for(int K=0;K<4;++K)Etat.Stock[K]+=Cout(*R,K);
+                File.RemoveAt(0);Alerte=TEXT("Chantier inaccessible ou bâtisseur perdu • coût remboursé");continue;
+            }
+            C.SurPlace=true;
+        }
+        if(--File[0].Temps>0)continue;
         const FCommande Entree = File[0];
         File.RemoveAt(0);
         const FRegleEmpire* Donnee = Regle(Entree.Action, Camp);
@@ -551,6 +673,19 @@ void FEmpire::Produire(int32 Camp)
 
 void FEmpire::Bouger(FPion& Pion, int32 Destination)
 {
+    const int CentreDepot=Pions[Camps[Pion.Camp].Centre].CaseIndex;
+    if(Pion.Ouvrier && Pion.Metier>=0 && Pion.Retour && Destination==CentreDepot && !Pion.Camp){
+        // Répartir les arrivées devant le porche. Ne jamais réserver une case bloquée.
+        int Meilleur=MAX_int32;
+        for(int X=-2;X<=2;++X){
+            const int Q=CentreDepot+3*Largeur+X;
+            if(Bloquee(Q) || Distance(Q,CentreDepot)>5)continue;
+            int Note=Distance(Pion.CaseIndex,Q);
+            for(const auto& Autre:Pions)if(&Autre!=&Pion && Autre.PV>0 &&
+                (Autre.CaseIndex==Q || (Autre.Retour && Autre.Destination==Q)))Note+=10;
+            if(Note<Meilleur){Destination=Q;Meilleur=Note;}
+        }
+    }
     Pion.Destination = Destination;
     Pion.Chemin.Reset();
     Pion.Prochain = 0;
@@ -596,7 +731,10 @@ void FEmpire::Bouger(FPion& Pion, int32 Destination)
         {
             if (!Valide(Voisin) || Distance(Case, Voisin) != 1 || Bloquee(Voisin)) continue;
             const int32 Difficulte = 10 + FMath::Abs(Hauteur[Voisin] - Hauteur[Case]) / 30;
-            const int32 Nouveau = CoutCase[Case] + Difficulte + (Sol[Voisin] == 3 ? 4 : 0);
+            const bool SousToit=Pion.Ouvrier && Pion.Metier>=0 && !Pion.Camp &&
+                FMath::Abs(Voisin%Largeur-CentreDepot%Largeur)<=2 &&
+                FMath::Abs(Voisin/Largeur-CentreDepot/Largeur)<=2;
+            const int32 Nouveau = CoutCase[Case] + Difficulte + (SousToit?120:0) + (Sol[Voisin] == 3 ? 4 : 0);
             if (Nouveau >= CoutCase[Voisin]) continue;
             CoutCase[Voisin] = Nouveau;
             Parent[Voisin] = Case;
@@ -636,6 +774,13 @@ void FEmpire::Ordre(const TArray<int32>& Selection, int32 CaseIndex)
         if (!Pions.IsValidIndex(Index)) continue;
         FPion& Pion = Pions[Index];
         if (Pion.Camp != 0 || Pion.PV <= 0 || (Pion.Batiment && Pion.Modele!="Hall")) continue;
+        if(Pion.Ouvrier){
+            auto& File=Camps[0].Files[0];
+            for(int J=File.Num()-1;J>=0;--J)if(File[J].Ouvrier==Index){
+                if(const auto* R=Regle(File[J].Action,0))for(int K=0;K<4;++K)Camps[0].Stock[K]+=Cout(*R,K);
+                File.RemoveAt(J);Alerte=TEXT("Nouvel ordre • chantier annulé et remboursé");
+            }
+        }
         if(Pion.Modele=="Hall" && Reserve[CaseIndex]<=0){Ralliement=-1;continue;}
         if(Pion.Modele=="Hall" && Reserve[CaseIndex]>0){Ralliement=CaseIndex;Alerte=TEXT("Les nouveaux villageois rejoindront cette ressource");continue;}
         if(Pion.Navire){
@@ -656,6 +801,7 @@ void FEmpire::Ordre(const TArray<int32>& Selection, int32 CaseIndex)
         Pion.Mur=(!Pion.Ouvrier && Pion.Force>0 && MurIntact(CaseIndex))?CaseIndex:-1;
         Pion.Cible = Pion.Mur>=0?-1:Cible;
         Pion.Ressource = Pion.Ouvrier && Reserve[CaseIndex] > 0 ? CaseIndex : INDEX_NONE;
+        Pion.Metier=Pion.Ressource>=0?Ressource(Sol[CaseIndex]):-1;
         Pion.Retour = false;
         if (Pion.Ouvrier && Pion.Charge > 0 && Cible == INDEX_NONE && Pion.Ressource != INDEX_NONE)
         {
@@ -774,7 +920,8 @@ void FEmpire::Agir(int32 Index)
     const int32 Centre = Pions[Etat.Centre].CaseIndex;
     if (Pion.Retour)
     {
-        if (Distance(Pion.CaseIndex, Centre) > 1)
+        const bool Porche=Pion.CaseIndex/Largeur==Centre/Largeur+3 && FMath::Abs(Pion.CaseIndex%Largeur-Centre%Largeur)<=2;
+        if (!Porche && Distance(Pion.CaseIndex, Centre) > 1)
         {
             if (Tour % 37 == Index % 37) Bouger(Pion, Centre);
             return;
@@ -789,7 +936,18 @@ void FEmpire::Agir(int32 Index)
         Pion.TypeCharge = INDEX_NONE;
         Pion.Retour = false;
         if (Reserve[Pion.Ressource] > 0) Bouger(Pion, Pion.Ressource);
-        else Pion.Ressource = INDEX_NONE;
+        else{
+            const int Source=Pion.Ressource;
+            Pion.Ressource=INDEX_NONE;
+            if(Pion.Metier>=0){
+                const int Q=ChercherRessource(Source,Pion.Metier);
+                if(Q>=0 && Distance(Q,Source)<=14){
+                    Bouger(Pion,Q);
+                    if(!Pion.Chemin.IsEmpty() || Distance(Q,Pion.CaseIndex)<=1)Pion.Ressource=Q;
+                }
+                if(Pion.Ressource<0 && !Pion.Camp)Alerte=TEXT("Gisement épuisé • villageois disponible devant le centre");
+            }
+        }
         return;
     }
 
@@ -808,6 +966,7 @@ void FEmpire::Agir(int32 Index)
     }
     const int32 Recolte = FMath::Min(6, Reserve[Pion.Ressource]);
     Reserve[Pion.Ressource] -= Recolte;
+    if(!Reserve[Pion.Ressource] && Moutons.Contains(Pion.Ressource))Sol[Pion.Ressource]=0;
     Pion.Charge += Recolte;
     Pion.TypeCharge = TypeRecolte;
     Pion.Horloge = 5;
@@ -1193,8 +1352,8 @@ bool FEmpire::Tester()
         const int32 AvantOr = Camp.Stock[2];
         const int32 AvantBois = Camp.Stock[1];
         Commerce.Ordre({Villageois}, Bois);
-        Commerce.Agir(Villageois);
-        return Pion.Charge == 0 && Pion.Destination == Bois &&
+        for(int T=0;T<50 && Pion.Charge>0;++T)Commerce.Agir(Villageois);
+        return Pion.CaseIndex/Largeur==Base/Largeur+3 && Pion.Charge == 0 && Pion.Destination == Bois &&
             Camp.Stock[2] - AvantOr == GainAttendu && Camp.Stock[1] == AvantBois;
     };
     if (!DeposerApresReaffectation(42)) return false;

@@ -1178,6 +1178,34 @@ bool FPaysage::BasesConnectees(bool Siege) const
 }
 
 #include "Muraille.inl"
+AActor* FPaysage::Echafaudage(UWorld* Monde,int I,int Phase) const{
+    FGeometrie G;
+    FByzance B{G,FVector::ZeroVector};
+    const FLinearColor BoisBrut(.38f,.19f,.065f),Planches(.61f,.36f,.15f),Calcaire(.52f,.45f,.34f);
+    B.Blocage(0,0,-38,524,524,48,Calcaire);
+    for(int S:{-1,1}){
+        B.Blocage(0,S*210,9,465,37,42+Phase*37,Calcaire);
+        B.Blocage(S*210,0,9,37,421,42+Phase*37,Calcaire);
+        for(int P:{-1,0,1}){
+            B.Blocage(P*235,S*235,0,19,19,125+Phase*65,BoisBrut);
+            B.Blocage(S*235,P*235,0,18,18,125+Phase*65,BoisBrut);
+        }
+        for(int T=0;T<=Phase;++T){
+            B.Blocage(0,S*229,80+T*64,530,48,11,Planches);
+            B.Blocage(S*229,0,80+T*64,48,530,11,Planches);
+        }
+        for(int P=0;P<5;++P)B.Blocage(335*S,0,P*15,49,310-P*14,13,Planches);
+    }
+    for(const FVector& V:G.Sommets)G.UV0.Add(FVector2D(V.X+.46*V.Z,V.Y-.73*V.Z)/315.);
+    auto* A=Monde->SpawnActor<AActor>();
+    auto* M=NewObject<UProceduralMeshComponent>(A);A->SetRootComponent(M);
+    M->SetCanEverAffectNavigation(false);M->SetCollisionEnabled(ECollisionEnabled::NoCollision);M->RegisterComponent();
+    const int X=I%Largeur,Y=I/Largeur;
+    A->SetActorLocation(FVector(X*Pas,Y*Pas,AltitudeVisuelle({double(X),double(Y)})));
+    G.Envoyer(*M,0,LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SeuilU2/Atelier/M_Prairie.M_Prairie")),false);
+    return A;
+}
+
 
 bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
 {

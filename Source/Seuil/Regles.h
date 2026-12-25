@@ -55,7 +55,7 @@ struct FPion
     FVector2D Pos = FVector2D::ZeroVector;
 
     int32 Force = 0, Destination = INDEX_NONE, Horloge = 0, Cible = INDEX_NONE;
-    int32 Charge = 0, TypeCharge = INDEX_NONE, Ressource = INDEX_NONE;
+    int32 Metier = INDEX_NONE, Charge = 0, TypeCharge = INDEX_NONE, Ressource = INDEX_NONE;
     bool Retour = false;
     TArray<int32> Chemin;
     int32 Prochain = 0;
@@ -88,7 +88,11 @@ public:
     static constexpr int32 FinDesMarches=4500;
     int32 RestantSecondes() const {return FMath::Max(0,(FinDesMarches-Tour+4)/5);}
     bool Init(int32 Civ, const TArray<int32>& Sol, const TArray<int32>& Hauteur, bool Campagne=false);
-    void Commander(int32 Action, int32 CaseIndex);
+    bool Commander(int32 Action, int32 CaseIndex,const TArray<int32>& Selection={});
+    TArray<int32> Moutons;
+    void Paturages();
+    int AlignerMaison(int I) const;
+    bool TesterTravail() const;
     void Ordre(const TArray<int32>& Selection, int32 CaseIndex);
     void Pas(bool AutoJoueur = false);
     static TArray<FString> Peuples();
@@ -113,6 +117,8 @@ public:
     struct FCommande
     {
         int32 Action, CaseIndex, Temps;
+        int32 Ouvrier=-1, Poste=-1;
+        bool SurPlace=false;
     };
 
     const TArray<FCommande>& FileActive(int I) const {return Camps[0].Files[I];}

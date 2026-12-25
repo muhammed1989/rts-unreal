@@ -22,6 +22,7 @@ public:
     TArray<FIlot> Ilots;
     struct FLigne {bool Avant, Tour, Porte;};
     TMap<int32,FLigne> Theodose;
+    AActor* Echafaudage(UWorld* Monde,int I,int Phase) const;
     AActor* ConstruireMur(UWorld* Monde,int32 I) const;
     TBitArray<> Urbain;
     TArray<int32> Sol;

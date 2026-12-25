@@ -1,4 +1,16 @@
 # Les Royaumes du Seuil
+## U19 · Village et récolte
+
+Branche `u19/batisseurs`. Lancer `Builds/U19/Windows/RoyaumesDuSeuil.exe` en conservant le dossier Windows complet.
+
+Sélectionner un ou plusieurs villageois, survoler une ressource puis faire un clic droit. Les travailleurs répartissent les dépôts sur cinq places devant le porche. Quand une réserve est épuisée, ils cherchent la même ressource dans un rayon de 14 cases autour de la précédente. Sans relève, un message signale la disponibilité du villageois. Le clic droit du centre sur une réserve définit le ralliement des recrues. Quatre moutons de 120 vivres près du village, également près du rival en partie libre.
+
+Le chantier du joueur attend son bâtisseur. Lui donner un autre ordre annule et rembourse ses chantiers. Une maison près d’une autre s’aligne à deux cases de centre à centre, y compris si la première est encore en file. Progression sur le producteur et sur le chantier.
+
+Modèles originaux Blender dans SourceArt/Civils. Tools/civils19.py, Tools/import19.py et Tools/portraits19.py génèrent les modèles, les importent et rendent les vignettes. Le sipahi reste un maillage statique. Inspiration pour les moutons près du centre [Empire Wars](https://www.ageofempires.com/news/empire-wars-has-come-to-age-of-empires-iv/).
+
+Tests de campagne avec -EssaiRTS -Campagne. RTS_DEPOT19 suit six dépôts après transition entre deux moutons. RTS_GROUPE19 suit quatre travailleurs sur une même cible jusqu’à 360 vivres. RTS_TRAVAIL couvre le déplacement avant construction, l’annulation remboursée et les maisons mitoyennes. Captures via -Retour19, -Centre19, -Travaux19, -Maisons19, -Berger19 et -Sipahi19.
+
 ## U18 · Double enceinte et production
 
 Branche `u18/theodose-double`. Lancer `Builds/U18/Windows/RoyaumesDuSeuil.exe` et conserver tout le dossier Windows. Campagne → Constantinople 1453 → F7. U17 reste disponible.

@@ -60,7 +60,9 @@ private:
     FBox2D Palette{ForceInit};
     int32 DepotChoisi=-1;
     TArray<int32> Sel, Groupes[10];
-    TMap<int32,AActor*> Fortifications;
+    TMap<int32,AActor*> Fortifications,Troupeau;
+    TWeakObjectPtr<AActor> Poutres;
+    int DernierSite=-1,AncienneEtape=-1;
     TMap<int32,double> Effondrement;
     int32 NavireActif=-1;
     TArray<AActor*> Corps;

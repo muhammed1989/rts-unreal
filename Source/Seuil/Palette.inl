@@ -44,7 +44,8 @@
             FString Nom=Regle?Regle->Modele:FString();
             if(Id==8 && Civ==0)Nom=TEXT("JanissaireOrta");
             if(Id==14)Nom=TEXT("GalereAmirale");
-            if(Id==0)Nom=TEXT("Hall");
+            if(Id==0)Nom=Civ==0?TEXT("KonakCivil"):TEXT("Hall");
+            if(Nom=="Rider")Nom=TEXT("Sipahi");
             if(Id==3)Nom=TEXT("Bazaar");
             if(Id==11)Nom=TEXT("GuardC");
             if(Nom=="RoyalKeep")Nom=TEXT("Keep");
