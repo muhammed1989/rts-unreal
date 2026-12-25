@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les Empires du Seuil · Fusilier janissaire</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1180px;padding:2vw 4vw 4em;background:#151e22;color:#f9f2df;font:16px/1.5 system-ui,sans-serif}
+header,section,footer{border-top:1px solid #85744f;padding:1.6em 0}
+small,figcaption,legend{color:#e6be79;font:600 .76rem/1.6 system-ui;letter-spacing:.13em;text-transform:uppercase}
+h1,h2{font:normal clamp(2.4em,6vw,5em)/1.08 Georgia,serif;margin:.22em 0}
+h2{font-size:clamp(1.7em,4vw,2.7em);margin-bottom:.55em}
+p{color:#ced5d1;max-width:70ch;margin:1em 0}a{color:#ecd19a;text-underline-offset:.25em}
+figure{margin:0}img{display:block;width:100%;height:auto}figcaption{padding:10px 0}
+.hero,.pair,.props{display:grid;grid-template-columns:1.35fr 1fr;gap:2vw;align-items:center}
+.pair{grid-template-columns:1fr 1fr}.props{grid-template-columns:2fr 1fr}
+.props img{aspect-ratio:3/1.13;object-fit:cover}.props .bag{aspect-ratio:1/1}
+fieldset{border:0;min-width:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:1em 0}
+legend{padding-bottom:10px}label{cursor:pointer;background:#29383b;padding:10px 12px;font-size:.92em;display:block}
+input{position:absolute;opacity:0}input:checked+label{background:#e6be79;color:#161b1f}
+input:focus-visible+label{outline:2px solid white;outline-offset:2px}
+figure.turn a{display:none}
+.hero:has(#a:checked) .v1,.hero:has(#b:checked) .v2,.hero:has(#c:checked) .v3,.hero:has(#d:checked) .v4,.hero:has(#e:checked) .v5,.hero:has(#f:checked) .v6{display:block}
+.ref{aspect-ratio:1;object-fit:cover;object-position:48% 0}
+.swatches{display:flex;height:12px;margin:1em 0}.swatches span{flex:1}
+.sizes{display:flex;align-items:center;justify-content:space-evenly;flex-wrap:wrap;background:#a2a2a2;gap:1em;padding:12px}
+.sizes img{width:auto}.sizes div{display:grid;grid-template-columns:auto auto;align-items:center;text-align:center;color:#20242a;font-size:.8rem}
+.sizes b{grid-column:span 2;font-weight:600}
+@media(max-width:720px){.hero,.props{grid-template-columns:1fr}fieldset{grid-template-columns:repeat(3,1fr)}label{padding:8px;font-size:.84em}.props .bag{width:60%}body{padding:5vw}}
+</style>
+<header><small>Les Empires du Seuil &nbsp; / &nbsp; Atelier 03 &nbsp; · &nbsp; Étude 01</small>
+<h1>Le fusilier janissaire</h1></header>
+<main>
+<div class="hero">
+<figure class="turn">
+<a class="v1" href="Rodin/01_Face.png"><img src="Rodin/01_Face.png" alt="Face, mains ouvertes"></a>
+<a class="v2" href="Rodin/02_Dos.png"><img src="Rodin/02_Dos.png" alt="Dos du caftan et pan de feutre"></a>
+<a class="v3" href="Rodin/03_Profil_gauche.png"><img src="Rodin/03_Profil_gauche.png" alt="Côté gauche du soldat"></a>
+<a class="v4" href="Rodin/04_Profil_droit.png"><img src="Rodin/04_Profil_droit.png" alt="Côté droit du soldat"></a>
+<a class="v5" href="Rodin/05_Trois_quarts.png"><img src="Rodin/05_Trois_quarts.png" alt="Trois quarts gauche"></a>
+<a class="v6" href="Rodin/06_Trois_quarts.png"><img src="Rodin/06_Trois_quarts.png" alt="Trois quarts droit"></a>
+<figcaption>Blender Cycles · 1 280 × 1 280 · Pose A</figcaption></figure>
+<div><small>Ottomans &nbsp; / &nbsp; Âge IV</small>
+<h2>La silhouette</h2>
+<p>La coiffe de feutre se détache au-dessus des épaulières. L’ouverture du caftan grenat laisse voir le brocart bleu pétrole et la ceinture safran.</p>
+<div class="swatches"><span style="background:#821d2a"></span><span style="background:#103e46"></span><span style="background:#f4e3bf"></span><span style="background:#c18325"></span><span style="background:#59606b"></span><span style="background:#dda052"></span></div>
+<fieldset><legend>Angle de vue</legend>
+<input type="radio" name="vue" id="a" checked><label for="a">Face</label>
+<input type="radio" name="vue" id="b"><label for="b">Dos</label>
+<input type="radio" name="vue" id="c"><label for="c">Profil gauche</label>
+<input type="radio" name="vue" id="d"><label for="d">Profil droit</label>
+<input type="radio" name="vue" id="e"><label for="e">¾ gauche</label>
+<input type="radio" name="vue" id="f"><label for="f">¾ droit</label>
+</fieldset>
+<p><a href="SourceArt/Janissaire.blend">Scène Blender</a> &nbsp; · &nbsp; <a href="SourceArt/Fusilier.glb">Modèle GLB</a></p>
+</div></div>
+<section><small>01 &nbsp; / &nbsp; Référence et volume</small><h2>Du portrait au modèle</h2>
+<div class="pair">
+<figure><a href="Revue/Reference_U28.png"><img class="ref" src="Revue/Reference_U28.png" alt="Illustration originale du fusilier en marche"></a><figcaption>Illustration U28 · Intention</figcaption></figure>
+<figure><a href="Revue/Portrait.png"><img src="Revue/Portrait.png" alt="Visage, col, brocart et épaulières du maillage"></a><figcaption>Rendu Blender · Gros plan</figcaption></figure>
+</div>
+<p>Le bord doré des plaques reprend la ligne de l’illustration. Les broderies restent plus régulières, les métaux plus propres et la moustache plus anguleuse. Les plis du manteau sont au repos.</p>
+</section>
+<section><small>02 &nbsp; / &nbsp; Lisibilité</small><h2>À distance de jeu</h2>
+<p>Chaque paire montre le modèle détaillé à gauche et sa version allégée à droite. Les deux GLB ont été réimportés dans Blender. La vue plongeante à 49° simule une caméra de stratégie.</p>
+<div class="sizes">
+<div><img height="56" style="height:56px" src="Revue/Fusilier_GLB.png" alt="Détail à 40 pixels"><img style="height:56px" src="Revue/Fusilier_LOD1_GLB.png" alt="Version allégée à 40 pixels"><b>≈ 40 px</b></div>
+<div><img style="height:101px" src="Revue/Fusilier_GLB.png" alt="Détail à 72 pixels"><img style="height:101px" src="Revue/Fusilier_LOD1_GLB.png" alt="Version allégée à 72 pixels"><b>≈ 72 px</b></div>
+<div><img style="height:180px" src="Revue/Fusilier_GLB.png" alt="Détail à 128 pixels"><img style="height:180px" src="Revue/Fusilier_LOD1_GLB.png" alt="Version allégée à 128 pixels"><b>≈ 128 px</b></div>
+</div>
+<p>À 40 px, la coiffe et les deux pans grenat dominent. Les ornements se fondent dans les étoffes. Le fusil permettra de différencier le rôle de tir du rôle de mêlée en formation.</p>
+<div class="pair">
+<figure><img src="Revue/Fusilier_GLB.png" alt="Vue plongeante du modèle détaillé"><figcaption>70 186 triangles</figcaption></figure>
+<figure><img src="Revue/Fusilier_LOD1_GLB.png" alt="Vue plongeante du modèle simplifié"><figcaption>18 245 triangles · <a href="SourceArt/Fusilier_LOD1.glb">GLB allégé</a></figcaption></figure>
+</div></section>
+<section><small>03 &nbsp; / &nbsp; Équipement</small><h2>Trois objets indépendants</h2>
+<div class="props"><div>
+<figure><img src="Revue/Fusil.png" alt="Fusil à monture en noyer"><figcaption><a href="SourceArt/Fusil.glb">Fusil</a></figcaption></figure>
+<figure><img src="Revue/Sabre.png" alt="Sabre courbe dans son fourreau"><figcaption><a href="SourceArt/Sabre_et_fourreau.glb">Sabre au fourreau</a></figcaption></figure></div>
+<figure><img class="bag" src="Revue/Giberne.png" alt="Giberne en cuir à bouton de laiton"><figcaption><a href="SourceArt/Giberne.glb">Giberne</a></figcaption></figure></div>
+<p>Les objets sont cadrés séparément. Leurs tailles relatives sont conservées dans les fichiers 3D.</p></section>
+</main><footer><small>Prototype statique &nbsp; / &nbsp; <a href="README.md">Direction artistique et contrôles</a></small></footer>
+</html>

@@ -1,0 +1,468 @@
+﻿code;nom;civ;age;debut;famille;objet;coupe;triangles;materials;personnage;cheval
+OT01_A1;Villageois;OT;1;1;civ;faucille;paysan;24200;16;GLB/OT/1/OT01_A1.glb;
+OT02_A1;Villageoise;OT;1;1;civ;panier;femme;27560;17;GLB/OT/1/OT02_A1.glb;
+OT03_A1;Bûcheron;OT;1;1;civ;cognée;paysan;26848;17;GLB/OT/1/OT03_A1.glb;
+OT04_A1;Mineur;OT;1;1;civ;pic;mineur;24120;16;GLB/OT/1/OT04_A1.glb;
+OT05_A1;Bâtisseur;OT;1;1;civ;marteau;artisan;26244;17;GLB/OT/1/OT05_A1.glb;
+OT06_A1;Pêcheur;OT;1;1;mer;harpon;marin;26492;17;GLB/OT/1/OT06_A1.glb;
+OT07_A1;Marin de transport;OT;1;1;mer;rame;marin;26168;15;GLB/OT/1/OT07_A1.glb;
+OT08_A1;Yaya;OT;1;1;inf;epee;garde;29968;15;GLB/OT/1/OT08_A1.glb;
+OT09_A1;Mızrakçı;OT;1;1;inf;pique;leger;28720;17;GLB/OT/1/OT09_A1.glb;
+OT10_A1;İzci;OT;1;1;cav;lame;pisteur;26472;16;GLB/OT/1/OT10_A1.glb;GLB/OT/1/Selle.glb
+OT11_A1;Avcı;OT;1;1;inf;arc;chasseur;28672;16;GLB/OT/1/OT11_A1.glb;
+OT12_A1;Baltacı;OT;1;1;inf;hache;leger;27496;19;GLB/OT/1/OT12_A1.glb;
+OT13_A1;Sapanlı;OT;1;1;inf;fronde;pisteur;26728;14;GLB/OT/1/OT13_A1.glb;
+OT14_A1;Gözcü;OT;1;1;inf;torche;pisteur;25864;16;GLB/OT/1/OT14_A1.glb;
+OT15_A1;Gazi;OT;1;1;cav;epee;chef;30954;18;GLB/OT/1/OT15_A1.glb;GLB/OT/1/Caparacon.glb
+OT16_A1;Bey;OT;1;1;cav;banniere;chef;31362;18;GLB/OT/1/OT16_A1.glb;GLB/OT/1/Caparacon.glb
+OT30_A1;Atlı Okçu;OT;1;1;cav;arc;pisteur;27716;19;GLB/OT/1/OT30_A1.glb;GLB/OT/1/Selle.glb
+FR01_A1;Villageois;FR;1;1;civ;faucille;paysan;24200;15;GLB/FR/1/FR01_A1.glb;
+FR02_A1;Villageoise;FR;1;1;civ;panier;femme;27804;15;GLB/FR/1/FR02_A1.glb;
+FR03_A1;Bûcheron;FR;1;1;civ;cognée;paysan;22184;16;GLB/FR/1/FR03_A1.glb;
+FR04_A1;Mineur;FR;1;1;civ;pic;mineur;24484;14;GLB/FR/1/FR04_A1.glb;
+FR05_A1;Charpentier;FR;1;1;civ;marteau;artisan;24312;15;GLB/FR/1/FR05_A1.glb;
+FR06_A1;Pêcheur;FR;1;1;mer;harpon;marin;22192;14;GLB/FR/1/FR06_A1.glb;
+FR07_A1;Batelier;FR;1;1;mer;rame;marin;22112;14;GLB/FR/1/FR07_A1.glb;
+FR08_A1;Épéiste;FR;1;1;inf;epee;garde;26316;13;GLB/FR/1/FR08_A1.glb;
+FR09_A1;Piquier;FR;1;1;inf;pique;leger;25180;14;GLB/FR/1/FR09_A1.glb;
+FR10_A1;Éclaireur;FR;1;1;cav;lame;pisteur;23120;15;GLB/FR/1/FR10_A1.glb;GLB/FR/1/Selle.glb
+FR11_A1;Chasseur;FR;1;1;inf;arc;chasseur;23916;15;GLB/FR/1/FR11_A1.glb;
+FR12_A1;Franc-hache;FR;1;1;inf;hache;leger;23604;15;GLB/FR/1/FR12_A1.glb;
+FR13_A1;Frondeur;FR;1;1;inf;fronde;pisteur;24892;13;GLB/FR/1/FR13_A1.glb;
+FR14_A1;Guetteur;FR;1;1;inf;torche;pisteur;23120;15;GLB/FR/1/FR14_A1.glb;
+FR15_A1;Sergent à cheval;FR;1;1;cav;epee;chef;24024;14;GLB/FR/1/FR15_A1.glb;GLB/FR/1/Caparacon.glb
+FR16_A1;Seigneur du gué;FR;1;1;cav;banniere;chef;26544;15;GLB/FR/1/FR16_A1.glb;GLB/FR/1/Caparacon.glb
+GE01_A1;Villageois;GE;1;1;civ;faucille;paysan;24444;15;GLB/GE/1/GE01_A1.glb;
+GE02_A1;Villageoise;GE;1;1;civ;panier;femme;27560;17;GLB/GE/1/GE02_A1.glb;
+GE03_A1;Bûcheron;GE;1;1;civ;cognée;paysan;22184;15;GLB/GE/1/GE03_A1.glb;
+GE04_A1;Mineur;GE;1;1;civ;pic;mineur;22484;16;GLB/GE/1/GE04_A1.glb;
+GE05_A1;Bâtisseur;GE;1;1;civ;marteau;artisan;24432;13;GLB/GE/1/GE05_A1.glb;
+GE06_A1;Pêcheur;GE;1;1;mer;harpon;marin;24072;14;GLB/GE/1/GE06_A1.glb;
+GE07_A1;Batelier du Rhin;GE;1;1;mer;rame;marin;22356;15;GLB/GE/1/GE07_A1.glb;
+GE08_A1;Épéiste;GE;1;1;inf;epee;garde;24344;12;GLB/GE/1/GE08_A1.glb;
+GE09_A1;Porte-lance;GE;1;1;inf;pique;leger;24828;13;GLB/GE/1/GE09_A1.glb;
+GE10_A1;Éclaireur;GE;1;1;cav;lame;pisteur;25608;13;GLB/GE/1/GE10_A1.glb;GLB/GE/1/Selle.glb
+GE11_A1;Chasseur;GE;1;1;inf;arc;chasseur;23672;16;GLB/GE/1/GE11_A1.glb;
+GE12_A1;Hache des marches;GE;1;1;inf;hache;leger;21724;14;GLB/GE/1/GE12_A1.glb;
+GE13_A1;Frondeur;GE;1;1;inf;fronde;pisteur;25136;15;GLB/GE/1/GE13_A1.glb;
+GE14_A1;Guetteur;GE;1;1;inf;torche;pisteur;24392;15;GLB/GE/1/GE14_A1.glb;
+GE15_A1;Reître des marches;GE;1;1;cav;epee;chef;24876;12;GLB/GE/1/GE15_A1.glb;GLB/GE/1/Caparacon.glb
+GE16_A1;Margrave;GE;1;1;cav;banniere;chef;25408;15;GLB/GE/1/GE16_A1.glb;GLB/GE/1/Caparacon.glb
+GE17_A1;Prélat;GE;1;1;foi;crosse;prelat;25616;15;GLB/GE/1/GE17_A1.glb;
+OT01_A2;Villageois;OT;2;1;civ;faucille;paysan;24726;16;GLB/OT/2/OT01_A2.glb;
+OT02_A2;Villageoise;OT;2;1;civ;panier;femme;28086;17;GLB/OT/2/OT02_A2.glb;
+OT03_A2;Bûcheron;OT;2;1;civ;cognée;paysan;27374;17;GLB/OT/2/OT03_A2.glb;
+OT04_A2;Mineur;OT;2;1;civ;pic;mineur;24646;16;GLB/OT/2/OT04_A2.glb;
+OT05_A2;Bâtisseur;OT;2;1;civ;marteau;artisan;26770;17;GLB/OT/2/OT05_A2.glb;
+OT06_A2;Pêcheur;OT;2;1;mer;harpon;marin;27018;17;GLB/OT/2/OT06_A2.glb;
+OT07_A2;Marin de transport;OT;2;1;mer;rame;marin;26694;15;GLB/OT/2/OT07_A2.glb;
+OT08_A2;Yaya;OT;2;1;inf;epee;garde;30934;17;GLB/OT/2/OT08_A2.glb;
+OT09_A2;Mızrakçı;OT;2;1;inf;pique;leger;29246;17;GLB/OT/2/OT09_A2.glb;
+OT10_A2;İzci;OT;2;1;cav;lame;pisteur;26998;16;GLB/OT/2/OT10_A2.glb;GLB/OT/2/Selle.glb
+OT11_A2;Avcı;OT;2;1;inf;arc;chasseur;29198;16;GLB/OT/2/OT11_A2.glb;
+OT12_A2;Baltacı;OT;2;1;inf;hache;leger;28022;19;GLB/OT/2/OT12_A2.glb;
+OT13_A2;Sapanlı;OT;2;1;inf;fronde;pisteur;27254;14;GLB/OT/2/OT13_A2.glb;
+OT14_A2;Gözcü;OT;2;1;inf;torche;pisteur;26390;16;GLB/OT/2/OT14_A2.glb;
+OT15_A2;Gazi;OT;2;1;cav;epee;chef;31920;20;GLB/OT/2/OT15_A2.glb;GLB/OT/2/Caparacon.glb
+OT16_A2;Bey;OT;2;1;cav;banniere;chef;32328;20;GLB/OT/2/OT16_A2.glb;GLB/OT/2/Caparacon.glb
+OT17_A2;Marchand de caravane;OT;2;2;civ;livre;marchand;28038;17;GLB/OT/2/OT17_A2.glb;
+OT18_A2;Matelot de galère;OT;2;2;mer;corde;marin;29382;15;GLB/OT/2/OT18_A2.glb;
+OT19_A2;Azap;OT;2;2;inf;sabre;leger;29286;15;GLB/OT/2/OT19_A2.glb;
+OT20_A2;Azap lancier;OT;2;2;inf;pique;garde;30286;19;GLB/OT/2/OT20_A2.glb;
+OT21_A2;Azap archer;OT;2;2;tir;arc;archer;29534;17;GLB/OT/2/OT21_A2.glb;
+OT22_A2;Arc du Bosphore;OT;2;2;tir;long;archer;29290;16;GLB/OT/2/OT22_A2.glb;
+OT23_A2;Arbalétrier de marche;OT;2;2;tir;arbalete;leger;28522;16;GLB/OT/2/OT23_A2.glb;
+OT24_A2;Sancaktar;OT;2;2;inf;banniere;garde;30378;20;GLB/OT/2/OT24_A2.glb;
+OT25_A2;Akıncı;OT;2;2;cav;long;archer;29738;17;GLB/OT/2/OT25_A2.glb;GLB/OT/2/Selle.glb
+OT26_A2;Cavalier léger;OT;2;2;cav;sabre;leger;28646;16;GLB/OT/2/OT26_A2.glb;GLB/OT/2/Selle.glb
+OT27_A2;Timarlı sipahi;OT;2;2;cav;lance;garde;30786;20;GLB/OT/2/OT27_A2.glb;GLB/OT/2/Selle.glb
+OT28_A2;Subaşı;OT;2;2;cav;masse;chef;32312;18;GLB/OT/2/OT28_A2.glb;GLB/OT/2/Caparacon.glb
+OT29_A2;Mehter;OT;2;2;cav;tambour;musicien;29722;16;GLB/OT/2/OT29_A2.glb;GLB/OT/2/Selle.glb
+OT30_A2;Atlı Okçu;OT;2;1;cav;arc;pisteur;28242;19;GLB/OT/2/OT30_A2.glb;GLB/OT/2/Selle.glb
+FR01_A2;Villageois;FR;2;1;civ;faucille;paysan;24726;15;GLB/FR/2/FR01_A2.glb;
+FR02_A2;Villageoise;FR;2;1;civ;panier;femme;28330;15;GLB/FR/2/FR02_A2.glb;
+FR03_A2;Bûcheron;FR;2;1;civ;cognée;paysan;22710;16;GLB/FR/2/FR03_A2.glb;
+FR04_A2;Mineur;FR;2;1;civ;pic;mineur;25010;14;GLB/FR/2/FR04_A2.glb;
+FR05_A2;Charpentier;FR;2;1;civ;marteau;artisan;24838;15;GLB/FR/2/FR05_A2.glb;
+FR06_A2;Pêcheur;FR;2;1;mer;harpon;marin;22718;14;GLB/FR/2/FR06_A2.glb;
+FR07_A2;Batelier;FR;2;1;mer;rame;marin;22638;14;GLB/FR/2/FR07_A2.glb;
+FR08_A2;Épéiste;FR;2;1;inf;epee;garde;27282;15;GLB/FR/2/FR08_A2.glb;
+FR09_A2;Piquier;FR;2;1;inf;pique;leger;25706;14;GLB/FR/2/FR09_A2.glb;
+FR10_A2;Éclaireur;FR;2;1;cav;lame;pisteur;23646;15;GLB/FR/2/FR10_A2.glb;GLB/FR/2/Selle.glb
+FR11_A2;Chasseur;FR;2;1;inf;arc;chasseur;24442;15;GLB/FR/2/FR11_A2.glb;
+FR12_A2;Franc-hache;FR;2;1;inf;hache;leger;24130;15;GLB/FR/2/FR12_A2.glb;
+FR13_A2;Frondeur;FR;2;1;inf;fronde;pisteur;25418;13;GLB/FR/2/FR13_A2.glb;
+FR14_A2;Guetteur;FR;2;1;inf;torche;pisteur;23646;15;GLB/FR/2/FR14_A2.glb;
+FR15_A2;Sergent à cheval;FR;2;1;cav;epee;chef;24990;16;GLB/FR/2/FR15_A2.glb;GLB/FR/2/Caparacon.glb
+FR16_A2;Seigneur du gué;FR;2;1;cav;banniere;chef;27510;17;GLB/FR/2/FR16_A2.glb;GLB/FR/2/Caparacon.glb
+FR17_A2;Marchand de drap;FR;2;2;civ;livre;marchand;24938;13;GLB/FR/2/FR17_A2.glb;
+FR18_A2;Matelot de galère;FR;2;2;mer;corde;marin;24718;13;GLB/FR/2/FR18_A2.glb;
+FR19_A2;Sergent de pied;FR;2;2;inf;sabre;leger;24110;12;GLB/FR/2/FR19_A2.glb;
+FR20_A2;Lancier des communes;FR;2;2;inf;pique;garde;26998;16;GLB/FR/2/FR20_A2.glb;
+FR21_A2;Archer du val;FR;2;2;tir;arc;archer;26630;15;GLB/FR/2/FR21_A2.glb;
+FR22_A2;Arc des landes;FR;2;2;tir;long;archer;24750;15;GLB/FR/2/FR22_A2.glb;
+FR23_A2;Arbalétrier de levée;FR;2;2;tir;arbalete;leger;22874;15;GLB/FR/2/FR23_A2.glb;
+FR24_A2;Porte-oriflamme;FR;2;2;inf;banniere;garde;27426;15;GLB/FR/2/FR24_A2.glb;
+FR25_A2;Archer monté;FR;2;2;cav;long;archer;27078;16;GLB/FR/2/FR25_A2.glb;GLB/FR/2/Selle.glb
+FR26_A2;Cavalier léger;FR;2;2;cav;sabre;leger;23362;14;GLB/FR/2/FR26_A2.glb;GLB/FR/2/Selle.glb
+FR27_A2;Éperon du Val;FR;2;2;cav;lance;garde;25142;17;GLB/FR/2/FR27_A2.glb;GLB/FR/2/Selle.glb
+FR28_A2;Bailli monté;FR;2;2;cav;masse;chef;27142;16;GLB/FR/2/FR28_A2.glb;GLB/FR/2/Caparacon.glb
+FR29_A2;Tambour monté;FR;2;2;cav;tambour;musicien;27142;14;GLB/FR/2/FR29_A2.glb;GLB/FR/2/Selle.glb
+FR30_A2;Garde au pavois;FR;2;2;inf;epee;pavois;24638;15;GLB/FR/2/FR30_A2.glb;
+GE01_A2;Villageois;GE;2;1;civ;faucille;paysan;24970;15;GLB/GE/2/GE01_A2.glb;
+GE02_A2;Villageoise;GE;2;1;civ;panier;femme;28086;17;GLB/GE/2/GE02_A2.glb;
+GE03_A2;Bûcheron;GE;2;1;civ;cognée;paysan;22710;15;GLB/GE/2/GE03_A2.glb;
+GE04_A2;Mineur;GE;2;1;civ;pic;mineur;23010;16;GLB/GE/2/GE04_A2.glb;
+GE05_A2;Bâtisseur;GE;2;1;civ;marteau;artisan;24958;13;GLB/GE/2/GE05_A2.glb;
+GE06_A2;Pêcheur;GE;2;1;mer;harpon;marin;24598;14;GLB/GE/2/GE06_A2.glb;
+GE07_A2;Batelier du Rhin;GE;2;1;mer;rame;marin;22882;15;GLB/GE/2/GE07_A2.glb;
+GE08_A2;Épéiste;GE;2;1;inf;epee;garde;25310;14;GLB/GE/2/GE08_A2.glb;
+GE09_A2;Porte-lance;GE;2;1;inf;pique;leger;25354;13;GLB/GE/2/GE09_A2.glb;
+GE10_A2;Éclaireur;GE;2;1;cav;lame;pisteur;26134;13;GLB/GE/2/GE10_A2.glb;GLB/GE/2/Selle.glb
+GE11_A2;Chasseur;GE;2;1;inf;arc;chasseur;24198;16;GLB/GE/2/GE11_A2.glb;
+GE12_A2;Hache des marches;GE;2;1;inf;hache;leger;22250;14;GLB/GE/2/GE12_A2.glb;
+GE13_A2;Frondeur;GE;2;1;inf;fronde;pisteur;25662;15;GLB/GE/2/GE13_A2.glb;
+GE14_A2;Guetteur;GE;2;1;inf;torche;pisteur;24918;15;GLB/GE/2/GE14_A2.glb;
+GE15_A2;Reître des marches;GE;2;1;cav;epee;chef;25842;14;GLB/GE/2/GE15_A2.glb;GLB/GE/2/Caparacon.glb
+GE16_A2;Margrave;GE;2;1;cav;banniere;chef;26374;17;GLB/GE/2/GE16_A2.glb;GLB/GE/2/Caparacon.glb
+GE17_A2;Prélat;GE;2;1;foi;crosse;prelat;26142;15;GLB/GE/2/GE17_A2.glb;
+GE18_A2;Marchand hanséatique;GE;2;2;civ;livre;marchand;24706;13;GLB/GE/2/GE18_A2.glb;
+GE19_A2;Matelot de galère;GE;2;2;mer;corde;marin;24962;14;GLB/GE/2/GE19_A2.glb;
+GE20_A2;Fantassin des villes;GE;2;2;inf;sabre;leger;24122;11;GLB/GE/2/GE20_A2.glb;
+GE21_A2;Piquier des villes;GE;2;2;inf;pique;garde;26906;15;GLB/GE/2/GE21_A2.glb;
+GE22_A2;Archer des marches;GE;2;2;tir;arc;archer;26874;17;GLB/GE/2/GE22_A2.glb;
+GE23_A2;Arc des landes;GE;2;2;tir;long;archer;24750;16;GLB/GE/2/GE23_A2.glb;
+GE24_A2;Arbalétrier de marche;GE;2;2;tir;arbalete;leger;22630;16;GLB/GE/2/GE24_A2.glb;
+GE25_A2;Porte-bannière;GE;2;2;inf;banniere;garde;27822;15;GLB/GE/2/GE25_A2.glb;
+GE26_A2;Archer monté;GE;2;2;cav;long;archer;27078;17;GLB/GE/2/GE26_A2.glb;GLB/GE/2/Selle.glb
+GE27_A2;Cavalier léger;GE;2;2;cav;sabre;leger;23118;13;GLB/GE/2/GE27_A2.glb;GLB/GE/2/Selle.glb
+GE28_A2;Chevalier des marches;GE;2;2;cav;lance;garde;25526;17;GLB/GE/2/GE28_A2.glb;GLB/GE/2/Selle.glb
+GE29_A2;Burgrave;GE;2;2;cav;masse;chef;27630;16;GLB/GE/2/GE29_A2.glb;GLB/GE/2/Caparacon.glb
+GE30_A2;Timbalier;GE;2;2;cav;tambour;musicien;26898;15;GLB/GE/2/GE30_A2.glb;GLB/GE/2/Selle.glb
+GE31_A2;Pavois du Rhin;GE;2;2;inf;epee;pavois;25034;15;GLB/GE/2/GE31_A2.glb;
+OT01_A3;Villageois;OT;3;1;civ;faucille;paysan;25242;16;GLB/OT/3/OT01_A3.glb;
+OT02_A3;Villageoise;OT;3;1;civ;panier;femme;28602;17;GLB/OT/3/OT02_A3.glb;
+OT03_A3;Bûcheron;OT;3;1;civ;cognée;paysan;27890;18;GLB/OT/3/OT03_A3.glb;
+OT04_A3;Mineur;OT;3;1;civ;pic;mineur;25162;17;GLB/OT/3/OT04_A3.glb;
+OT05_A3;Bâtisseur;OT;3;1;civ;marteau;artisan;27286;18;GLB/OT/3/OT05_A3.glb;
+OT06_A3;Pêcheur;OT;3;1;mer;harpon;marin;27534;17;GLB/OT/3/OT06_A3.glb;
+OT07_A3;Marin de transport;OT;3;1;mer;rame;marin;27210;16;GLB/OT/3/OT07_A3.glb;
+OT08_A3;Yaya;OT;3;1;inf;epee;garde;31634;17;GLB/OT/3/OT08_A3.glb;
+OT09_A3;Mızrakçı;OT;3;1;inf;pique;leger;29506;18;GLB/OT/3/OT09_A3.glb;
+OT10_A3;İzci;OT;3;1;cav;lame;pisteur;27166;17;GLB/OT/3/OT10_A3.glb;GLB/OT/3/Selle.glb
+OT11_A3;Avcı;OT;3;1;inf;arc;chasseur;29458;17;GLB/OT/3/OT11_A3.glb;
+OT12_A3;Baltacı;OT;3;1;inf;hache;leger;28282;19;GLB/OT/3/OT12_A3.glb;
+OT13_A3;Sapanlı;OT;3;1;inf;fronde;pisteur;27514;15;GLB/OT/3/OT13_A3.glb;
+OT14_A3;Gözcü;OT;3;1;inf;torche;pisteur;26650;17;GLB/OT/3/OT14_A3.glb;
+OT15_A3;Gazi;OT;3;1;cav;epee;chef;32528;19;GLB/OT/3/OT15_A3.glb;GLB/OT/3/Caparacon.glb
+OT16_A3;Bey;OT;3;1;cav;banniere;chef;32936;20;GLB/OT/3/OT16_A3.glb;GLB/OT/3/Caparacon.glb
+OT17_A3;Marchand de caravane;OT;3;2;civ;livre;marchand;28554;17;GLB/OT/3/OT17_A3.glb;
+OT18_A3;Matelot de galère;OT;3;2;mer;corde;marin;29898;16;GLB/OT/3/OT18_A3.glb;
+OT19_A3;Azap;OT;3;2;inf;sabre;leger;29546;16;GLB/OT/3/OT19_A3.glb;
+OT20_A3;Azap lancier;OT;3;2;inf;pique;garde;30986;19;GLB/OT/3/OT20_A3.glb;
+OT21_A3;Azap archer;OT;3;2;tir;arc;archer;29794;18;GLB/OT/3/OT21_A3.glb;
+OT22_A3;Arc du Bosphore;OT;3;2;tir;long;archer;29550;17;GLB/OT/3/OT22_A3.glb;
+OT23_A3;Arbalétrier de marche;OT;3;2;tir;arbalete;leger;28782;16;GLB/OT/3/OT23_A3.glb;
+OT24_A3;Sancaktar;OT;3;2;inf;banniere;garde;31078;20;GLB/OT/3/OT24_A3.glb;
+OT25_A3;Akıncı;OT;3;2;cav;long;archer;29906;18;GLB/OT/3/OT25_A3.glb;GLB/OT/3/Selle.glb
+OT26_A3;Cavalier léger;OT;3;2;cav;sabre;leger;28814;17;GLB/OT/3/OT26_A3.glb;GLB/OT/3/Selle.glb
+OT27_A3;Timarlı sipahi;OT;3;2;cav;lance;garde;31394;20;GLB/OT/3/OT27_A3.glb;GLB/OT/3/Selle.glb
+OT28_A3;Subaşı;OT;3;2;cav;masse;chef;32920;18;GLB/OT/3/OT28_A3.glb;GLB/OT/3/Caparacon.glb
+OT29_A3;Mehter;OT;3;2;cav;tambour;musicien;29890;17;GLB/OT/3/OT29_A3.glb;GLB/OT/3/Selle.glb
+OT30_A3;Atlı Okçu;OT;3;1;cav;arc;pisteur;28410;20;GLB/OT/3/OT30_A3.glb;GLB/OT/3/Selle.glb
+OT31_A3;Yaya cuirassé;OT;3;3;inf;masse;lourd;29946;15;GLB/OT/3/OT31_A3.glb;
+OT32_A3;Piquier cuirassé;OT;3;3;inf;hallebarde;lourd;28338;18;GLB/OT/3/OT32_A3.glb;
+OT33_A3;Kemankeş du palais;OT;3;3;tir;long;garde;31790;18;GLB/OT/3/OT33_A3.glb;
+OT34_A3;Arbalétrier;OT;3;3;tir;arbalete;pavois;28674;18;GLB/OT/3/OT34_A3.glb;
+OT35_A3;Janissaire de mêlée;OT;3;3;inf;sabre;janissaire;32470;19;GLB/OT/3/OT35_A3.glb;
+OT36_A3;Yeniçeri tireur;OT;3;3;tir;fusil;janissaire;38062;20;GLB/OT/3/OT36_A3.glb;
+OT37_A3;Topçu;OT;3;3;siege;ecouvillon;artisan;27178;16;GLB/OT/3/OT37_A3.glb;
+OT38_A3;Servant du bélier;OT;3;3;siege;maillet;artisan;27410;16;GLB/OT/3/OT38_A3.glb;
+OT39_A3;Servant de catapulte;OT;3;3;siege;treuil;mineur;25290;18;GLB/OT/3/OT39_A3.glb;
+OT40_A3;Mehter à pied;OT;3;3;inf;tambour;musicien;29534;17;GLB/OT/3/OT40_A3.glb;
+OT41_A3;Akıncı vétéran;OT;3;3;cav;arc;garde;31538;19;GLB/OT/3/OT41_A3.glb;GLB/OT/3/Selle.glb
+OT42_A3;Sipahi;OT;3;3;cav;lance;lourd;31362;19;GLB/OT/3/OT42_A3.glb;GLB/OT/3/Caparacon.glb
+OT43_A3;Lancier monté;OT;3;3;cav;pique;garde;30618;18;GLB/OT/3/OT43_A3.glb;GLB/OT/3/Selle.glb
+OT44_A3;Sipahi de la Porte;OT;3;3;cav;epee;lourd;29638;18;GLB/OT/3/OT44_A3.glb;GLB/OT/3/Caparacon.glb
+OT45_A3;Beylerbeyi;OT;3;3;cav;banniere;noble;34372;20;GLB/OT/3/OT45_A3.glb;GLB/OT/3/Caparacon.glb
+OT46_A3;Imam;OT;3;3;foi;livre;religieux;27682;14;GLB/OT/3/OT46_A3.glb;
+OT47_A3;Agha des janissaires;OT;3;3;inf;masse;noble;34068;18;GLB/OT/3/OT47_A3.glb;
+OT48_A3;Timonier du brûlot;OT;3;3;mer;torche;marin;27910;17;GLB/OT/3/OT48_A3.glb;
+FR01_A3;Villageois;FR;3;1;civ;faucille;paysan;25242;16;GLB/FR/3/FR01_A3.glb;
+FR02_A3;Villageoise;FR;3;1;civ;panier;femme;28846;15;GLB/FR/3/FR02_A3.glb;
+FR03_A3;Bûcheron;FR;3;1;civ;cognée;paysan;23226;17;GLB/FR/3/FR03_A3.glb;
+FR04_A3;Mineur;FR;3;1;civ;pic;mineur;25526;15;GLB/FR/3/FR04_A3.glb;
+FR05_A3;Charpentier;FR;3;1;civ;marteau;artisan;25354;16;GLB/FR/3/FR05_A3.glb;
+FR06_A3;Pêcheur;FR;3;1;mer;harpon;marin;23234;15;GLB/FR/3/FR06_A3.glb;
+FR07_A3;Batelier;FR;3;1;mer;rame;marin;23154;14;GLB/FR/3/FR07_A3.glb;
+FR08_A3;Épéiste;FR;3;1;inf;epee;garde;27982;15;GLB/FR/3/FR08_A3.glb;
+FR09_A3;Piquier;FR;3;1;inf;pique;leger;26582;16;GLB/FR/3/FR09_A3.glb;
+FR10_A3;Éclaireur;FR;3;1;cav;lame;pisteur;24430;17;GLB/FR/3/FR10_A3.glb;GLB/FR/3/Selle.glb
+FR11_A3;Chasseur;FR;3;1;inf;arc;chasseur;25318;17;GLB/FR/3/FR11_A3.glb;
+FR12_A3;Franc-hache;FR;3;1;inf;hache;leger;25006;16;GLB/FR/3/FR12_A3.glb;
+FR13_A3;Frondeur;FR;3;1;inf;fronde;pisteur;26294;16;GLB/FR/3/FR13_A3.glb;
+FR14_A3;Guetteur;FR;3;1;inf;torche;pisteur;24522;17;GLB/FR/3/FR14_A3.glb;
+FR15_A3;Sergent à cheval;FR;3;1;cav;epee;chef;25598;16;GLB/FR/3/FR15_A3.glb;GLB/FR/3/Caparacon.glb
+FR16_A3;Seigneur du gué;FR;3;1;cav;banniere;chef;28118;17;GLB/FR/3/FR16_A3.glb;GLB/FR/3/Caparacon.glb
+FR17_A3;Marchand de drap;FR;3;2;civ;livre;marchand;25454;13;GLB/FR/3/FR17_A3.glb;
+FR18_A3;Matelot de galère;FR;3;2;mer;corde;marin;25234;14;GLB/FR/3/FR18_A3.glb;
+FR19_A3;Sergent de pied;FR;3;2;inf;sabre;leger;24986;14;GLB/FR/3/FR19_A3.glb;
+FR20_A3;Lancier des communes;FR;3;2;inf;pique;garde;27698;16;GLB/FR/3/FR20_A3.glb;
+FR21_A3;Archer du val;FR;3;2;tir;arc;archer;26890;16;GLB/FR/3/FR21_A3.glb;
+FR22_A3;Arc des landes;FR;3;2;tir;long;archer;25010;16;GLB/FR/3/FR22_A3.glb;
+FR23_A3;Arbalétrier de levée;FR;3;2;tir;arbalete;leger;23750;16;GLB/FR/3/FR23_A3.glb;
+FR24_A3;Porte-oriflamme;FR;3;2;inf;banniere;garde;28126;15;GLB/FR/3/FR24_A3.glb;
+FR25_A3;Archer monté;FR;3;2;cav;long;archer;27246;17;GLB/FR/3/FR25_A3.glb;GLB/FR/3/Selle.glb
+FR26_A3;Cavalier léger;FR;3;2;cav;sabre;leger;24146;16;GLB/FR/3/FR26_A3.glb;GLB/FR/3/Selle.glb
+FR27_A3;Éperon du Val;FR;3;2;cav;lance;garde;25750;17;GLB/FR/3/FR27_A3.glb;GLB/FR/3/Selle.glb
+FR28_A3;Bailli monté;FR;3;2;cav;masse;chef;27750;16;GLB/FR/3/FR28_A3.glb;GLB/FR/3/Caparacon.glb
+FR29_A3;Tambour monté;FR;3;2;cav;tambour;musicien;27310;15;GLB/FR/3/FR29_A3.glb;GLB/FR/3/Selle.glb
+FR30_A3;Garde au pavois;FR;3;2;inf;epee;pavois;25482;15;GLB/FR/3/FR30_A3.glb;
+FR31_A3;Homme d’armes;FR;3;3;inf;masse;lourd;26714;15;GLB/FR/3/FR31_A3.glb;
+FR32_A3;Vouge royale;FR;3;3;inf;hallebarde;lourd;27242;15;GLB/FR/3/FR32_A3.glb;
+FR33_A3;Franc-archer;FR;3;3;tir;long;garde;27662;17;GLB/FR/3/FR33_A3.glb;
+FR34_A3;Arbalétrier au pavois;FR;3;3;tir;arbalete;pavois;25806;15;GLB/FR/3/FR34_A3.glb;
+FR35_A3;Servant du fauconneau;FR;3;3;siege;ecouvillon;artisan;23366;15;GLB/FR/3/FR35_A3.glb;
+FR36_A3;Servant du bélier;FR;3;3;siege;maillet;artisan;24870;15;GLB/FR/3/FR36_A3.glb;
+FR37_A3;Servant de catapulte;FR;3;3;siege;treuil;mineur;25046;15;GLB/FR/3/FR37_A3.glb;
+FR38_A3;Tambour d’ordonnance;FR;3;3;inf;tambour;musicien;24710;14;GLB/FR/3/FR38_A3.glb;
+FR39_A3;Éclaireur du roi;FR;3;3;cav;arc;garde;26502;16;GLB/FR/3/FR39_A3.glb;GLB/FR/3/Selle.glb
+FR40_A3;Chevalier royal;FR;3;3;cav;lance;lourd;29778;17;GLB/FR/3/FR40_A3.glb;GLB/FR/3/Caparacon.glb
+FR41_A3;Lancier monté;FR;3;3;cav;pique;garde;26978;18;GLB/FR/3/FR41_A3.glb;GLB/FR/3/Selle.glb
+FR42_A3;Courrier cuirassé;FR;3;3;cav;epee;lourd;26418;15;GLB/FR/3/FR42_A3.glb;GLB/FR/3/Caparacon.glb
+FR43_A3;Connétable;FR;3;3;cav;banniere;noble;27518;17;GLB/FR/3/FR43_A3.glb;GLB/FR/3/Caparacon.glb
+FR44_A3;Moine;FR;3;3;foi;livre;religieux;26266;13;GLB/FR/3/FR44_A3.glb;
+FR45_A3;Capitaine royal;FR;3;3;inf;masse;noble;29338;16;GLB/FR/3/FR45_A3.glb;
+FR46_A3;Maître d’épée;FR;3;3;inf;espadon;plume;24602;14;GLB/FR/3/FR46_A3.glb;
+FR47_A3;Timonier du brûlot;FR;3;3;mer;torche;marin;23490;16;GLB/FR/3/FR47_A3.glb;
+GE01_A3;Villageois;GE;3;1;civ;faucille;paysan;25486;16;GLB/GE/3/GE01_A3.glb;
+GE02_A3;Villageoise;GE;3;1;civ;panier;femme;28602;17;GLB/GE/3/GE02_A3.glb;
+GE03_A3;Bûcheron;GE;3;1;civ;cognée;paysan;23226;15;GLB/GE/3/GE03_A3.glb;
+GE04_A3;Mineur;GE;3;1;civ;pic;mineur;23526;17;GLB/GE/3/GE04_A3.glb;
+GE05_A3;Bâtisseur;GE;3;1;civ;marteau;artisan;25474;14;GLB/GE/3/GE05_A3.glb;
+GE06_A3;Pêcheur;GE;3;1;mer;harpon;marin;25114;15;GLB/GE/3/GE06_A3.glb;
+GE07_A3;Batelier du Rhin;GE;3;1;mer;rame;marin;23398;16;GLB/GE/3/GE07_A3.glb;
+GE08_A3;Épéiste;GE;3;1;inf;epee;garde;26010;14;GLB/GE/3/GE08_A3.glb;
+GE09_A3;Porte-lance;GE;3;1;inf;pique;leger;26242;15;GLB/GE/3/GE09_A3.glb;
+GE10_A3;Éclaireur;GE;3;1;cav;lame;pisteur;26930;15;GLB/GE/3/GE10_A3.glb;GLB/GE/3/Selle.glb
+GE11_A3;Chasseur;GE;3;1;inf;arc;chasseur;25086;17;GLB/GE/3/GE11_A3.glb;
+GE12_A3;Hache des marches;GE;3;1;inf;hache;leger;23138;15;GLB/GE/3/GE12_A3.glb;
+GE13_A3;Frondeur;GE;3;1;inf;fronde;pisteur;26550;16;GLB/GE/3/GE13_A3.glb;
+GE14_A3;Guetteur;GE;3;1;inf;torche;pisteur;25806;17;GLB/GE/3/GE14_A3.glb;
+GE15_A3;Reître des marches;GE;3;1;cav;epee;chef;26450;15;GLB/GE/3/GE15_A3.glb;GLB/GE/3/Caparacon.glb
+GE16_A3;Margrave;GE;3;1;cav;banniere;chef;26982;17;GLB/GE/3/GE16_A3.glb;GLB/GE/3/Caparacon.glb
+GE17_A3;Prélat;GE;3;1;foi;crosse;prelat;26658;16;GLB/GE/3/GE17_A3.glb;
+GE18_A3;Marchand hanséatique;GE;3;2;civ;livre;marchand;25222;13;GLB/GE/3/GE18_A3.glb;
+GE19_A3;Matelot de galère;GE;3;2;mer;corde;marin;25478;15;GLB/GE/3/GE19_A3.glb;
+GE20_A3;Fantassin des villes;GE;3;2;inf;sabre;leger;25010;13;GLB/GE/3/GE20_A3.glb;
+GE21_A3;Piquier des villes;GE;3;2;inf;pique;garde;27606;15;GLB/GE/3/GE21_A3.glb;
+GE22_A3;Archer des marches;GE;3;2;tir;arc;archer;27134;18;GLB/GE/3/GE22_A3.glb;
+GE23_A3;Arc des landes;GE;3;2;tir;long;archer;25010;17;GLB/GE/3/GE23_A3.glb;
+GE24_A3;Arbalétrier de marche;GE;3;2;tir;arbalete;leger;23518;17;GLB/GE/3/GE24_A3.glb;
+GE25_A3;Porte-bannière;GE;3;2;inf;banniere;garde;28522;15;GLB/GE/3/GE25_A3.glb;
+GE26_A3;Archer monté;GE;3;2;cav;long;archer;27246;18;GLB/GE/3/GE26_A3.glb;GLB/GE/3/Selle.glb
+GE27_A3;Cavalier léger;GE;3;2;cav;sabre;leger;23914;15;GLB/GE/3/GE27_A3.glb;GLB/GE/3/Selle.glb
+GE28_A3;Chevalier des marches;GE;3;2;cav;lance;garde;26134;17;GLB/GE/3/GE28_A3.glb;GLB/GE/3/Selle.glb
+GE29_A3;Burgrave;GE;3;2;cav;masse;chef;28238;16;GLB/GE/3/GE29_A3.glb;GLB/GE/3/Caparacon.glb
+GE30_A3;Timbalier;GE;3;2;cav;tambour;musicien;27066;16;GLB/GE/3/GE30_A3.glb;GLB/GE/3/Selle.glb
+GE31_A3;Pavois du Rhin;GE;3;2;inf;epee;pavois;25878;15;GLB/GE/3/GE31_A3.glb;
+GE32_A3;Homme d’armes;GE;3;3;inf;masse;lourd;26866;15;GLB/GE/3/GE32_A3.glb;
+GE33_A3;Hallebardier impérial;GE;3;3;inf;hallebarde;lourd;27138;14;GLB/GE/3/GE33_A3.glb;
+GE34_A3;Archer de la garde;GE;3;3;tir;long;garde;28046;18;GLB/GE/3/GE34_A3.glb;
+GE35_A3;Arbalétrier au pavois;GE;3;3;tir;arbalete;pavois;25958;16;GLB/GE/3/GE35_A3.glb;
+GE36_A3;Servant du fauconneau;GE;3;3;siege;ecouvillon;artisan;23122;15;GLB/GE/3/GE36_A3.glb;
+GE37_A3;Servant du bélier;GE;3;3;siege;maillet;artisan;25114;16;GLB/GE/3/GE37_A3.glb;
+GE38_A3;Servant de catapulte;GE;3;3;siege;treuil;mineur;25046;15;GLB/GE/3/GE38_A3.glb;
+GE39_A3;Tambour de marche;GE;3;3;inf;tambour;musicien;24466;15;GLB/GE/3/GE39_A3.glb;
+GE40_A3;Éclaireur impérial;GE;3;3;cav;arc;garde;26886;18;GLB/GE/3/GE40_A3.glb;GLB/GE/3/Selle.glb
+GE41_A3;Chevalier impérial;GE;3;3;cav;lance;lourd;29918;17;GLB/GE/3/GE41_A3.glb;GLB/GE/3/Caparacon.glb
+GE42_A3;Lancier monté;GE;3;3;cav;pique;garde;26874;16;GLB/GE/3/GE42_A3.glb;GLB/GE/3/Selle.glb
+GE43_A3;Courrier cuirassé;GE;3;3;cav;epee;lourd;26802;15;GLB/GE/3/GE43_A3.glb;GLB/GE/3/Caparacon.glb
+GE44_A3;Prince-électeur;GE;3;3;cav;banniere;noble;28230;17;GLB/GE/3/GE44_A3.glb;GLB/GE/3/Caparacon.glb
+GE45_A3;Frère hospitalier;GE;3;3;foi;livre;religieux;26034;14;GLB/GE/3/GE45_A3.glb;
+GE46_A3;Capitaine des villes;GE;3;3;inf;masse;noble;30294;15;GLB/GE/3/GE46_A3.glb;
+GE47_A3;Lansquenet;GE;3;3;inf;espadon;plume;24602;13;GLB/GE/3/GE47_A3.glb;
+GE48_A3;Timonier du brûlot;GE;3;3;mer;torche;marin;23246;16;GLB/GE/3/GE48_A3.glb;
+OT01_A4;Villageois;OT;4;1;civ;faucille;paysan;25410;16;GLB/OT/4/OT01_A4.glb;
+OT02_A4;Villageoise;OT;4;1;civ;panier;femme;28770;17;GLB/OT/4/OT02_A4.glb;
+OT03_A4;Bûcheron;OT;4;1;civ;cognée;paysan;28058;18;GLB/OT/4/OT03_A4.glb;
+OT04_A4;Mineur;OT;4;1;civ;pic;mineur;25330;17;GLB/OT/4/OT04_A4.glb;
+OT05_A4;Bâtisseur;OT;4;1;civ;marteau;artisan;27454;18;GLB/OT/4/OT05_A4.glb;
+OT06_A4;Pêcheur;OT;4;1;mer;harpon;marin;27702;17;GLB/OT/4/OT06_A4.glb;
+OT07_A4;Marin de transport;OT;4;1;mer;rame;marin;27378;16;GLB/OT/4/OT07_A4.glb;
+OT08_A4;Yaya;OT;4;1;inf;epee;garde;32242;17;GLB/OT/4/OT08_A4.glb;
+OT09_A4;Mızrakçı;OT;4;1;inf;pique;leger;29674;18;GLB/OT/4/OT09_A4.glb;
+OT10_A4;İzci;OT;4;1;cav;lame;pisteur;27334;17;GLB/OT/4/OT10_A4.glb;GLB/OT/4/Selle.glb
+OT11_A4;Avcı;OT;4;1;inf;arc;chasseur;29626;17;GLB/OT/4/OT11_A4.glb;
+OT12_A4;Baltacı;OT;4;1;inf;hache;leger;28450;19;GLB/OT/4/OT12_A4.glb;
+OT13_A4;Sapanlı;OT;4;1;inf;fronde;pisteur;27682;15;GLB/OT/4/OT13_A4.glb;
+OT14_A4;Gözcü;OT;4;1;inf;torche;pisteur;26818;17;GLB/OT/4/OT14_A4.glb;
+OT15_A4;Gazi;OT;4;1;cav;epee;chef;33136;19;GLB/OT/4/OT15_A4.glb;GLB/OT/4/Caparacon.glb
+OT16_A4;Bey;OT;4;1;cav;banniere;chef;33544;20;GLB/OT/4/OT16_A4.glb;GLB/OT/4/Caparacon.glb
+OT17_A4;Marchand de caravane;OT;4;2;civ;livre;marchand;28722;17;GLB/OT/4/OT17_A4.glb;
+OT18_A4;Matelot de galère;OT;4;2;mer;corde;marin;30066;16;GLB/OT/4/OT18_A4.glb;
+OT19_A4;Azap;OT;4;2;inf;sabre;leger;29714;16;GLB/OT/4/OT19_A4.glb;
+OT20_A4;Azap lancier;OT;4;2;inf;pique;garde;31594;19;GLB/OT/4/OT20_A4.glb;
+OT21_A4;Azap archer;OT;4;2;tir;arc;archer;29962;18;GLB/OT/4/OT21_A4.glb;
+OT22_A4;Arc du Bosphore;OT;4;2;tir;long;archer;29718;17;GLB/OT/4/OT22_A4.glb;
+OT23_A4;Arbalétrier de marche;OT;4;2;tir;arbalete;leger;28950;16;GLB/OT/4/OT23_A4.glb;
+OT24_A4;Sancaktar;OT;4;2;inf;banniere;garde;31686;20;GLB/OT/4/OT24_A4.glb;
+OT25_A4;Akıncı;OT;4;2;cav;long;archer;30074;18;GLB/OT/4/OT25_A4.glb;GLB/OT/4/Selle.glb
+OT26_A4;Cavalier léger;OT;4;2;cav;sabre;leger;28982;17;GLB/OT/4/OT26_A4.glb;GLB/OT/4/Selle.glb
+OT27_A4;Timarlı sipahi;OT;4;2;cav;lance;garde;32002;20;GLB/OT/4/OT27_A4.glb;GLB/OT/4/Selle.glb
+OT28_A4;Subaşı;OT;4;2;cav;masse;chef;33528;18;GLB/OT/4/OT28_A4.glb;GLB/OT/4/Caparacon.glb
+OT29_A4;Mehter;OT;4;2;cav;tambour;musicien;30058;17;GLB/OT/4/OT29_A4.glb;GLB/OT/4/Selle.glb
+OT30_A4;Atlı Okçu;OT;4;1;cav;arc;pisteur;28578;20;GLB/OT/4/OT30_A4.glb;GLB/OT/4/Selle.glb
+OT31_A4;Yaya cuirassé;OT;4;3;inf;masse;lourd;30574;15;GLB/OT/4/OT31_A4.glb;
+OT32_A4;Piquier cuirassé;OT;4;3;inf;hallebarde;lourd;28966;18;GLB/OT/4/OT32_A4.glb;
+OT33_A4;Kemankeş du palais;OT;4;3;tir;long;garde;32398;18;GLB/OT/4/OT33_A4.glb;
+OT34_A4;Arbalétrier;OT;4;3;tir;arbalete;pavois;29302;18;GLB/OT/4/OT34_A4.glb;
+OT35_A4;Janissaire de mêlée;OT;4;3;inf;sabre;janissaire;33022;19;GLB/OT/4/OT35_A4.glb;
+OT36_A4;Yeniçeri tireur;OT;4;3;tir;fusil;janissaire;38614;20;GLB/OT/4/OT36_A4.glb;
+OT37_A4;Topçu;OT;4;3;siege;ecouvillon;artisan;27346;16;GLB/OT/4/OT37_A4.glb;
+OT38_A4;Servant du bélier;OT;4;3;siege;maillet;artisan;27578;16;GLB/OT/4/OT38_A4.glb;
+OT39_A4;Servant de catapulte;OT;4;3;siege;treuil;mineur;25458;18;GLB/OT/4/OT39_A4.glb;
+OT40_A4;Mehter à pied;OT;4;3;inf;tambour;musicien;29702;17;GLB/OT/4/OT40_A4.glb;
+OT41_A4;Akıncı vétéran;OT;4;3;cav;arc;garde;32146;19;GLB/OT/4/OT41_A4.glb;GLB/OT/4/Selle.glb
+OT42_A4;Sipahi;OT;4;3;cav;lance;lourd;31530;19;GLB/OT/4/OT42_A4.glb;GLB/OT/4/Caparacon.glb
+OT43_A4;Lancier monté;OT;4;3;cav;pique;garde;31226;18;GLB/OT/4/OT43_A4.glb;GLB/OT/4/Selle.glb
+OT44_A4;Sipahi de la Porte;OT;4;3;cav;epee;lourd;30266;18;GLB/OT/4/OT44_A4.glb;GLB/OT/4/Caparacon.glb
+OT45_A4;Beylerbeyi;OT;4;3;cav;banniere;noble;34540;20;GLB/OT/4/OT45_A4.glb;GLB/OT/4/Caparacon.glb
+OT46_A4;Imam;OT;4;3;foi;livre;religieux;27850;14;GLB/OT/4/OT46_A4.glb;
+OT47_A4;Agha des janissaires;OT;4;3;inf;masse;noble;34236;18;GLB/OT/4/OT47_A4.glb;
+OT48_A4;Timonier du brûlot;OT;4;3;mer;torche;marin;28078;17;GLB/OT/4/OT48_A4.glb;
+OT49_A4;Solak;OT;4;4;tir;arc;janissaire;33394;20;GLB/OT/4/OT49_A4.glb;
+OT50_A4;Mızrakçı de la Porte;OT;4;4;inf;pique;lourd;30018;17;GLB/OT/4/OT50_A4.glb;
+OT51_A4;Fusilier janissaire;OT;4;4;tir;fusil;fusilier;39242;21;GLB/OT/4/OT51_A4.glb;
+OT52_A4;Yeniçeri ağası;OT;4;4;inf;epee;janissaire;33482;19;GLB/OT/4/OT52_A4.glb;
+OT53_A4;Humbaracı;OT;4;4;siege;bombe;mineur;26086;16;GLB/OT/4/OT53_A4.glb;
+OT54_A4;Cebeci;OT;4;4;siege;outils;artisan;27698;19;GLB/OT/4/OT54_A4.glb;
+OT55_A4;Deli;OT;4;4;cav;hache;plume;28058;17;GLB/OT/4/OT55_A4.glb;GLB/OT/4/Selle.glb
+OT56_A4;Garde du Saray;OT;4;4;cav;lance;noble;34256;19;GLB/OT/4/OT56_A4.glb;GLB/OT/4/Caparacon.glb
+OT57_A4;Sipahi lourd;OT;4;4;cav;pique;lourd;30226;19;GLB/OT/4/OT57_A4.glb;GLB/OT/4/Caparacon.glb
+OT58_A4;Silahdar;OT;4;4;cav;sabre;noble;34008;18;GLB/OT/4/OT58_A4.glb;GLB/OT/4/Caparacon.glb
+OT59_A4;Pacha;OT;4;4;cav;masse;noble;33916;19;GLB/OT/4/OT59_A4.glb;GLB/OT/4/Caparacon.glb
+OT60_A4;Servant du Balyemez;OT;4;4;siege;ecouvillon;garde;30750;19;GLB/OT/4/OT60_A4.glb;
+OT61_A4;Bombardier du Şahi;OT;4;4;siege;boulet;garde;31002;16;GLB/OT/4/OT61_A4.glb;
+OT62_A4;Capitaine du galion;OT;4;4;mer;longuevue;chef;29092;17;GLB/OT/4/OT62_A4.glb;
+FR01_A4;Villageois;FR;4;1;civ;faucille;paysan;25410;16;GLB/FR/4/FR01_A4.glb;
+FR02_A4;Villageoise;FR;4;1;civ;panier;femme;29014;15;GLB/FR/4/FR02_A4.glb;
+FR03_A4;Bûcheron;FR;4;1;civ;cognée;paysan;23394;17;GLB/FR/4/FR03_A4.glb;
+FR04_A4;Mineur;FR;4;1;civ;pic;mineur;25694;15;GLB/FR/4/FR04_A4.glb;
+FR05_A4;Charpentier;FR;4;1;civ;marteau;artisan;25522;16;GLB/FR/4/FR05_A4.glb;
+FR06_A4;Pêcheur;FR;4;1;mer;harpon;marin;23402;15;GLB/FR/4/FR06_A4.glb;
+FR07_A4;Batelier;FR;4;1;mer;rame;marin;23322;14;GLB/FR/4/FR07_A4.glb;
+FR08_A4;Épéiste;FR;4;1;inf;epee;garde;28590;15;GLB/FR/4/FR08_A4.glb;
+FR09_A4;Piquier;FR;4;1;inf;pique;leger;26806;16;GLB/FR/4/FR09_A4.glb;
+FR10_A4;Éclaireur;FR;4;1;cav;lame;pisteur;24654;17;GLB/FR/4/FR10_A4.glb;GLB/FR/4/Selle.glb
+FR11_A4;Chasseur;FR;4;1;inf;arc;chasseur;25542;17;GLB/FR/4/FR11_A4.glb;
+FR12_A4;Franc-hache;FR;4;1;inf;hache;leger;25230;16;GLB/FR/4/FR12_A4.glb;
+FR13_A4;Frondeur;FR;4;1;inf;fronde;pisteur;26518;16;GLB/FR/4/FR13_A4.glb;
+FR14_A4;Guetteur;FR;4;1;inf;torche;pisteur;24746;17;GLB/FR/4/FR14_A4.glb;
+FR15_A4;Sergent à cheval;FR;4;1;cav;epee;chef;26206;16;GLB/FR/4/FR15_A4.glb;GLB/FR/4/Caparacon.glb
+FR16_A4;Seigneur du gué;FR;4;1;cav;banniere;chef;28726;17;GLB/FR/4/FR16_A4.glb;GLB/FR/4/Caparacon.glb
+FR17_A4;Marchand de drap;FR;4;2;civ;livre;marchand;25622;13;GLB/FR/4/FR17_A4.glb;
+FR18_A4;Matelot de galère;FR;4;2;mer;corde;marin;25402;14;GLB/FR/4/FR18_A4.glb;
+FR19_A4;Sergent de pied;FR;4;2;inf;sabre;leger;25210;14;GLB/FR/4/FR19_A4.glb;
+FR20_A4;Lancier des communes;FR;4;2;inf;pique;garde;28306;16;GLB/FR/4/FR20_A4.glb;
+FR21_A4;Archer du val;FR;4;2;tir;arc;archer;27058;16;GLB/FR/4/FR21_A4.glb;
+FR22_A4;Arc des landes;FR;4;2;tir;long;archer;25178;16;GLB/FR/4/FR22_A4.glb;
+FR23_A4;Arbalétrier de levée;FR;4;2;tir;arbalete;leger;23974;16;GLB/FR/4/FR23_A4.glb;
+FR24_A4;Porte-oriflamme;FR;4;2;inf;banniere;garde;28734;15;GLB/FR/4/FR24_A4.glb;
+FR25_A4;Archer monté;FR;4;2;cav;long;archer;27414;17;GLB/FR/4/FR25_A4.glb;GLB/FR/4/Selle.glb
+FR26_A4;Cavalier léger;FR;4;2;cav;sabre;leger;24370;16;GLB/FR/4/FR26_A4.glb;GLB/FR/4/Selle.glb
+FR27_A4;Éperon du Val;FR;4;2;cav;lance;garde;26358;17;GLB/FR/4/FR27_A4.glb;GLB/FR/4/Selle.glb
+FR28_A4;Bailli monté;FR;4;2;cav;masse;chef;28358;16;GLB/FR/4/FR28_A4.glb;GLB/FR/4/Caparacon.glb
+FR29_A4;Tambour monté;FR;4;2;cav;tambour;musicien;27478;15;GLB/FR/4/FR29_A4.glb;GLB/FR/4/Selle.glb
+FR30_A4;Garde au pavois;FR;4;2;inf;epee;pavois;26110;15;GLB/FR/4/FR30_A4.glb;
+FR31_A4;Homme d’armes;FR;4;3;inf;masse;lourd;27342;15;GLB/FR/4/FR31_A4.glb;
+FR32_A4;Vouge royale;FR;4;3;inf;hallebarde;lourd;27870;15;GLB/FR/4/FR32_A4.glb;
+FR33_A4;Franc-archer;FR;4;3;tir;long;garde;28270;17;GLB/FR/4/FR33_A4.glb;
+FR34_A4;Arbalétrier au pavois;FR;4;3;tir;arbalete;pavois;26434;15;GLB/FR/4/FR34_A4.glb;
+FR35_A4;Servant du fauconneau;FR;4;3;siege;ecouvillon;artisan;23534;15;GLB/FR/4/FR35_A4.glb;
+FR36_A4;Servant du bélier;FR;4;3;siege;maillet;artisan;25038;15;GLB/FR/4/FR36_A4.glb;
+FR37_A4;Servant de catapulte;FR;4;3;siege;treuil;mineur;25214;15;GLB/FR/4/FR37_A4.glb;
+FR38_A4;Tambour d’ordonnance;FR;4;3;inf;tambour;musicien;24878;14;GLB/FR/4/FR38_A4.glb;
+FR39_A4;Éclaireur du roi;FR;4;3;cav;arc;garde;27110;16;GLB/FR/4/FR39_A4.glb;GLB/FR/4/Selle.glb
+FR40_A4;Chevalier royal;FR;4;3;cav;lance;lourd;29946;17;GLB/FR/4/FR40_A4.glb;GLB/FR/4/Caparacon.glb
+FR41_A4;Lancier monté;FR;4;3;cav;pique;garde;27586;18;GLB/FR/4/FR41_A4.glb;GLB/FR/4/Selle.glb
+FR42_A4;Courrier cuirassé;FR;4;3;cav;epee;lourd;27046;15;GLB/FR/4/FR42_A4.glb;GLB/FR/4/Caparacon.glb
+FR43_A4;Connétable;FR;4;3;cav;banniere;noble;27686;17;GLB/FR/4/FR43_A4.glb;GLB/FR/4/Caparacon.glb
+FR44_A4;Moine;FR;4;3;foi;livre;religieux;26434;13;GLB/FR/4/FR44_A4.glb;
+FR45_A4;Capitaine royal;FR;4;3;inf;masse;noble;29506;16;GLB/FR/4/FR45_A4.glb;
+FR46_A4;Maître d’épée;FR;4;3;inf;espadon;plume;24770;14;GLB/FR/4/FR46_A4.glb;
+FR47_A4;Timonier du brûlot;FR;4;3;mer;torche;marin;23658;16;GLB/FR/4/FR47_A4.glb;
+FR48_A4;Archer de la maison royale;FR;4;4;tir;arc;janissaire;29014;17;GLB/FR/4/FR48_A4.glb;
+FR49_A4;Piquier de la cour;FR;4;4;inf;pique;lourd;29030;16;GLB/FR/4/FR49_A4.glb;
+FR50_A4;Arquebusier;FR;4;4;tir;fusil;fusilier;32814;18;GLB/FR/4/FR50_A4.glb;
+FR51_A4;Prévôt des gardes;FR;4;4;inf;epee;janissaire;27210;16;GLB/FR/4/FR51_A4.glb;
+FR52_A4;Grenadier;FR;4;4;siege;bombe;mineur;25722;15;GLB/FR/4/FR52_A4.glb;
+FR53_A4;Armurier du roi;FR;4;4;siege;outils;artisan;25522;16;GLB/FR/4/FR53_A4.glb;
+FR54_A4;Chevau-léger;FR;4;4;cav;hache;plume;25070;15;GLB/FR/4/FR54_A4.glb;GLB/FR/4/Selle.glb
+FR55_A4;Garde cuirassé;FR;4;4;cav;lance;noble;27658;17;GLB/FR/4/FR55_A4.glb;GLB/FR/4/Caparacon.glb
+FR56_A4;Écuyer du roi;FR;4;4;cav;sabre;noble;29170;16;GLB/FR/4/FR56_A4.glb;GLB/FR/4/Caparacon.glb
+FR57_A4;Maréchal de France;FR;4;4;cav;masse;noble;29198;16;GLB/FR/4/FR57_A4.glb;GLB/FR/4/Caparacon.glb
+FR58_A4;Pistolier monté;FR;4;4;cav;fusil;lourd;33482;18;GLB/FR/4/FR58_A4.glb;GLB/FR/4/Caparacon.glb
+FR59_A4;Canonnier royal;FR;4;4;siege;boulet;garde;26210;13;GLB/FR/4/FR59_A4.glb;
+FR60_A4;Capitaine de caraque;FR;4;4;mer;longuevue;chef;25630;14;GLB/FR/4/FR60_A4.glb;
+GE01_A4;Villageois;GE;4;1;civ;faucille;paysan;25654;16;GLB/GE/4/GE01_A4.glb;
+GE02_A4;Villageoise;GE;4;1;civ;panier;femme;28770;17;GLB/GE/4/GE02_A4.glb;
+GE03_A4;Bûcheron;GE;4;1;civ;cognée;paysan;23394;15;GLB/GE/4/GE03_A4.glb;
+GE04_A4;Mineur;GE;4;1;civ;pic;mineur;23694;17;GLB/GE/4/GE04_A4.glb;
+GE05_A4;Bâtisseur;GE;4;1;civ;marteau;artisan;25642;14;GLB/GE/4/GE05_A4.glb;
+GE06_A4;Pêcheur;GE;4;1;mer;harpon;marin;25282;15;GLB/GE/4/GE06_A4.glb;
+GE07_A4;Batelier du Rhin;GE;4;1;mer;rame;marin;23566;16;GLB/GE/4/GE07_A4.glb;
+GE08_A4;Épéiste;GE;4;1;inf;epee;garde;26618;14;GLB/GE/4/GE08_A4.glb;
+GE09_A4;Porte-lance;GE;4;1;inf;pique;leger;26466;15;GLB/GE/4/GE09_A4.glb;
+GE10_A4;Éclaireur;GE;4;1;cav;lame;pisteur;27154;15;GLB/GE/4/GE10_A4.glb;GLB/GE/4/Selle.glb
+GE11_A4;Chasseur;GE;4;1;inf;arc;chasseur;25310;17;GLB/GE/4/GE11_A4.glb;
+GE12_A4;Hache des marches;GE;4;1;inf;hache;leger;23362;15;GLB/GE/4/GE12_A4.glb;
+GE13_A4;Frondeur;GE;4;1;inf;fronde;pisteur;26774;16;GLB/GE/4/GE13_A4.glb;
+GE14_A4;Guetteur;GE;4;1;inf;torche;pisteur;26030;17;GLB/GE/4/GE14_A4.glb;
+GE15_A4;Reître des marches;GE;4;1;cav;epee;chef;27058;15;GLB/GE/4/GE15_A4.glb;GLB/GE/4/Caparacon.glb
+GE16_A4;Margrave;GE;4;1;cav;banniere;chef;27590;17;GLB/GE/4/GE16_A4.glb;GLB/GE/4/Caparacon.glb
+GE17_A4;Prélat;GE;4;1;foi;crosse;prelat;26826;16;GLB/GE/4/GE17_A4.glb;
+GE18_A4;Marchand hanséatique;GE;4;2;civ;livre;marchand;25390;13;GLB/GE/4/GE18_A4.glb;
+GE19_A4;Matelot de galère;GE;4;2;mer;corde;marin;25646;15;GLB/GE/4/GE19_A4.glb;
+GE20_A4;Fantassin des villes;GE;4;2;inf;sabre;leger;25234;13;GLB/GE/4/GE20_A4.glb;
+GE21_A4;Piquier des villes;GE;4;2;inf;pique;garde;28214;15;GLB/GE/4/GE21_A4.glb;
+GE22_A4;Archer des marches;GE;4;2;tir;arc;archer;27302;18;GLB/GE/4/GE22_A4.glb;
+GE23_A4;Arc des landes;GE;4;2;tir;long;archer;25178;17;GLB/GE/4/GE23_A4.glb;
+GE24_A4;Arbalétrier de marche;GE;4;2;tir;arbalete;leger;23742;17;GLB/GE/4/GE24_A4.glb;
+GE25_A4;Porte-bannière;GE;4;2;inf;banniere;garde;29130;15;GLB/GE/4/GE25_A4.glb;
+GE26_A4;Archer monté;GE;4;2;cav;long;archer;27414;18;GLB/GE/4/GE26_A4.glb;GLB/GE/4/Selle.glb
+GE27_A4;Cavalier léger;GE;4;2;cav;sabre;leger;24138;15;GLB/GE/4/GE27_A4.glb;GLB/GE/4/Selle.glb
+GE28_A4;Chevalier des marches;GE;4;2;cav;lance;garde;26742;17;GLB/GE/4/GE28_A4.glb;GLB/GE/4/Selle.glb
+GE29_A4;Burgrave;GE;4;2;cav;masse;chef;28846;16;GLB/GE/4/GE29_A4.glb;GLB/GE/4/Caparacon.glb
+GE30_A4;Timbalier;GE;4;2;cav;tambour;musicien;27234;16;GLB/GE/4/GE30_A4.glb;GLB/GE/4/Selle.glb
+GE31_A4;Pavois du Rhin;GE;4;2;inf;epee;pavois;26506;15;GLB/GE/4/GE31_A4.glb;
+GE32_A4;Homme d’armes;GE;4;3;inf;masse;lourd;27494;15;GLB/GE/4/GE32_A4.glb;
+GE33_A4;Hallebardier impérial;GE;4;3;inf;hallebarde;lourd;27766;14;GLB/GE/4/GE33_A4.glb;
+GE34_A4;Archer de la garde;GE;4;3;tir;long;garde;28654;18;GLB/GE/4/GE34_A4.glb;
+GE35_A4;Arbalétrier au pavois;GE;4;3;tir;arbalete;pavois;26586;16;GLB/GE/4/GE35_A4.glb;
+GE36_A4;Servant du fauconneau;GE;4;3;siege;ecouvillon;artisan;23290;15;GLB/GE/4/GE36_A4.glb;
+GE37_A4;Servant du bélier;GE;4;3;siege;maillet;artisan;25282;16;GLB/GE/4/GE37_A4.glb;
+GE38_A4;Servant de catapulte;GE;4;3;siege;treuil;mineur;25214;15;GLB/GE/4/GE38_A4.glb;
+GE39_A4;Tambour de marche;GE;4;3;inf;tambour;musicien;24634;15;GLB/GE/4/GE39_A4.glb;
+GE40_A4;Éclaireur impérial;GE;4;3;cav;arc;garde;27494;18;GLB/GE/4/GE40_A4.glb;GLB/GE/4/Selle.glb
+GE41_A4;Chevalier impérial;GE;4;3;cav;lance;lourd;30086;17;GLB/GE/4/GE41_A4.glb;GLB/GE/4/Caparacon.glb
+GE42_A4;Lancier monté;GE;4;3;cav;pique;garde;27482;16;GLB/GE/4/GE42_A4.glb;GLB/GE/4/Selle.glb
+GE43_A4;Courrier cuirassé;GE;4;3;cav;epee;lourd;27430;15;GLB/GE/4/GE43_A4.glb;GLB/GE/4/Caparacon.glb
+GE44_A4;Prince-électeur;GE;4;3;cav;banniere;noble;28398;17;GLB/GE/4/GE44_A4.glb;GLB/GE/4/Caparacon.glb
+GE45_A4;Frère hospitalier;GE;4;3;foi;livre;religieux;26202;14;GLB/GE/4/GE45_A4.glb;
+GE46_A4;Capitaine des villes;GE;4;3;inf;masse;noble;30462;15;GLB/GE/4/GE46_A4.glb;
+GE47_A4;Lansquenet;GE;4;3;inf;espadon;plume;24770;13;GLB/GE/4/GE47_A4.glb;
+GE48_A4;Timonier du brûlot;GE;4;3;mer;torche;marin;23414;16;GLB/GE/4/GE48_A4.glb;
+GE49_A4;Archer du palais;GE;4;4;tir;arc;janissaire;29958;17;GLB/GE/4/GE49_A4.glb;
+GE50_A4;Piquier du palais;GE;4;4;inf;pique;lourd;29182;14;GLB/GE/4/GE50_A4.glb;
+GE51_A4;Arquebusier impérial;GE;4;4;tir;fusil;fusilier;33270;17;GLB/GE/4/GE51_A4.glb;
+GE52_A4;Oberst;GE;4;4;inf;epee;janissaire;28166;15;GLB/GE/4/GE52_A4.glb;
+GE53_A4;Grenadier;GE;4;4;siege;bombe;mineur;25722;14;GLB/GE/4/GE53_A4.glb;
+GE54_A4;Armurier impérial;GE;4;4;siege;outils;artisan;25278;16;GLB/GE/4/GE54_A4.glb;
+GE55_A4;Reître à la hache;GE;4;4;cav;hache;plume;25314;15;GLB/GE/4/GE55_A4.glb;GLB/GE/4/Selle.glb
+GE56_A4;Garde cuirassé;GE;4;4;cav;lance;noble;28358;17;GLB/GE/4/GE56_A4.glb;GLB/GE/4/Caparacon.glb
+GE57_A4;Écuyer impérial;GE;4;4;cav;sabre;noble;29626;16;GLB/GE/4/GE57_A4.glb;GLB/GE/4/Caparacon.glb
+GE58_A4;Feldmarschall;GE;4;4;cav;masse;noble;30142;15;GLB/GE/4/GE58_A4.glb;GLB/GE/4/Caparacon.glb
+GE59_A4;Cavalier noir;GE;4;4;cav;fusil;lourd;33622;18;GLB/GE/4/GE59_A4.glb;GLB/GE/4/Caparacon.glb
+GE60_A4;Servant de couleuvrine;GE;4;4;siege;boulet;garde;26106;13;GLB/GE/4/GE60_A4.glb;
+GE61_A4;Capitaine de caraque;GE;4;4;mer;longuevue;chef;26434;14;GLB/GE/4/GE61_A4.glb;

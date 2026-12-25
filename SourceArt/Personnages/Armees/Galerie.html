@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Armorial · Les Empires du Seuil</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#172528;--accent:#8d302c;--paper:#f4efe5;--line:#cfc5b2;--gold:#e4bd77}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.45 'Segoe UI',sans-serif}
+button,a,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button{border:none;background:none}a{text-decoration:none;border-bottom:1px solid currentColor}
+header{background:#15262a;color:#fff4d7;display:flex;align-items:center;justify-content:space-between;padding:18px 4vw;gap:12px}
+.brand{font:22px Georgia;display:flex;gap:15px;align-items:center}.brand span{color:var(--gold);font-size:30px}
+header a{color:var(--gold);font-size:13px;margin-left:22px}
+main{max-width:1640px;margin:auto;padding:26px 4vw}
+.title,.filters,.row,.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2{font:normal clamp(31px,3.8vw,60px)/1.07 Georgia;margin:0}h2{font-size:clamp(24px,2.1vw,38px)}
+small,.tag{font-size:11px;text-transform:uppercase;letter-spacing:.14em;font-weight:650}
+.title small{color:#706953}
+.filters{border-block:1px solid var(--line);margin:22px 0;padding:12px 0}
+.set{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.set button{padding:8px 14px;font-weight:600;border:1px solid transparent}
+.set button[aria-pressed=true]{color:white;background:var(--accent)}
+.set button:hover{border-color:var(--accent)}
+input,select{border:1px solid var(--line);padding:9px 10px;background:#fffcf6;max-width:100%;border-radius:0}
+input{width:180px}.content{display:grid;grid-template-columns:minmax(330px, .86fr) minmax(0,1.35fr);gap:2.6vw;align-items:start}
+aside{position:sticky;top:10px;background:#18292c;color:#fff6e3}
+.focus{position:relative;background:radial-gradient(ellipse at 50% 45%,#566361,#233639 65%,#18292c 94%);height:clamp(270px,46vh,650px);isolation:isolate}
+.focus:before{content:'';position:absolute;inset:14px;border:1px solid #d5bd8438;pointer-events:none}
+.focus img,.focus canvas{object-fit:contain;display:block;width:100%;height:100%;filter:drop-shadow(0 11px 8px #0005)}
+.focus canvas{touch-action:none;cursor:grab}.focus canvas:active{cursor:grabbing}
+[hidden]{display:none!important}.tools{display:flex;position:absolute;bottom:22px;right:22px;gap:3px}
+.tools button,.switch button{border:1px solid #dbbd7b80;padding:5px 10px;background:#18292cec;color:var(--gold)}
+.tools button:hover,.switch button:hover{background:#806636;color:white}
+.note{padding:16px 23px 20px;display:grid;gap:10px}.note small,.note a{color:var(--gold)}
+.note .links{display:flex;gap:13px;flex-wrap:wrap;font-size:13px}.note p{margin:0;color:#d9d9cc;font-size:13px}
+#counts{font-size:13px;font-weight:600}.row{margin-bottom:14px}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(158px,100%),1fr));gap:13px}
+.card{background:#e8e1d3;display:flex;flex-direction:column;text-align:left;padding:9px 10px 12px;gap:3px;border:1px solid transparent;position:relative;min-width:0}
+.card:hover{background:#e4dac7}.card[aria-pressed=true]{border:1px solid var(--accent);box-shadow:inset 0 0 0 2px var(--paper);background:#eee3cf}
+.card img{width:100%;aspect-ratio:360/416;object-fit:contain;filter:drop-shadow(1px 5px 4px #39220223)}
+.card strong{font:normal 17px/1.15 Georgia}.card small{color:#675e4e;font-size:10px;letter-spacing:.06em}
+.card:hover img{transform:translateY(-3px)}footer{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:#625844}
+.compare{display:grid;grid-template-columns:repeat(4,1fr);margin:9px 0 0;gap:4px}
+.compare button{color:var(--gold);border:1px solid #ffffff24;font-size:12px;padding:4px 2px}
+.compare button[aria-pressed=true]{border-color:var(--gold)}.compare button:disabled{opacity:.42;cursor:default}
+@media(min-width:1440px){#cards{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:850px){.content{grid-template-columns:1fr}aside{position:static}.focus{height:44vh}main{padding:20px}.set button{padding:7px 10px}.title{gap:7px}.brand{font-size:17px}header a{margin:0 6px}#cards{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:540px){#cards{grid-template-columns:repeat(2,1fr)}header{display:block}input{width:145px}main{padding:15px}.set button{font-size:14px}.note{padding:14px}.filters{margin:12px 0}header a{font-size:12px}}
+</style></head>
+<body>
+<header><div class="brand"><span>✦</span>Les Empires du Seuil</div><nav><a href="Personnages.csv">Inventaire CSV</a><a href="README.md">Guide de l’atelier</a></nav></header>
+<main>
+<div class="title"><h1>L’armorial des peuples</h1><small id="totals"></small></div>
+<div class="filters">
+<div class="set" id="civs"><button data-c="OT">Ottomans</button><button data-c="FR">Français</button><button data-c="GE">Germains</button></div>
+<div class="set" id="ages"><small>Âge</small><button data-age="1">I</button><button data-age="2">II</button><button data-age="3">III</button><button data-age="4">IV</button></div>
+<div class="set"><select id="family" aria-label="Famille"></select><input id="query" type="search" aria-label="Rechercher un personnage" placeholder="Nom, arme, code…"></div>
+</div>
+<div class="content">
+<aside id="panel">
+<div class="focus"><img id="photo" alt=""><canvas tabindex="0" aria-label="Modèle 3D, flèches pour tourner" id="scene" hidden></canvas>
+<div class="tools" id="controls" hidden><button id="minus" aria-label="Réduire">−</button><button id="plus" aria-label="Agrandir">+</button><button id="reset">Recentrer</button></div></div>
+<div class="note"><div class="switch"><small id="category"></small><button id="rotate">Voir en 3D</button></div>
+<h2 id="name"></h2><p id="info"></p>
+<div id="versions" class="compare"></div>
+<div class="links"><a id="mesh" download>Personnage GLB</a><a id="horse" download>Monture GLB</a><a id="blend" download>Scène Blender</a><a id="png" target="_blank">Rendu PNG</a></div>
+</div></aside>
+<section><div class="row"><span id="counts" aria-live="polite"></span><label><input id="new" type="checkbox" style="width:auto"> Nouveautés de l’âge</label></div>
+<div id="cards"></div></section>
+</div>
+<footer>Les figurines proviennent de Blender Cycles. La vue 3D utilise un éclairage interactif simplifié. Les âges indiquent les choix artistiques du Seuil. Les vêtements et les armes sont fixes.</footer>
+</main>
+<script src="Vision/data.js"></script><script src="modele.js"></script><script src="galerie.js"></script>
+</body></html>

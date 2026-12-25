@@ -1,0 +1,57 @@
+{
+  "units": "m",
+  "up": "Y",
+  "front": "+Z",
+  "models": {
+    "Fusilier": {
+      "triangles": 70186,
+      "materials": 18,
+      "textures": 9,
+      "size_m": [
+        1.4362,
+        1.861,
+        0.4789
+      ]
+    },
+    "Fusilier_LOD1": {
+      "triangles": 18245,
+      "materials": 18,
+      "textures": 9,
+      "size_m": [
+        1.4366,
+        1.8612,
+        0.4787
+      ]
+    },
+    "Giberne": {
+      "triangles": 1572,
+      "materials": 3,
+      "textures": 1,
+      "size_m": [
+        0.1478,
+        0.119,
+        0.095
+      ]
+    },
+    "Fusil": {
+      "triangles": 6940,
+      "materials": 6,
+      "textures": 1,
+      "size_m": [
+        1.416,
+        0.1521,
+        0.07
+      ]
+    },
+    "Sabre_et_fourreau": {
+      "triangles": 2916,
+      "materials": 4,
+      "textures": 1,
+      "size_m": [
+        0.9811,
+        0.2451,
+        0.048
+      ]
+    }
+  }
+}
