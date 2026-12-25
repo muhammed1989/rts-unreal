@@ -60,13 +60,16 @@ struct FSilhouette
         {
             int j=4+5*k;
             double Sens=k?-1:1, Pas=Sens*s*m;
-            double Genou=m*(5+42*FMath::Max(0.,Sens*c));
+            // Pied arrière relevé en phase de retour, appui plus long sous le bassin.
+            double Retour=FMath::Max(0.,Sens*c);
+            double Genou=m*(4+(Civil?42:54)*Retour*Retour);
             Tourner(j,28*Pas+.50*Genou);
             Tourner(j+1,-Genou);
-            Tourner(j+2,-19*Pas+.34*Genou);
+            Tourner(j+2,-24*Pas+.48*Genou-6*m*Retour);
             double Bras=k?60*Levee+28*Frappe-14*Choc:10*Frappe+12*Outil;
+            if(!Civil)Bras+=k?8*m:-5*m;
             Tourner(j+3,Bras-(Civil?17:9)*Pas+2*c*(1-m),0,Sens*2*s);
-            Tourner(j+4,k?25*Levee-22*Frappe+3*s:4*c+7*m);
+            Tourner(j+4,(k?25*Levee-22*Frappe+3*s:4*c+7*m)+(Civil?0:8*m+3*Pas));
         }
         Peau->MarkRefreshTransformDirty();
     }

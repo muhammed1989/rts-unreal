@@ -61,6 +61,12 @@ struct FPion
     int32 Prochain = 0;
 };
 
+struct FBrebis {
+    int Camp=-1, Berger=-1, But=-1, Pas=0, Attente=0, Fond=0;
+    bool Sol=false;
+    TArray<int> Route;
+};
+
 class FEmpire
 {
 public:
@@ -91,6 +97,10 @@ public:
     bool Commander(int32 Action, int32 CaseIndex,const TArray<int32>& Selection={});
     TArray<int32> Moutons;
     void Paturages();
+    TArray<FBrebis> Brebis;
+    bool Guider(int Id,int But,int Berger=-1);
+    void Transhumance();
+    int DepotVivres(const FPion& P) const;
     int AlignerMaison(int I) const;
     bool TesterTravail() const;
     void Ordre(const TArray<int32>& Selection, int32 CaseIndex);

@@ -1,4 +1,14 @@
 # Les Royaumes du Seuil
+## U20 · Cavaliers et troupeaux
+
+Branche `u20/troupeaux`. Démarrer `Builds/U20/Windows/RoyaumesDuSeuil.exe` en conservant le dossier Windows complet.
+
+Un soldat ou un villageois à six cases ou moins peut rallier un mouton sauvage. Les centres et moulins attirent également les animaux. Le collier turquoise ou rouge indique le camp. Clic gauche sur un mouton allié vivant puis clic droit sur une case libre, une halle ou un moulin. Un villageois envoyé par clic droit sur le mouton le conduit au dépôt de vivres le plus proche. Après l’abattage, les travailleurs prélèvent la viande par trajets de 24 vivres. La réserve est de 120 par bête. Le moulin se construit via la palette du villageois pour 85 bois.
+
+La simulation tient un indice stable par bête. Les réserves se déplacent avec elle. Le dépôt de nourriture est choisi par distance sur la grille. Les rendus procéduraux originaux Galop.h, Laine.h et Nature.inl remplacent les maillages fixes du cheval et du mouton et détaillent les ressources. Silhouette.h ajuste le pas de l’infanterie existante. Les anciennes vignettes de cavalier et de maison restent utilisées pour le cavalier et le moulin.
+
+Tests de campagne RTS_GUIDE20, RTS_MOULIN20, RTS_GROUPE19 et RTS_DEPOT19. Avec -EssaiRTS -Campagne, vues -Galop20 -SeriePas, -Laine20, -Viande20 et -Moulin20. Les 61 captures de galop vont des images 85 à 145. Pas d’import de ressources externes.
+
 ## U19 · Village et récolte
 
 Branche `u19/batisseurs`. Lancer `Builds/U19/Windows/RoyaumesDuSeuil.exe` en conservant le dossier Windows complet.

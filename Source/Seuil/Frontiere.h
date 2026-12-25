@@ -8,6 +8,8 @@
 #include "SeuilPortal.h"
 #include "Exploration.h"
 #include "GameFramework/PlayerController.h"
+#include "Galop.h"
+#include "Laine.h"
 #include "Frontiere.generated.h"
 
 UCLASS()
@@ -60,7 +62,11 @@ private:
     FBox2D Palette{ForceInit};
     int32 DepotChoisi=-1;
     TArray<int32> Sel, Groupes[10];
-    TMap<int32,AActor*> Fortifications,Troupeau;
+    TMap<int32,AActor*> Fortifications;
+    int Agneau=-1;
+    TMap<int,FToison> Troupeau;
+    TMap<int,FGalop> Montures;
+    TMap<int,UProceduralMeshComponent*> Cannes,Ailes;
     TWeakObjectPtr<AActor> Poutres;
     int DernierSite=-1,AncienneEtape=-1;
     TMap<int32,double> Effondrement;

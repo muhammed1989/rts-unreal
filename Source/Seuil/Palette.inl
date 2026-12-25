@@ -26,7 +26,8 @@
             TEXT("Édifice défensif propre à votre civilisation."),
             TEXT("Posez sur la côte pour construire votre flotte."),
             TEXT("Galère lourde pour bombarder les défenses côtières."),
-            TEXT("Navire léger pour explorer les chenaux.")
+            TEXT("Navire léger pour explorer les chenaux."),
+            TEXT("Dépôt de vivres et point de retour des troupeaux.")
         };
         int32 SurImage=-1;
         for(int32 J=0;J<Ordres.Num();++J){
@@ -46,6 +47,7 @@
             if(Id==14)Nom=TEXT("GalereAmirale");
             if(Id==0)Nom=Civ==0?TEXT("KonakCivil"):TEXT("Hall");
             if(Nom=="Rider")Nom=TEXT("Sipahi");
+            if(Id==16)Nom=TEXT("House");
             if(Id==3)Nom=TEXT("Bazaar");
             if(Id==11)Nom=TEXT("GuardC");
             if(Nom=="RoyalKeep")Nom=TEXT("Keep");

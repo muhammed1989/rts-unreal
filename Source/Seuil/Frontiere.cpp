@@ -531,6 +531,25 @@ void AFrontHUD::Demarrer(bool Siege)
             for(int T=0;T<160;++T){Jeu.Pas();if(Jeu.Pions[1].Retour && Jeu.Pions[1].CaseIndex%Colonnes>=Base%Colonnes-3)break;}
             Centre=Position(Jeu.Pions[0].Pos);Zoom=4000;Cadrer();
         }
+        if(FParse::Param(Opt,TEXT("Moulin20"))){
+            int Q=Base-8+5*Colonnes;
+            Jeu.Commander(16,Q,{1});
+            for(int T=0;T<180 && Jeu.FileActive(0).Num();++T)Jeu.Pas();
+            int Proie=Jeu.Moutons[0];
+            auto Ecart=[Q](int I){return FMath::Abs(I%Colonnes-Q%Colonnes)+FMath::Abs(I/Colonnes-Q/Colonnes);};
+            for(int I:Jeu.Moutons)if(Ecart(I)<Ecart(Proie))Proie=I;
+            Jeu.Ordre({1},Proie);
+            Centre=Position({double(Q%Colonnes+1),double(Q/Colonnes+1)});Zoom=2600;Cadrer();
+        }
+        if(FParse::Param(Opt,TEXT("Galop20")))Jeu.Ordre({5},Jeu.Pions[5].CaseIndex+14*Colonnes);
+        if(FParse::Param(Opt,TEXT("Laine20"))||FParse::Param(Opt,TEXT("Viande20"))){
+            Jeu.Ordre({1},Jeu.Moutons[0]);
+            for(int T=0;T<160;++T){
+                Jeu.Pas();
+                if(FParse::Param(Opt,TEXT("Viande20"))?Jeu.Brebis[0].Sol:Jeu.Brebis[0].Berger>=0)break;
+            }
+            Vitesse=.5;
+        }
         if(FParse::Param(Opt,TEXT("Centre19"))){Sel={0};Action(1);Action(1);Centre=Position(Jeu.Pions[0].Pos);Zoom=4200;Cadrer();}
     }
     if(Test && Siege && FParse::Param(FCommandLine::Get(),TEXT("Caserne18"))){
@@ -645,23 +664,20 @@ void AFrontHUD::Actualiser(float Delta)
             if(Etape>0)Jouer(TEXT("chantier"),2,.46f);
         }
     }
-    for(int I:Jeu.Moutons){
-        const bool Visible=Jeu.Restant(I)>0 && (Jeu.Siege||Exploration.Visible(I));
-        auto& Animal=Troupeau.FindOrAdd(I);
-        if(!Visible){if(Animal)Animal->SetActorHiddenInGame(true);continue;}
-        if(!Animal){
-            auto* CorpsAnimal=GetWorld()->SpawnActor<AStaticMeshActor>();
-            auto* M=CorpsAnimal->GetStaticMeshComponent();
-            M->SetMobility(EComponentMobility::Movable);M->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-            M->SetStaticMesh(LoadObject<UStaticMesh>(nullptr,TEXT("/Game/SeuilU2/Civils/Mouton/StaticMeshes/Mouton.Mouton")));
-            M->SetMaterial(0,LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SeuilU2/M_Relief.M_Relief")));
-            Animal=CorpsAnimal;Animal->SetActorScale3D(FVector(1.42+.035*(I%4)));
+    for(int J=0;J<Jeu.Moutons.Num();++J){
+        int I=Jeu.Moutons[J];
+        auto& Animal=Troupeau.FindOrAdd(J);
+        const auto& B=Jeu.Brebis[J];
+        if(I<0 || (!Jeu.Siege && B.Camp!=0 && !Exploration.Visible(I))){
+            if(Animal.Corps)Animal.Corps->SetActorHiddenInGame(true);
+            continue;
         }
-        Animal->SetActorHiddenInGame(false);
-        double A=I+HorlogeRue*.42;
-        Animal->SetActorLocation(Position({I%Colonnes+.09*FMath::Sin(A),I/Colonnes+.09*FMath::Cos(A)}));
-        Animal->SetActorRotation(FRotator(0,I%360+20*FMath::Sin(A),3*FMath::Sin(A*3)));
+        FVector Q=Position({double(I%Colonnes),double(I/Colonnes)});
+        if(!Animal.Corps)Animal.Creer(GetWorld(),J,Q);
+        Animal.Corps->SetActorHiddenInGame(false);
+        Animal.Animer(Q,B,Delta*Vitesse,HorlogeRue);
     }
+    for(auto& Paire:Ailes)Paire.Value->SetRelativeRotation(FRotator(HorlogeRue*31,0,0));
     for(const auto& Pair:Fortifications)
     {
         const auto& Mur=Jeu.Murs.FindChecked(Pair.Key);
@@ -702,6 +718,7 @@ void AFrontHUD::Actualiser(float Delta)
         const auto& StyleData=Identites[Style];
         if(Siege) Nom=StyleData.Centre=="Hall"?TEXT("KonakCivil"):StyleData.Centre;
         if(Nom=="Rider")Nom=TEXT("Sipahi");
+        if(Nom=="Moulin")Nom=TEXT("Konak");
         const bool Civil=Nom=="KonakCivil" || Nom=="Sipahi";
         const bool MaisonNeuve=Nom=="House" && StyleData.Centre=="Hall" && P.CaseIndex%4!=0;
         if(MaisonNeuve) Nom=P.CaseIndex%3==0?TEXT("Mercier"):P.CaseIndex%3==1?TEXT("Teinturerie"):TEXT("Entrepot");
@@ -755,6 +772,8 @@ void AFrontHUD::Actualiser(float Delta)
         }
         const double Scale=Nom=="KonakCivil"?1.:Nom=="Sipahi"?1.28:MaisonNeuve?.94:Humain && !P.Camp?(P.Ouvrier?1.19:1.28)*(1.+.014*((Corps.Num()%5)-2)):P.Guetteur?1.56:Humain && P.Camp?1.32:(Nom=="Galere"||Nom=="ChantierNaval")?1.:P.Navire?.76:(Nom=="Konak" || Nom=="Yali")?.94:Nom=="GrandeCoupole"?1.12:P.Modele=="RoyalKeep"?.56:P.Modele=="ImperialPalace"?1.27:Siege ? StyleData.Echelle : P.Batiment?(Nom=="Keep"?.37:Nom=="Hall"?.58:.62f):1.16;
         A->SetActorScale3D(FVector(Scale));
+        if(Nom=="Sipahi")Montures.FindOrAdd(Corps.Num()).Creer(A,P.Camp!=0);
+        if(P.Modele=="Moulin"){M->SetVisibility(false,false);A->SetActorScale3D(FVector(1.));Ailes.Add(Corps.Num(),FLaine().Ailes(A));}
         if(P.Modele=="House" && Mesh){
             const auto Taille=Mesh->GetBounds().BoxExtent*2;
             if(Taille.X>1 && Taille.Y>1)A->SetActorScale3D(FVector(612./Taille.X,612./Taille.Y,Scale));
@@ -871,6 +890,17 @@ void AFrontHUD::Actualiser(float Delta)
                 const double Pas=101.*(1+(Rang-1)/8);
                 RangCible=FVector(Place.X*Pas,Place.Y*Pas,0);
             }
+            if(P.Ouvrier && P.Ressource>=0 && !P.Retour){
+                const int J=Jeu.Moutons.IndexOfByKey(P.Ressource);
+                if(J>=0 && Troupeau.Contains(J) && Troupeau[J].Corps){
+                    const FVector LieuBete=Troupeau[J].Corps->GetActorLocation();
+                    if(Jeu.Brebis[J].Berger==I)RangCible=LieuBete+FVector(-168,54,0)-But;
+                    else if(Jeu.Brebis[J].Sol && !P.Chemin.IsValidIndex(P.Prochain)){
+                        FVector D=(But-LieuBete).GetSafeNormal2D();
+                        RangCible+=LieuBete+D*137-But;
+                    }
+                }
+            }
             Decalages[I]=FMath::VInterpTo(Decalages[I],RangCible,Delta,9);
             But+=Decalages[I];
             But.Z=Paysage.AltitudeVisuelle(FVector2D(But)/300.);
@@ -884,6 +914,7 @@ void AFrontHUD::Actualiser(float Delta)
             const bool Bati=P.Ouvrier && Jeu.FileActive(0).Num() && Jeu.FileActive(0)[0].Ouvrier==I && Jeu.FileActive(0)[0].SurPlace;
             bool Outil=P.Ouvrier && !Bouge && P.Ressource>=0 && !P.Retour && !P.Chemin.IsValidIndex(P.Prochain);
             FVector Cap=V;
+            if(P.Ouvrier && Jeu.Brebis.ContainsByPredicate([I](const FBrebis& B){return B.Berger==I;})){Outil=false;Cap=FVector(1,.6,0);}
             if(!Bouge && Outil)Cap=Position(FVector2D(P.Ressource%Colonnes,P.Ressource/Colonnes))-But;
             if(Bati){
                 const int QSite=Jeu.FileActive(0)[0].CaseIndex;
@@ -898,17 +929,31 @@ void AFrontHUD::Actualiser(float Delta)
             // En bataille dense, échelonner les mises à jour de la pose sur deux trames.
             const bool Reduit=Corps.Num()>85 && !P.Ouvrier;
             const bool Differer=Reduit && ((I+Image)%2==1);
-            C.X+=Parcours*(P.Modele=="Rider"?.018:P.Ouvrier?.031:.039)+Delta*Vitesse*(Bouge?0:Outil?5.4:2.1);
+            C.X+=Parcours*(P.Modele=="Rider"?.018:P.Ouvrier?.031:.032)+Delta*Vitesse*(Bouge?0:Outil?5.4:2.1);
             C.Y=FMath::FInterpTo(C.Y,Bouge?1.:0.,Delta,14.);
             C.Z=FMath::FInterpTo(C.Z,Outil?1.:0.,Delta,9.);
             const float Attaque=!P.Ouvrier && P.Horloge>0 ? FMath::Clamp((P.Horloge-3)*.33f,0.f,1.f):0.f;
+            if(auto* Monture=Montures.Find(I))Monture->Actualiser(Parcours,Delta*Vitesse,Attaque);
+            if(P.Ouvrier){
+                bool Berger=Jeu.Brebis.ContainsByPredicate([I](const FBrebis& B){return B.Berger==I;});
+                if(Berger && !Cannes.Contains(I))Cannes.Add(I,FLaine().Houlette(A));
+                if(auto** Canne=Cannes.Find(I)){
+                    (*Canne)->SetVisibility(Berger);
+                    if(Berger && Silhouettes[I].Peau){
+                        auto* PeauBerger=Silhouettes[I].Peau;
+                        const FVector Poignet=PeauBerger->GetSocketTransform(TEXT("hand_r"),RTS_Actor).GetLocation();
+                        (*Canne)->SetRelativeLocation(Poignet+FVector(0,3,-8));
+                    }
+                }
+            }
             if(P.Modele=="Cannon" && P.Impact>=0) Affiches[I]-=A->GetActorRightVector()*FMath::Max(0.,1.-(Jeu.Temps()-P.Feu+Reste*5.)/2.)*21.;
             auto* M=CastChecked<AStaticMeshActor>(A)->GetStaticMeshComponent();
             if(Corps.Num()>85 && M->CastShadow) M->SetCastShadow(false);
             auto& Rig=Silhouettes[I];
             if(Rig.Peau)
             {
-                if(Corps.Num()>85 && Rig.Peau->CastShadow)Rig.Peau->SetCastShadow(false);
+                const bool Ombre=!P.Camp || FVector::DistSquared(Affiches[I],Centre)<FMath::Square(2900.);
+                if(Rig.Peau->CastShadow!=Ombre)Rig.Peau->SetCastShadow(Ombre);
                 if(!Differer)Rig.Animer(C,Attaque,P.Modele=="Worker",Delta*(Reduit?2:1));
             }
             else for(int32 J=0;!Differer && J<M->GetNumMaterials();++J)
@@ -992,7 +1037,7 @@ void AFrontHUD::Action(int32 Id)
     if(Id==106){Aide=!Aide;return;}
     if(Id==107){GetOwningPlayerController()->ConsoleCommand(TEXT("quit"));return;}
     if(Pause||Jeu.Fin!=-1) return;
-    if(Id==4||Id==5||Id==6||Id==7||Id==12||Id==13){
+    if(Id==4||Id==5||Id==6||Id==7||Id==12||Id==13||Id==16){
         if(Jeu.Actions[Id].Contains(TEXT("manque"))){Jeu.Alerte=Jeu.Actions[Id];return;}
         Pose=Id;Catalogue=false;Aide=false;return;}
     Pose=-1;
@@ -1135,8 +1180,19 @@ void AFrontHUD::Entree(float Delta)
             if(Dist<Score){Survol=P.CaseIndex;Score=Dist;}
         }
     }
+    if(Sel.Num())Agneau=-1;
+    if(Agneau>=0 && (Jeu.Brebis[Agneau].Sol || Jeu.Brebis[Agneau].Camp!=0))Agneau=-1;
     if(Touche(EKeys::RightMouseButton))
     {
+        if(Agneau>=0 && Pose<0){
+            int But=Survol;
+            for(const auto& B:Jeu.Pions)if(!B.Camp && B.PV>0 && (B.Modele=="Hall"||B.Modele=="Moulin") &&
+                FMath::Abs(B.CaseIndex%Colonnes-But%Colonnes)<=2 && FMath::Abs(B.CaseIndex/Colonnes-But/Colonnes)<=2)But=B.CaseIndex;
+            bool Ok=Jeu.Guider(Agneau,But);
+            Jeu.Alerte=Ok?TEXT("Mouton en route"):TEXT("Destination inaccessible");
+            if(Ok){Repere=But;Echeance=GetWorld()->GetTimeSeconds()+.65;}
+            return;
+        }
         DepotChoisi=Jeu.Restant(Survol)>0?Survol:-1;
         if(Pose>=0)Pose=-1;
         else if(Survol>=0 && Sel.Num()){const bool Attaque=Jeu.MurIntact(Survol)||Jeu.Pions.ContainsByPredicate([&](const FPion& P){return P.Camp && P.PV>0 && P.CaseIndex==Survol;});
@@ -1161,7 +1217,14 @@ void AFrontHUD::Entree(float Delta)
         double Min=62;
         const bool Glisse=(Souris-Origine).Size()>9;
         if(Glisse)DepotChoisi=-1;
-        if(DepotChoisi>=0)return;
+        Agneau=-1;
+        if(DepotChoisi>=0){
+            int J=Jeu.Moutons.IndexOfByKey(DepotChoisi);
+            if(J>=0 && !Jeu.Brebis[J].Sol && Jeu.Brebis[J].Camp==0){
+                Agneau=J;Jeu.Alerte=TEXT("Mouton • clic droit pour le guider vers le centre ou le moulin");
+            }
+            return;
+        }
         for(int32 I=0;I<Corps.Num();++I)
         {
             auto& P=Jeu.Pions[I];
@@ -1244,6 +1307,14 @@ void AFrontHUD::Tick(float Delta)
         const FVector C=Affiches[Affiches.IsValidIndex(Index)?Index:1];
         Vue->SetActorLocationAndRotation(C+FVector(495,755,446),FRotator(-22,-123,0));
     }
+    if(Test && FParse::Param(FCommandLine::Get(),TEXT("Galop20"))){
+        FVector But=Affiches[5]+FVector(0,0,164),Oeil=But+FVector(865,361,364);
+        Vue->SetActorLocationAndRotation(Oeil,(But-Oeil).Rotation());
+    }
+    if(Test && (FParse::Param(FCommandLine::Get(),TEXT("Laine20"))||FParse::Param(FCommandLine::Get(),TEXT("Viande20"))) && Troupeau.Contains(0) && Troupeau[0].Corps){
+        FVector But=(Troupeau[0].Corps->GetActorLocation()+Affiches[1])*.5+FVector(0,0,85),Oeil=But+FVector(151,861,511);
+        Vue->SetActorLocationAndRotation(Oeil,(But-Oeil).Rotation());
+    }
     if(Test && FParse::Param(FCommandLine::Get(),TEXT("SuiviGarde")))
     {
         for(int i=Corps.Num()-1;i>=0;--i)
@@ -1270,7 +1341,7 @@ void AFrontHUD::Tick(float Delta)
         Action(113);Action(108);Action(109);
         UE_LOG(LogTemp,Display,TEXT("RTS_NAV east=%d home=%d map=%d orders=%d"),Est,Centre.X==Jeu.Pions[0].Pos.X*300 && Centre.Y==Jeu.Pions[0].Pos.Y*300,MiniVisible,Catalogue);
     }
-    if(!Photo.IsEmpty() && (Image==85 || (Image>=94 && Image<=148 && (Image-94)%3==0 && FParse::Param(FCommandLine::Get(),TEXT("SeriePas")))))
+    if(!Photo.IsEmpty() && (Image==85 || (Image>=86 && Image<=145 && FParse::Param(FCommandLine::Get(),TEXT("SeriePas")))))
     {
         const FString Cliche=Image==85?Photo:Photo.Replace(TEXT(".png"),*FString::Printf(TEXT("-%03d.png"),Image));
         FScreenshotRequest::RequestScreenshot(Cliche,true,false);
@@ -1471,13 +1542,14 @@ void AFrontHUD::DrawHUD()
     Bouton(104,L-145,12,133,37,TEXT("Pause  [Espace]"));
     int Recolte[4]={},Inactifs=0;
     const TCHAR* Noms[]={TEXT("Vivres"),TEXT("Bois"),TEXT("Or"),TEXT("Pierre")};
-    auto Genre=[&](int I){if(Jeu.Moutons.Contains(I))return 0;int T=Paysage.Sol.IsValidIndex(I)?Paysage.Sol[I]:0;return T==4?1:T==5?0:T==6?2:T==7?3:-1;};
+    auto Genre=[&](int I){if(I<0)return -1;if(Jeu.Moutons.Contains(I))return 0;int T=Paysage.Sol.IsValidIndex(I)?Paysage.Sol[I]:0;return T==4?1:T==5?0:T==6?2:T==7?3:-1;};
     for(const auto& P:Jeu.Pions)if(!P.Camp && P.PV>0 && P.Ouvrier)
     {
         int R=Genre(P.Ressource);
         if(R>=0)++Recolte[R];else if(!P.Chemin.IsValidIndex(P.Prochain)&&!P.Retour && !(Jeu.FileActive(0).Num() && Jeu.FileActive(0)[0].SurPlace && &P==&Jeu.Pions[Jeu.FileActive(0)[0].Ouvrier]))++Inactifs;
     }
     if(Test && FParse::Param(FCommandLine::Get(),TEXT("DepotSeul")))DepotChoisi=FPaysage::CaseLocale(-20,48);
+    if(Agneau>=0 && !Sel.Num()){DepotChoisi=Jeu.Moutons[Agneau];if(Jeu.Brebis[Agneau].Sol || Jeu.Brebis[Agneau].Camp!=0)Agneau=-1;}
     if(DepotChoisi>=0 && Genre(DepotChoisi)>=0 && !Pause && !Aide){
         FVector2D E;
         if(PC->ProjectWorldLocationToScreen(Position({double(DepotChoisi%Colonnes),double(DepotChoisi/Colonnes)})+FVector(0,0,180),E)){
@@ -1486,7 +1558,7 @@ void AFrontHUD::DrawHUD()
                 const int R=Genre(DepotChoisi);
                 const float X=FMath::Clamp(float(E.X)-98.f,5.f,L-203),Y=E.Y-51;
                 Panneau(X,Y,196,40); Icone(R,X+22,Y+19);
-                Txt(X+43,Y+10,Jeu.Moutons.Contains(DepotChoisi)?TEXT("Mouton"):Noms[R],Ivoire,.98,80);
+                Txt(X+43,Y+10,Jeu.Moutons.Contains(DepotChoisi)?(Jeu.Brebis[Jeu.Moutons.IndexOfByKey(DepotChoisi)].Sol?TEXT("Viande"):TEXT("Mouton")):Noms[R],Ivoire,.98,80);
                 Txt(X+128,Y+8,FString::FromInt(Jeu.Restant(DepotChoisi)),Blanc,1.08,60);
                 if(Test && Image==85)UE_LOG(LogTemp,Display,TEXT("RTS_DEPOT unique=%d reste=%d"),DepotChoisi,Jeu.Restant(DepotChoisi));
             }
@@ -1571,13 +1643,13 @@ void AFrontHUD::DrawHUD()
         Bouton(112,664,H-183,202,38,TEXT("Armée"));
         Rect(244+Onglet*210,H-146,202,2,OrFin);
         if(Onglet==0)Ordres={0,1,3};
-        if(Onglet==1)Ordres={4,5,6,7,12,13};
+        if(Onglet==1)Ordres={4,5,6,7,12,13,16};
         if(Onglet==2)Ordres={2,8,9,10,11};
     }
     else if(Selection)
     {
         const auto& P=Jeu.Pions[Sel[0]];
-        if(P.Ouvrier)Ordres={4,5,6,7,12,13};
+        if(P.Ouvrier)Ordres={4,5,6,7,12,13,16};
         else if(P.Modele=="Hall")Ordres={0,1,3};
         else if(P.Modele=="ChantierNaval")Ordres={15,14};
         else if(P.Modele=="Bazaar")Ordres={3};

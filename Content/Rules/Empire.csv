@@ -23,3 +23,4 @@ ChantierNaval,Chantier naval,ChantierNaval,Batiment,2,0,130,0,30,85,,780,0
 Felouque,Felouque,Felouque,Navire,2,0,65,20,0,56,ChantierNaval,310,38
 Galere,Galère,Galere,Navire,3,0,105,45,0,95,ChantierNaval,480,64
 Scout,Éclaireur,Rider,Unite,1,0,0,0,0,0,,110,10
+Moulin,Moulin,Moulin,Batiment,1,0,85,0,0,60,,450,0

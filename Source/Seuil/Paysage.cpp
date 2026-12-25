@@ -647,7 +647,7 @@ struct FByzance
     }
 };
 
-void Bloc(FGeometrie& Decor, FRandomStream& Alea, const FVector& Centre, double Rayon, double Taille, FLinearColor Couleur, bool Filon=false)
+void Bloc(FGeometrie& Decor, FRandomStream& Alea, const FVector& Centre, double Rayon, double Taille, FLinearColor Couleur)
 {
     constexpr int32 Cotes = 8;
     FVector Base[Cotes];
@@ -671,19 +671,7 @@ void Bloc(FGeometrie& Decor, FRandomStream& Alea, const FVector& Centre, double 
         Facette(Decor, Base[I], Base[J], Epaule[J], Face);
         Facette(Decor, Base[I], Epaule[J], Epaule[I], Face);
         Facette(Decor, Epaule[I], Epaule[J], Sommet, Face);
-        if (Filon)
-        {
-            const FVector Z(0,0,1.8);
-            const double Veine=.47+.23*FMath::Sin(3.*I+Rotation);
-            const double Suite=.47+.23*FMath::Sin(3.*J+Rotation);
-            const FVector A=FMath::Lerp(Sommet,Epaule[I],Veine)+Z;
-            const FVector B=FMath::Lerp(Sommet,Epaule[J],Suite)+Z;
-            const FVector C=FMath::Lerp(Sommet,Epaule[I],Veine+.115)+Z;
-            const FVector D=FMath::Lerp(Sommet,Epaule[J],Suite+.115)+Z;
-            const FLinearColor OrVif(.99f,.575f,.063f);
-            Facette(Decor,A,C,D,OrVif);
-            Facette(Decor,A,D,B,FLinearColor(.99f,.74f,.193f));
-        }
+
     }
 }
 
@@ -721,83 +709,7 @@ void Rameau(FGeometrie& Bois, const FVector& Pied, const FVector& Pointe, double
     }
 }
 
-void Bouquet(FGeometrie& Feuilles, FRandomStream& Alea, const FVector& Centre, const FVector& Rayons, FLinearColor Teinte)
-{
-    constexpr int32 Cotes = 7;
-    constexpr int32 Niveaux = 3;
-    const int32 Debut = Feuilles.Sommets.Num();
-    const float Pigment = Alea.FRandRange(.82f, 1.23f);
-    const double Rotation = Alea.FRandRange(0.f, 2.f * PI);
-    const double Torsion = Alea.FRandRange(-.63f, .69f);
-    const double Excentration = Alea.FRandRange(.05f, .21f);
-    const FVector Fleche(Alea.FRandRange(-.24f, .24f), Alea.FRandRange(-.24f, .24f), 0);
-    const int32 Fond = Feuilles.Ajouter(Centre - FVector(0, 0, Rayons.Z * .87), -FVector::UpVector, Teinte * .73f);
-    for (int32 I = 0; I < Niveaux; ++I)
-    for (int32 J = 0; J < Cotes; ++J)
-    {
-        const double Angle = Rotation + I * Torsion + 2.0 * PI * (J + .27 * I) / Cotes;
-        const double Z = -.61 + .59 * I + .127 * FMath::Sin(Angle * 3.0 + I * .76);
-        const double Lobes = .91 + .23 * FMath::Cos(Angle * 3.0 + I * .61)
-            + Excentration * FMath::Sin(Angle * 5.0 - I) + .15 * FMath::Cos(Angle - Rotation);
-        const double Ceinture = FMath::Sqrt(1.0 - Z * Z) * Lobes;
-        const FVector N(FMath::Cos(Angle) * Ceinture, FMath::Sin(Angle) * Ceinture, Z);
-        const double Exposition = .92 + .16 * Z + .15 * FMath::Sin(Angle * 3.0 + 1.84 * I);
-        const float Ton = Pigment * Exposition * Alea.FRandRange(.59f, 1.13f);
-        const float Sec = FMath::Max(0.f, float(.24 * FMath::Sin(Angle * 2.0 + Rotation + I)));
-        const FLinearColor Nuance = FMath::Lerp(Teinte, FLinearColor(.31f, .236f, .063f), Sec);
-        const FVector Position = Centre + (N + Fleche * (Z + .36)) * Rayons;
-        const FVector Normale = (N + FVector(0, 0, .28)).GetSafeNormal();
-        Feuilles.Ajouter(Position, Normale, FLinearColor(Nuance.R * Ton, Nuance.G * Ton, Nuance.B * Ton));
-    }
-    const FVector Pointe = Centre + (Fleche + FVector(0, 0, 1.0)) * Rayons;
-    const int32 Sommet = Feuilles.Ajouter(Pointe, FVector::UpVector, Teinte * (1.13f * Pigment));
-    for (int32 J = 0; J < Cotes; ++J)
-    {
-        const int32 A = Debut + 1 + J;
-        const int32 B = Debut + 1 + (J + 1) % Cotes;
-        Feuilles.Triangle(Fond, B, A);
-        for (int32 I = 0; I < Niveaux - 1; ++I)
-        {
-            const int32 P = A + I * Cotes;
-            const int32 Q = B + I * Cotes;
-            Feuilles.Triangle(P, Q, Q + Cotes);
-            Feuilles.Triangle(P, Q + Cotes, P + Cotes);
-        }
-        Feuilles.Triangle(A + (Niveaux - 1) * Cotes, B + (Niveaux - 1) * Cotes, Sommet);
-    }
-
-    for (int32 Grappe = 0; Grappe < 4; ++Grappe)
-    {
-        const double Angle = Rotation + Grappe * 2.399963;
-        const double Z = Alea.FRandRange(-.32f, .82f);
-        const FVector VersBord(FMath::Cos(Angle), FMath::Sin(Angle), 0);
-        const FVector Tangente(-VersBord.Y, VersBord.X, 0);
-        const FVector Radiale = VersBord * FMath::Sqrt(1.0 - Z * Z) + FVector(0, 0, Z);
-        const FVector Ancre = Centre + (Radiale * Alea.FRandRange(.76f, .96f) + Fleche * Z) * Rayons;
-        for (int32 Feuille = 0; Feuille < 3; ++Feuille)
-        {
-            const double Ouverture = (Feuille - 1) * Alea.FRandRange(.40f, .72f);
-            const FVector Direction = (VersBord + Tangente * Ouverture
-                + FVector(0, 0, Alea.FRandRange(-.18f, .64f))).GetSafeNormal();
-            const FVector Traverse = FVector::CrossProduct(FVector::UpVector, Direction).GetSafeNormal();
-            const FVector N = FVector::CrossProduct(Direction, Traverse).GetSafeNormal();
-            const double Longueur = Rayons.X * Alea.FRandRange(.19f, .38f);
-            const double LargeurFeuille = Longueur * Alea.FRandRange(.18f, .38f);
-            const FVector Pied = Ancre + Tangente * (Ouverture * Longueur * .32);
-            const FVector Milieu = Pied + Direction * (Longueur * .47);
-            const float Eclat = Pigment * Alea.FRandRange(.89f, 1.21f);
-            const int32 A = Feuilles.Ajouter(Pied, N, Teinte * (.73f * Eclat));
-            Feuilles.Ajouter(Milieu + Traverse * LargeurFeuille, N, Teinte * (1.05f * Eclat));
-            Feuilles.Ajouter(Pied + Direction * Longueur, N, Teinte * (1.18f * Eclat));
-            Feuilles.Ajouter(Milieu - Traverse * LargeurFeuille, N, Teinte * (.87f * Eclat));
-            Feuilles.Ajouter(Milieu + N * (LargeurFeuille * .34), N, Teinte * (1.24f * Eclat));
-            Feuilles.Triangle(A, A + 4, A + 1);
-            Feuilles.Triangle(A + 1, A + 4, A + 2);
-            Feuilles.Triangle(A + 2, A + 4, A + 3);
-            Feuilles.Triangle(A + 3, A + 4, A);
-        }
-    }
-}
+#include "Nature.inl"
 
 void Aiguilles(FGeometrie& Bois, FRandomStream& Alea, const FVector& Racine, const FVector& Direction,
     double Portee, const FLinearColor& Vert)
@@ -821,21 +733,26 @@ void Aiguilles(FGeometrie& Bois, FRandomStream& Alea, const FVector& Racine, con
 
 void Arbre(FGeometrie& Futaie, FRandomStream& Alea, const FVector& Pied, double Taille, bool Elance, EAspect Aspect)
 {
-    const double Hauteur = (Elance ? 815.0 : 620.0) * Taille;
+    const double Hauteur = (Elance ? 805.0 : 665.0) * Taille;
     const double Portee = (Elance ? 121.0 : 205.0) * Taille;
     const FLinearColor Ecorce(.177f, .111f, .065f);
     const FLinearColor Vert = Aspect == EAspect::Plateaux ? FLinearColor(.107f, .175f, .057f)
         : Aspect == EAspect::Salines ? FLinearColor(.121f, .217f, .097f) : FLinearColor(.087f, .198f, .049f);
     const float Essence=Alea.FRand();
     const FLinearColor Olive = Elance ? FMath::Lerp(FLinearColor(.031f,.094f,.059f),Vert,Essence)
-        : Essence>.76f ? FMath::Lerp(Vert,FLinearColor(.49f,.277f,.053f),(Essence-.76f)*3.95f)
-        : FMath::Lerp(FLinearColor(.038f,.143f,.084f),FLinearColor(.223f,.319f,.065f),Essence);
+        : Essence>.76f ? FMath::Lerp(Vert,FLinearColor(.35f,.239f,.047f),(Essence-.76f)*3.95f)
+        : FMath::Lerp(FLinearColor(.038f,.143f,.084f),FLinearColor(.167f,.264f,.052f),Essence);
     const FVector Coude(Alea.FRandRange(-.075f, .075f) * Hauteur, Alea.FRandRange(-.063f, .063f) * Hauteur, .49 * Hauteur);
     const FVector Tronc = Pied + Coude;
     const FVector Cime = Pied + FVector(Coude.X * 1.44, Coude.Y * 1.44, Hauteur);
     Rameau(Futaie, Pied, Tronc, (Elance ? 12 : 18) * Taille, 9.0 * Taille, Ecorce);
     Rameau(Futaie, Tronc, Cime, 9.0 * Taille, 1.0 * Taille, Ecorce);
     const double Azimut = Alea.FRandRange(0.f, 2.f * PI);
+    for(int I=0;I<3;++I){
+        const double A=Azimut+I*2.0944;
+        const FVector Racine=Pied+FVector(FMath::Cos(A),FMath::Sin(A),.18)*(48.*Taille);
+        Rameau(Futaie,Pied+Coude*.16,Racine,11.*Taille,2.*Taille,Ecorce*.74f);
+    }
     for (int32 I = 0; I < 5; ++I)
     {
         const double Orientation = Azimut + I * 2.399963;
@@ -964,51 +881,39 @@ void Planter(FGeometrie& Futaie, FGeometrie& Decor, const TArray<int32>& Hauteur
         return;
     }
 
-    const int32 Nombre = Type == Vivres ? 4 : (Type == Falaise ? 2 : 3);
-    FLinearColor TeinteBloc = Type == Or ? FLinearColor(.27f, .246f, .214f)
-        : Type == Vivres ? FLinearColor(.16f, .27f, .055f) : FLinearColor(.29f, .30f, .30f);
-    if (Type == Falaise || Type == Pierre)
+    if(Type==Falaise)
     {
-        const FLinearColor PierreLocale = Aspect == EAspect::Plateaux ? FLinearColor(.44f, .24f, .133f)
-            : Aspect == EAspect::Salines ? FLinearColor(.53f, .45f, .33f) : FLinearColor(.39f, .34f, .24f);
-        TeinteBloc = FMath::Lerp(TeinteBloc, PierreLocale, Alea.FRand());
+        const FLinearColor C=Aspect==EAspect::Plateaux ? FLinearColor(.44f,.24f,.133f) : FLinearColor(.39f,.34f,.24f);
+        for(int I=0;I<2;++I){
+            const FVector2D Q(X+Alea.FRandRange(-.30f,.30f),Y+Alea.FRandRange(-.30f,.30f));
+            const double R=Alea.FRandRange(44.f,98.f);
+            Bloc(Decor,Alea,FVector(Q*Pas,Relief(Hauteur,Q)-3.),R,R*Alea.FRandRange(.65f,2.35f),C);
+        }
+        return;
     }
-    for (int32 I = 0; I < Nombre; ++I)
+    // Petits massifs répartis autour de la case effectivement récoltable.
+    FRandomStream Local(Index(X,Y)+59929);
+    const double Angle=Local.FRandRange(0.f,2.f*PI);
+    auto Pied=[&](double A,double R){
+        const FVector2D Q=FVector2D(X,Y)+FVector2D(FMath::Cos(A),FMath::Sin(A))*(R/Pas);
+        return FVector(Q*Pas,Relief(Hauteur,Q)-3.);
+    };
+    if(Type==Vivres)
     {
-        const double U = X + Alea.FRandRange(-.30f, .30f);
-        const double V = Y + Alea.FRandRange(-.30f, .30f);
-        const FVector Centre(U * Pas, V * Pas, Relief(Hauteur, FVector2D(U, V)) - 3.0);
-        const double Rayon = Type==Or && I==0 ? 116. : Alea.FRandRange(30, 66) * (Type == Falaise || I == 0 ? 1.48 : .88);
-        const double Profil = Type==Or ? .87 : Type == Falaise ? Alea.FRandRange(.65f, 2.35f) : Alea.FRandRange(.57f, 1.45f);
-        if(Type!=Vivres) Bloc(Decor, Alea, Centre, Rayon, Rayon * Profil, TeinteBloc, Type==Or);
-        if (Type == Or)
-        {
-            for(int Eclat=0;Eclat<5;++Eclat){
-                const double Angle=Eclat*2.4+I;
-                const double DistanceBloc=Alea.FRandRange(92.f,164.f);
-                const FVector2D Offset(FMath::Cos(Angle)*DistanceBloc,FMath::Sin(Angle)*DistanceBloc);
-                const FVector2D Lieu=FVector2D(Centre)+Offset;
-                const double R=Alea.FRandRange(8.f,23.f);
-                Bloc(Decor,Alea,FVector(Lieu,Relief(Hauteur,Lieu/Pas)),R,R*.64,TeinteBloc);
-            }
-        }
-        if (Type == Vivres)
-        {
-            FRandomStream Feuillage(X*991+Y*83+I);
-            for (int32 J=0;J<160;++J)
-            {
-                const float A=J*2.39996f;
-                const float R=FMath::Sqrt(J/160.f);
-                const FVector Direction(FMath::Cos(A),FMath::Sin(A),0);
-                const FVector Tangente(-Direction.Y,Direction.X,0);
-                const float Z=FMath::Sqrt(1.f-R*R);
-                const FVector P=Centre+(Direction*R+FVector(0,0,Z*.84))*Rayon*Feuillage.FRandRange(.48f,1.08f);
-                const float Taille=Feuillage.FRandRange(8.f,18.f);
-                const FLinearColor C=FMath::Lerp(FLinearColor(.025f,.047f,.005f),FLinearColor(.29f,.35f,.036f),Feuillage.FRandRange(.04f,.93f)*Z);
-                Facette(Decor,P-Tangente*Taille,P+Tangente*Taille,P+Direction*Taille*1.6+FVector(0,0,Taille),C);
-                if(J%13==0) Bloc(Decor,Feuillage,P+FVector(0,0,6),5,8,FLinearColor(.62f,.042f,.013f));
-            }
-        }
+        for(int I=0;I<3;++I)
+            Grenadier(Futaie,Local,Pied(Angle+I*2.0944,66.),I==0?81.:Local.FRandRange(46.f,64.f));
+        return;
+    }
+    Affleurement(Futaie,Local,Pied(Angle,12.),105.,Type==Or,Angle);
+    for(int I=0;I<5;++I){
+        const double A=Angle+I*2.399963;
+        Affleurement(Futaie,Local,Pied(A,Local.FRandRange(78.f,121.f)),
+            Local.FRandRange(36.f,65.f),Type==Or,Angle+Local.FRandRange(-.48f,.48f));
+    }
+    for(int I=0;I<15;++I){
+        const double R=Local.FRandRange(5.f,20.f);
+        const FVector Base=Pied(Angle+I*2.399963,Local.FRandRange(120.f,161.f));
+        Bloc(Futaie,Local,Base,R,R*.71,FLinearColor(.215f,.193f,.158f));
     }
 }
 

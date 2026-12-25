@@ -1,0 +1,141 @@
+#pragma once
+#include "ProceduralMeshComponent.h"
+#include "Engine/StaticMeshActor.h"
+
+// Petites géométries partagées par le berger, le troupeau et le moulin.
+struct FLaine {
+    TArray<FVector> V,N;
+    TArray<int32> T;
+    TArray<FLinearColor> C;
+    void Forme(FVector Centre,FVector R,FColor Teinte,FRotator Angle=FRotator::ZeroRotator,int S=10,float Frise=0){
+        int Base=V.Num(),L=S/2+1;
+        const FLinearColor Couleur=FLinearColor::FromSRGBColor(Teinte);
+        for(int I=0;I<=L;++I)for(int J=0;J<S;++J){
+            double A=PI*I/L,B=2*PI*J/S;
+            FVector U(FMath::Sin(A)*FMath::Cos(B),FMath::Sin(A)*FMath::Sin(B),FMath::Cos(A));
+            double Bruit=FMath::Sin(U.X*28+U.Z*16)*FMath::Cos(U.Y*23-U.Z*21);
+            V.Add(Centre+Angle.RotateVector(U*R*(1.+Frise*Bruit)));
+            N.Add(Angle.RotateVector((U/R).GetSafeNormal()));
+            C.Add(Couleur*float(.87+.13*U.Z+Frise*3*Bruit));
+            if(I<L){
+                int A0=Base+I*S+J,A1=Base+I*S+(J+1)%S;
+                T.Append({A0,A1,A0+S,A1,A1+S,A0+S});
+            }
+        }
+    }
+    UProceduralMeshComponent* Fixer(AActor* A,FVector Point=FVector::ZeroVector){
+        auto* M=NewObject<UProceduralMeshComponent>(A);
+        M->SetupAttachment(A->GetRootComponent());
+        M->SetMobility(EComponentMobility::Movable);M->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        M->SetRelativeLocation(Point);
+        M->CreateMeshSection_LinearColor(0,V,T,N,{},C,{},false,false);
+        M->SetMaterial(0,LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SeuilU2/M_Relief.M_Relief")));
+        M->RegisterComponent();
+        V.Reset();N.Reset();T.Reset();C.Reset();return M;
+    }
+    UProceduralMeshComponent* Houlette(AActor* A){
+        FColor Bois(119,66,29);
+        Forme({0,0,0},{2,2,85},Bois);
+        for(int I=0;I<=14;++I){
+            double B=PI*I/12;
+            Forme({0,9-9*FMath::Cos(B),82+9*FMath::Sin(B)},{2,3,3},Bois);
+        }
+        return Fixer(A,{39,38,92});
+    }
+    UProceduralMeshComponent* Ailes(AActor* A){
+        // Tour maçonnée, corniche en bois et couverture conique de tuiles.
+        auto Bande=[&](double Z,double H,double Bas,double Haut,FColor Couleur){
+            for(int J=0;J<36;++J){
+                double A=PI*J/18,B=PI*(J+1)/18;
+                int K=V.Num();
+                for(int I=0;I<4;++I){
+                    double Angle=I%2?B:A, Rayon=I>=2?Haut:Bas;
+                    V.Add({Rayon*FMath::Cos(Angle),Rayon*FMath::Sin(Angle),I>=2?Z+H:Z});
+                    N.Add(FVector(FMath::Cos(Angle),FMath::Sin(Angle),(Bas-Haut)/H).GetSafeNormal());
+                    C.Add(FLinearColor::FromSRGBColor(Couleur)*float(.89+.03*((J*3+int(Z))%6)));
+                }
+                T.Append({K,K+2,K+1,K+1,K+2,K+3});
+            }
+        };
+        Bande(0,82,192,184,{119,100,81});
+        for(int I=0;I<22;++I)Bande(82+20*I,20,184-2*I,182-2*I,I%6?FColor(223,200,163):FColor(178,140,106));
+        Bande(522,29,148,182,{96,53,28});
+        for(int I=0;I<12;++I)Bande(551+15*I,15,184-I*15,166-I*15,I%2?FColor(148,61,34):FColor(180,77,40));
+        Forme({0,0,734},{12,12,23},{196,139,65});
+        for(int I=0;I<4;++I){
+            double Direction=PI*.5*I;
+            Forme({154*FMath::Cos(Direction),154*FMath::Sin(Direction),377},{24,24,51},{52,33,19});
+        }
+        Forme({0,177,106},{39,15,83},{76,41,20});
+        Forme({0,173,464},{19,52,19},{95,48,23});
+        Fixer(A);
+        for(int I=0;I<4;++I){
+            FRotator R(90*I,0,0);
+            Forme(R.RotateVector({0,0,114}),{7,7,143},{97,53,24},R);
+            for(int J=0;J<10;++J)Forme(R.RotateVector({26,0,75.+J*18}),{29,5,16},{235,210,157},R);
+        }
+        Forme({0,0,0},{22,18,22},{107,58,27});
+        return Fixer(A,{0,222,464});
+    }
+};
+
+struct FToison {
+    AStaticMeshActor* Corps=nullptr;
+    UProceduralMeshComponent *Tete=nullptr,*Pattes[4]={},*Ruban[2]={};
+    double Cycle=0;
+    void Creer(UWorld* Monde,int Id,FVector But){
+        Corps=Monde->SpawnActor<AStaticMeshActor>();
+        auto* Racine=Corps->GetStaticMeshComponent();
+        Racine->SetMobility(EComponentMobility::Movable);
+        Racine->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Corps->SetActorLocationAndRotation(But,FRotator(0,Id*137+34,0));
+        Corps->SetActorScale3D(FVector(1.43+.06*(Id%3)));
+        FLaine M;
+        FColor Laine(238,226,196),Peau(76,51,39),Sabot(37,27,22);
+        M.Forme({0,-4,60},{29,54,33},Laine,{},38,.047);
+        M.Forme({0,36,71},{23,25,31},Laine,{0,0,0},22,.04);
+        M.Forme({0,-55,55},{7,8,16},Laine);
+        for(int I=0;I<80;++I){
+            const double A=I*2.4,Z=I/40.-1,D=FMath::Sqrt(1-Z*Z);
+            M.Forme({25*D*FMath::Cos(A),-4+49*D*FMath::Sin(A),60+29*Z},{5,7,6},I%4?Laine:FColor(219,201,170),{},8);
+        }
+        M.Fixer(Corps);
+        M.Forme({0,15,2},{13,19,14},Peau);
+        M.Forme({0,26,-6},{10,18,10},{97,68,51},{0,0,0});
+        M.Forme({0,41,-10},{9,5,6},Sabot);
+        M.Forme({0,11,12},{15,15,10},Laine,{},16,.045);
+        for(int X:{-1,1}){
+            M.Forme({19.*X,9,7},{13,5,4},Peau,{0,0,0});
+            M.Forme({11.*X,23,4},{2.5,3,3},FColor::Black);
+            M.Forme({13.*X,24,5},{.7,.7,.7},FColor::White);
+        }
+        Tete=M.Fixer(Corps,{0,41,81});
+        for(int I=0;I<4;++I){
+            M.Forme({0,0,-12},{6,6,15},Laine);
+            M.Forme({0,0,-30},{3,3,13},Peau);
+            M.Forme({0,1,-42},{4,5,4},Sabot);
+            Pattes[I]=M.Fixer(Corps,{I%2?14.:-14.,I<2?-34.:29.,46});
+        }
+        for(int I=0;I<2;++I){
+            M.Forme({0,0,0},{25,25,6},I?FColor(207,53,31):FColor(10,193,183));
+            M.Forme({0,25,-6},{4,4,6},{234,166,68});
+            Ruban[I]=M.Fixer(Corps,{0,38,76});
+        }
+        Cycle=Id;
+    }
+    void Animer(FVector But,const FBrebis& B,double Dt,double Heure){
+        FVector P=Corps->GetActorLocation(),V=But-P;
+        bool Marche=!B.Sol && V.Size2D()>3;
+        FVector Q=FMath::VInterpConstantTo(P,But,Dt,400);
+        if(Marche)Cycle+=(Q-P).Size2D()*.053;
+        auto Rotation=Corps->GetActorRotation();
+        if(Marche)Rotation.Yaw=V.Rotation().Yaw-90;
+        Rotation.Pitch=B.Sol?88:0;
+        Corps->SetActorRotation(FMath::RInterpTo(Corps->GetActorRotation(),Rotation,Dt,7));
+        if(B.Sol)Q.Z=But.Z+42;
+        Corps->SetActorLocation(Q);
+        Tete->SetRelativeRotation(FRotator{0,0,B.Sol?0:Marche?6*FMath::Sin(Cycle*2):22+21*FMath::Sin(Heure*1.6+Cycle)});
+        for(int I=0;I<4;++I)Pattes[I]->SetRelativeRotation(FRotator{0,0,Marche?29*FMath::Sin(Cycle+((I==0||I==3)?PI:0)):0});
+        for(int I=0;I<2;++I)Ruban[I]->SetVisibility(!B.Sol && I==B.Camp);
+    }
+};

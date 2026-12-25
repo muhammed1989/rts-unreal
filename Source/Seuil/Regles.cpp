@@ -86,7 +86,7 @@ const TArray<FName>& FEmpire::Commandes()
     static const TArray<FName> Liste = {
         TEXT("Age2"), TEXT("Worker"), TEXT("Guard"), TEXT("Foire"), TEXT("House"),
         TEXT("Barracks"), TEXT("Bazaar"), TEXT("Keep"), TEXT("Janissaire"), TEXT("Rider"),
-        TEXT("Cannon"), TEXT("Acier"), TEXT("Monument"), TEXT("ChantierNaval"), TEXT("Galere"), TEXT("Felouque")
+        TEXT("Cannon"), TEXT("Acier"), TEXT("Monument"), TEXT("ChantierNaval"), TEXT("Galere"), TEXT("Felouque"), TEXT("Moulin")
     };
     return Liste;
 }
@@ -497,8 +497,105 @@ void FEmpire::Paturages(){
             if(Nombre==4 || !Valide(Q) || Sol[Q]!=0 || Bloquee(Q) || Bloquee(Q+Largeur)
                 || Pions.ContainsByPredicate([Q](const FPion& P){return P.CaseIndex==Q;})
                 || Moutons.ContainsByPredicate([Q](int Autre){return Distance(Q,Autre)<2;}))continue;
-            Moutons.Add(Q);Reserve[Q]=120;Sol[Q]=5;++Nombre;
+            Brebis.AddDefaulted_GetRef().Camp=Camp;Moutons.Add(Q);Reserve[Q]=120;Sol[Q]=5;++Nombre;
         }
+    }
+    const int Ouest=Pions[0].CaseIndex;
+    for(int D:{-17,17})for(int Y:{-13,12}){
+        for(int X=0;X<9;++X){
+            int Q=Ouest+D+Y*Largeur+X;
+            if(!Valide(Q)||Distance(Ouest,Q)>31||Sol[Q]!=0||Bloquee(Q)||Bloquee(Q+Largeur))continue;
+            Moutons.Add(Q);Brebis.AddDefaulted();Reserve[Q]=120;Sol[Q]=5;break;
+        }
+    }
+}
+
+// Un indice stable par animal. Seule la case de la réserve se déplace.
+int FEmpire::DepotVivres(const FPion& P) const
+{
+    int Base=Pions[Camps[P.Camp].Centre].CaseIndex;
+    if(P.Metier!=0 || P.Camp)return Base;
+    const int Origine=Valide(P.Ressource)?P.Ressource:P.CaseIndex;
+    for(const auto& B:Pions)if(B.PV>0 && B.Camp==P.Camp && B.Modele=="Moulin" &&
+        Distance(B.CaseIndex,Origine)<Distance(Base,Origine))Base=B.CaseIndex;
+    return Base;
+}
+
+bool FEmpire::Guider(int Id,int But,int Berger)
+{
+    if(!Brebis.IsValidIndex(Id)||!Valide(But))return false;
+    auto& B=Brebis[Id];
+    if(B.Sol || B.Camp!=(Berger>=0?Pions[Berger].Camp:0))return false;
+    const int I=Moutons[Id];
+    FPion Mobile;
+    Mobile.CaseIndex=I;
+    if(Pions.ContainsByPredicate([But](const FPion& P){return P.PV>0 && P.Batiment && P.CaseIndex==But;})){
+        int Place=-1;
+        for(int Y:{4,5,3})for(int X:{-2,2,-1,1,0,-3,3}){
+            const int Q=But+Y*Largeur+X;
+            if(Place<0 && Valide(Q) && Distance(But,Q)==Y+FMath::Abs(X) &&
+                (I==Q || (!Bloquee(Q) && Sol[Q]==0 && !Brebis.ContainsByPredicate([Q](const FBrebis& A){return A.But==Q;}))))Place=Q;
+        }
+        if(Place<0)return false;
+        But=Place;
+    }
+    if(I!=But){
+        if(Bloquee(But))return false;
+        Bouger(Mobile,But);
+        if(Mobile.Chemin.IsEmpty())return false;
+    }
+    B.Route=MoveTemp(Mobile.Chemin);B.But=But;B.Berger=Berger;B.Pas=0;B.Attente=0;
+    return true;
+}
+
+void FEmpire::Transhumance()
+{
+    for(int J=0;J<Brebis.Num();++J){
+        auto& B=Brebis[J];
+        if(B.Sol)continue;
+        int& I=Moutons[J];
+        if(B.Berger<0 && Tour%4==0){
+            int D=7,Camp=B.Camp;
+            for(const auto& P:Pions){
+                if(P.PV<=0 || P.Navire || P.Guetteur || (P.Batiment && P.Modele!="Hall" && P.Modele!="Moulin"))continue;
+                int E=Distance(I,P.CaseIndex);
+                if(E<D || (E==D && P.Camp==B.Camp)){Camp=P.Camp;D=E;}
+            }
+            if(B.Camp!=Camp){
+                B.Camp=Camp;B.But=-1;B.Route.Reset();
+                if(!Camp)Alerte=TEXT("Mouton rallié • sélectionnez-le puis indiquez sa destination");
+            }
+        }
+        if(B.Berger>=0){
+            const auto& P=Pions[B.Berger];
+            if(P.PV<=0 || P.Ressource!=I || P.Retour){
+                B.Berger=B.But=-1;B.Route.Reset();continue;
+            }
+            if(Distance(P.CaseIndex,I)>1){
+                if(!P.Chemin.IsValidIndex(P.Prochain))Bouger(Pions[B.Berger],I);
+                continue;
+            }
+            if(I==B.But){
+                if(++B.Attente>=8){B.Sol=true;B.Berger=B.But=-1;}
+                continue;
+            }
+        }
+        if(!B.Route.IsValidIndex(B.Pas) || Tour%4!=0)continue;
+        const int Q=B.Route[B.Pas];
+        if(Bloquee(Q)){
+            if(!Guider(J,B.But,B.Berger)){B.Berger=B.But=-1;B.Route.Reset();}
+            continue;
+        }
+        ++B.Pas;
+        Sol[I]=B.Fond;B.Fond=Sol[Q];Sol[Q]=5;
+        Reserve[Q]=Reserve[I];Reserve[I]=0;
+        if(Ralliement==I)Ralliement=Q;
+        for(auto& P:Pions)if(P.PV>0 && P.Ouvrier && P.Ressource==I){
+            P.Ressource=Q;
+            if(!P.Retour && !P.Chemin.IsValidIndex(P.Prochain))Bouger(P,Q);
+        }
+        I=Q;
+        if(I==B.But && B.Berger<0)B.But=-1;
     }
 }
 
@@ -551,6 +648,27 @@ bool FEmpire::TesterTravail() const{
     const bool Maisons=SurPlace && S.Compter(0,TEXT("House"))==Compter(0,TEXT("House"))+2;
     if(Moutons.Num()<4)return false;
     FEmpire Berger=*this;
+    FEmpire Ferme=*this;
+    if(!Ferme.Commander(16,Q,{O}))return false;
+    for(int T=0;T<200 && Ferme.FileActive(0).Num();++T)Ferme.Pas();
+    if(Ferme.Compter(0,TEXT("Moulin"))!=1)return false;
+    int Vivres=Ferme.Stock[0];
+    int Proie=Moutons[0];
+    for(int I:Moutons)if(Distance(I,Q)<Distance(Proie,Q))Proie=I;
+    Ferme.Ordre({O},Proie);
+    for(int T=0;T<360 && Ferme.Stock[0]==Vivres;++T)Ferme.Pas();
+    bool Proche=Ferme.Pions[O].CaseIndex/Largeur==Q/Largeur+3;
+    UE_LOG(LogTemp,Display,TEXT("RTS_MOULIN20 proche=%d gain=%d"),Proche,Ferme.Stock[0]-Vivres);
+    if(!Proche || Ferme.Stock[0]<=Vivres)return false;
+    FEmpire Guide=*this;
+    Guide.Brebis[0].Camp=-1;
+    Guide.Pions[5].CaseIndex=Moutons[0]+Largeur;
+    Guide.Transhumance();
+    if(Guide.Brebis[0].Camp!=0 || !Guide.Guider(0,Base))return false;
+    int Arrivee=Guide.Brebis[0].But;
+    for(int T=0;T<200 && Guide.Moutons[0]!=Arrivee;++T)Guide.Pas();
+    if(Guide.Moutons[0]!=Arrivee || Guide.Restant(Arrivee)!=120 || Guide.Brebis[0].Sol)return false;
+    UE_LOG(LogTemp,Display,TEXT("RTS_GUIDE20 capture=1 retour=1 vivant=1"));
     const int Nourriture=Berger.Stock[0];
     Berger.Ordre({O},Moutons[0]);
     int Depots=0;
@@ -563,11 +681,11 @@ bool FEmpire::TesterTravail() const{
     UE_LOG(LogTemp,Display,TEXT("RTS_TRAVAIL chantier=%d mitoyennes=%d moutons=%d vivres=%d"),SurPlace,Maisons,Moutons.Num(),Gain);
     FEmpire Groupe=*this;
     Groupe.Ordre({1,2,3,4},Moutons[0]);
-    for(int T=0;T<480 && Groupe.Stock[0]<Nourriture+360;++T)Groupe.Pas();
+    for(int T=0;T<950 && Groupe.Stock[0]<Nourriture+360;++T)Groupe.Pas();
     int Actifs=0;
     for(int I=1;I<=4;++I)if(Groupe.Pions[I].Ressource>=0)++Actifs;
     UE_LOG(LogTemp,Display,TEXT("RTS_GROUPE19 actifs=%d gain=%d"),Actifs,Groupe.Stock[0]-Nourriture);
-    return Actifs==4 && Groupe.Stock[0]>=Nourriture+360 && Maisons && Depots>=6 && Gain>=144 && !Berger.Restant(Moutons[0]);
+    return Actifs==4 && Groupe.Stock[0]>=Nourriture+360 && Maisons && Depots>=6 && Gain>=144 && Berger.Brebis[0].Sol && Berger.Moutons[0]<0;
 }
 
 void FEmpire::Produire(int32 Camp)
@@ -673,7 +791,7 @@ void FEmpire::Produire(int32 Camp)
 
 void FEmpire::Bouger(FPion& Pion, int32 Destination)
 {
-    const int CentreDepot=Pions[Camps[Pion.Camp].Centre].CaseIndex;
+    const int CentreDepot=DepotVivres(Pion);
     if(Pion.Ouvrier && Pion.Metier>=0 && Pion.Retour && Destination==CentreDepot && !Pion.Camp){
         // Répartir les arrivées devant le porche. Ne jamais réserver une case bloquée.
         int Meilleur=MAX_int32;
@@ -806,7 +924,7 @@ void FEmpire::Ordre(const TArray<int32>& Selection, int32 CaseIndex)
         if (Pion.Ouvrier && Pion.Charge > 0 && Cible == INDEX_NONE && Pion.Ressource != INDEX_NONE)
         {
             Pion.Retour = true;
-            Bouger(Pion, Pions[Camps[0].Centre].CaseIndex);
+            Bouger(Pion, DepotVivres(Pion));
         }
         else Bouger(Pion, CaseIndex);
     }
@@ -917,7 +1035,7 @@ void FEmpire::Agir(int32 Index)
     }
 
     if (!Pion.Ouvrier || Pion.Ressource == INDEX_NONE) return;
-    const int32 Centre = Pions[Etat.Centre].CaseIndex;
+    const int32 Centre = DepotVivres(Pion);
     if (Pion.Retour)
     {
         const bool Porche=Pion.CaseIndex/Largeur==Centre/Largeur+3 && FMath::Abs(Pion.CaseIndex%Largeur-Centre%Largeur)<=2;
@@ -940,7 +1058,11 @@ void FEmpire::Agir(int32 Index)
             const int Source=Pion.Ressource;
             Pion.Ressource=INDEX_NONE;
             if(Pion.Metier>=0){
-                const int Q=ChercherRessource(Source,Pion.Metier);
+                int Q=ChercherRessource(Source,Pion.Metier);
+                if(Pion.Metier==0){
+                    int D=15;
+                    for(int M:Moutons)if(M>=0 && Restant(M)>0 && Distance(M,Source)<D){Q=M;D=Distance(M,Source);}
+                }
                 if(Q>=0 && Distance(Q,Source)<=14){
                     Bouger(Pion,Q);
                     if(!Pion.Chemin.IsEmpty() || Distance(Q,Pion.CaseIndex)<=1)Pion.Ressource=Q;
@@ -957,6 +1079,17 @@ void FEmpire::Agir(int32 Index)
         return;
     }
     if (Pion.Horloge > 0) return;
+    const int Animal=Moutons.IndexOfByKey(Pion.Ressource);
+    if(Animal>=0 && !Brebis[Animal].Sol){
+        auto& B=Brebis[Animal];
+        if(B.Berger>=0)return;
+        B.Camp=Pion.Camp;
+        if(!Guider(Animal,Centre,Index)){
+            Pion.Ressource=-1;
+            if(!Pion.Camp)Alerte=TEXT("Aucun chemin de retour pour ce mouton");
+        }
+        return;
+    }
     const int32 TypeRecolte = Ressource(Sol[Pion.Ressource]);
     if (Pion.Charge > 0 && Pion.TypeCharge != TypeRecolte)
     {
@@ -966,7 +1099,10 @@ void FEmpire::Agir(int32 Index)
     }
     const int32 Recolte = FMath::Min(6, Reserve[Pion.Ressource]);
     Reserve[Pion.Ressource] -= Recolte;
-    if(!Reserve[Pion.Ressource] && Moutons.Contains(Pion.Ressource))Sol[Pion.Ressource]=0;
+    if(!Reserve[Pion.Ressource] && Animal>=0){
+        Sol[Pion.Ressource]=Brebis[Animal].Fond;
+        Moutons[Animal]=-1;
+    }
     Pion.Charge += Recolte;
     Pion.TypeCharge = TypeRecolte;
     Pion.Horloge = 5;
@@ -1184,6 +1320,7 @@ void FEmpire::Pas(bool AutoJoueur)
 {
     if (Fin >= 0 || !Pions.IsValidIndex(Camps[1].Centre)) return;
     ++Tour;
+    Transhumance();
     for(int32 I=Boulets.Num()-1;I>=0;--I){
         const auto& B=Boulets[I];
         if(Tour-B.Depart==Vol){
