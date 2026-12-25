@@ -218,8 +218,8 @@ def legs_and_arms(m, specs, soldier):
         _, wrist, _ = specs[lower]
         _, fingers, _ = specs[hand]
         trousers = (.29, .30, .27) if soldier else (.31, .29, .22)
-        m.tube(hip, knee, [(0., (.084, .087)), (.18, (.080, .080)), (.40, (.074, .074)),
-                           (.69, (.065, .061)), (.875, (.058, .057)), (1.04, (.053, .059))],
+        m.tube(hip, knee, [(0., (.084, .087)), (.18, (.080, .080)), (.40, (.092, .089)),
+                           (.69, (.083, .079)), (.875, (.058, .057)), (1.04, (.053, .059))],
                trousers, [weight_pair("pelvis", thigh, .52), thigh, thigh, thigh, thigh, weight_pair(thigh, calf, .54)], 16, .095)
         m.tube(knee, ankle, [(-.03, (.053, .056)), (.20, (.067, .055)), (.45, (.057, .045)),
                             (.64, (.047, .041)), (.98, (.042, .042)), (1.03, (.044, .044))],
@@ -377,6 +377,45 @@ def equipement(m, soldier):
         cord((-.258,-.076,1.11),(-.15,-.076,1.11),.033,STEEL,"pelvis")
 
 
+def costume(m,soldier):
+    # Three-quarter surcoat flares over the thighs and follows the pelvis.
+    def hem(i,a):
+        t=a+PI/2
+        t=t*.91+.28
+        r=[.223,.22,.21,.188,.166,.167][i]
+        return r*math.sin(t),-.79*r*math.cos(t),[.65,.673,.70,.84,.99,1.05][i]+(.035*math.cos(4*t)+.06*math.cos(t))*(1-i/5)
+    def shade(i,j,a):
+        return (GOLD if i==1 or j==0 else TEAL if soldier else (.29,.18,.12)),.92+.135*math.sin(9*a+i*.69)
+    m.rings(range(6),24,shade,lambda i:'pelvis',hem,close=False,wrap=False)
+    m.loft([(1.005,0,0,.172,.137),(1.024,0,0,.177,.14),(1.041,0,0,.17,.138),(1.058,0,0,.174,.134),(1.081,0,0,.16,.13)],
+            20,[TEAL_D,TEAL,GOLD,TEAL,TEAL_D],"pelvis",.04)
+    if soldier:
+        # Spread the mantle across the back, leaving the arms free.
+        def mantle(i,a):
+            t=a/PI-1
+            return t*[.245,.24,.222,.21,.196,.12][i],.133+.078*(1-i/5)-.079*t*t+.016*math.cos(13*t+i*.25),[.73,.76,.8,1.08,1.37,1.445][i]+.041*t*t
+        m.rings(range(6),19,lambda i,j,a:(GOLD if i==1 else TEAL_D if i==0 else TEAL,1+.18*math.cos(6*a)),
+                lambda i:["pelvis","pelvis","pelvis","spine","chest","chest"][i],mantle,close=False,wrap=False)
+        for side in (-1,1):
+            m.ellipsoid((side*.115,-.11,1.363),(.029,.016,.03),GOLD,"chest",9,5)
+            m.tube((side*.093,-.012,1.65),(side*.075,-.065,1.51),
+                   [(0.,.03),(.4,.033),(1.,.017)],[MAIL,STEEL,GOLD],"head",9)
+        for i in range(3):
+            m.tube((0,0,1.79),(.012*i,.075+i*.015,1.96-i*.019),
+                   [(0.,.012),(.67,.023),(1.,.004)],[GOLD,TEAL,TEAL_D],"head",7)
+    else:
+        for i in range(4):
+            def fold(k,a):
+                r=.105+.01*math.sin(PI*k/3)-.003*i
+                return r*math.cos(a),r*math.sin(a)+.008,1.642+.022*i+.011*k+.016*math.sin(a+i*.76)
+            m.rings(range(4),20,lambda k,j,a:(CREAM,.8+.065*k+.038*math.sin(5*a)),lambda k:"head",fold,close=False)
+        m.loft([(1.70,0,.008,.088,.091),(1.745,0,.009,.071,.074),(1.77,0,.009,.033,.031)],16,[TEAL_D,TEAL,TEAL_D],"head",.07)
+        m.ellipsoid((.142,-.081,.991),(.075,.054,.083),LEATHER,"pelvis",11,6)
+        for side in (-1,1):
+            m.tube((side*.16,-.071,1.363),(side*.085,-.136,1.165),
+                   [(0.,.017),(.52,.018),(1.,.012)],[LEATHER,APRON,LEATHER],"chest",7)
+
+
 def make(name, soldier):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.filepaths.save_version = 0
@@ -387,6 +426,7 @@ def make(name, soldier):
     face(model, soldier)
     accessories(model, soldier)
     equipement(model, soldier)
+    costume(model,soldier)
 
     armature = bpy.data.armatures.new(name + "_Armature")
     rig = bpy.data.objects.new("Armature", armature)
@@ -406,7 +446,7 @@ def make(name, soldier):
     mesh.from_pydata(model.vertices, [], model.faces)
     assert not mesh.validate(), "Invalid mesh connectivity"
     mesh.update()
-    assert 5000 <= len(mesh.polygons) <= 9000, (name, len(mesh.polygons))
+    assert 5000 <= len(mesh.polygons) <= 10500, (name, len(mesh.polygons))
     actor = bpy.data.objects.new(name, mesh)
     bpy.context.collection.objects.link(actor)
     actor.parent = rig
@@ -490,5 +530,5 @@ def validate(path, specs, triangles):
 
 
 if __name__ == "__main__":
-    make("Lancier", True)
-    make("Compagnon", False)
+    make("Sentinelle", True)
+    make("Batelier", False)

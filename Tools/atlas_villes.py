@@ -117,6 +117,48 @@ def places(number):
     return [(x, y) for i, x, y, _ in SITES if i == number]
 
 
+# Origin of the south-east facing blocks is their north-west corner.
+QUARTIERS=[(3,71,43,11,"Dallage",0),(3,60,42,9,"Place",0),(3,69,46,2,"Passage",0)]
+for i,(x,y) in enumerate([(60,42),(62,42),(65,42),(67,42),(60,45),(67,44),
+                          (60,48),(63,49),(65,49),(67,49),(71,43),(73,43),
+                          (76,43),(79,43),(71,48),(71,51),(73,51),(77,51),
+                          (80,51),(80,48),(80,45)]):
+    QUARTIERS.append((3,x,y,2,("Konak","Han","Yali","Lokanta")[i%4],(i%4)*90))
+QUARTIERS.extend([(3,64,46,1,"Cesme",0),(3,74,49,1,"Cesme",0)])
+
+def urbaniser(number,grid,forbidden):
+    blocks=set()
+    for n,x,y,size,name,angle in QUARTIERS:
+        if n!=number:continue
+        paving=name in ("Dallage","Place","Passage")
+        for a in range(x,x+size):
+            for b in range(y,y+size):
+                p=a,b
+                if paving:
+                    if p in forbidden:continue
+                    grid[p]=(0,195)
+                    forbidden.add(p)
+                else:
+                    assert p in forbidden and grid[p][0]==0 and p not in blocks,p
+                    blocks.add(p)
+                    grid[p]=(2,195)
+    if blocks:
+        for x,y in list(forbidden):
+            for a,b in neighbours((x,y)):
+                kind,z=grid[a,b]
+                if (a,b) not in forbidden and kind!=1:
+                    grid[a,b]=(0,195)
+        reachable=reach(grid,STARTS[0])
+        assert all(p in reachable for p in forbidden if grid[p][0]==0)
+        with (OUT / 'Promenades.csv').open(encoding='utf-8') as file:
+            for path in csv.DictReader(file):
+                if int(path['carte'])!=number:continue
+                x,y,u,v=(float(path[k]) for k in ('x1','y1','x2','y2'))
+                for i in range(101):
+                    p=int(x+i*(u-x)/100+.5),int(y+i*(v-y)/100+.5)
+                    assert p in reachable and p in forbidden and grid[p][0]==0, (path,p)
+        print('Istanbul',len(blocks),'occupied, all streets connected')
+
 def generate(number, amplitude, other_crossing):
     sites = places(number)
     marches = PROMENADES.get(number, [])
@@ -157,6 +199,7 @@ def generate(number, amplitude, other_crossing):
                 grid[p] = (2, base_z)
                 forbidden.add(p)
 
+    urbaniser(number,grid,forbidden)
     for x, y in marches:
         kind, z = grid[x, y]
         grid[x, y] = (0, max(88, z))
@@ -230,6 +273,7 @@ def main():
     for filename, grid in maps:
         save(filename, HEADERS, ((x, y, *grid[x, y]) for y in range(HEIGHT) for x in range(WIDTH)))
     save("Atlas.csv", ("fichier", "nom", "paysage"), (row[:3] for row in ROWS))
+    save("Quartiers.csv", ("carte","x","y","taille","modele","angle"), QUARTIERS)
     save("Sites.csv", ("carte", "x", "y", "modele"), SITES)
 
 

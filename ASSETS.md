@@ -1,5 +1,9 @@
 # Sources de la scène
 
+## U10 · Istanbul
+
+Créations originales du projet. Les huit maillages de `SourceArt/Mahalle` et leurs textures de calcaire, bois et tuiles sont générés par `python SourceArt/mahalle.py` (Pillow, NumPy). Les fichiers Blender et glTF de Batelier et Sentinelle viennent de `Tools/personnages.py`. Import par `Tools/mahalle.py` pour Unreal 5.9. Les façades et le plan des rues sont une interprétation libre. Aucun modèle ou fond de carte tiers ajouté.
+
 ## U9 · Cités et personnages
 
 Sources originales du projet. Les cinq monuments sont générés par `SourceArt/cites.py` à partir de volumes, profils de révolution et textures procédurales. `Tools/personnages.py` utilise Blender pour générer les maillages et leurs poids sur 18 os. Les modèles et fichiers de travail se trouvent dans `SourceArt/Cites` et `SourceArt/Hommes`. L’import Unreal est dans `Tools/cites.py`. Les fichiers Unreal générés restent locaux selon les règles du dépôt.

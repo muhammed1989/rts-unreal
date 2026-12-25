@@ -1,4 +1,16 @@
 # Les Royaumes du Seuil
+## U10 · Istanbul, les deux quartiers
+
+Ouvrir `Builds/U10Istanbul/Windows/RoyaumesDuSeuil.exe` ou `Fluide.cmd`. Sélectionner **Partie libre**, **Istanbul** et lancer. F5 visite le quartier de la coupole, Galata, puis la place du marché à l’ouest. Dézoomer pour voir les deux quartiers et la rue qui les relie. H revient au village, E sélectionne le cavalier.
+
+Les 21 maisons et boutiques et les deux fontaines occupent 86 cases. Les trottoirs et les chaussées sont libres pour les unités. Le jeu refuse les constructions sur les zones pavées. Le tracé se trouve dans `Tools/atlas_villes.py` qui produit les cases d’obstacle et `Content/Vallees/Quartiers.csv` ensemble. Les bâtiments urbains sont des décors neutres, les maisons bâties par le joueur ottoman utilisent aussi deux des nouveaux modèles.
+
+Douze passants décoratifs suivent les trajets de `Content/Vallees/Promenades.csv`. Le générateur vérifie que chaque trajet reste sur les cases pavées praticables. Ils ne consomment pas de population et ne participent pas aux combats.
+
+Les modèles Blender Batelier (8 524 triangles) et Sentinelle (9 884 triangles) conservent les 18 os et le pilote de mouvement. Les ouvriers et l’infanterie portent des vêtements superposés. Les arbres utilisent moins de sommets par bouquet. Les teintes du sol suivent la pente et l’humidité. Les remous perturbent les UV de l’eau.
+
+Validation sur le paquet Windows U10Istanbul. Les 21 duels sur 7 cartes atteignent l’âge IV et se terminent, les sept joueurs inactifs perdent. Le cavalier atteint (62,47), (70,47) et (79,47) dans la même partie. F5, H et E testés par commandes clavier automatisées. Captures 1600 × 900 dans `Saved/*10b.png`. Test de charge hors écran sur 200 images avec 160 unités ajoutées, 80,81 images/s dans cette exécution. Compilation Unreal et validation de la scène historique réussies. Les façades se répètent et les passants suivent des parcours décoratifs sans évitement des troupes.
+
 ## U9 · Les cités du Seuil
 
 Lancer `Builds/U9Villes/Windows/RoyaumesDuSeuil.exe` ou `Fluide.cmd` dans le même dossier. Dans **Partie libre**, sélectionner le peuple et la carte, puis **Lancer la partie**. E centre le cavalier, H revient à la cité. Sur les quatre cartes urbaines, F5 passe d’un monument à l’autre. Les losanges dorés de la mini-carte indiquent ces monuments neutres. Leur emprise de 3 × 3 cases bloque les déplacements et la construction.

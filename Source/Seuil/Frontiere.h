@@ -40,6 +40,9 @@ private:
     AActor* Vue=nullptr;
     FVector Centre=FVector(FPaysage::BaseOuest.X*300,FPaysage::BaseOuest.Y*300,0);
     TArray<FVector> Sites;
+    struct FPassant { FSilhouette CorpsCivil; FVector Debut, Fin; double Phase; };
+    TArray<FPassant> Passants;
+    double HorlogeRue=0;
     int32 SiteActuel=-1;
     double Zoom=3850, Reste=0, Vitesse=1, DebutMesure=0;
     int32 Civ=0,Carte=0,Pose=-1,Image=0,Survol=-1,Mesure=0;

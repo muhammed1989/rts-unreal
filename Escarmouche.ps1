@@ -13,24 +13,25 @@ if(!(Test-Path 'Content/SeuilU2/Frontiere.umap')){
     $p=Start-Process -FilePath "$bin/UnrealEditor-Cmd.exe" -WindowStyle Hidden -PassThru -Wait -ArgumentList @(('"' + $project + '"'),'/Engine/Maps/Entry',('-ExecutePythonScript="' + $PSScriptRoot + '/Tools/vallee.py"'),'-unattended','-nosound','-nop4','-RenderOffscreen','-NoLiveCoding')
     if($p.ExitCode -or !(Test-Path 'Content/SeuilU2/Frontiere.umap')){throw 'Import du niveau'}
 }
-foreach($script in @('atelier','parvis','armatures','rivage','cites')){
-    $cible=if($script -eq 'atelier'){'Atelier/M_Mouvement.uasset'}elseif($script -eq 'armatures'){'Armatures/M_Habit.uasset'}elseif($script -eq 'cites'){'Cites/Cathedrale/StaticMeshes/Cathedrale.uasset'}elseif($script -eq 'rivage'){'Atelier/M_Courant.uasset'}else{'Atelier/Parvis/StaticMeshes/Parvis.uasset'}
+foreach($script in @('atelier','parvis','armatures','rivage','cites','mahalle')){
+    $cible=if($script -eq 'atelier'){'Atelier/M_Mouvement.uasset'}elseif($script -eq 'armatures'){'Armatures/M_Habit.uasset'}elseif($script -eq 'mahalle'){'Mahalle/Cesme/StaticMeshes/Cesme.uasset'}elseif($script -eq 'cites'){'Cites/Cathedrale/StaticMeshes/Cathedrale.uasset'}elseif($script -eq 'rivage'){'Atelier/M_Courant.uasset'}else{'Atelier/Parvis/StaticMeshes/Parvis.uasset'}
     if(!(Test-Path "Content/SeuilU2/$cible")){
         $p=Start-Process -FilePath "$bin/UnrealEditor-Cmd.exe" -WindowStyle Hidden -PassThru -Wait -ArgumentList @(('"'+$project+'"'),'/Engine/Maps/Entry',('-ExecutePythonScript="'+$PSScriptRoot+'/Tools/'+$script+'.py"'),'-unattended','-nosound','-nop4','-RenderOffscreen','-NoLiveCoding')
         if($p.ExitCode -or !(Test-Path "Content/SeuilU2/$cible")){throw "Import de $script"}
     }
 }
 if($Exporter){
-    & "$Moteur/Engine/Build/BatchFiles/RunUAT.bat" BuildCookRun "-project=$project" -noP4 -platform=Win64 -clientconfig=Development -build -cook -map=/Game/SeuilU2/Frontiere -stage -pak -archive "-archivedirectory=$PSScriptRoot/Builds/U9Villes" -unattended -utf8output -noeditorcompile -nocompileeditor -iterative
+    & "$Moteur/Engine/Build/BatchFiles/RunUAT.bat" BuildCookRun "-project=$project" -noP4 -platform=Win64 -clientconfig=Development -build -cook -map=/Game/SeuilU2/Frontiere -stage -pak -archive "-archivedirectory=$PSScriptRoot/Builds/U10Istanbul" -unattended -utf8output -noeditorcompile -nocompileeditor -iterative
     if($LASTEXITCODE){throw 'Export Windows'}
-    Copy-Item Tools/Fluide.cmd Builds/U9Villes/Windows/Fluide.cmd
+    Copy-Item Tools/Fluide.cmd Builds/U10Istanbul/Windows/Fluide.cmd
 }
 if($Tester){
-    $exe="$PSScriptRoot/Builds/U9Villes/Windows/RoyaumesDuSeuil.exe"
+    $exe="$PSScriptRoot/Builds/U10Istanbul/Windows/RoyaumesDuSeuil.exe"
     foreach($n in 0..6){
         $log="$PSScriptRoot/Saved/Controle$n.log"
-        $p=Start-Process -FilePath $exe -ArgumentList @('-EssaiRTS','-Serie',"-Peuple=$($n%3)","-Vallee=$n",('-abslog="'+$log+'"'),'-nosound','-unattended','-windowed','-RenderOffscreen','-benchmark','-fps=30','-benchmarkseconds=5') -WindowStyle Hidden -Wait -PassThru
-        if($p.ExitCode -or !(Test-Path $log) -or (Select-String 'RTS_NO_SKIN|RTS_NO_BONE|RTS_SITE_ABSENT|RTS_MESH' $log -Quiet) -or !(Select-String 'RTS_SKIN Compagnon bones=18' $log -Quiet) -or !(Select-String 'RTS_TEST 1' $log -Quiet) -or !(Select-String 'RTS_IDLE end=1' $log -Quiet) -or @(Select-String 'RTS_SERIE .*age=4 end=[01]' $log).Count -ne 3){throw "Echec sur carte $n"}
+        $p=Start-Process -FilePath $exe -ArgumentList @('-EssaiRTS','-Serie','-Traverse',"-Peuple=$($n%3)","-Vallee=$n",('-abslog="'+$log+'"'),'-nosound','-unattended','-windowed','-RenderOffscreen','-benchmark','-fps=30','-benchmarkseconds=5') -WindowStyle Hidden -Wait -PassThru
+        if($p.ExitCode -or !(Test-Path $log) -or (Select-String 'RTS_NO_SKIN|RTS_NO_BONE|RTS_SITE_ABSENT|RTS_MESH' $log -Quiet) -or !(Select-String 'RTS_SKIN Batelier bones=18' $log -Quiet) -or !(Select-String 'RTS_TEST 1' $log -Quiet) -or !(Select-String 'RTS_IDLE end=1' $log -Quiet) -or @(Select-String 'RTS_SERIE .*age=4 end=[01]' $log).Count -ne 3){throw "Echec sur carte $n"}
+        if($n -eq 3 -and (@(Select-String 'RTS_RUE .*atteint=1' $log).Count -ne 3 -or !(Select-String 'RTS_QUARTIER 26' $log -Quiet))){throw 'Traversee des deux quartiers impossible'}
         Select-String 'RTS_' $log|ForEach-Object {$_.Line}
     }
 }

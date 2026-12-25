@@ -14,6 +14,9 @@ public:
     inline static const FIntPoint BaseOuest{12, 42};
     inline static const FIntPoint BaseEst{99, 42};
 
+    struct FIlot { int32 X,Y,Taille,Angle; FString Nom; };
+    TArray<FIlot> Ilots;
+    TBitArray<> Urbain;
     TArray<int32> Sol;
     TArray<int32> Hauteur;
 
