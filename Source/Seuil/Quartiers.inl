@@ -198,6 +198,27 @@
         if (++Habitations >= 38) break;
     }
 
+    int32 Cours = 0;
+    for (const FIntPoint& P : Candidats)
+    {
+        const int32 X = P.X, Y = P.Y;
+        const int32 I = CaseLocale(X,Y);
+        if (!Urbain[I] || Sol[I] != 0 || Voies[I] || Indisponible[I]) continue;
+        int32 RuesVoisines = 0, Facades = 0;
+        bool ProcheJardin = false;
+        for (const FIntPoint& D : PasCardinaux)
+        {
+            const int32 J = CaseLocale(X+D.X,Y+D.Y);
+            RuesVoisines += Voies[J] ? 1 : 0;
+            Facades += Indisponible[J] && Sol[J] == 2 ? 1 : 0;
+        }
+        for (const FIntPoint& Jardin : Jardins)
+            ProcheJardin |= FMath::Abs(Jardin.X - X - OrigineX) + FMath::Abs(Jardin.Y - Y - OrigineY) < 4;
+        if (RuesVoisines != 1 || Facades < 2 || ProcheJardin) continue;
+        Jardins.Add(FIntPoint(X+OrigineX,Y+OrigineY));
+        if (++Cours >= 11) break;
+    }
+
     const TArray<int32> Apres = Parcours();
     int32 Tests = 0;
     int32 Accessibles = 0;
@@ -211,6 +232,6 @@
         }
     }
     ensureMsgf(Accessibles == Tests, TEXT("Les rues doivent conserver les trajets du siege."));
-    UE_LOG(LogTemp, Display, TEXT("RTS_QUARTIERS maisons=%d inflexions=%d panneaux=%d acces=%d/%d"),
-        Habitations, Courbes, Panneaux, Accessibles, Tests);
+    UE_LOG(LogTemp, Display, TEXT("RTS_QUARTIERS maisons=%d inflexions=%d panneaux=%d cours=%d acces=%d/%d"),
+        Habitations, Courbes, Panneaux, Cours, Accessibles, Tests);
 }

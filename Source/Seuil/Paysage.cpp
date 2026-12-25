@@ -387,7 +387,8 @@ void TriangleEau(FGeometrie& Riviere, const FVector& A, const FVector& B, const 
 void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitArray<>& Pavage, EAspect Aspect, FGeometrie& Terrain, FGeometrie& Riviere)
 {
     TArray<FLinearColor> Couleurs;
-    TArray<float> Lit;
+    TArray<float> Lit, Couvert;
+    Couvert.Reserve(Total);
     Couleurs.Reserve(Total);
     Lit.Reserve(Total);
     for (int32 I = 0; I < Total; ++I)
@@ -396,6 +397,7 @@ void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitA
         const float Nuance = .5f + .5f * FMath::PerlinNoise2D(Q * .37);
         Couleurs.Add(Teinte(Sol[I], Hauteur[I], Nuance, Aspect));
         Lit.Add(Sol[I] == Eau || Sol[I] == Gue ? 1.f : 0.f);
+        Couvert.Add(Sol[I] == Bois ? 1.f : 0.f);
     }
 
     constexpr int32 Resolution = 3;
@@ -446,10 +448,18 @@ void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitA
             Couleur = FMath::Lerp(Couleur, Ocre, Argile * .36f * (1.f - Rive));
             Couleur = FMath::Lerp(Couleur, FLinearColor(.16f, .235f, .089f), Herbage * .25f);
         }
+        if (Poids < 1.0 && Z > NiveauEau + 20.0)
+        {
+            const float BoisLocal = Fondre(Couvert, Champ * .28 + Q * .72);
+            const float Ombre = FMath::SmoothStep(.13f, .83f, BoisLocal) * (1.f - float(Poids));
+            const FLinearColor Litiere = FMath::Lerp(FLinearColor(.071f, .065f, .034f),
+                FLinearColor(.155f, .117f, .054f), FMath::Clamp(.49f + Poussiere, 0.f, 1.f));
+            Couleur = FMath::Lerp(Couleur, Litiere, Ombre * .76f);
+        }
         if (Poids > 0.0)
         {
             const FLinearColor Pierre = FMath::Lerp(FLinearColor(.202f, .183f, .15f),
-                FLinearColor(.36f, .326f, .275f), FMath::Clamp(.53f + Poussiere * .55f + Detail * .24f, 0.f, 1.f));
+                FLinearColor(.41f, .358f, .288f), FMath::Clamp(.45f + Poussiere * .69f + Detail * .43f, 0.f, 1.f));
             // Les bandes claires suivent les façades des ruelles et leurs carrefours.
             const double BordX=Q.X-.31*FMath::Sin(Q.Y*.47);
             const double BordY=Q.Y-.36*FMath::Sin(Q.X*.51);
@@ -718,7 +728,8 @@ void Bouquet(FGeometrie& Feuilles, FRandomStream& Alea, const FVector& Centre, c
     const int32 Debut = Feuilles.Sommets.Num();
     const float Pigment = Alea.FRandRange(.82f, 1.23f);
     const double Rotation = Alea.FRandRange(0.f, 2.f * PI);
-    const double Torsion = Alea.FRandRange(-.55f, .62f);
+    const double Torsion = Alea.FRandRange(-.63f, .69f);
+    const double Excentration = Alea.FRandRange(.05f, .21f);
     const FVector Fleche(Alea.FRandRange(-.24f, .24f), Alea.FRandRange(-.24f, .24f), 0);
     const int32 Fond = Feuilles.Ajouter(Centre - FVector(0, 0, Rayons.Z * .87), -FVector::UpVector, Teinte * .73f);
     for (int32 I = 0; I < Niveaux; ++I)
@@ -726,14 +737,17 @@ void Bouquet(FGeometrie& Feuilles, FRandomStream& Alea, const FVector& Centre, c
     {
         const double Angle = Rotation + I * Torsion + 2.0 * PI * (J + .27 * I) / Cotes;
         const double Z = -.61 + .59 * I + .127 * FMath::Sin(Angle * 3.0 + I * .76);
-        const double Lobes = 1.0 + .17 * FMath::Cos(Angle * 3.0 + I * .59) + .09 * FMath::Sin(Angle * 5.0 - I);
+        const double Lobes = .91 + .23 * FMath::Cos(Angle * 3.0 + I * .61)
+            + Excentration * FMath::Sin(Angle * 5.0 - I) + .15 * FMath::Cos(Angle - Rotation);
         const double Ceinture = FMath::Sqrt(1.0 - Z * Z) * Lobes;
         const FVector N(FMath::Cos(Angle) * Ceinture, FMath::Sin(Angle) * Ceinture, Z);
         const double Exposition = .92 + .16 * Z + .15 * FMath::Sin(Angle * 3.0 + 1.84 * I);
-        const float Ton = Pigment * Exposition * Alea.FRandRange(.85f, 1.15f);
+        const float Ton = Pigment * Exposition * Alea.FRandRange(.59f, 1.13f);
+        const float Sec = FMath::Max(0.f, float(.24 * FMath::Sin(Angle * 2.0 + Rotation + I)));
+        const FLinearColor Nuance = FMath::Lerp(Teinte, FLinearColor(.31f, .236f, .063f), Sec);
         const FVector Position = Centre + (N + Fleche * (Z + .36)) * Rayons;
         const FVector Normale = (N + FVector(0, 0, .28)).GetSafeNormal();
-        Feuilles.Ajouter(Position, Normale, FLinearColor(Teinte.R * Ton, Teinte.G * Ton, Teinte.B * Ton));
+        Feuilles.Ajouter(Position, Normale, FLinearColor(Nuance.R * Ton, Nuance.G * Ton, Nuance.B * Ton));
     }
     const FVector Pointe = Centre + (Fleche + FVector(0, 0, 1.0)) * Rayons;
     const int32 Sommet = Feuilles.Ajouter(Pointe, FVector::UpVector, Teinte * (1.13f * Pigment));
@@ -767,7 +781,7 @@ void Bouquet(FGeometrie& Feuilles, FRandomStream& Alea, const FVector& Centre, c
                 + FVector(0, 0, Alea.FRandRange(-.18f, .64f))).GetSafeNormal();
             const FVector Traverse = FVector::CrossProduct(FVector::UpVector, Direction).GetSafeNormal();
             const FVector N = FVector::CrossProduct(Direction, Traverse).GetSafeNormal();
-            const double Longueur = Rayons.X * Alea.FRandRange(.24f, .47f);
+            const double Longueur = Rayons.X * Alea.FRandRange(.19f, .38f);
             const double LargeurFeuille = Longueur * Alea.FRandRange(.18f, .38f);
             const FVector Pied = Ancre + Tangente * (Ouverture * Longueur * .32);
             const FVector Milieu = Pied + Direction * (Longueur * .47);
@@ -785,16 +799,36 @@ void Bouquet(FGeometrie& Feuilles, FRandomStream& Alea, const FVector& Centre, c
     }
 }
 
+void Aiguilles(FGeometrie& Bois, FRandomStream& Alea, const FVector& Racine, const FVector& Direction,
+    double Portee, const FLinearColor& Vert)
+{
+    const FVector Traverse(-Direction.Y, Direction.X, 0.0);
+    const FVector Normal = (FVector::UpVector + Direction * .32).GetSafeNormal();
+    for (int32 J = 0; J < 7; ++J)
+    {
+        const double U = .20 + J * .105;
+        const double V = (J % 2 == 0 ? 1.0 : -1.0) * Portee * Alea.FRandRange(.09f, .23f) * (1.0 - .41 * U);
+        const FVector P = Racine + Direction * (U * Portee) + FVector::UpVector * (Portee * U * .26);
+        const FVector Q = P + Traverse * V + Direction * (Portee * Alea.FRandRange(.18f, .31f));
+        const int32 Debut = Bois.Ajouter(P - Direction * (Portee * .10), Normal, Vert * .71f);
+        Bois.Ajouter(Q - FVector::UpVector * (Portee * .063), Normal, Vert * .89f);
+        Bois.Ajouter(Q + Direction * (Portee * .22) + FVector::UpVector * (Portee * .09), Normal, Vert * 1.22f);
+        Bois.Ajouter(P + Traverse * (V * .24) + FVector::UpVector * (Portee * .13), Normal, Vert);
+        Bois.Triangle(Debut, Debut + 1, Debut + 2);
+        Bois.Triangle(Debut, Debut + 2, Debut + 3);
+    }
+}
+
 void Arbre(FGeometrie& Futaie, FRandomStream& Alea, const FVector& Pied, double Taille, bool Elance, EAspect Aspect)
 {
-    const double Hauteur = (Elance ? 730.0 : 505.0) * Taille;
-    const double Portee = (Elance ? 93.0 : 173.0) * Taille;
+    const double Hauteur = (Elance ? 815.0 : 620.0) * Taille;
+    const double Portee = (Elance ? 121.0 : 205.0) * Taille;
     const FLinearColor Ecorce(.177f, .111f, .065f);
     const FLinearColor Vert = Aspect == EAspect::Plateaux ? FLinearColor(.107f, .175f, .057f)
         : Aspect == EAspect::Salines ? FLinearColor(.121f, .217f, .097f) : FLinearColor(.087f, .198f, .049f);
     const float Essence=Alea.FRand();
     const FLinearColor Olive = Elance ? FMath::Lerp(FLinearColor(.031f,.094f,.059f),Vert,Essence)
-        : Essence>.88f ? FMath::Lerp(Vert,FLinearColor(.49f,.31f,.056f),(Essence-.88f)*7.f)
+        : Essence>.76f ? FMath::Lerp(Vert,FLinearColor(.49f,.277f,.053f),(Essence-.76f)*3.95f)
         : FMath::Lerp(FLinearColor(.038f,.143f,.084f),FLinearColor(.223f,.319f,.065f),Essence);
     const FVector Coude(Alea.FRandRange(-.075f, .075f) * Hauteur, Alea.FRandRange(-.063f, .063f) * Hauteur, .49 * Hauteur);
     const FVector Tronc = Pied + Coude;
@@ -805,10 +839,10 @@ void Arbre(FGeometrie& Futaie, FRandomStream& Alea, const FVector& Pied, double 
     for (int32 I = 0; I < 5; ++I)
     {
         const double Orientation = Azimut + I * 2.399963;
-        const double Etage = .32 + .115 * I;
+        const double Etage = .28 + .111 * I + Alea.FRandRange(-.042f, .047f);
         const FVector Direction(FMath::Cos(Orientation), FMath::Sin(Orientation), 0);
         const FVector Amorce = Etage < .49 ? FMath::Lerp(Pied, Tronc, Etage / .49) : FMath::Lerp(Tronc, Cime, (Etage - .49) / .51);
-        const double Envergure = Portee * Alea.FRandRange(.77f, 1.15f) * (1.0 - .075 * I);
+        const double Envergure = Portee * Alea.FRandRange(.70f, 1.30f) * (1.0 - (Elance ? .142 : .073) * I);
         const FVector Fourche = Amorce + Direction * (Envergure * .55) + FVector(0, 0, Hauteur * .12);
         const FVector Bout = Fourche + Direction * (Envergure * .46) + FVector(0, 0, Hauteur * .12);
         Rameau(Futaie, Amorce, Fourche, 7.0 * Taille, 4.0 * Taille, Ecorce);
@@ -816,12 +850,22 @@ void Arbre(FGeometrie& Futaie, FRandomStream& Alea, const FVector& Pied, double 
         const FVector Ramille(-Direction.Y, Direction.X, 0);
         const FVector Touffe = Fourche + Ramille * Envergure * .45 + FVector(0, 0, Hauteur * .081);
         Rameau(Futaie, Fourche, Touffe, 2.9 * Taille, .8 * Taille, Ecorce);
-        const double Volume = Portee * Alea.FRandRange(.43f, .73f);
-        Bouquet(Futaie, Alea, Bout, FVector(Volume, Volume * .85, Volume * (Elance ? 1.53 : .73)), Olive);
-        Bouquet(Futaie, Alea, Touffe, FVector(Volume * .67, Volume * .79, Volume * (Elance ? 1.37 : .65)), Vert);
+        const double Volume = Envergure * Alea.FRandRange(.43f, .76f);
+        if (Elance)
+        {
+            Aiguilles(Futaie, Alea, Amorce, Direction, Envergure * 1.24, Olive);
+            Aiguilles(Futaie, Alea, Fourche, Ramille, Envergure * .68, Vert);
+            Bouquet(Futaie, Alea, Bout, FVector(Volume * .90, Volume * .73, Volume * .83), Olive);
+        }
+        else
+        {
+            const FLinearColor Bourgeon = FMath::Lerp(Vert, Olive, Alea.FRandRange(.47f, .87f));
+            Bouquet(Futaie, Alea, Bout, FVector(Volume, Volume * .83, Volume * .67), Olive);
+            Bouquet(Futaie, Alea, Touffe, FVector(Volume * .62, Volume * .82, Volume * .52), Bourgeon);
+        }
     }
-    Bouquet(Futaie, Alea, Cime - FVector(0, 0, .075 * Hauteur),
-        FVector(Portee * .71, Portee * .69, Hauteur * (Elance ? .23 : .19)), Olive);
+    Bouquet(Futaie, Alea, Cime - FVector(0, 0, .073 * Hauteur),
+        FVector(Portee * (Elance ? .41 : .57), Portee * .52, Hauteur * (Elance ? .13 : .16)), Olive);
 }
 
 void CourPlantee(FGeometrie& Decor, FGeometrie& Futaie, const FVector& Position, FRandomStream& Alea, EAspect Aspect)
@@ -968,11 +1012,11 @@ void Planter(FGeometrie& Futaie, FGeometrie& Decor, const TArray<int32>& Hauteur
     }
 }
 
-void Touffes(FGeometrie& Decor, const TArray<int32>& Hauteur, int32 X, int32 Y, EAspect Aspect)
+void Touffes(FGeometrie& Decor, const TArray<int32>& Hauteur, int32 X, int32 Y, EAspect Aspect, bool Lisiere)
 {
     const FVector2D Case(X, Y);
     const float Densite = FMath::PerlinNoise2D(Case * .42);
-    const int32 Nombre = FMath::RoundToInt(4.f + 5.f * Densite);
+    const int32 Nombre = FMath::RoundToInt((Lisiere ? 4.7f : 3.8f) + 5.f * Densite);
     FRandomStream Herbe(Index(X, Y) + 441);
     for (int32 I = 0; I < Nombre; ++I)
     {
@@ -990,8 +1034,13 @@ void Touffes(FGeometrie& Decor, const TArray<int32>& Hauteur, int32 X, int32 Y, 
             Bloc(Decor, Litiere, Base + FVector(0, 0, 2), Rayon, Rayon * .42, Roche);
         }
         const FVector Normale(.12, .06, .99);
-        const FLinearColor Pointe = Aspect == EAspect::Plateaux
-            ? FLinearColor(.36f, .28f, .105f) : FLinearColor(.29f, .34f, .091f);
+        const float Sec = FMath::SmoothStep<float>(-.2f, .41f, float(Densite + Herbe.FRandRange(-.31f, .24f)));
+        const FLinearColor Pointe = FMath::Lerp(Lisiere ? FLinearColor(.18f, .266f, .073f)
+            : FLinearColor(.27f, .33f, .093f), FLinearColor(.57f, .416f, .176f), Sec);
+        if (Lisiere && I == 0 && Densite > .30f)
+        {
+            Bouquet(Decor, Herbe, Base + FVector(0,0,24), FVector(33,22,23), FLinearColor(.126f,.173f,.047f));
+        }
         for (int32 Brin = 0; Brin < 4; ++Brin)
         {
             const double Angle = Herbe.FRandRange(0.f, 2.f * PI);
@@ -1255,7 +1304,14 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
     for (int32 X = 0; X < Largeur; ++X)
     {
         const int32 Type = Sol[Index(X, Y)];
-        if (Type == Libre && !Urbain[Index(X,Y)]) Touffes(Decor, Hauteur, X, Y, Aspect);
+        if (Type == Libre && !Urbain[Index(X,Y)])
+        {
+            const bool Lisiere = (X > 0 && Sol[Index(X-1,Y)] == Bois)
+                || (X+1 < Largeur && Sol[Index(X+1,Y)] == Bois)
+                || (Y > 0 && Sol[Index(X,Y-1)] == Bois)
+                || (Y+1 < Profondeur && Sol[Index(X,Y+1)] == Bois);
+            Touffes(Decor, Hauteur, X, Y, Aspect, Lisiere);
+        }
         if (!Monuments[Index(X, Y)]) Planter(Futaie, Decor, Hauteur, X, Y, Type, Alea, Aspect);
     }
     for (const FIntPoint& Jardin : Jardins)
@@ -1286,7 +1342,11 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
     }
     Riviere.Envoyer(*Maillage, 1, Courant?Courant:Materiau, false);
     Decor.Envoyer(*Maillage, 2, Materiau, false);
-    Futaie.Envoyer(*Foret, 0, Materiau, false);
+    // Oblique projection retains grain on both the crown and vertical branches.
+    Futaie.UV0.Reserve(Futaie.Sommets.Num());
+    for(const FVector& V:Futaie.Sommets)
+        Futaie.UV0.Add(FVector2D(V.X+.46*V.Z,V.Y-.73*V.Z)/315.);
+    Futaie.Envoyer(*Foret, 0, Terres?Terres:Materiau, false);
     Eclairer(Monde, Acteurs);
     return true;
 }

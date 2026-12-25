@@ -108,16 +108,22 @@ void AFrontHUD::Demarrer(bool Siege)
         if(ImageOrdre)Portraits.Add(Nom,ImageOrdre);
     }
     UE_LOG(LogTemp,Display,TEXT("RTS_PORTRAITS %d"),Portraits.Num());
+    const TCHAR* Ateliers[]={TEXT("Mercier"),TEXT("Teinturerie"),TEXT("Entrepot")};
+    int32 AteliersPlaces=0;
     TMap<FString,UStaticMesh*> Series;
     for(const auto& Ilot:Paysage.Ilots)
     {
         if(Ilot.Nom=="Forum" || Ilot.Nom=="Galere" || Ilot.Nom=="Felouque")continue;
-        auto*& Serie=Series.FindOrAdd(Ilot.Nom);
+        const int32 Parcelle=(Ilot.X*37+Ilot.Y*71+Ilot.X*Ilot.Y*7)%17;
+        const bool Boutique=Ilot.Taille==2 && Parcelle<8;
+        if(Boutique)++AteliersPlaces;
+        const FString TypeMaison=Boutique?FString(Ateliers[Parcelle%3]):Ilot.Nom;
+        auto*& Serie=Series.FindOrAdd(TypeMaison);
         if(!Serie)
         {
-            const FString& Nom=Ilot.Nom;
+            const FString& Nom=TypeMaison;
             const bool Ancien=Nom=="Konak" || Nom=="Han" || Nom=="Yali" || Nom=="Lokanta" || Nom=="Cesme";
-            const FString Path=FString::Printf(TEXT("/Game/SeuilU2/%s/%s/StaticMeshes/%s.%s"),Ancien?TEXT("Mahalle"):TEXT("Port"),*Nom,*Nom,*Nom);
+            const FString Path=FString::Printf(TEXT("/Game/SeuilU2/%s/%s/StaticMeshes/%s.%s"),Boutique?TEXT("Ateliers"):Ancien?TEXT("Mahalle"):TEXT("Port"),*Nom,*Nom,*Nom);
             auto* Mesh=LoadObject<UStaticMesh>(nullptr,*Path);
             if(!Mesh){UE_LOG(LogTemp,Error,TEXT("RTS_MESH %s"),*Path); continue;}
             Serie=Mesh;
@@ -153,6 +159,7 @@ void AFrontHUD::Demarrer(bool Siege)
         }
         Batiment->SetActorLocationAndRotation(Lieu,FRotator(0,CapLot,0));
     }
+    UE_LOG(LogTemp,Display,TEXT("RTS_ATELIERS %d"),AteliersPlaces);
     UE_LOG(LogTemp,Display,TEXT("RTS_QUARTIER %d"),Paysage.Ilots.Num());
     if(!Paysage.Ilots.IsEmpty())
     {
@@ -445,6 +452,31 @@ void AFrontHUD::Demarrer(bool Siege)
     if(Test && FParse::Param(FCommandLine::Get(),TEXT("Conseil")))Action(106);
     if(Test && FParse::Param(FCommandLine::Get(),TEXT("Chantier"))){Sel={1};Catalogue=true;Onglet=1;}
     if(Test && FParse::Param(FCommandLine::Get(),TEXT("Ouvriers")))Sel={1,2,3,4};
+    if(Test && Siege){
+        const auto* Options=FCommandLine::Get();
+        if(FParse::Param(Options,TEXT("Escorte"))){Centre=FVector(36.5*300,66*300,0);Zoom=1590;Cadrer();}
+        if(FParse::Param(Options,TEXT("Faubourg"))){Centre=FVector(113*300,68*300,0);Zoom=4900;Cadrer();}
+        if(FParse::Param(Options,TEXT("Metiers"))){
+            const auto Cible=Position(Jeu.Pions[1].Pos)+FVector(0,0,85);
+            const auto Oeil=Cible+FVector(740,810,450);
+            Vue->SetActorLocationAndRotation(Oeil,(Cible-Oeil).Rotation());
+        }
+        if(FParse::Param(Options,TEXT("Ortas"))){
+            const auto Cible=Position({36.5,66.})+FVector(0,0,100);
+            const auto Oeil=Cible+FVector(714,1038,498);
+            Vue->SetActorLocationAndRotation(Oeil,(Cible-Oeil).Rotation());
+        }
+        if(FParse::Param(Options,TEXT("Marche15"))){
+            for(int J=1;J<=4;++J)Jeu.Ordre({J},Jeu.Pions[J].CaseIndex+7*Colonnes);
+            Centre=FVector(30*300,70*300,0);Zoom=2250;Cadrer();
+        }
+        if(FParse::Param(Options,TEXT("Bosquet"))){
+            const auto Cible=Position({22.,57.})+FVector(0,0,290);
+            const auto Oeil=Cible+FVector(-1190,1710,815);
+            Vue->SetActorLocationAndRotation(Oeil,(Cible-Oeil).Rotation());
+        }
+        if(FParse::Param(Options,TEXT("Lisiere"))){Centre=FVector(22*300,57*300,0);Zoom=3900;Cadrer();}
+    }
     if(Test && FParse::Param(FCommandLine::Get(),TEXT("SansCarte"))) MiniVisible=false;
 }
 FVector AFrontHUD::Position(const FVector2D& P) const
@@ -494,7 +526,9 @@ void AFrontHUD::Actualiser(float Delta)
         bool Siege=Nom=="Hall";
         const auto& StyleData=Identites[Style];
         if(Siege) Nom=StyleData.Centre;
-        if(Nom=="House" && StyleData.Centre=="Hall") Nom=(P.CaseIndex%2==0?TEXT("Konak"):TEXT("Yali"));
+        const bool MaisonNeuve=Nom=="House" && StyleData.Centre=="Hall" && P.CaseIndex%4!=0;
+        if(MaisonNeuve) Nom=P.CaseIndex%3==0?TEXT("Mercier"):P.CaseIndex%3==1?TEXT("Teinturerie"):TEXT("Entrepot");
+        else if(Nom=="House" && StyleData.Centre=="Hall")Nom=TEXT("Konak");
         if(Nom=="RoyalKeep") Nom="Keep";
         if(Nom=="ImperialPalace") Nom="Barracks";
         if(Nom=="Guard" && !P.Camp) Nom=StyleData.Garde;
@@ -503,7 +537,7 @@ void AFrontHUD::Actualiser(float Delta)
         const bool Humain=!P.Guetteur && (Nom.StartsWith("Guard") || Nom=="Worker");
         if(!Humain && !Mesh)
         {
-            const FString Path=P.Navire?FString::Printf(TEXT("/Game/SeuilU2/Port/%s/StaticMeshes/%s.%s"),*Nom,*Nom,*Nom):(Nom=="Konak" || Nom=="Yali")?FString::Printf(TEXT("/Game/SeuilU2/Mahalle/%s/StaticMeshes/%s.%s"),*Nom,*Nom,*Nom):Nom=="GrandeCoupole"?FString(TEXT("/Game/SeuilU2/Cites/GrandeCoupole/StaticMeshes/GrandeCoupole.GrandeCoupole")):FString::Printf(TEXT("/Game/SeuilU2/Modeles/%s/%s/StaticMeshes/%s.%s"),*Nom,*Nom,*Nom,*Nom);
+            const FString Path=MaisonNeuve?FString::Printf(TEXT("/Game/SeuilU2/Ateliers/%s/StaticMeshes/%s.%s"),*Nom,*Nom,*Nom):P.Navire?FString::Printf(TEXT("/Game/SeuilU2/Port/%s/StaticMeshes/%s.%s"),*Nom,*Nom,*Nom):(Nom=="Konak" || Nom=="Yali")?FString::Printf(TEXT("/Game/SeuilU2/Mahalle/%s/StaticMeshes/%s.%s"),*Nom,*Nom,*Nom):Nom=="GrandeCoupole"?FString(TEXT("/Game/SeuilU2/Cites/GrandeCoupole/StaticMeshes/GrandeCoupole.GrandeCoupole")):FString::Printf(TEXT("/Game/SeuilU2/Modeles/%s/%s/StaticMeshes/%s.%s"),*Nom,*Nom,*Nom,*Nom);
             Mesh=LoadObject<UStaticMesh>(nullptr,*Path);
             if(!Mesh) UE_LOG(LogTemp,Error,TEXT("RTS_MESH %s"),*Nom);
         }
@@ -516,8 +550,10 @@ void AFrontHUD::Actualiser(float Delta)
         if(Humain)
         {
             const bool Variante=Nom=="Worker"?(Corps.Num()%2==0):(Nom=="GuardC" || Corps.Num()%2==0);
-            const FString Cle=Nom=="Worker"?(Variante?TEXT("Tisserand"):TEXT("Batelier")):(Variante?TEXT("Sabreur"):TEXT("Sentinelle"));
-            const FString Chemin=FString::Printf(TEXT("/Game/SeuilU2/%s/%s/SkeletalMeshes/%s.%s"),Variante?TEXT("Port"):TEXT("Mahalle"),*Cle,*Cle,*Cle);
+            const bool Jardinier=Nom=="Worker" && Corps.Num()%3==1;
+            const bool Orta=Nom=="GuardB" && !P.Camp && Civ==0;
+            const FString Cle=Orta?TEXT("Orta"):Jardinier?TEXT("Maraicher"):Nom=="Worker"?(Variante?TEXT("Tisserand"):TEXT("Batelier")):(Variante?TEXT("Sabreur"):TEXT("Sentinelle"));
+            const FString Chemin=FString::Printf(TEXT("/Game/SeuilU2/%s/%s/SkeletalMeshes/%s.%s"),(Orta || Jardinier)?TEXT("Ateliers"):Variante?TEXT("Port"):TEXT("Mahalle"),*Cle,*Cle,*Cle);
             if(auto* Asset=LoadObject<USkeletalMesh>(nullptr,*Chemin))
             {
                 auto* B=NewObject<UPoseableMeshComponent>(A);
@@ -532,14 +568,15 @@ void AFrontHUD::Actualiser(float Delta)
                 if(auto* Mat=B->CreateDynamicMaterialInstance(0,Tissu))
                 {
                     const FLinearColor Livrees[]={{.018f,.38f,.43f},{.06f,.19f,.8f},{.65f,.34f,.03f}};
-                    Mat->SetVectorParameterValue(TEXT("Livree"),P.Camp?FLinearColor(.73f,.045f,.022f):Livrees[Style%3]);
+                    const float Patine=.76f+.098f*((Corps.Num()*3)%5);
+                    Mat->SetVectorParameterValue(TEXT("Livree"),(P.Camp?FLinearColor(.73f,.045f,.022f):Livrees[Style%3])*Patine);
                 }
             }
             else UE_LOG(LogTemp,Error,TEXT("RTS_NO_SKIN %s"),*Chemin);
         }
-        const double Scale=P.Guetteur?1.56:Humain && P.Camp?1.32:P.Navire?.76:(Nom=="Konak" || Nom=="Yali")?.94:Nom=="GrandeCoupole"?1.12:P.Modele=="RoyalKeep"?.56:P.Modele=="ImperialPalace"?1.27:Siege ? StyleData.Echelle : P.Batiment?(Nom=="Keep"?.37:Nom=="Hall"?.58:.62f):1.16;
+        const double Scale=MaisonNeuve?.94:Humain && !P.Camp?(P.Ouvrier?1.19:1.28)*(1.+.014*((Corps.Num()%5)-2)):P.Guetteur?1.56:Humain && P.Camp?1.32:P.Navire?.76:(Nom=="Konak" || Nom=="Yali")?.94:Nom=="GrandeCoupole"?1.12:P.Modele=="RoyalKeep"?.56:P.Modele=="ImperialPalace"?1.27:Siege ? StyleData.Echelle : P.Batiment?(Nom=="Keep"?.37:Nom=="Hall"?.58:.62f):1.16;
         A->SetActorScale3D(FVector(Scale));
-        A->SetActorRotation(FRotator(0,P.Navire?(P.Camp?180:0):P.Batiment?0:P.Camp?68:-68,0));
+        A->SetActorRotation(FRotator(0,P.Navire?(P.Camp?180:0):P.Batiment?0:P.Camp?68:-68+(Humain?(Corps.Num()*29%41)-20:0),0));
         if(Siege || Nom=="GrandeCoupole" || P.Modele=="RoyalKeep" || P.Modele=="ImperialPalace")
         {
             for(int32 Cote:{-1,1})

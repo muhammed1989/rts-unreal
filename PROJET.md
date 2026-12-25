@@ -1,4 +1,14 @@
 # Les Royaumes du Seuil
+## U15 · Les ateliers de Constantinople
+
+Branche u15/relief. Lancer `Builds/U15/Windows/RoyaumesDuSeuil.exe` avec tout le dossier Windows. Campagne → Constantinople 1453. H recentre le camp, F6 montre la ville et la molette rapproche la vue. La partie libre conserve la fondation manuelle. U14 reste dans son propre dossier.
+
+- Deux nouveaux personnages Blender originaux avec 18 articulations. Le maraîcher alterne avec les autres villageois, le janissaire ottoman porte la coiffe d’orta, le sabre, les épaulières et le bouclier. Mouvements de tête, pas et flexion du buste ajustés. Les gestes restent procéduraux. Le cavalier et les pièces de siège conservent leurs modèles.
+- Trois nouvelles variantes de maison, mercerie, teinturerie et entrepôt. Implantation déterministe sur 133 parcelles existantes, également disponible sur des maisons ottomanes construites en jeu. Les noms décrivent les silhouettes, sans nouvelle fonction économique. Onze cours plantées, conifères étagés, sol et lisières plus contrastés. Six trajets restent accessibles. Aucune modification du combat, du placement logique ni de l’économie.
+- Sources originales dans SourceArt/Hommes et SourceArt/Mahalle. Régénérer avec python Tools/habits.py (bpy et scripts du projet) et python SourceArt/comptoirs.py. Tools/ateliers15.py importe les GLB dans /Game/SeuilU2/Ateliers. Escarmouche.ps1 -Exporter -Tester reconstruit le jeu. Les modèles Unreal importés et les images de Saved sont locaux.
+- Références de lisibilité et d'ambiance fournies par le joueur, voir les deux liens U14. Captures dans Saved/*R15.png. Options de test -EssaiRTS -Campagne puis -Escorte, -CentreVille, -Faubourg, -Lisiere ou -Percee -Traverse. -Ortas, -Metiers et -Bosquet utilisent des cadrages rapprochés spéciaux, -SansHUD masque les commandes. Aucun photomontage.
+- Contrôles automatisés de la simulation U15 sur sept terrains et trois peuples. Le démarrage de l’éditeur pour l’import a émis des messages génériques LogAutomationTest « Condition failed » avant l’exécution du script. Import validé par ATELIERS_OK et contrôle du chargement en jeu.
+
 ## U14 · Le camp devant les murs
 
 Lancer `Builds/U14/Windows/RoyaumesDuSeuil.exe` en conservant le dossier Windows entier. Branche locale u14/camp.

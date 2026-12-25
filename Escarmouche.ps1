@@ -13,20 +13,20 @@ if(!(Test-Path 'Content/SeuilU2/Frontiere.umap')){
     $p=Start-Process -FilePath "$bin/UnrealEditor-Cmd.exe" -WindowStyle Hidden -PassThru -Wait -ArgumentList @(('"' + $project + '"'),'/Engine/Maps/Entry',('-ExecutePythonScript="' + $PSScriptRoot + '/Tools/vallee.py"'),'-unattended','-nosound','-nop4','-RenderOffscreen','-NoLiveCoding')
     if($p.ExitCode -or !(Test-Path 'Content/SeuilU2/Frontiere.umap')){throw 'Import du niveau'}
 }
-foreach($script in @('atelier','parvis','armatures','rivage','cites','mahalle','port')){
-    $cible=if($script -eq 'atelier'){'Atelier/M_Mouvement.uasset'}elseif($script -eq 'armatures'){'Armatures/M_Habit.uasset'}elseif($script -eq 'port'){'Port/MaisonBleue/StaticMeshes/MaisonBleue.uasset'}elseif($script -eq 'mahalle'){'Mahalle/Cesme/StaticMeshes/Cesme.uasset'}elseif($script -eq 'cites'){'Cites/Cathedrale/StaticMeshes/Cathedrale.uasset'}elseif($script -eq 'rivage'){'Atelier/M_Courant.uasset'}else{'Atelier/Parvis/StaticMeshes/Parvis.uasset'}
+foreach($script in @('atelier','parvis','armatures','rivage','cites','mahalle','port','ateliers15')){
+    $cible=if($script -eq 'ateliers15'){'Ateliers/Orta/SkeletalMeshes/Orta.uasset'}elseif($script -eq 'atelier'){'Atelier/M_Mouvement.uasset'}elseif($script -eq 'armatures'){'Armatures/M_Habit.uasset'}elseif($script -eq 'port'){'Port/MaisonBleue/StaticMeshes/MaisonBleue.uasset'}elseif($script -eq 'mahalle'){'Mahalle/Cesme/StaticMeshes/Cesme.uasset'}elseif($script -eq 'cites'){'Cites/Cathedrale/StaticMeshes/Cathedrale.uasset'}elseif($script -eq 'rivage'){'Atelier/M_Courant.uasset'}else{'Atelier/Parvis/StaticMeshes/Parvis.uasset'}
     if(!(Test-Path "Content/SeuilU2/$cible")){
         $p=Start-Process -FilePath "$bin/UnrealEditor-Cmd.exe" -WindowStyle Hidden -PassThru -Wait -ArgumentList @(('"'+$project+'"'),'/Engine/Maps/Entry',('-ExecutePythonScript="'+$PSScriptRoot+'/Tools/'+$script+'.py"'),'-unattended','-nosound','-nop4','-RenderOffscreen','-NoLiveCoding')
         if($p.ExitCode -or !(Test-Path "Content/SeuilU2/$cible")){throw "Import de $script"}
     }
 }
 if($Exporter){
-    & "$Moteur/Engine/Build/BatchFiles/RunUAT.bat" BuildCookRun "-project=$project" -noP4 -platform=Win64 -clientconfig=Development -build -cook -map=/Game/SeuilU2/Frontiere -stage -pak -archive "-archivedirectory=$PSScriptRoot/Builds/U14" -unattended -utf8output -noeditorcompile -nocompileeditor -iterative
+    & "$Moteur/Engine/Build/BatchFiles/RunUAT.bat" BuildCookRun "-project=$project" -noP4 -platform=Win64 -clientconfig=Development -build -cook -map=/Game/SeuilU2/Frontiere -stage -pak -archive "-archivedirectory=$PSScriptRoot/Builds/U15" -unattended -utf8output -noeditorcompile -nocompileeditor -iterative
     if($LASTEXITCODE){throw 'Export Windows'}
-    Copy-Item Tools/Fluide.cmd Builds/U14/Windows/Fluide.cmd
+    Copy-Item Tools/Fluide.cmd Builds/U15/Windows/Fluide.cmd
 }
 if($Tester){
-    $exe="$PSScriptRoot/Builds/U14/Windows/RoyaumesDuSeuil.exe"
+    $exe="$PSScriptRoot/Builds/U15/Windows/RoyaumesDuSeuil.exe"
     foreach($n in 0..7){
         $log="$PSScriptRoot/Saved/Controle$n.log"
         $mode=if($n -eq 7){'-Campagne'}else{'-Serie'}

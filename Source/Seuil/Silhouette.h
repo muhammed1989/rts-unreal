@@ -10,7 +10,7 @@ struct FSilhouette
     struct FJoint { int32 Index; FQuat Parent,Repos; };
     TArray<FJoint> Os;
     FVector Bassin;
-    double Impact=0;
+    double Impact=0,TempsRepos=0;
     void Lier(UPoseableMeshComponent* Mesh,USkeletalMesh* Asset)
     {
         const auto& S=Asset->GetRefSkeleton();
@@ -45,6 +45,8 @@ struct FSilhouette
             Pose[J.Index].SetRotation(J.Parent.Inverse()*Q*J.Parent*J.Repos);
         };
         double s=FMath::Sin(C.X),c=FMath::Cos(C.X),m=C.Y;
+        TempsRepos+=Dt;
+        const double Veille=FMath::Sin(TempsRepos*1.16+Os[0].Index+C.X*.18)*(1-m)*(1-C.Z);
         double Outil=Civil?C.Z*(1-m):0, Levee=Outil*(.5+.5*s);
         Impact=FMath::FInterpTo(Impact,Cible,Dt,13.);
         const double Choc=Impact;
@@ -52,14 +54,14 @@ struct FSilhouette
         Pose[Os[0].Index].SetTranslation(Bassin+Os[0].Parent.UnrotateVector(FVector(1.7*c*m,0,-6.8*s*s*m-1.6*Outil)));
         Tourner(0,0,6*s*m,2*c*m);
         Tourner(1,-3*m-8*Frappe,-13*s*m+17*Levee-15*Frappe);
-        Tourner(2,3*m+7*Levee+2*c*(1-m),6*s*m+4*c*(1-m));
-        Tourner(3,1.4*s*(1-m)-16*(Outil-Levee),0,3*Levee);
+        Tourner(2,3*m+7*Levee+2*c*(1-m),6*s*m+4*c*(1-m)+Veille*10,Veille*2.7);
+        Tourner(3,1.4*s*(1-m)-21*(Outil-Levee),-7*Outil,3*Levee+Veille*1.7);
         for(int k=0;k<2;++k)
         {
             int j=4+5*k;
             double Sens=k?-1:1, Pas=Sens*s*m;
-            double Genou=m*(5+35*FMath::Max(0.,Sens*c));
-            Tourner(j,26*Pas+.52*Genou);
+            double Genou=m*(5+42*FMath::Max(0.,Sens*c));
+            Tourner(j,28*Pas+.50*Genou);
             Tourner(j+1,-Genou);
             Tourner(j+2,-19*Pas+.34*Genou);
             double Bras=k?60*Levee+28*Frappe-14*Choc:10*Frappe+12*Outil;

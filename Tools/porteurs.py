@@ -44,5 +44,6 @@ def coat(m,soldier):
                 (1.457,0,.003,.105,.093)],19,[TEAL_D,TEAL,GOLD,TEAL_D],"chest",.076)
 p.accessories=arms
 p.costume=coat
-p.make("Sabreur",True)
-p.make("Tisserand",False)
+if __name__=="__main__":
+    p.make("Sabreur",True)
+    p.make("Tisserand",False)
