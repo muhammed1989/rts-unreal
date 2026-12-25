@@ -1,4 +1,9 @@
 # Les Royaumes du Seuil
+## U22 · Charpentes et artillerie
+Lancer Builds/U22/Windows/RoyaumesDuSeuil.exe ou Assaut.cmd. Conserver le dossier Windows entier.
+En solo hors siège, halles, maisons et casernes suivent l’âge du camp. Bois et bardeaux, puis colombages et tuiles en relief, modèles propres aux peuples à partir du III et ornements impériaux au IV. Les autres bâtiments gardent leur apparence. Source/Seuil/Charpente.h et Sahi.inl sont des géométries originales sans collision. Aucun changement de coût ni de puissance.
+Captures Unreal avec -EssaiRTS -Vallee=0 -SansHUD -Hameau22 et -Avance=0/420/975/2150 (une valeur par lancement), ou -Assaut21 -Batterie22 pour le Şahi. Les captures avec Avance utilisent le joueur automatique.
+
 ## U21 · Assaut de Constantinople, sélection et récolte basse
 
 Branche `u21/berger`. Conserver le dossier Windows complet et lancer `Builds/U21/Windows/RoyaumesDuSeuil.exe`.

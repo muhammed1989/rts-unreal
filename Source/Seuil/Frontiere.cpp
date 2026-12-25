@@ -1,5 +1,6 @@
 #include "Frontiere.h"
 #include "Fumee.h"
+#include "Charpente.h"
 #include "ImageUtils.h"
 #include "InputKeyEventArgs.h"
 #include "AtlasTactique.h"
@@ -398,6 +399,9 @@ void AFrontHUD::Demarrer(bool Siege)
     int32 Avance=0;
     FParse::Value(FCommandLine::Get(),TEXT("Avance="),Avance);
     for(int32 I=0;I<Avance && Jeu.Fin<0;++I) Jeu.Pas(true);
+    if(Test && FParse::Param(FCommandLine::Get(),TEXT("Hameau22"))){
+        Centre=Position(Jeu.Pions[0].Pos); Zoom=3160;Cadrer();
+    }
     if(FParse::Param(FCommandLine::Get(),TEXT("Bourg")))
     {
         Vue->SetActorLocationAndRotation(FVector(15600+5610,6300+17300,4300),FRotator(-39,-112,0));
@@ -502,6 +506,14 @@ void AFrontHUD::Demarrer(bool Siege)
     }
     if(Siege && FParse::Param(FCommandLine::Get(),TEXT("Assaut21"))){
         Jeu.Assaut();Panorama();
+        if(Test && FParse::Param(FCommandLine::Get(),TEXT("Batterie22"))){
+            for(const auto& Canon:Jeu.Pions)if(!Canon.Camp && Canon.Modele=="Cannon" && Canon.PV>0){
+                const FVector Visee=Position(Canon.Pos)+FVector(0,0,115);
+                const FVector Oeil=Visee+FVector(760,-930,650);
+                Vue->SetActorLocationAndRotation(Oeil,(Visee-Oeil).Rotation());
+                break;
+            }
+        }
     }
     Actualiser(1);
     if(Test && FParse::Param(FCommandLine::Get(),TEXT("Eclaireur")))Action(115);
@@ -851,7 +863,9 @@ void AFrontHUD::Actualiser(float Delta)
         }
         const double Scale=Nom=="KonakCivil"?1.:Nom=="Sipahi"?1.28:MaisonNeuve?.94:Humain && !P.Camp?(P.Ouvrier?1.19:1.28)*(1.+.014*((Corps.Num()%5)-2)):P.Guetteur?1.56:Humain && P.Camp?1.32:(Nom=="Galere"||Nom=="ChantierNaval")?1.:P.Navire?.76:(Nom=="Konak" || Nom=="Yali")?.94:Nom=="GrandeCoupole"?1.12:P.Modele=="RoyalKeep"?.56:P.Modele=="ImperialPalace"?1.27:Siege ? StyleData.Echelle : P.Batiment?(Nom=="Keep"?.37:Nom=="Hall"?.58:.62f):1.16;
         A->SetActorScale3D(FVector(Scale));
-        if(P.Modele=="Cannon" && !P.Camp && Civ==0)FLaine().Fanion(A);
+        if(P.Modele=="Cannon" && !P.Camp && Civ==0){
+#include "Sahi.inl"
+        }
         if(Nom=="Sipahi")Montures.FindOrAdd(Corps.Num()).Creer(A,P.Camp!=0);
         if(P.Modele=="Moulin"){M->SetVisibility(false,false);A->SetActorScale3D(FVector(1.));Ailes.Add(Corps.Num(),FLaine().Ailes(A));}
         if(P.Modele=="House" && Mesh){
@@ -920,6 +934,16 @@ void AFrontHUD::Actualiser(float Delta)
         if(P.PV>0 && Masque(P)){A->SetActorHiddenInGame(true);continue;}
         if(P.PV>0 && A->IsHidden()){A->SetActorHiddenInGame(false);Affiches[I]=Position(P.Pos);}
         if(P.PV<=0){if(!A->IsHidden()){A->SetActorHiddenInGame(true);if(Silhouettes[I].Peau)Silhouettes[I].Peau->SetComponentTickEnabled(false);}continue;}
+        if(!Jeu.Siege && P.Batiment && (P.Modele=="Hall" || P.Modele=="House" || P.Modele=="Barracks")){
+            const int Epoque=Jeu.Ere(P.Camp);
+            static const FName Etapes[]={TEXT("Hameau22"),TEXT("Bourg22"),TEXT("Fort22"),TEXT("Empire22")};
+            if(!A->Tags.Contains(Etapes[Epoque-1])){
+                for(auto Cle:Etapes)A->Tags.Remove(Cle);
+                A->Tags.Add(Etapes[Epoque-1]);
+                FCharpente().Changer(A,Epoque,P.Modele,P.Camp?FColor(174,49,32):Civ==1?FColor(28,78,157):Civ==2?FColor(204,147,32):FColor(9,124,129));
+                if(Test)UE_LOG(LogTemp,Display,TEXT("RTS_BOIS22 %s age=%d camp=%d"),*P.Modele,Epoque,P.Camp);
+            }
+        }
         // Interpolation temporelle entre deux états, indépendante de la fréquence du rendu.
         const bool Interpole=!P.Batiment && PositionsAvantPas.IsValidIndex(I);
         const FVector2D Q=Interpole?FMath::Lerp(PositionsAvantPas[I],P.Pos,FMath::Clamp(Reste*5.,0.,1.)):P.Pos;
