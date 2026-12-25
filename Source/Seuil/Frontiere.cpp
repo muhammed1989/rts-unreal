@@ -141,7 +141,7 @@ void AFrontHUD::Groupe(int32 Id,bool Creer){
     if(Liste.IsEmpty())return;
     RetourGroupe=FString::Printf(TEXT("Groupe %d %s • %d sélectionnés"),Id,Creer?TEXT("enregistré"):TEXT("rappelé"),Liste.Num());
     FinGroupe=FPlatformTime::Seconds()+1.75;
-    Cadre=false;Sel=Liste;Catalogue=false;Pose=-1;DepotChoisi=-1;
+    Cadre=false;OrdreDonne=false;Sel=Liste;Catalogue=false;Pose=-1;DepotChoisi=-1;
     double Maintenant=FPlatformTime::Seconds();
     if(!Creer && Numero==Id && Maintenant-Rappel<.42){
         Centre=Position(Jeu.Pions[Sel[0]].Pos);Centre.Z=0;Cadrer();
@@ -1171,8 +1171,19 @@ int32 AFrontHUD::Viser() const
     return I;
 }
 
+void AFrontHUD::ValiderChantier()
+{
+    const bool Ouvriers=Sel.ContainsByPredicate([&](int I){return Jeu.Pions[I].Ouvrier;});
+    if(Jeu.Commander(Pose,Survol,Catalogue || !Ouvriers?TArray<int32>{}:Sel)){
+        Pose=-1;
+        OrdreDonne=true;
+        Catalogue=false;
+        Reponse(3);
+    }
+}
 void AFrontHUD::Action(int32 Id)
 {
+    if(Id==122){VueSiege=!VueSiege;Cadrer();return;}
     if(Id==116){
         for(int32 J=1;J<=Jeu.Pions.Num();++J){
             const int32 I=(NavireActif+J)%Jeu.Pions.Num();
@@ -1198,6 +1209,7 @@ void AFrontHUD::Action(int32 Id)
         return;
     }
     if(Id==114){
+        OrdreDonne=false;
         Sel.Reset();
         for(int i=0;i<Jeu.Pions.Num();++i){
             const auto& P=Jeu.Pions[i];
@@ -1211,7 +1223,7 @@ void AFrontHUD::Action(int32 Id)
     if(Id==121){Sel.Reset();Catalogue=false;Pose=-1;return;}
     if(Id==109){Catalogue=!Catalogue;return;}
     if(Id>=110 && Id<=112){Onglet=Id-110;Catalogue=true;return;}
-    if(Id==113){Zoom=5000;Centre=Position(Jeu.Pions[0].Pos);Centre.Z=0;Cadrer();return;}
+    if(Id==113){VueSiege=false;Zoom=5000;Centre=Position(Jeu.Pions[0].Pos);Centre.Z=0;Cadrer();return;}
     if(Id==120){Civ=0;Carte=3;Demarrer(true);return;}
     if(Id==100){Demarrer();return;}
     if(Id==101){Civ=(Civ+1)%Peuples.Num();return;}
@@ -1263,8 +1275,9 @@ void AFrontHUD::Entree(float Delta)
         return;
     }
     if(Touche(EKeys::F3)){PhotoSeule=!PhotoSeule;Boutons.Reset();Palette=FBox2D(ForceInit);}
-    if(Touche(EKeys::F4) && Jeu.Siege){
-        if(VueSiege){VueSiege=false;Cadrer();}else Panorama();
+    if(Touche(EKeys::F4)){
+        if(Jeu.Siege && (PC->IsInputKeyDown(EKeys::LeftShift)||PC->IsInputKeyDown(EKeys::RightShift)))Panorama();
+        else Action(122);
     }
     if(Touche(EKeys::H)||Touche(EKeys::F7)||Touche(EKeys::F6)||Touche(EKeys::F8)||Touche(EKeys::F5))VueSiege=false;
     if(PhotoSeule && (Touche(EKeys::Escape)||Touche(EKeys::J)||Touche(EKeys::F10)))PhotoSeule=false;
@@ -1331,6 +1344,7 @@ void AFrontHUD::Entree(float Delta)
 
     if(Touche(EKeys::F)||Touche(EKeys::G))
     {
+        OrdreDonne=false;Catalogue=false;
         Sel.Reset();
         for(int32 I=0;I<Jeu.Pions.Num();++I)
         {
@@ -1400,7 +1414,7 @@ void AFrontHUD::Entree(float Delta)
         if(Pose>=0)Pose=-1;
         else if(Survol>=0 && Sel.Num()){const bool Attaque=Jeu.MurIntact(Survol)||Jeu.Pions.ContainsByPredicate([&](const FPion& P){return P.Camp && P.PV>0 && P.CaseIndex==Survol;});
             Reponse(Attaque?2:Jeu.Moutons.Contains(Survol)?5:Jeu.Restant(Survol)>0?Paysage.Sol[Survol]:1);
-            Jeu.Ordre(Sel,Survol);Repere=Survol;Echeance=GetWorld()->GetTimeSeconds()+.65;}
+            Jeu.Ordre(Sel,Survol);OrdreDonne=true;Catalogue=false;Repere=Survol;Echeance=GetWorld()->GetTimeSeconds()+.65;}
     }
     if(Touche(EKeys::LeftMouseButton))
     {
@@ -1408,9 +1422,9 @@ void AFrontHUD::Entree(float Delta)
         if(Mini) {Centre=FVector(Survol%Colonnes*300,Survol/Colonnes*300,0); Cadrer();}
         else if(Pose>=0 && Survol>=0){
             if(Paysage.Urbain[Survol])Jeu.Alerte=TEXT("Rue pavée · construisez hors du quartier");
-            else {const bool Libre=Jeu.Commander(Pose,Survol,Catalogue || !Sel.ContainsByPredicate([&](int I){return Jeu.Pions[I].Ouvrier;})?TArray<int32>{}:Sel);if(Libre){Pose=-1;Reponse(3);}}
+            else ValiderChantier();
         }
-        else {Origine=Souris;Cadre=true;Catalogue=false;
+        else {Origine=Souris;Cadre=true;Catalogue=false;OrdreDonne=false;
             ClicUnite=ViserUnite(Souris);
             if(ClicUnite>=0)DepotChoisi=-1;
         }
@@ -1542,6 +1556,22 @@ void AFrontHUD::Tick(float Delta)
     if(Test && FParse::Param(FCommandLine::Get(),TEXT("Baies21"))){
         FVector But=Affiches[1]+FVector(0,0,85),Oeil=But+FVector(531,833,474);
         Vue->SetActorLocationAndRotation(Oeil,(But-Oeil).Rotation());
+    }
+    if(Test && FParse::Param(FCommandLine::Get(),TEXT("Ordre23"))){
+        if(Image==10){Sel={1};OrdreDonne=false;}
+        if(Image==20){
+            bool Ouvert=Palette.bIsValid!=0;
+            Action(4);Survol=Jeu.Pions[0].CaseIndex-8+5*Colonnes;
+            if(Pose==4)ValiderChantier();
+            UE_LOG(LogTemp,Display,TEXT("RTS_ORDRE23 ouvert=%d chantier=%d"),Ouvert,Jeu.FileActive(0).Num());
+        }
+        if(Image==32){
+            UE_LOG(LogTemp,Display,TEXT("RTS_ORDRE23 ferme=%d selection=%d"),!Palette.bIsValid,Sel.Num()==1 && Sel[0]==1);
+            const FVector Avant=Centre;
+            Action(122);Action(122);
+            UE_LOG(LogTemp,Display,TEXT("RTS_ANGLE23 retour=%d"),!VueSiege && Centre.Equals(Avant,1.));
+            if(FParse::Param(FCommandLine::Get(),TEXT("Angle23")))Action(122);
+        }
     }
     if(Test && Image==85 && Silhouettes.IsValidIndex(1)){
         UE_LOG(LogTemp,Display,TEXT("RTS_GENOU %.2f charge=%d"),Silhouettes[1].Accroupi,Jeu.Pions[1].Charge);
@@ -1866,7 +1896,13 @@ void AFrontHUD::DrawHUD()
     if(Jeu.Pions.ContainsByPredicate([](const FPion& P){return P.Navire && !P.Camp && P.PV>0;}))
         Bouton(116,L-284,Ligne-80,272,35,TEXT("Navire suivant   [N]"));
     if(Jeu.Pions.ContainsByPredicate([](const FPion& P){return P.Eclaireur && P.Camp==0 && P.PV>0;}))
-        Bouton(115,L-284,Ligne-40,272,35,TEXT("Éclaireur   [E]"));
+        Bouton(115,L-284,Ligne-40,139,35,TEXT("Éclaireur [E]"));
+    Bouton(122,L-141,Ligne-40,129,35,TEXT(""));
+    // Caméra en laiton et objectif
+    Rect(L-130,Ligne-28,16,12,OrFin);
+    Rect(L-126,Ligne-31,7,3,OrFin);
+    Rond(L-122,Ligne-22,5,Nuit);Rond(L-122,Ligne-22,3,Turquoise);
+    Txt(L-108,Ligne-32,VueSiege?TEXT("Vue haute [F4]"):TEXT("Bataille [F4]"),Blanc,.93f,91);
     if(Catalogue || Sel.IsEmpty())Bouton(109,220,H-55,182,43,Catalogue?TEXT("Fermer    [B]"):TEXT("Développer   [B]"));
     const bool Selection=Sel.Num() && Jeu.Pions.IsValidIndex(Sel[0]);
     if(Selection || !Jeu.FileInfo.StartsWith(TEXT("Aucune"))){
@@ -1892,7 +1928,7 @@ void AFrontHUD::DrawHUD()
     else if(Selection)
     {
         const auto& P=Jeu.Pions[Sel[0]];
-        if(P.Ouvrier)Ordres={4,5,6,7,12,13,16};
+        if(P.Ouvrier && !OrdreDonne)Ordres={4,5,6,7,12,13,16};
         else if(P.Modele=="Hall")Ordres={0,1,3};
         else if(P.Modele=="ChantierNaval")Ordres={15,14};
         else if(P.Modele=="Bazaar")Ordres={3};
@@ -2061,7 +2097,7 @@ void AFrontHUD::DrawHUD()
         Txt(32,106,Jeu.Siege?TEXT("Ouvrez une brèche puis détruisez le palais au sud-est de la coupole."):Jeu.Marches?TEXT("Majorité militaire par secteur central = 1 pt/s. Égalité prolongée."):TEXT("Détruire la halle adverse à l’est. Protéger la vôtre."),OrFin);
         Txt(32,146,TEXT("Rouge : vivres     Vert : bois     Jaune : or     Blanc : pierre"),Blanc,.9f);
         Txt(32,183,TEXT("ZQSD ou flèches • Maj accélère • Molette pour zoomer"),Blanc,.9f);
-        Txt(32,220,Sites.Num()?TEXT("F3 Interface • F4 Siège • F5 Sites • F6 Rives • F7 Front • F8 Port • F9 Son"):TEXT("Glisser au clic milieu ou sur la carte • H revient à la cité"),Blanc,.9f);
+        Txt(32,220,Sites.Num()?TEXT("F3 Interface • F4 Angle • F5 Sites • F6 Rives • F7 Front • F8 Port • F9 Son"):TEXT("F4 Angle • Glisser au clic milieu • H revient à la cité"),Blanc,.9f);
         Txt(32,257,TEXT("M Carte    B Ordres    F Villageois    G Armée    Tab Vitesse"),Turquoise,.9f);
     }
     if(Aide)

@@ -91,6 +91,8 @@ private:
     UPROPERTY() TObjectPtr<UTexture2D> Atlas=nullptr;
     FSeuilPortal Portail;
     FVector2D Souris=FVector2D::ZeroVector,Origine;
+    bool OrdreDonne=false;
+    void ValiderChantier();
     bool MiniVisible=true,GlisseCarte=false,Catalogue=false;
     int32 Onglet=0,Repere=-1;
     double Echeance=0;
