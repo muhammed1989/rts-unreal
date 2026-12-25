@@ -26,25 +26,23 @@ void UCommandes30::Afficher(const FEmpire& Jeu, const TArray<int32>& Ordres, con
     if(!Toiles)return;
     if(GetVisibility()!=ESlateVisibility::HitTestInvisible)SetVisibility(ESlateVisibility::HitTestInvisible);
     // Le HUD travaille en 1600 × 900 au minimum. Les positions UMG incluent déjà le DPI.
-    constexpr float X=220,Col=82,Row=74;
-    const int32 Colonnes=FMath::Clamp(Ordres.Num(),3,7);
-    const float W=16+Col*Colonnes,D=Ordres.IsEmpty()?88.f:43+Row*((Ordres.Num()+Colonnes-1)/Colonnes);
-    const bool Conseil=Titre==TEXT("Conseil de la cité");
-    const float Y=H-D-(Conseil?190.f:62.f);
+    constexpr float X=12,W=320,D=197,Col=51,Row=51;
+    constexpr int32 Colonnes=6;
+    const float Y=H-209;
     const float E=K/FMath::Max(.01f,UWidgetLayoutLibrary::GetViewportScale(this));
     Palette=FBox2D(FVector2D(X,Y),FVector2D(X+W,Y+D));
     const FBox2D Fermer(FVector2D(X+W-44,Y+5),FVector2D(X+W-10,Y+33));
     Boutons.Emplace(Fermer,121);
     auto Zone=[&](int32 J){
         const FVector2D P(X+9+Col*(J%Colonnes),Y+37+Row*(J/Colonnes));
-        return FBox2D(P,P+FVector2D(78,70));
+        return FBox2D(P,P+FVector2D(48,48));
     };
     auto Portrait=[&](int32 Id)->UTexture2D*{
         const auto* R=Jeu.Fiche(Id);
         if(!R)return nullptr;
         FString Cle=R->Modele;
-        if(Id==8)Cle=TEXT("Janissaire-U28");
-        if(Id==21)Cle=TEXT("Cavalier-U28");
+        if(Id==8 && R->Nom.Contains(TEXT("Janissaire")))Cle=TEXT("Janissaire-U28");
+        if(Id==21 && Portraits.Contains(TEXT("Cavalier-U28")))Cle=TEXT("Cavalier-U28");
         if(Id==0)Cle=TEXT("KonakCivil");
         if(Id==3)Cle=TEXT("Bazaar");
         if(Id==11)Cle=TEXT("GuardC");
@@ -135,6 +133,11 @@ void UCommandes30::Afficher(const FEmpire& Jeu, const TArray<int32>& Ordres, con
     Texte(X+11,Y+4,W-60,30,Titre,OrFin,13);
     Rect(X+W-44,Y+5,34,28,Cible==-2?Actif:Fond);
     Texte(X+W-44,Y+5,34,28,TEXT("×"),Cible==-2?OrFin:Blanc,17,true);
+    for(int J=Ordres.Num();J<18;++J){
+        const auto P=Zone(J).Min;
+        Rect(P.X,P.Y,48,48,Fond);
+        Rect(P.X+1,P.Y+1,46,46,Nuit);
+    }
     for(int32 J=0;J<Ordres.Num();++J)
     {
         const int32 Id=Ordres[J];
@@ -143,39 +146,36 @@ void UCommandes30::Afficher(const FEmpire& Jeu, const TArray<int32>& Ordres, con
         const float U=float(P.X),V=float(P.Y);
         const bool Choisi=Id==Cible;
         const bool Manque=!R || (Jeu.Actions.IsValidIndex(Id) && Jeu.Actions[Id].Contains(TEXT("manque")));
-        Rect(U,V,78,70,Choisi?OrFin:Filet);
-        Rect(U+1,V+1,76,68,Choisi?Actif:Fond);
+        Rect(U,V,48,48,Choisi?OrFin:Filet);
+        Rect(U+1,V+1,46,46,Choisi?Actif:Fond);
         if(auto* Pic=Portrait(Id))
         {
             const float Rapport=float(Pic->GetSizeX())/FMath::Max(1,Pic->GetSizeY());
-            const float Large=FMath::Min(74.f,50.f*Rapport);
+            const float Large=FMath::Min(46.f,46.f*Rapport);
             const float Haut=Large/FMath::Max(.01f,Rapport);
-            Rect(U+39-Large/2,V+26-Haut/2,Large,Haut,C::White,Pic);
+            Rect(U+24-Large/2,V+24-Haut/2,Large,Haut,C::White,Pic);
         }
-        Rect(U+1,V+51,76,18,Nuit);
-        Texte(U+2,V+51,74,18,R?R->Nom:FString(TEXT("Âge maximal")),Choisi?OrFin:Blanc,10,true);
-        if(R && (Id==0 || R->Age>Jeu.Age))
-        {
-            Rect(U+2,V+2,29,21,Nuit);
-            Texte(U+2,V+2,29,21,Ages[FMath::Clamp(Id==0?Jeu.Age:R->Age-1,0,3)],Blanc,11,true);
+        if(Id==0 && R){
+            Rect(U+1,V+1,19,16,Nuit);
+            Texte(U+1,V+1,19,16,Ages[FMath::Clamp(Jeu.Age,0,3)],OrFin,9,true);
         }
-        if(Manque)Rect(U+68,V+4,6,6,Rouge);
+        if(Manque)Rect(U+39,V+2,6,6,Rouge);
     }
     if(Ordres.IsEmpty())
         Texte(X+14,Y+47,W-28,35,TEXT("Clic droit sur le terrain pour rallier"),Vert,12);
     if(Cible>=0)
     {
-        constexpr float Large=448,Info=238;
-        const float U=FMath::Min(X+W+8,L-Large-12),V=Y+D-Info;
+        constexpr float Large=385,Info=197;
+        const float U=336,V=Y;
         const auto* R=Jeu.Fiche(Cible);
         const float Haut=R?Info:54.f;
         Rect(U,V,Large,Haut,Filet);
-        Rect(U+1,V+1,Large-2,Haut-2,Nuit);
+        Rect(U+1,V+1,Large-2,Haut-2,C(.005f,.023f,.031f,1.f));
         Rect(U,V,3,Haut,OrFin);
-        Texte(U+17,V+8,340,32,R?R->Nom:FString(TEXT("Âge maximal")),OrFin,17);
+        Texte(U+13,V+5,275,28,R?R->Nom:FString(TEXT("Âge maximal")),OrFin,17);
         if(R)
         {
-            Texte(U+363,V+10,69,29,FString::Printf(TEXT("%d s"),(R->Temps+4)/5),Blanc,13,true);
+            Texte(U+303,V+6,69,26,FString::Printf(TEXT("%d s"),(R->Temps+4)/5),Blanc,13,true);
             const bool Batiment=R->Genre==TEXT("Batiment");
             FString Description=R->Description;
             if(Description.IsEmpty())
@@ -188,24 +188,24 @@ void UCommandes30::Afficher(const FEmpire& Jeu, const TArray<int32>& Ordres, con
                 else if(Cible==11)Description=TEXT("Renforce les attaques des troupes terrestres.");
                 else if(!R->Requis.IsEmpty())Description=FString::Printf(TEXT("Disponible à partir de l’âge %s."),Ages[FMath::Clamp(R->Age-1,0,3)]);
             }
-            Texte(U+17,V+43,413,58,Description,Blanc,13,false,true);
+            Texte(U+13,V+34,360,45,Description,Blanc,13,false,true);
             const int32 Prix[]={R->Vivres,R->Bois,R->Or,R->Pierre};
             const TCHAR* Noms[]={TEXT("vivres"),TEXT("bois"),TEXT("or"),TEXT("pierre")};
             int32 Nombre=0;
             for(int32 I=0;I<4;++I)
             {
                 if(Prix[I]<=0)continue;
-                const float A=U+17+104*Nombre++;
-                Rect(A,V+106,100,29,Fond);
-                Texte(A+3,V+106,94,29,FString::Printf(TEXT("%d %s"),Prix[I],Noms[I]),
+                const float A=U+12+91*Nombre++;
+                Rect(A,V+81,88,26,Fond);
+                Texte(A+3,V+81,82,26,FString::Printf(TEXT("%d %s"),Prix[I],Noms[I]),
                       Jeu.Stock.IsValidIndex(I) && Jeu.Stock[I]<Prix[I]?Rouge:Blanc,12,true);
             }
             if(!Nombre)Texte(U+17,V+106,200,29,TEXT("Sans coût"),Vert,12);
             FString Stats=FString::Printf(TEXT("Âge %s"),Ages[FMath::Clamp(R->Age-1,0,3)]);
             if(R->PV>0)Stats+=FString::Printf(TEXT("     ·     %d PV"),R->PV);
             if(R->Force>0)Stats+=FString::Printf(TEXT("     ·     Attaque %d"),R->Force);
-            Texte(U+17,V+140,414,28,Stats,Blanc,13);
-            Rect(U+17,V+173,413,1,Filet);
+            Texte(U+13,V+108,360,24,Stats,Blanc,13);
+            Rect(U+13,V+136,360,1,Filet);
             FString Etat=Batiment?TEXT("Cliquez puis choisissez le terrain"):TEXT("Cliquez pour lancer la production");
             bool Bloque=false;
             if(Jeu.Actions.IsValidIndex(Cible))
@@ -217,20 +217,7 @@ void UCommandes30::Afficher(const FEmpire& Jeu, const TArray<int32>& Ordres, con
                 else if(Action.EndsWith(TEXT("acquis")))Etat=TEXT("Déjà acquis");
                 else if(Action.EndsWith(TEXT("en cours")))Etat=TEXT("En cours");
             }
-            Texte(U+17,V+179,411,51,Etat,Bloque?Rouge:Vert,13,false,true);
-            if(Batiment || Cible==8 || Cible==21)
-            {
-                if(auto* Pic=Portrait(Cible))
-                {
-                    const float Ratio=float(Pic->GetSizeX())/FMath::Max(1,Pic->GetSizeY());
-                    const float Hauteur=FMath::Min(H-V-Info-228.f,(Large-12)/FMath::Max(.01f,Ratio));
-                    if(Hauteur>100)
-                    {
-                        Rect(U,V+Info,Large,Hauteur+12,Nuit);
-                        Rect(U+(Large-Hauteur*Ratio)/2,V+Info+6,Hauteur*Ratio,Hauteur,C::White,Pic);
-                    }
-                }
-            }
+            Texte(U+13,V+139,360,53,Etat,Bloque?Rouge:Vert,13,false,true);
         }
     }
     for(int32 I=NbImages;I<Images30.Num();++I)Images30[I]->SetVisibility(ESlateVisibility::Collapsed);

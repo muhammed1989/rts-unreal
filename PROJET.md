@@ -276,3 +276,6 @@ Branche ottomans-batiments. Export Builds/U30/Windows. Essais et décisions dans
 
 ## Départ et commandes U31
 L’export U30 ouvre directement la carte avec le centre. Le paramètre -Fondation réactive le placement manuel. L’éclaireur est séparé du centre et des canons. Le panneau ottoman en bas filtre les plans selon l’âge. Captures vérifiées à 1600 × 900 avec -Ouvriers dans Saved/Depart31U30.png et Saved/Siege31U30.png. Les deux scénarios donnent RTS_TEST 1.
+
+## U33 — Panneau fixe
+Export U30, commandes en bas à gauche et fiche adjacente. Ressources et population en haut. Survol dans la fiche. En campagne, -EssaiRTS -Campagne -Mixte33 -Filtre33 vérifie la commande de filtrage (9 unités puis 6 janissaires). Les essais Windows en 1600 × 900 ont donné RTS_TEST 1 en solo et au siège. Captures dans Saved/*33U30.png. Les commandes ont été exercées par scénario, sans parcours manuel exhaustif.
