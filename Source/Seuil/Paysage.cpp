@@ -1,4 +1,5 @@
 #include "Paysage.h"
+#include "VieQuartier.h"
 
 #include "Components/DirectionalLightComponent.h"
 #include "Components/SkyAtmosphereComponent.h"
@@ -1306,6 +1307,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
         FByzance{Futaie,FVector(128*Pas,69*Pas,Hauteur[CaseLocale(76,48)])}.Sophie();
         FByzance{Futaie,FVector(126*Pas,78*Pas,Hauteur[CaseLocale(74,57)])}.Course();
         #include "Jardins.inl"
+        #include "VieUrbaine.inl"
         #include "Fosses.inl"
         #include "Valens.inl"
     }

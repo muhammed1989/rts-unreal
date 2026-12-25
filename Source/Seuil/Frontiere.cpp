@@ -1,4 +1,5 @@
 #include "Frontiere.h"
+#include "VieQuartier.h"
 #include "Fumee.h"
 #include "Charpente.h"
 #include "ImageUtils.h"
@@ -179,7 +180,7 @@ void AFrontHUD::Demarrer(bool Siege)
         if(Paysage.Theodose.Contains(Cellule)){
             Fortifications.Add(Cellule,Paysage.ConstruireMur(GetWorld(),Cellule));continue;
         }
-        const int32 Parcelle=(Ilot.X*37+Ilot.Y*71+Ilot.X*Ilot.Y*7)%17;
+        const int32 Parcelle=VieQuartier::Variante(Ilot);
         const bool Boutique=Ilot.Taille==2 && Parcelle<8;
         if(Boutique)++AteliersPlaces;
         const FString TypeMaison=Boutique?FString(Ateliers[Parcelle%3]):Ilot.Nom;
@@ -208,21 +209,8 @@ void AFrontHUD::Demarrer(bool Siege)
             Lieu.Y+=53;
             Batiment->SetActorScale3D(FVector(1,1.42,1));
         }
-        const bool Maison=Ilot.Taille==2;
-        const int Variation=(Ilot.X*41+Ilot.Y*13)%17;
-        double CapLot=Ilot.Angle;
-        if(Maison){
-            // Décaler les façades par rue et garder le centre dans la parcelle.
-            const double AxeX=(Ilot.X+.5)*.51,AxeY=(Ilot.Y+.5)*.47;
-            const double Courbe=FMath::Cos(AxeX)-FMath::Cos(AxeY);
-            CapLot+=Courbe*11.+(Variation-8)*.72;
-            const double Pied=.925-.052*FMath::Abs(Courbe);
-            Batiment->SetActorScale3D(FVector(Pied,Pied,.78+.025*Variation));
-            Lieu.X+=92.*FMath::Sin(AxeY);
-            Lieu.Y+=108.*FMath::Sin(AxeX);
-            Lieu.Z-=11;
-        }
-        Batiment->SetActorLocationAndRotation(Lieu,FRotator(0,CapLot,0));
+        if(Ilot.Taille==2)Batiment->SetActorTransform(VieQuartier::Maison(Ilot,Lieu));
+        else Batiment->SetActorLocationAndRotation(Lieu,FRotator(0,Ilot.Angle,0));
     }
     UE_LOG(LogTemp,Display,TEXT("RTS_ATELIERS %d"),AteliersPlaces);
     UE_LOG(LogTemp,Display,TEXT("RTS_QUARTIER %d"),Paysage.Ilots.Num());
@@ -233,11 +221,9 @@ void AFrontHUD::Demarrer(bool Siege)
         auto* Marchand=LoadObject<USkeletalMesh>(nullptr,TEXT("/Game/SeuilU2/Port/Tisserand/SkeletalMeshes/Tisserand.Tisserand"));
         auto* Civil=LoadObject<USkeletalMesh>(nullptr,TEXT("/Game/SeuilU2/Mahalle/Batelier/SkeletalMeshes/Batelier.Batelier"));
         auto* Habit=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SeuilU2/Armatures/M_Habit.M_Habit"));
-        for(int32 I=1;Civil && I<Promenades.Num();++I)
+        auto AjouterCivil=[&](int32 I,FVector Debut,FVector Fin,bool Poste)
         {
-            TArray<FString> C;
-            Promenades[I].ParseIntoArray(C,TEXT(","));
-            if(C.Num()!=5 || FCString::Atoi(*C[0])!=Carte)continue;
+            if(!Civil)return;
             auto* Acteur=GetWorld()->SpawnActor<AActor>();
             auto* Peau=NewObject<UPoseableMeshComponent>(Acteur);
             Acteur->SetRootComponent(Peau);
@@ -248,12 +234,33 @@ void AFrontHUD::Demarrer(bool Siege)
             Peau->RegisterComponent();
             auto& Passant=Passants.AddDefaulted_GetRef();
             Passant.CorpsCivil.Lier(Peau,Personne);
-            Passant.Debut=Position({52+FCString::Atod(*C[1]),21+FCString::Atod(*C[2])})+FVector(0,0,2.3);
-            Passant.Fin=Position({52+FCString::Atod(*C[3]),21+FCString::Atod(*C[4])})+FVector(0,0,2.3);
+            Passant.Debut=Debut;
+            Passant.Fin=Fin;
+            Passant.AuPoste=Poste;
             Passant.Phase=I*2.39;
             if(auto* Teinte=Peau->CreateDynamicMaterialInstance(0,Habit)){
                 const FLinearColor Tissus[]={{.34f,.11f,.032f},{.32f,.22f,.093f},{.16f,.19f,.068f}};
                 Teinte->SetVectorParameterValue(TEXT("Livree"),Tissus[I%3]);
+            }
+        };
+        for(int32 I=1;I<Promenades.Num();++I)
+        {
+            TArray<FString> C;
+            Promenades[I].ParseIntoArray(C,TEXT(","));
+            if(C.Num()!=5 || FCString::Atoi(*C[0])!=Carte)continue;
+            AjouterCivil(I,Position({52+FCString::Atod(*C[1]),21+FCString::Atod(*C[2])}),
+                Position({52+FCString::Atod(*C[3]),21+FCString::Atod(*C[4])}),false);
+        }
+        for(const auto& Lot:Paysage.Ilots)
+        {
+            if(Lot.Nom==TEXT("Etal")){
+                const FVector Cible=Position({double(Lot.X),double(Lot.Y)});
+                AjouterCivil(Lot.X,Cible+VieQuartier::Comptoir(Lot),Cible,true);
+            }
+            if(Lot.Nom==TEXT("Ponton") && Lot.Y==90){
+                const FVector Pied(Lot.X*300,Lot.Y*300,195);
+                AjouterCivil(Lot.X,Pied,Pied+FVector(Lot.X%2?84:-84,0,0),true);
+                AjouterCivil(Lot.X+1,Pied+FVector(0,109,0),Pied+FVector(0,600,0),false);
             }
         }
         UE_LOG(LogTemp,Display,TEXT("RTS_PASSANTS %d"),Passants.Num());
@@ -790,15 +797,23 @@ void AFrontHUD::Actualiser(float Delta)
         if(!Peau)continue;
         const FVector D=Passant.Fin-Passant.Debut;
         const double DistanceRue=FMath::Max(1.,D.Size());
-        const double T=HorlogeRue*310./DistanceRue+Passant.Phase;
-        const double U=.5-.5*FMath::Cos(T);
-        const FVector Lieu=Passant.Debut+D*U;
+        // Les passants ralentissent devant les commerces et lèvent le bras à l'arrêt.
+        const double T=HorlogeRue*265./DistanceRue+Passant.Phase;
+        const double U=Passant.AuPoste?0.:FMath::Clamp(.5-.64*FMath::Cos(T),0.,1.);
+        FVector Lieu=Passant.Debut+D*U;
+        if(!Passant.AuPoste && Lieu.Y<88.5*300)
+            Lieu.Z=Paysage.AltitudeVisuelle(FVector2D(Lieu)/300.)+4;
         const bool HorsChamp=FVector::DistSquared2D(Vue->GetActorLocation(),Lieu)>FMath::Square(14000.);
         Peau->SetVisibility(!HorsChamp);
         if(HorsChamp)continue;
-        const double Sens=FMath::Sin(T);
-        Peau->SetWorldLocationAndRotation(Lieu,FMath::RInterpTo(Peau->GetComponentRotation(),FRotator(0,D.Rotation().Yaw+(Sens>0?-90:90),0),Delta,9));
-        Passant.CorpsCivil.Animer({U*DistanceRue*.043,FMath::Min(1.,FMath::Abs(Sens)*3.),0},0,true,Delta);
+        const double Sens=Passant.AuPoste?1.:FMath::Sin(T);
+        const double MarcheRue=Passant.AuPoste?0.:FMath::Clamp(FMath::Min(U,1.-U)*12.,0.,1.);
+        const double Geste=HorlogeRue*3.1+Passant.Phase;
+        const double Salut=(1.-MarcheRue)*FMath::SmoothStep(-.2,.75,FMath::Sin(Geste*.43));
+        const double CapRue=D.Rotation().Yaw+(Sens>0?-90:90)+17.*Salut*FMath::Sin(Geste);
+        Peau->SetWorldLocationAndRotation(Lieu,FMath::RInterpTo(Peau->GetComponentRotation(),FRotator(0,CapRue,0),Delta,9));
+        const double Foulee=U*DistanceRue*.043*(Sens>0?1.:-1.);
+        Passant.CorpsCivil.Animer({MarcheRue>0?Foulee:Geste,MarcheRue,Salut},0,true,Delta);
     }
     while(Corps.Num()<Jeu.Pions.Num())
     {
@@ -970,7 +985,7 @@ void AFrontHUD::Actualiser(float Delta)
             But.Z=-60+5*FMath::Sin(Phase);
             const FVector Cap=But-Affiches[I];
             const double Direction=Cap.Size2D()>1.?Cap.Rotation().Yaw:A->GetActorRotation().Yaw;
-            A->SetActorRotation(FMath::RInterpTo(A->GetActorRotation(),FRotator(.68*FMath::Sin(Phase),Direction,1.52*FMath::Cos(Phase)),Delta,4.));
+            A->SetActorRotation(FMath::RInterpTo(A->GetActorRotation(),FRotator(1.1*FMath::Sin(Phase),Direction,2.4*FMath::Cos(Phase*.72)),Delta,4.));
             Affiches[I]=But;
             A->SetActorLocation(But);
             continue;
