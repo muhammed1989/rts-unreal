@@ -971,6 +971,29 @@ void Planter(FGeometrie& Futaie, FGeometrie& Decor, const TArray<int32>& SolVois
     {
         return;
     }
+    if(Type==Falaise && X>0 && Y>0 && X+1<Largeur && Y+1<Profondeur)
+    {
+        const FVector2D Gradient(Hauteur[Index(X+1,Y)]-Hauteur[Index(X-1,Y)],
+                                 Hauteur[Index(X,Y+1)]-Hauteur[Index(X,Y-1)]);
+        const double Denivele=Gradient.Size();
+        if(Denivele>184.)
+        {
+            // Le grand axe de la strate suit la courbe de niveau.
+            const FVector2D Amont=Gradient/Denivele;
+            const FVector2D Ligne(Amont.Y,-Amont.X);
+            const double Axe=FMath::Atan2(Ligne.Y,Ligne.X);
+            FRandomStream BancRoc(Index(X,Y)+782329);
+            for(int K=0;K<2;++K)
+            {
+                const double Ecart=K==0?-.19:.22;
+                const FVector2D Q=FVector2D(X,Y)+Ligne*Ecart+Amont*BancRoc.FRandRange(-.16f,.12f);
+                const double R=BancRoc.FRandRange(116.f,177.f);
+                const double H=FMath::Clamp(Denivele*.43,103.,263.)*BancRoc.FRandRange(.76f,1.22f);
+                Strate30(Futaie,BancRoc,FVector(Q*Pas,Relief(Hauteur,Q)-19.),
+                    Axe+BancRoc.FRandRange(-.27f,.27f),R,H,false,true);
+            }
+        }
+    }
     if (Type == Falaise && Alea.FRand() < .71f)
     {
         // Éboulis au contact de la prairie. Aucun ajout sur la case de passage.
