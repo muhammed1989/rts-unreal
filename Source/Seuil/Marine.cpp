@@ -6,6 +6,7 @@
 
 namespace {
 constexpr int32 NX=FPaysage::Largeur;
+constexpr int32 Chantiers[] = {FPaysage::CaseLocale(-22,63), FPaysage::CaseLocale(78,67)};
 int32 EcartMer(int32 A,int32 B){return FMath::Abs(A%NX-B%NX)+FMath::Abs(A/NX-B/NX);}
 FVector2D XYMer(int32 I){return FVector2D(I%NX,I/NX);}
 }
@@ -22,6 +23,8 @@ bool FEmpire::OuvrirPort(const FPaysage& Carte)
         if(C.Num()!=7)return false;
         Specs.Add(C[0],C);
     }
+    const int32 OrigineX = FPaysage::CaseLocale(0,0) % NX;
+    bool FlottePresente[2] = {};
     for(const auto& Lot:Carte.Ilots){
         const int32 Case=Lot.X+NX*Lot.Y;
         if(Lot.Nom=="Ponton"){Pontons.Add(Case);continue;}
@@ -35,17 +38,31 @@ bool FEmpire::OuvrirPort(const FPaysage& Carte)
             Sol[Case]=2;
             continue;
         }
-        if(Sol[Case]!=1)return false;
         FPion B;
+        B.Camp = Lot.X - OrigineX >= FCString::Atoi(*C[6]) ? 1 : 0;
+        int32 Mouillage = Case;
+        if (B.Camp == 0)
+        {
+            const int32 Place = Lot.Nom == TEXT("Galere") ? 0 : 1;
+            if (FlottePresente[Place]) continue;
+            FlottePresente[Place] = true;
+            // Le mouillage est défini dans Quartiers.csv.
+        }
+        if (!Navigable(Mouillage)) return false;
         B.Navire=true;
         B.Modele=Lot.Nom; B.Nom=C[1]; B.PV=B.MaxPV=PV;
         B.Force=FCString::Atoi(*C[3]); B.PorteeMer=FCString::Atoi(*C[4]);
         B.Cadence=FCString::Atoi(*C[5]);
-        B.Camp=Lot.X-52>=FCString::Atoi(*C[6])?1:0;
-        B.CaseIndex=Case; B.Pos=XYMer(Case);
+        B.CaseIndex=Mouillage; B.Pos=XYMer(Mouillage);
         Pions.Add(B);
     }
-    return true;
+    for (int32 Camp = 0; Camp < 2; ++Camp)
+    {
+        const int32 Case = Chantiers[Camp];
+        if (Sol[Case] != 0 || Bloquee(Case) || Cale(Case) < 0) return false;
+        Creer(Camp, Regles.FindChecked(TEXT("ChantierNaval")), Case);
+    }
+    return FlottePresente[0] && FlottePresente[1];
 }
 
 int32 FEmpire::Cale(int32 I,bool Libre) const
@@ -65,27 +82,69 @@ int32 FEmpire::Cale(int32 I,bool Libre) const
 
 bool FEmpire::ConstruireFlotteTest()
 {
-    const int I=30+84*NX;
-    if(!Siege || Cale(I)<0 || Cale(Camps[0].Centre)>=0 || !Planifier(0,13,I))return false;
-    for(int T=0;T<90;++T)Pas();
-    if(Compter(0,TEXT("ChantierNaval"))!=1 || !Planifier(0,14,I) || !Planifier(0,15,I))return false;
-    for(int T=0;T<155;++T)Pas();
-    return Compter(0,TEXT("Galere"))==1 && Compter(0,TEXT("Felouque"))==1;
+    if (!Siege || Compter(0, TEXT("ChantierNaval")) != 1 || Compter(1, TEXT("ChantierNaval")) != 1) return false;
+    const int32 Galeres = Compter(0, TEXT("Galere"));
+    const int32 Felouques = Compter(0, TEXT("Felouque"));
+    const int32 Adverses = Compter(1, TEXT("Felouque"));
+    for (int32 Camp = 0; Camp < 2; ++Camp)
+    {
+        if (Cale(Chantiers[Camp], true) < 0 || !Pions.ContainsByPredicate([Camp](const FPion& P)
+            { return P.Camp == Camp && P.PV > 0 && P.Modele == TEXT("ChantierNaval") && P.CaseIndex == Chantiers[Camp]; }))
+            return false;
+    }
+    if (!Planifier(0, 14, Chantiers[0]) || !Planifier(0, 15, Chantiers[0])
+        || !Planifier(1, 15, Chantiers[1])) return false;
+    const int32 Avant = Pions.Num();
+    for (int32 T = 0; T < 155; ++T) Pas();
+    if (Compter(0, TEXT("Galere")) != Galeres + 1 || Compter(0, TEXT("Felouque")) != Felouques + 1
+        || Compter(1, TEXT("Felouque")) != Adverses + 1) return false;
+    for (int32 I = Avant; I < Pions.Num(); ++I)
+    {
+        const FPion& B = Pions[I];
+        if (!B.Navire || B.PV <= 0 || !Navigable(B.CaseIndex) || EcartMer(B.CaseIndex, Chantiers[B.Camp]) > 8)
+            return false;
+    }
+    return Pions.Num() == Avant + 3;
 }
 
 bool FEmpire::TesterPort() const
 {
-    if(Murs.IsEmpty())return true;
-    FEmpire S=*this;
-    if(S.Pions.ContainsByPredicate([](const FPion& P){return P.Navire && !P.Camp;}))return false;
-    if(!S.ConstruireFlotteTest()){UE_LOG(LogTemp,Error,TEXT("RTS_CALE echec"));return false;}
-    UE_LOG(LogTemp,Display,TEXT("RTS_CALE depart=0 chantier=1 galere=1 felouque=1"));
-    for(auto& G:S.Pions)if(G.Guetteur)G.Force=0;
-    const int32 B=S.Pions.IndexOfByPredicate([](const FPion& P){return P.Navire && !P.Camp && P.Modele=="Galere";});
-    const int32 E=S.Pions.IndexOfByPredicate([](const FPion& P){return P.Navire && P.Camp==1;});
-    const int32 R=S.Pions.IndexOfByPredicate([](const FPion& P){return P.Eclaireur && P.Camp==0;});
-    if(B<0||R<0||E<0)return false;
-    // Check access from the real launch point, then isolate the old harbour duel.
+    if (Murs.IsEmpty()) return true;
+    FEmpire S = *this;
+    const int32 Mur = FPaysage::CaseLocale(59,66);
+    const int32 B = S.Pions.IndexOfByPredicate([](const FPion& P){return P.Navire && P.Camp == 0 && P.Modele == TEXT("Galere");});
+    const int32 E = S.Pions.IndexOfByPredicate([](const FPion& P){return P.Navire && P.Camp == 1;});
+    const int32 R = S.Pions.IndexOfByPredicate([](const FPion& P){return P.Eclaireur && P.Camp == 0;});
+    if (B < 0 || R < 0 || E < 0 || S.Compter(0, TEXT("Galere")) != 1 || S.Compter(0, TEXT("Felouque")) != 1)
+        return false;
+    for (const FPion& P : Pions)
+    {
+        if (!P.Navire || P.Camp != 0) continue;
+        if (!Navigable(P.CaseIndex) || EcartMer(P.CaseIndex, Chantiers[0]) > 12
+            || EcartMer(P.CaseIndex, Mur) <= P.PorteeMer) return false;
+    }
+    if (!S.ConstruireFlotteTest())
+    {
+        UE_LOG(LogTemp, Error, TEXT("RTS_CALE echec"));
+        return false;
+    }
+    for (int32 I = 0; I < Pions.Num(); ++I)
+    {
+        const FPion& G = Pions[I];
+        if (G.Camp == 1 && G.PV > 0 && !G.Navire && !G.Batiment && S.Pions[I].CaseIndex != G.CaseIndex)
+            return false;
+    }
+    UE_LOG(LogTemp, Display, TEXT("RTS_CALE depart=2 chantiers=2 production=3 garnison_en_place=1"));
+    for (int32 I = 0; I < S.Pions.Num(); ++I)
+    {
+        FPion& P = S.Pions[I];
+        if (P.Guetteur) P.Force = 0;
+        if (P.Navire && I != B && I != E) P.PV = 0;
+    }
+    // The test ship orders and scout traversal must be isolated from the city garrison.
+    for (FPion& P : S.Pions)
+        if (P.Camp == 1 && !P.Navire && !P.Batiment) P.Force = 0;
+    // Check access from the campaign anchorage before the harbour duel.
     FEmpire Passage=S;
     const bool Detroit=Passage.Cap(Passage.Pions[B],FPaysage::CaseLocale(95,10),0);
     const bool Corne=Passage.Cap(Passage.Pions[B],FPaysage::CaseLocale(63,32),0);
@@ -93,7 +152,6 @@ bool FEmpire::TesterPort() const
     if(!Detroit || !Corne)return false;
     S.Pions[B].CaseIndex=FPaysage::CaseLocale(60,71);
     S.Pions[B].Pos=XYMer(S.Pions[B].CaseIndex);
-    const int32 Mur=FPaysage::CaseLocale(59,66);
     if(!S.MurIntact(Mur)||!S.Bloquee(Mur))return false;
     S.Ordre({B},FPaysage::CaseLocale(50,50));
     if(S.Pions[B].Destination!=-1)return false;
@@ -119,7 +177,7 @@ bool FEmpire::TesterPort() const
     for(int32 I=0;I<110 && S.Pions[E].PV>0;++I)S.Pas(false);
     if(S.Pions[E].PV>0)return false;
     FEmpire Terre=*this;
-    for(auto& G:Terre.Pions)if(G.Guetteur)G.Force=0;
+    for(auto& G:Terre.Pions)if(G.Camp==1 && !G.Navire && !G.Batiment)G.Force=0;
     Terre.Ordre({R},Mur);
     for(int32 I=0;I<1050 && Terre.MurIntact(Mur);++I)Terre.Pas(false);
     return !Terre.Bloquee(Mur);

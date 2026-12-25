@@ -248,7 +248,8 @@ void FEmpire::Constantinople()
     Camps[0].Age=4;
     Camps[0].Stock={260,320,180,120};
     Camps[1].Peuple.Nom=TEXT("Byzance");
-    for(auto& P:Pions)if(P.Camp && !P.Navire)P.PV=0;
+    Camps[1].Age=3;
+    for(auto& P:Pions)if(P.Camp && !P.Navire && P.Modele!=TEXT("ChantierNaval"))P.PV=0;
     auto& Coeur=Pions[Camps[1].Centre];
     Coeur.CaseIndex=FPaysage::CaseLocale(79,54);
     Coeur.Pos=Position(Coeur.CaseIndex);
@@ -270,6 +271,34 @@ void FEmpire::Constantinople()
         FPion& G=Pions[Creer(1,Regles.FindChecked(TEXT("Guard")),I)];
         G.Guetteur=true;G.Nom=TEXT("Arbalétrier du rempart");G.Force=5;
     }
+    const FRegleEmpire& Garde = Regles.FindChecked(TEXT("Guard"));
+    for (int32 I : Emplacements)
+    {
+        if (Vigies.ContainsByPredicate([I](int32 A){return Distance(A,I) < 3;})) continue;
+        FPion& G = Pions[Creer(1, Garde, I)];
+        G.Guetteur = true;
+        G.Nom = TEXT("Arbalétrier du rempart");
+        G.Force = 2;
+        Vigies.Add(I);
+    }
+
+    const FIntPoint Quartiers[] = {{46,59},{48,55},{57,59},{58,47},{63,58},{66,55},{70,61},{72,45}};
+    for (const FIntPoint& P : Quartiers)
+    {
+        int32 Place = INDEX_NONE;
+        for (int32 Y = -2; Y <= 2 && Place == INDEX_NONE; ++Y)
+        for (int32 X = -2; X <= 2 && Place == INDEX_NONE; ++X)
+        {
+            const int32 I = FPaysage::CaseLocale(P.X + X, P.Y + Y);
+            if (!Bloquee(I) && !Pions.ContainsByPredicate([I](const FPion& A){return A.PV > 0 && A.CaseIndex == I;}))
+                Place = I;
+        }
+        if (Place == INDEX_NONE) continue;
+        FPion& G = Pions[Creer(1, Garde, Place)];
+        G.Nom = TEXT("Garde urbaine");
+        G.Force = 9;
+    }
+    UE_LOG(LogTemp,Display,TEXT("RTS_GARNISON remparts=%d ville=%d"),Vigies.Num(),Pions.FilterByPredicate([](const FPion& P){return P.Camp==1 && P.PV>0 && !P.Batiment && !P.Guetteur && !P.Navire;}).Num());
     Alerte=TEXT("Établissez votre camp · les remparts sont défendus");
     MajInterface();
 }
@@ -624,7 +653,7 @@ void FEmpire::Agir(int32 Index)
     if(Pion.Guetteur){
         if(!MurIntact(Pion.CaseIndex)){Pion.PV=0;return;}
         if(Pion.Horloge>0 || !Pion.Force)return;
-        int32 D=13,But=-1;
+        int32 D=Pion.Force==2?7:13,But=-1;
         for(int32 J=0;J<Pions.Num();++J){
             const auto& A=Pions[J];
             if(A.Camp || A.PV<=0 || A.Batiment)continue;
@@ -989,9 +1018,10 @@ void FEmpire::Pas(bool AutoJoueur)
         Produire(Camp);
         if ((!Siege || !Camp) && (Camp == 1 || AutoJoueur) && Tour % 17 == Camp * 3) IA(Camp);
     }
-    if(Siege && Tour%15==1){
+    if(Siege && MarcheOuverte && Tour%15==1){
         for(auto& G:Pions)if(G.Camp && G.PV>0 && !G.Navire && !G.Batiment && !G.Guetteur){
-            int32 D=10;
+            int32 D=G.Nom==TEXT("Garde urbaine")?7:10;
+            G.Cible=INDEX_NONE;
             for(int32 J=0;J<Pions.Num();++J){
                 const auto& A=Pions[J];
                 if(A.Camp||A.PV<=0||A.Navire)continue;

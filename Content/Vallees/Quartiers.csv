@@ -288,6 +288,8 @@ carte,x,y,taille,modele,angle
 3,80,69,1,Ponton,0
 3,80,70,1,Ponton,0
 3,80,71,1,Ponton,0
+3,-27,70,1,Galere,5
+3,-17,69,1,Felouque,-12
 3,70,70,1,Felouque,-12
 3,77,70,1,Felouque,10
 3,73,77,1,Galere,18

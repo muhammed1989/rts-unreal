@@ -1,4 +1,16 @@
 # Les Royaumes du Seuil
+## U17 · Ports, garnison et sons
+
+Branche `u17/garnison`. Garder tout `Builds/U17/Windows` et lancer RoyaumesDuSeuil.exe. Le siège se lance dans Campagne → Constantinople 1453. Les parties libres gardent leur départ de fondation.
+
+- F8 rejoint le chantier ottoman, N parcourt les navires. Une galère et une felouque attendent dans la baie sud. Le chantier byzantin est au port méridional de la ville. Les gardes tiennent les quartiers jusqu’à la brèche. Les arbalétriers surveillent les murs.
+- Ctrl et un chiffre de 0 à 9 mémorisent la sélection courante, y compris les groupes mixtes. Le chiffre seul rappelle les survivants, deux pressions recentrent. Les deux touches Ctrl et les chiffres du pavé numérique sont acceptés. Les groupes sont propres à la partie.
+- F9 active ou coupe le son en jeu. Ambiance du village, ordres et effets sur les événements de la partie. Les voix turques sont réservées aux Ottomans. Les répliques et les alertes sont une sélection de la banque Godot. Tous les événements du jeu Godot n’ont pas leur équivalent dans Unreal.
+- Sources sonores locales du producteur dans MonRTS/assets/audio et MonRTS/data/sancak.json. La banque Sancak et les fichiers Sancak_2_TR n’ont pas de licence de redistribution publique documentée. Ne pas publier l’export privé avec ces sons. Les échantillons générés dans Content/SonsPrives sont ignorés par Git. Pour les reconstituer sur ce PC, lancer `python Tools/sons17.py` avec miniaudio installé dans Saved/AudioTools. Les WAV sont extraits sans rééchantillonnage et les MP3 décodés en mono PCM16 48 kHz.
+- Essais Windows avec `-EssaiRTS -Campagne` et les options `-Groupes -Ecoute`, `-Ports17`, `-Ville17` et `-Front17`. Les évènements clavier sont injectés dans le contrôleur Unreal.
+
+Contrôle U17 dans l’export Windows • rappel des huit unités après Ctrl + 1, 68 arbalétriers et 16 soldats en ville, trois lancements sur les deux chantiers, cinq trajets dans les quartiers, brèche en 16 coups et victoire simulée. La lecture audio est confirmée par le mixeur pour l’ambiance, deux répliques et le canon. Utiliser -seconds=7 pour cet essai, le mode benchmark coupe le son.
+
 ## U16 · Arsenal et groupes
 
 Branche `u16/arsenal`. Lancer `Builds/U16/Windows/RoyaumesDuSeuil.exe` en conservant le dossier Windows complet. U15 reste séparé.

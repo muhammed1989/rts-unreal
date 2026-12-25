@@ -26,7 +26,26 @@ const FLinearColor Fond(.006f,.026f,.032f,.95f), Turquoise(.11f,.79f,.68f), OrFi
 const FKey Chiffres[]={EKeys::Zero,EKeys::One,EKeys::Two,EKeys::Three,EKeys::Four,EKeys::Five,EKeys::Six,EKeys::Seven,EKeys::Eight,EKeys::Nine};
 }
 
-AFrontMode::AFrontMode(){DefaultPawnClass=nullptr; HUDClass=AFrontHUD::StaticClass();}
+void ACommandantSeuil::FlushPressedKeys(){
+    CtrlG=CtrlD=false;
+    Super::FlushPressedKeys();
+}
+bool ACommandantSeuil::InputKey(const FInputKeyEventArgs& Params){
+    const FKey K=Params.Key;
+    if(K==EKeys::LeftControl)CtrlG=Params.Event!=IE_Released;
+    if(K==EKeys::RightControl)CtrlD=Params.Event!=IE_Released;
+    if(Params.Event==IE_Pressed){
+        static const FKey Pave[]={EKeys::NumPadZero,EKeys::NumPadOne,EKeys::NumPadTwo,EKeys::NumPadThree,EKeys::NumPadFour,EKeys::NumPadFive,EKeys::NumPadSix,EKeys::NumPadSeven,EKeys::NumPadEight,EKeys::NumPadNine};
+        for(int I=0;I<10;++I)if(K==Chiffres[I]||K==Pave[I]){
+            auto* VueJeu=Cast<AFrontHUD>(GetHUD());
+            if(VueJeu && VueJeu->Partie && !VueJeu->Fondation && VueJeu->Jeu.Fin<0){
+                VueJeu->Groupe(I,CtrlG||CtrlD);return true;
+            }
+        }
+    }
+    return Super::InputKey(Params);
+}
+AFrontMode::AFrontMode(){PlayerControllerClass=ACommandantSeuil::StaticClass();DefaultPawnClass=nullptr; HUDClass=AFrontHUD::StaticClass();}
 void AFrontMode::InitGame(const FString& MapName,const FString& Options,FString& ErrorMessage)
 {
     Super::InitGame(MapName,Options,ErrorMessage);
@@ -35,6 +54,7 @@ void AFrontMode::InitGame(const FString& MapName,const FString& Options,FString&
 void AFrontHUD::BeginPlay()
 {
     Super::BeginPlay();
+    InitialiserSons();
     auto* PC=GetOwningPlayerController();
     PC->bShowMouseCursor=true;
     PC->SetInputMode(FInputModeGameAndUI().SetHideCursorDuringCapture(false));
@@ -99,10 +119,15 @@ void AFrontHUD::Voisins(int32 Id){
 }
 void AFrontHUD::Groupe(int32 Id,bool Creer){
     auto& Liste=Groupes[Id];
-    if(Creer)Liste=Sel;
+    if(Creer){
+        if(Sel.IsEmpty())return;
+        Liste=Sel;
+    }
     Liste.RemoveAll([&](int I){return !Jeu.Pions.IsValidIndex(I)||Jeu.Pions[I].PV<=0;});
     if(Liste.IsEmpty())return;
-    Sel=Liste;Catalogue=false;Pose=-1;DepotChoisi=-1;
+    RetourGroupe=FString::Printf(TEXT("Groupe %d %s • %d sélectionnés"),Id,Creer?TEXT("enregistré"):TEXT("rappelé"),Liste.Num());
+    FinGroupe=FPlatformTime::Seconds()+1.75;
+    Cadre=false;Sel=Liste;Catalogue=false;Pose=-1;DepotChoisi=-1;
     double Maintenant=FPlatformTime::Seconds();
     if(!Creer && Numero==Id && Maintenant-Rappel<.42){
         Centre=Position(Jeu.Pions[Sel[0]].Pos);Centre.Z=0;Cadrer();
@@ -411,7 +436,7 @@ void AFrontHUD::Demarrer(bool Siege)
     }
     if(Test && !Jeu.Murs.IsEmpty()){
         const auto* Options=FCommandLine::Get();
-        const int32 B=Jeu.Pions.IndexOfByPredicate([](const FPion& P){return P.Navire && P.CaseIndex==FPaysage::CaseLocale(60,71);});
+        const int32 B=Jeu.Pions.IndexOfByPredicate([](const FPion& P){return P.Navire && !P.Camp && P.Modele=="Galere";});
         const bool Ouvre=FParse::Param(Options,TEXT("Ouverture"));
         if(B>=0 && (FParse::Param(Options,TEXT("Bombarde")) || Ouvre)){
             Sel={B};Jeu.Ordre(Sel,FPaysage::CaseLocale(59,66));
@@ -502,6 +527,12 @@ void AFrontHUD::Demarrer(bool Siege)
                 Vue->SetActorLocationAndRotation(Oeil,(Cible-Oeil).Rotation());
             }
         }
+        if(FParse::Param(Options,TEXT("Ports17"))){
+            for(int I=0;I<Jeu.Pions.Num();++I)if(!Jeu.Pions[I].Camp && Jeu.Pions[I].Modele=="ChantierNaval")Sel={I};
+            Centre=FVector(30*300,87*300,0);Zoom=6000;Cadrer();
+        }
+        if(FParse::Param(Options,TEXT("Ville17"))){Centre=FVector(129*300,83*300,0);Zoom=6500;Cadrer();}
+        if(FParse::Param(Options,TEXT("Front17"))){Centre=FVector(81*300,65*300,0);Zoom=5600;Cadrer();}
         if(FParse::Param(Options,TEXT("Ortas"))){
             const auto Cible=Position({36.5,66.})+FVector(0,0,100);
             const auto Oeil=Cible+FVector(714,1038,498);
@@ -883,6 +914,7 @@ void AFrontHUD::Entree(float Delta)
     if(Touche(EKeys::Tab)) Action(105);
     if(Touche(EKeys::Escape)){if(Pause)Action(104);else if(Pose>=0)Pose=-1;else if(Catalogue)Catalogue=false;else if(Aide)Aide=false;else if(Sel.Num())Sel.Reset();else Action(104);}
     if(Pause)return;
+    if(Touche(EKeys::F9)){Silence=!Silence;Jeu.Alerte=Silence?TEXT("Son coupé"):TEXT("Son activé");}
     if(Touche(EKeys::N))Action(116);
     if(Touche(EKeys::F8)&&Jeu.Siege){Centre=FVector(30*300,84*300,0);Zoom=4500;Cadrer();}
     if(Touche(EKeys::F7)&&Jeu.Siege){Centre=FVector(78*300,65*300,0);Zoom=5500;Cadrer();}
@@ -935,9 +967,7 @@ void AFrontHUD::Entree(float Delta)
     }
     Cadrer();
     Sel.RemoveAll([&](int32 I){return Jeu.Pions[I].PV<=0;});
-    const FKey Pave[]={EKeys::NumPadZero,EKeys::NumPadOne,EKeys::NumPadTwo,EKeys::NumPadThree,EKeys::NumPadFour,EKeys::NumPadFive,EKeys::NumPadSix,EKeys::NumPadSeven,EKeys::NumPadEight,EKeys::NumPadNine};
-    for(int32 I=0;I<10;++I) if(Touche(Chiffres[I])||Touche(Pave[I]))
-        Groupe(I,Bas(EKeys::LeftControl)||Bas(EKeys::RightControl));
+
     if(Touche(EKeys::F)||Touche(EKeys::G))
     {
         Sel.Reset();
@@ -990,7 +1020,9 @@ void AFrontHUD::Entree(float Delta)
     {
         DepotChoisi=Jeu.Restant(Survol)>0?Survol:-1;
         if(Pose>=0)Pose=-1;
-        else if(Survol>=0 && Sel.Num()){Jeu.Ordre(Sel,Survol);Repere=Survol;Echeance=GetWorld()->GetTimeSeconds()+.65;}
+        else if(Survol>=0 && Sel.Num()){const bool Attaque=Jeu.MurIntact(Survol)||Jeu.Pions.ContainsByPredicate([&](const FPion& P){return P.Camp && P.PV>0 && P.CaseIndex==Survol;});
+            Reponse(Attaque?2:Jeu.Restant(Survol)>0?Paysage.Sol[Survol]:1);
+            Jeu.Ordre(Sel,Survol);Repere=Survol;Echeance=GetWorld()->GetTimeSeconds()+.65;}
     }
     if(Touche(EKeys::LeftMouseButton))
     {
@@ -998,7 +1030,7 @@ void AFrontHUD::Entree(float Delta)
         if(Mini) {Centre=FVector(Survol%Colonnes*300,Survol/Colonnes*300,0); Cadrer();}
         else if(Pose>=0 && Survol>=0){
             if(Paysage.Urbain[Survol])Jeu.Alerte=TEXT("Rue pavée · construisez hors du quartier");
-            else {const bool Libre=Jeu.TerrainLibre(Survol,Pose);Jeu.Commander(Pose,Survol);if(Libre)Pose=-1;}
+            else {const bool Libre=Jeu.TerrainLibre(Survol,Pose);Jeu.Commander(Pose,Survol);if(Libre){Pose=-1;Reponse(3);Jouer(TEXT("chantier"),2,.45f);}}
         }
         else {Origine=Souris;Cadre=true;Catalogue=false;}
     }
@@ -1037,6 +1069,17 @@ void AFrontHUD::Tick(float Delta)
 {
     Super::Tick(Delta);
     ++Image;
+    if(Test && Image==10 && Jeu.Siege && FParse::Param(FCommandLine::Get(),TEXT("Groupes"))){
+        auto Taper=[&](FKey T,EInputEvent E){
+            GetOwningPlayerController()->InputKey(FInputKeyEventArgs(GetWorld()->GetGameViewport()->Viewport,
+                 FInputDeviceId::CreateFromInternalId(0),T,E,E==IE_Pressed?1.f:0.f,false,FPlatformTime::Cycles64()));
+        };
+        Sel=Groupes[1];Sel.Append(Groupes[3]);
+        const auto Mixte=Sel;
+        Taper(EKeys::LeftControl,IE_Pressed);Taper(EKeys::One,IE_Pressed);Taper(EKeys::One,IE_Released);Taper(EKeys::LeftControl,IE_Released);
+        Sel.Reset();Taper(EKeys::NumPadOne,IE_Pressed);Taper(EKeys::NumPadOne,IE_Released);
+        UE_LOG(LogTemp,Display,TEXT("RTS_MIXTE ctrl1=%d effectif=%d"),Sel==Mixte && Sel.Num()==8,Sel.Num());
+    }
     if(!Test && !Charge && FParse::Param(FCommandLine::Get(),TEXT("Pilotage")))
     {
         auto Appui=[&](FKey T,int Debut,int Fin){
@@ -1066,12 +1109,15 @@ void AFrontHUD::Tick(float Delta)
             {
                 PositionsAvantPas.Reset(Jeu.Pions.Num());
                 for(const auto& P:Jeu.Pions)PositionsAvantPas.Add(P.Pos);
+                const int Avant=Jeu.Pions.Num(),AncienAge=Jeu.Age,Vie=Jeu.Pions[0].PV;
                 Jeu.Pas(Test && !Jeu.Siege);Reste-=.2;
+                SonsDuTour(Avant,AncienAge,Vie);
                 if(!Jeu.Siege) Exploration.Voir(Jeu.Pions);
             }
         }
         Actualiser(Delta);
     }
+    Ecouter();
     if(Test && Affiches.Num()>1 && FParse::Param(FCommandLine::Get(),TEXT("Suivi")))
     {
         int32 Index=1;
@@ -1418,7 +1464,7 @@ void AFrontHUD::DrawHUD()
         else if(P.Modele=="Keep")Ordres={10,12};
         else if(P.Modele=="Barracks")Ordres={2,8,9,11};
     }
-    FString Info=Pose==13?TEXT("Chantier naval   •   Cliquez sur la rive face à l’eau libre   •   F8 en campagne"):Pose>=0?TEXT("Choisissez le terrain   •   Annuler avec le clic droit"):Jeu.Alerte.EndsWith(Identites[Civ].Bonus)?FString():Jeu.Alerte;
+    FString Info=FPlatformTime::Seconds()<FinGroupe?RetourGroupe:Pose==13?TEXT("Chantier naval   •   Cliquez sur la rive face à l’eau libre   •   F8 en campagne"):Pose>=0?TEXT("Choisissez le terrain   •   Annuler avec le clic droit"):Jeu.Alerte.EndsWith(Identites[Civ].Bonus)?FString():Jeu.Alerte;
     if(Sel.Num() && Jeu.Pions[Sel[0]].Navire)
         Info=TEXT("Clic droit · naviguer sur l’eau ou viser un ennemi ou un rempart");
     if(Jeu.MurIntact(Survol))
@@ -1529,7 +1575,7 @@ void AFrontHUD::DrawHUD()
         Txt(32,106,Jeu.Siege?TEXT("Ouvrez une brèche puis détruisez le palais au sud-est de la coupole."):Jeu.Marches?TEXT("Majorité militaire par secteur central = 1 pt/s. Égalité prolongée."):TEXT("Détruire la halle adverse à l’est. Protéger la vôtre."),OrFin);
         Txt(32,146,TEXT("Rouge : vivres     Vert : bois     Jaune : or     Blanc : pierre"),Blanc,.9f);
         Txt(32,183,TEXT("ZQSD ou flèches • Maj accélère • Molette pour zoomer"),Blanc,.9f);
-        Txt(32,220,Sites.Num()?TEXT("F5 Sites  •  F6 Rives  •  F7 Front  •  F8 Cale  •  H Cité  •  Clic milieu"):TEXT("Glisser au clic milieu ou sur la carte • H revient à la cité"),Blanc,.9f);
+        Txt(32,220,Sites.Num()?TEXT("F5 Sites  •  F6 Rives  •  F7 Front  •  F8 Port  •  F9 Son  •  H Cité"):TEXT("Glisser au clic milieu ou sur la carte • H revient à la cité"),Blanc,.9f);
         Txt(32,257,TEXT("M Carte    B Ordres    F Villageois    G Armée    Tab Vitesse"),Turquoise,.9f);
     }
     if(Aide)

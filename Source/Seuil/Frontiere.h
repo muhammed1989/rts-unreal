@@ -7,7 +7,19 @@
 #include "Silhouette.h"
 #include "SeuilPortal.h"
 #include "Exploration.h"
+#include "GameFramework/PlayerController.h"
 #include "Frontiere.generated.h"
+
+UCLASS()
+class ACommandantSeuil : public APlayerController
+{
+    GENERATED_BODY()
+public:
+    virtual bool InputKey(const FInputKeyEventArgs& Params) override;
+    virtual void FlushPressedKeys() override;
+private:
+    bool CtrlG=false,CtrlD=false;
+};
 
 UCLASS()
 class AFrontMode : public AGameModeBase
@@ -27,6 +39,19 @@ public:
     virtual void Tick(float DeltaSeconds) override;
     virtual void DrawHUD() override;
 private:
+    friend class ACommandantSeuil;
+    TMap<FString,int32> Canaux;
+    TWeakObjectPtr<class UAudioComponent> Lecteurs[5];
+    double FinSon[5]={},ProchainSon[5]={},FinGroupe=0;
+    int32 Alternance=0,ProchainRaid=0;
+    bool Silence=false;
+    FString RetourGroupe;
+    TArray<int32> DerniereSelection;
+    void InitialiserSons();
+    void Jouer(const FString& Cle,int Piste,float Volume);
+    void Ecouter();
+    void Reponse(int OrdreSon);
+    void SonsDuTour(int Avant,int AncienAge,int Vie);
     TArray<FPeupleEmpire> Identites;
     TArray<FString> Peuples,Cartes;
     FEmpire Jeu;
