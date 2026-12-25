@@ -419,7 +419,28 @@ float PisteOuest(const FVector2D& Q)
 void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitArray<>& Pavage, EAspect Aspect, FGeometrie& Terrain, FGeometrie& Riviere, bool Siege)
 {
     TArray<FLinearColor> Couleurs;
-    TArray<float> Lit, Couvert;
+    TArray<float> Lit, Couvert, Carrieres;
+    Carrieres.Reserve(Total);
+    // Sentiers de desserte vers les ressources proches des deux halles.
+    TArray<TPair<FVector2D,FVector2D>> Sentes;
+    for(const FIntPoint& Base : {FPaysage::BaseOuest,FPaysage::BaseEst})
+    {
+        if(Siege)break;
+        for(int TypeRessource : {Bois,Vivres,Or,Pierre})
+        {
+            double Meilleur=81.;
+            FVector2D Destination=FVector2D::ZeroVector;
+            const FVector2D Depart(Base.X,Base.Y+2.);
+            for(int Y=Base.Y-8;Y<=Base.Y+8;++Y)
+            for(int X=Base.X-8;X<=Base.X+8;++X)
+            {
+                if(!DansCarte(X,Y) || Sol[Index(X,Y)]!=TypeRessource)continue;
+                const double D=(FVector2D(X,Y)-Depart).SizeSquared();
+                if(D<Meilleur){Meilleur=D;Destination=FVector2D(X,Y);}
+            }
+            if(Meilleur<81. && Meilleur>1.)Sentes.Emplace(Depart,Destination);
+        }
+    }
     Couvert.Reserve(Total);
     Couleurs.Reserve(Total);
     Lit.Reserve(Total);
@@ -430,6 +451,7 @@ void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitA
         Couleurs.Add(Teinte(Sol[I], Hauteur[I], Nuance, Aspect));
         Lit.Add(Sol[I] == Eau || Sol[I] == Gue ? 1.f : 0.f);
         Couvert.Add(Sol[I] == Bois ? 1.f : 0.f);
+        Carrieres.Add(Sol[I]==Or || Sol[I]==Pierre ? 1.f:0.f);
     }
 
     constexpr int32 Resolution = 3;
@@ -487,6 +509,31 @@ void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitA
             const FLinearColor Litiere = FMath::Lerp(FLinearColor(.071f, .065f, .034f),
                 FLinearColor(.155f, .117f, .054f), FMath::Clamp(.49f + Poussiere, 0.f, 1.f));
             Couleur = FMath::Lerp(Couleur, Litiere, Ombre * .76f);
+        }
+        if(Poids<.98 && Z>NiveauEau+20.)
+        {
+            const float Masse=Fondre(Carrieres,Q+Distorsion*.21);
+            const float Zone=FMath::SmoothStep(.013f,.55f,Masse);
+            const float Humus=FMath::Clamp(.43f+Humidite*.63f+Detail*.14f,0.f,1.f);
+            const FLinearColor HerbeLocale=FMath::Lerp(FLinearColor(.276f,.245f,.126f),FLinearColor(.105f,.205f,.067f),Humus);
+            const float Vigueur=(Aspect==EAspect::Salines || Aspect==EAspect::Plateaux)?.17f:.42f;
+            const float Melange=Vigueur*(1.f-Rive)*(1.f-float(Poids))*(1.f-TraceSentier(Q,Aspect));
+            Couleur=FMath::Lerp(Couleur,HerbeLocale*(.96f+.24f*Detail),Melange);
+            float Trace=0.f;
+            if(FMath::Abs(Q.Y-FPaysage::BaseOuest.Y)<10.)
+            for(const auto& Sente:Sentes)
+            {
+                const FVector2D P=Q-Sente.Key;
+                if(P.SizeSquared()>120.)continue;
+                const FVector2D Axe=Sente.Value-Sente.Key;
+                const double T=FMath::Clamp(FVector2D::DotProduct(Axe,P)/Axe.SizeSquared(),0.,1.);
+                const double Rayon=(P-Axe*T+Distorsion*.19).Size();
+                const float Chemin=1.f-FMath::SmoothStep(.11f,.54f,float(Rayon));
+                Trace=FMath::Max(Trace,Chemin);
+            }
+            const float Passage=FMath::Max(Trace,Zone)*(1.f-Rive)*(1.f-float(Poids));
+            const FLinearColor TerreNue=FMath::Lerp(FLinearColor(.44f,.314f,.181f),FLinearColor(.237f,.197f,.152f),Zone);
+            Couleur=FMath::Lerp(Couleur,TerreNue*(1.f+.29f*Detail),Passage*.88f);
         }
         if(Siege && Poids<1. && Z>NiveauEau+20.){
             const float Usure=PisteOuest(Q)*float(1.-Poids)*(1.f-Rive);
@@ -746,6 +793,7 @@ void Rameau(FGeometrie& Bois, const FVector& Pied, const FVector& Pointe, double
 }
 
 #include "Nature.inl"
+#include "Paysages30.inl"
 
 void Aiguilles(FGeometrie& Bois, FRandomStream& Alea, const FVector& Racine, const FVector& Direction,
     double Portee, const FLinearColor& Vert)
@@ -770,12 +818,14 @@ void Aiguilles(FGeometrie& Bois, FRandomStream& Alea, const FVector& Racine, con
 void Arbre(FGeometrie& Futaie, FRandomStream& Alea, const FVector& Pied, double Taille, bool Elance, EAspect Aspect)
 {
     const double Hauteur = (Elance ? 805.0 : 665.0) * Taille;
-    const double Portee = (Elance ? 121.0 : 205.0) * Taille;
+    const double Portee = (Elance ? 142.0 : 219.0) * Taille;
     const FLinearColor Ecorce(.177f, .111f, .065f);
     const FLinearColor Vert = Aspect == EAspect::Plateaux ? FLinearColor(.107f, .175f, .057f)
         : Aspect == EAspect::Salines ? FLinearColor(.121f, .217f, .097f) : FLinearColor(.087f, .198f, .049f);
     const float Essence=Alea.FRand();
-    const FLinearColor Olive = Elance ? FMath::Lerp(FLinearColor(.031f,.094f,.059f),Vert,Essence)
+    const double Floraison=FMath::PerlinNoise2D(FVector2D(Pied)/1250.+FVector2D(7.7,4.2));
+    const bool EnFleurs=!Elance && Floraison>.18 && Essence>.59f && Aspect!=EAspect::Salines;
+    const FLinearColor Olive = EnFleurs ? FLinearColor(.64f,.234f,.278f) : Elance ? FMath::Lerp(FLinearColor(.031f,.094f,.059f),Vert,Essence)
         : Essence>.76f ? FMath::Lerp(Vert,FLinearColor(.35f,.239f,.047f),(Essence-.76f)*3.95f)
         : FMath::Lerp(FLinearColor(.038f,.143f,.084f),FLinearColor(.167f,.264f,.052f),Essence);
     const FVector Coude(Alea.FRandRange(-.075f, .075f) * Hauteur, Alea.FRandRange(-.063f, .063f) * Hauteur, .49 * Hauteur);
@@ -803,7 +853,7 @@ void Arbre(FGeometrie& Futaie, FRandomStream& Alea, const FVector& Pied, double 
         const FVector Ramille(-Direction.Y, Direction.X, 0);
         const FVector Touffe = Fourche + Ramille * Envergure * .45 + FVector(0, 0, Hauteur * .081);
         Rameau(Futaie, Fourche, Touffe, 2.9 * Taille, .8 * Taille, Ecorce);
-        const double Volume = Envergure * Alea.FRandRange(.43f, .76f);
+        const double Volume = Envergure * Alea.FRandRange(.54f, .84f);
         if (Elance)
         {
             Aiguilles(Futaie, Alea, Amorce, Direction, Envergure * 1.24, Olive);
@@ -812,7 +862,7 @@ void Arbre(FGeometrie& Futaie, FRandomStream& Alea, const FVector& Pied, double 
         }
         else
         {
-            const FLinearColor Bourgeon = FMath::Lerp(Vert, Olive, Alea.FRandRange(.47f, .87f));
+            const FLinearColor Bourgeon = FMath::Lerp(EnFleurs?FLinearColor(.99f,.71f,.64f):Vert, Olive, Alea.FRandRange(.36f, .77f));
             Bouquet(Futaie, Alea, Bout, FVector(Volume, Volume * .83, Volume * .67), Olive);
             Bouquet(Futaie, Alea, Touffe, FVector(Volume * .62, Volume * .82, Volume * .52), Bourgeon);
         }
@@ -912,7 +962,7 @@ void Planter(FGeometrie& Futaie, FGeometrie& Decor, const TArray<int32>& Hauteur
     {
         return;
     }
-    if (Type == Falaise && Alea.FRand() < .78f)
+    if (Type == Falaise && Alea.FRand() < .71f)
     {
         return;
     }
@@ -923,7 +973,12 @@ void Planter(FGeometrie& Futaie, FGeometrie& Decor, const TArray<int32>& Hauteur
         for(int I=0;I<2;++I){
             const FVector2D Q(X+Alea.FRandRange(-.30f,.30f),Y+Alea.FRandRange(-.30f,.30f));
             const double R=Alea.FRandRange(44.f,98.f);
-            Bloc(Decor,Alea,FVector(Q*Pas,Relief(Hauteur,Q)-3.),R,R*Alea.FRandRange(.65f,2.35f),C);
+            if(I==0)
+            {
+                const double Direction=FMath::PerlinNoise2D(Q*.09)*2.5;
+                Strate30(Futaie,Alea,FVector(Q*Pas,Relief(Hauteur,Q)-5.),Direction,R*1.72,R*Alea.FRandRange(1.05f,2.23f),false,true);
+            }
+            else Bloc(Decor,Alea,FVector(Q*Pas,Relief(Hauteur,Q)-3.),R,R*Alea.FRandRange(.65f,2.35f),C);
         }
         return;
     }
@@ -940,7 +995,9 @@ void Planter(FGeometrie& Futaie, FGeometrie& Decor, const TArray<int32>& Hauteur
             Grenadier(Futaie,Local,Pied(Angle+I*2.0944,66.),I==0?81.:Local.FRandRange(46.f,64.f));
         return;
     }
-    Affleurement(Futaie,Local,Pied(Angle,12.),105.,Type==Or,Angle);
+    const double Veine=.34+FMath::PerlinNoise2D(FVector2D(X,Y)*.14);
+    Strate30(Futaie,Local,Pied(Angle,12.),Veine,128.,Type==Or?155.:119.,Type==Or,false);
+    Strate30(Futaie,Local,Pied(Angle+PI,89.),Veine+.21,76.,79.,Type==Or,false);
     for(int I=0;I<5;++I){
         const double A=Angle+I*2.399963;
         Affleurement(Futaie,Local,Pied(A,Local.FRandRange(78.f,121.f)),
@@ -955,6 +1012,7 @@ void Planter(FGeometrie& Futaie, FGeometrie& Decor, const TArray<int32>& Hauteur
 
 void Touffes(FGeometrie& Decor, const TArray<int32>& Hauteur, int32 X, int32 Y, EAspect Aspect, bool Lisiere)
 {
+    if(TraceSentier(FVector2D(X,Y),Aspect)<.18f)Prairie30(Decor,Hauteur,X,Y,Lisiere);
     const FVector2D Case(X, Y);
     const float Densite = FMath::PerlinNoise2D(Case * .42);
     const int32 Nombre = FMath::RoundToInt((Lisiere ? 4.7f : 3.8f) + 5.f * Densite);
