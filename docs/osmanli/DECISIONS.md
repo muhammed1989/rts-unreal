@@ -13,3 +13,11 @@ Le NavMesh Unreal utilise une surface de collision simplifiée par secteurs de 2
 Le test de charge crée directement 200 bâtiments et mesure le débit hors écran à 1600 × 900 sur 200 images après stabilisation. La cible de 60 images par seconde concerne ce cas précis. Les deux tests de progression historiques disposent de 9 000 unités par gisement sur leur terrain synthétique pour financer les nouveaux âges. Les cartes jouables gardent leurs réserves.
 
 La file reste mutualisée par catégorie dans chaque camp. Le panneau UMG partage les entrées avec le HUD et le fantôme est une vignette projetée. Les portées et cadences de certains effets restent dans le code. Les silhouettes réemployées pour les unités sont provisoires.
+
+## U34 — Architecture et lecture du champ de bataille
+
+La séquence aoe4 2.mp4 à 10 s et 39–46 s montre un spectateur. Les deux économies, commandes de lecture et statistiques de diffusion ne concernent pas le joueur. Le panneau de production garde le coût, la durée et le statut au même endroit. Les files sont partagées par catégorie et les compteurs indiquent donc les commandes du camp.
+
+Le bonus français décrit sur [la fiche des Français](https://www.ageofempires.com/games/age-of-empires-iv/civilizations/french/) concerne la production autour du donjon. Dans notre jeu, le losange du Hisar représente uniquement sa portée de tir. Sa limite reprend la distance de Manhattan et le bonus de calibre est inclus pour la tour à canon. Le contour turquoise de la mosquée indique les soins. La [fiche ottomane](https://www.ageofempires.com/games/age-of-empires-iv/civilizations/ottomans/) distingue écoles militaires et artillerie de siège. Les règles de notre guide turc restent prioritaires.
+
+Le pilote de l’agent 03 est le Janissaire.blend du dossier DirectionArtistique, 1,861 m avec sa coiffe. Palette de référence grenat #821D2A, pétrole #103E46, turquoise #0B7776, ivoire #F4E3BF et laiton #DDA052. Les murs et sols restent désaturés pour détacher les livrées. Le matériau des bâtiments utilise la position relative à l’acteur et atténue les détails fins avec la distance. Les couleurs de sommets du kit Blender déterminent les familles de surface. Aucun import de personnage dans ce lot.

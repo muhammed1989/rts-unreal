@@ -55,6 +55,16 @@ void UCommandes30::Afficher(const FEmpire& Jeu, const TArray<int32>& Ordres, con
     };
     int32 Cible=Fermer.IsInsideOrOn(Souris)?-2:INDEX_NONE;
     uint32 Signature=HashCombine(GetTypeHash(L),GetTypeHash(H));
+    TMap<int32,int32> EnFile,Avancement;
+    for(int I=0;I<4;++I){
+        const auto& File=Jeu.FileActive(I);
+        for(const auto& Cmd:File)++EnFile.FindOrAdd(Cmd.Action);
+        if(File.Num()){
+            const auto& Cmd=File[0];
+            if(const auto* Plan=Jeu.Fiche(Cmd.Action))
+                Avancement.Add(Cmd.Action,FMath::Clamp(100-100*Cmd.Temps/FMath::Max(1,Plan->Temps),0,100));
+        }
+    }
     const bool Test=FParse::Param(FCommandLine::Get(),TEXT("EssaiRTS"));
     for(int32 J=0;J<Ordres.Num();++J)
     {
@@ -66,6 +76,8 @@ void UCommandes30::Afficher(const FEmpire& Jeu, const TArray<int32>& Ordres, con
             (J==1 && FParse::Param(FCommandLine::Get(),TEXT("Apercu"))) ||
             ((Id==8 || Id==21) && FParse::Param(FCommandLine::Get(),TEXT("Portrait28"))))))Cible=Id;
         if(Jeu.Actions.IsValidIndex(Id))Signature=HashCombine(Signature,GetTypeHash(Jeu.Actions[Id]));
+        Signature=HashCombine(Signature,EnFile.FindRef(Id));
+        Signature=HashCombine(Signature,Avancement.Contains(Id)?1+Avancement.FindRef(Id):0);
         Signature=HashCombine(Signature,PointerHash(Portrait(Id)));
     }
     if(Cible>=0)
@@ -159,7 +171,13 @@ void UCommandes30::Afficher(const FEmpire& Jeu, const TArray<int32>& Ordres, con
             Rect(U+1,V+1,19,16,Nuit);
             Texte(U+1,V+1,19,16,Ages[FMath::Clamp(Jeu.Age,0,3)],OrFin,9,true);
         }
-        if(Manque)Rect(U+39,V+2,6,6,Rouge);
+        if(int Nombre=EnFile.FindRef(Id)){
+            Rect(U+26,V+2,20,16,Nuit);
+            Texte(U+26,V+2,20,16,FString::FromInt(Nombre),OrFin,10,true);
+            Rect(U+2,V+42,44,4,Nuit);
+            if(auto* Taux=Avancement.Find(Id))Rect(U+2,V+42,.44f*(*Taux),4,Vert);
+        }
+        else if(Manque)Rect(U+39,V+2,6,6,Rouge);
     }
     if(Ordres.IsEmpty())
         Texte(X+14,Y+47,W-28,35,TEXT("Clic droit sur le terrain pour rallier"),Vert,12);
@@ -216,6 +234,12 @@ void UCommandes30::Afficher(const FEmpire& Jeu, const TArray<int32>& Ordres, con
                 if(Bloque)Etat=Action.Mid(Manque);
                 else if(Action.EndsWith(TEXT("acquis")))Etat=TEXT("Déjà acquis");
                 else if(Action.EndsWith(TEXT("en cours")))Etat=TEXT("En cours");
+            }
+            if(int Quantite=EnFile.FindRef(Cible)){
+                Etat=FString::Printf(TEXT("File du camp   × %d"),Quantite);
+                if(auto* Taux=Avancement.Find(Cible))Etat+=FString::Printf(TEXT("   ·   En cours   %d %%"),*Taux);
+                else Etat+=TEXT("   ·   En attente");
+                Bloque=false;
             }
             Texte(U+13,V+139,360,53,Etat,Bloque?Rouge:Vert,13,false,true);
         }

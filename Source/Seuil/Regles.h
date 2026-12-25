@@ -169,6 +169,7 @@ public:
 
     const TArray<FCommande>& FileActive(int I) const {return Camps[0].Files[I];}
     const TArray<FCommande>& Recrues(bool Marine=false) const {return Camps[0].Files[Marine?3:1];}
+    int PorteeCombat(const FPion& Pion) const;
     int Ere(int Equipe) const {return Camps[Equipe].Age;}
     bool TerrainLibre(int32 I,int32 Action) const {return !Bloquee(I) && Sol[I]==0 && EspaceLibre(I,Action) && (Action!=13 || Cale(I)>=0);}
 private:

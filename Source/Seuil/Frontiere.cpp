@@ -159,7 +159,10 @@ void AFrontHUD::Demarrer(bool Siege)
     Jeu.Marches=Portail.Marches && !FParse::Param(FCommandLine::Get(),TEXT("Conquete"));
     if(Siege){
         Jeu.Constantinople();
-        Centre=FVector(32*300,64*300,0);Zoom=5600;Cadrer();
+    }
+    if(!Charge){
+        // Laisser le bas du champ à la fiche, sans masquer les gisements du départ.
+        Action(113);
     }
     Jeu.Paturages();
     Fondation=!Siege && !Charge && FParse::Param(FCommandLine::Get(),TEXT("Fondation"));
@@ -557,7 +560,7 @@ void AFrontHUD::Demarrer(bool Siege)
             }
             if(Mine>=0)Jeu.Ordre({i},Mine);
         }
-        Zoom=5450;Cadrer();
+        Action(113);
     }
     if(Test && FParse::Param(FCommandLine::Get(),TEXT("Halle")))Sel={0};
     if(Test && Siege && FParse::Param(FCommandLine::Get(),TEXT("Mixte33"))){
@@ -726,9 +729,12 @@ void AFrontHUD::Demarrer(bool Siege)
         int N=1,E=4;FParse::Value(FCommandLine::Get(),TEXT("Planche="),N);FParse::Value(FCommandLine::Get(),TEXT("Epoque="),E);
         int J=Jeu.Expo30(N,FMath::Clamp(E,1,4));Sel={FParse::Param(FCommandLine::Get(),TEXT("Batisseur30"))?1:J};
         Centre=Position(Jeu.Pions[J].Pos);
+        if(FParse::Param(FCommandLine::Get(),TEXT("Vue34"))){Zoom=11200;Cadrer();}
+        else {
         FVector V=Centre+FVector(0,0,N==15?502:N==1?317:245);
         FVector Eye=V+FVector(1050,1820,1280)*(N==15?1.6:N==1?1.49:1.22);
         Vue->SetActorLocationAndRotation(Eye,(V-Eye).Rotation());
+        }
     }
     }
     if(Test && FParse::Param(FCommandLine::Get(),TEXT("Revue26")) && Jeu.Pions.Num()>=5){
@@ -1445,7 +1451,7 @@ void AFrontHUD::Action(int32 Id)
     if(Id==121){Sel.Reset();Catalogue=false;Pose=-1;return;}
     if(Id==109){Catalogue=!Catalogue;return;}
     if(Id>=110 && Id<=112){Onglet=Id-110;Catalogue=true;return;}
-    if(Id==113){VueSiege=false;Zoom=5000;Centre=Position(Jeu.Pions[0].Pos);Centre.Z=0;Cadrer();return;}
+    if(Id==113){VueSiege=false;Zoom=7350;Centre=Position(Jeu.Pions[0].Pos)+FVector(0,480,0);Centre.Z=0;Cadrer();return;}
     if(Id==120){Civ=0;Carte=3;Demarrer(true);return;}
     if(Id==100){Demarrer();return;}
     if(Id==101){Civ=(Civ+1)%Peuples.Num();return;}
@@ -1943,6 +1949,31 @@ void AFrontHUD::DrawHUD()
         return;
     }
     auto* PC=GetOwningPlayerController();
+    if(Sel.Num()==1 && Jeu.Pions.IsValidIndex(Sel[0]) && !Catalogue && Pose<0 && !Pause && !Aide){
+        const auto& B=Jeu.Pions[Sel[0]];
+        if(B.Batiment && !B.Camp && B.PV>0){
+            const double R=B.Planche?(B.Planche==1?2.:B.Planche==2?1.:1.35):
+                B.Modele=="Hall"?2.:B.Modele=="House"?1.:B.Modele=="Keep"?2.:1.5;
+            auto Contour=[&](double Rayon,bool Portee){
+                const FVector2D Coins[]={{0,-Rayon},{Rayon,0},{0,Rayon},{-Rayon,0}};
+                const FVector2D Angles[]={{-Rayon,-Rayon},{Rayon,-Rayon},{Rayon,Rayon},{-Rayon,Rayon}};
+                const auto* Points=Portee?Coins:Angles;
+                const int N=Portee?FMath::CeilToInt(Rayon*3):6;
+                for(int Face=0;Face<4;++Face){
+                    for(int Segment=0;Segment<N;++Segment){
+                        const auto A=B.Pos+Points[Face],D=Points[(Face+1)%4]-Points[Face];
+                        FVector2D M,T;
+                        if(PC->ProjectWorldLocationToScreen(Position(A+D*(double(Segment)/N))+FVector(0,0,9),M)
+                            && PC->ProjectWorldLocationToScreen(Position(A+D*((Segment+(Portee?.66:1.))/N))+FVector(0,0,9),T)){
+                            DrawLine(M.X,M.Y,T.X,T.Y,Portee?(B.Soin?Turquoise:OrFin):Blanc,K*(Portee?1.4f:2.f));
+                        }
+                    }
+                }
+            };
+            Contour(R,false);
+            if(B.Soin || B.Force>0)Contour(B.Soin?B.Rayon:Jeu.PorteeCombat(B),true);
+        }
+    }
     for(int32 I=0;I<Corps.Num();++I)
     {
         const auto& P=Jeu.Pions[I];if(P.PV<=0 || Masque(P))continue;
@@ -2196,7 +2227,19 @@ void AFrontHUD::DrawHUD()
         Txt(350,Quai+13,FString::Printf(TEXT("%s   × %d"),Mixte?TEXT("Groupe mixte"):*P.Nom,Sel.Num()),OrFin,1.14f,221);
         Txt(578,Quai+14,FString::Printf(TEXT("%d / %d PV"),Vie,MaxVie),Ivoire,.91f,132);
         Rect(350,Quai+44,355,4,Filet);Rect(350,Quai+44,355.f*Vie/FMath::Max(1,MaxVie),4,Turquoise);
-        Txt(350,Quai+57,P.Batiment?TEXT("Production et recherches"):P.Ouvrier?TEXT("Clic droit pour récolter ou se déplacer"):TEXT("Clic droit pour avancer ou attaquer"),Ivoire,.93f,355);
+        if(P.Batiment){
+            FString Capacites;
+            if(P.Places>0){
+                int Occupants=0;
+                for(const auto& U:Jeu.Pions)if(U.Abri30==Sel[0] && U.PV>0)++Occupants;
+                Capacites=FString::Printf(TEXT("Garnison %d/%d   "),Occupants,P.Places);
+            }
+            if(P.Soin)Capacites+=FString::Printf(TEXT("Soins   ·   rayon de %d cases"),P.Rayon);
+            else if(P.Force>0)Capacites+=FString::Printf(TEXT("Attaque %d   ·   portée %d"),P.Force,Jeu.PorteeCombat(P));
+            if(Capacites.IsEmpty())Capacites=P.Modele=="Moulin"?TEXT("Dépôt de vivres"):P.Modele=="Mine"?TEXT("Dépôt de pierre et d’or"):P.Modele=="Lumber"?TEXT("Dépôt de bois"):TEXT("Production et recherches");
+            Txt(350,Quai+57,Capacites,Ivoire,.93f,284);
+        }
+        else Txt(350,Quai+57,P.Ouvrier?TEXT("Clic droit pour récolter ou se déplacer"):TEXT("Clic droit pour avancer ou attaquer"),Ivoire,.93f,355);
         if(!P.Batiment && !Catalogue){
             TArray<int> Types,Comptes;
             for(int I:Sel){

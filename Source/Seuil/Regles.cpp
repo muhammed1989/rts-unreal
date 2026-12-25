@@ -1121,8 +1121,7 @@ void FEmpire::Agir(int32 Index)
             Pion.Chemin.Reset(); Frapper(Pion,Pion.Mur);return;
         }
     }
-    const int32 Portee = Pion.Rayon ? Pion.Rayon+(Pion.Zone?Etat.Bonus.FindRef("Calibre"):Pion.Modele=="GuardB"?Etat.Bonus.FindRef("Visee"):0) : Pion.Modele == TEXT("Cannon") ? 8 : Pion.Modele=="Catapult"?7:Pion.Modele=="Falconet"||Pion.Fusil?5:
-        (Pion.Modele == TEXT("GuardB") || Pion.Batiment ? 3 : 1);
+    const int32 Portee = PorteeCombat(Pion);
 
     const bool Reconnaitre=Pion.Eclaireur && Pion.Cible<0 && Pion.Chemin.IsValidIndex(Pion.Prochain);
     if (!Reconnaitre && Pion.Force > 0 && (!Pion.Ouvrier || Pion.Cible != INDEX_NONE))
@@ -1585,6 +1584,13 @@ void FEmpire::Pas(bool AutoJoueur)
         }
     }
     MajInterface();
+}
+
+int FEmpire::PorteeCombat(const FPion& Pion) const
+{
+    const auto& Etat=Camps[Pion.Camp];
+    return Pion.Rayon ? Pion.Rayon+(Pion.Zone?Etat.Bonus.FindRef("Calibre"):Pion.Modele=="GuardB"?Etat.Bonus.FindRef("Visee"):0) : Pion.Modele == TEXT("Cannon") ? 8 : Pion.Modele=="Catapult"?7:Pion.Modele=="Falconet"||Pion.Fusil?5:
+        (Pion.Modele == TEXT("GuardB") || Pion.Batiment ? 3 : 1);
 }
 
 bool FEmpire::Tester()

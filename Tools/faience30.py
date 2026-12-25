@@ -14,16 +14,68 @@ def node(kind,x,y,**kwargs):
  return e
 v=node('VertexColor',-800,0)
 d=node('VectorParameter',-800,300,parameter_name='Livree',default_value=u.LinearColor(.04,.40,.48,1))
-pos=node('WorldPosition',-800,550)
+# Coordonnées relatives à l'édifice, en centimètres. Les joints ne glissent
+# pas lorsque le terrain monte ou que la caméra change de projection.
+pos=node('WorldPosition',-1050,550)
+origin=node('ActorPositionWS',-1050,820)
+relative=node('Subtract',-800,600)
+assert lib.connect_material_expressions(pos,'',relative,'A')
+assert lib.connect_material_expressions(origin,'',relative,'B')
+surface='''
+float3 p=P.xyz;
+float3 dx=ddx(p), dy=ddy(p);
+float3 n=abs(normalize(cross(dx,dy)+1e-7));
+float pixel=max(length(dx),length(dy));
+float detail=1-smoothstep(3.,16.,pixel);
+float micro=1-smoothstep(.7,4.,pixel);
+float u=n.x>n.y?p.y:p.x;
+float v=n.z>.80?(n.x>n.y?p.x:p.y):p.z;
+float2 uv=float2(u,v);
+float row=floor(v/23.);
+float2 brick=uv/float2(48,23)+float2(.5*frac(row*.5)*2,0);
+float2 cell=frac(brick);
+float2 edge=min(cell,1-cell)*float2(48,23);
+float joint=1-smoothstep(.25,1.3+min(pixel,4.)*.36,min(edge.x,edge.y));
+float block=frac(52.982*frac(dot(floor(brick),float2(.06711,.005837))));
+float patina=sin(u*.039+sin(v*.024))*cos(v*.061+sin(u*.028));
+float grain=frac(52.982*frac(dot(floor(p*.68),float3(.067,.00584,.026))))-.5;
+float3 c=max(C.rgb,.001);
+float3 base=pow(c,2.1);
+float g=c.g/c.r, b=c.b/c.r;
+float flag=step(g,.352)*step(.14,c.r);
+float wall=step(.78,g)*step(.68,b)*step(b,.94);
+float straw=step(.726,g)*step(g,.895)*step(b,.655)*step(.38,b);
+float clay=step(.44,g)*step(g,.665)*step(b,.46);
+float metal=step(.96,b)*step(g,1.2);
+float accent=step(1.24,g);
+float relief=1+micro*grain*.36+patina*.06;
+float3 stone=base*float3(.98,.985,1.025)*(.91+.14*block);
+stone*=1+detail*(-.36*joint+.10*smoothstep(.7,.96,cell.y));
+base=lerp(base,stone,wall);
+float bands=frac(v/34.);
+float fibre=sin(u*1.65+sin(v*.059)+2*sin(u*.68));
+float cover=.93+detail*(.12*bands-.28*(1-smoothstep(.02,.16,bands)))+micro*.17*fibre;
+base=lerp(base,base*float3(.81,.75,.72)*cover,straw);
+float2 tile=frac(float2(u/21.,v/17.));
+float roll=sin(6.283*tile.x);
+float shadow=1-smoothstep(.01,.20,tile.y);
+base=lerp(base,base*float3(.88,.96,1.04)*(1+detail*(.13*roll-.32*shadow)),clay*step(.17,n.z));
+base*=1+(1-wall)*(1-metal)*(1-clay)*(1-straw)*.11*micro*sin(u*1.7+sin(v*.4));
+base=lerp(base,base*float3(.79,.92,1.13)*(1+.12*patina),metal);
+base=lerp(base,lerp(float3(.004,.048,.060),float3(.034,.32,.32),.58+.42*cos(u*.23+v*.26)),accent);
+base=lerp(base,D.rgb*(.82+.18*cos(u*.25)),flag);
+float contact=lerp(.57,1.,smoothstep(0,68,p.z));
+return saturate(base*relief*contact);
+'''
 for i,(pin,code) in enumerate([
-('BASE_COLOR','float n=frac(52.982*frac(dot(floor(P*1.1),float3(.067,.00584,.026))));float t=sin(P.z*3+P.x*.42)*sin(P.x*2+P.y*3);float mask=step(C.g*2.85,C.r)*step(.14,C.r);float3 base=pow(abs(C.rgb),2.1);return lerp(base,D.rgb,mask)*(.84+.32*n+.08*t);'),
-('ROUGHNESS','return C.b>C.r*.96?.41:.8;'),
-('METALLIC','return C.b>C.r*.96?.51:.0;')]):
+('BASE_COLOR',surface),
+('ROUGHNESS','return C.b>C.r*.96 && C.g<C.r*1.2 ? .46 : (C.g>C.r*1.24 ? .36 : .85);'),
+('METALLIC','return C.b>C.r*.96 && C.g<C.r*1.2 ? .54 : .0;')]):
  inputs=[]
  for name in ('C','D','P'):
   k=u.CustomInput();k.set_editor_property('input_name',name);inputs.append(k)
  e=node('Custom',-400,i*240,inputs=inputs,code=code,output_type=getattr(u.CustomMaterialOutputType,'CMOT_FLOAT'+('3' if not i else '1')))
- for n,label in [(v,'C'),(d,'D'),(pos,'P')]:assert lib.connect_material_expressions(n,'',e,label)
+ for n,label in [(v,'C'),(d,'D'),(relative,'P')]:assert lib.connect_material_expressions(n,'',e,label)
  assert lib.connect_material_property(e,'',getattr(u.MaterialProperty,'MP_'+pin))
 lib.recompile_material(m)
 assets.save_loaded_asset(m,False)

@@ -279,3 +279,7 @@ L’export U30 ouvre directement la carte avec le centre. Le paramètre -Fondati
 
 ## U33 — Panneau fixe
 Export U30, commandes en bas à gauche et fiche adjacente. Ressources et population en haut. Survol dans la fiche. En campagne, -EssaiRTS -Campagne -Mixte33 -Filtre33 vérifie la commande de filtrage (9 unités puis 6 janissaires). Les essais Windows en 1600 × 900 ont donné RTS_TEST 1 en solo et au siège. Captures dans Saved/*33U30.png. Les commandes ont été exercées par scénario, sans parcours manuel exhaustif.
+
+## U34 — Matériaux, terrain et sélection
+Export Windows Builds/U30. Décor ee438d9 de l’agent 2 avec massifs stratifiés, filons, terrasses minérales, lisières, prairies et sentes. Matériau commun des 66 variantes avec grain, joints et patine. Référence de palette transmise par l’agent 03, sans intégration de ses personnages. Cadrage de départ et H, périmètres et capacité des bâtiments, progression de file. Voir docs/osmanli/DECISIONS.md.
+Export réussi, préparation 0 erreur et 0 avertissement. Tests RTS_TEST 1 en solo et au siège, stratégie, projection et charge 200 bâtiments à 80,23 images/s hors écran en 1600 × 900. Captures vérifiées dans Saved/Village34U30.png, Palais34U30.png, Depart34U30.png, Moulin34U30.png et Poste34U30.png. Les ressources restent regroupées par quatre et les lisières anguleuses. Aucun test de bataille complète à cette densité.
