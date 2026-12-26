@@ -380,10 +380,10 @@ void FEmpire::Constantinople()
     Rang(0,TEXT("Guard"),TEXT("Sapeur"),7,-13,48);
     Rang(0,TEXT("Sipahi"),TEXT("Sipahi"),14,-8,52);
     // Affectation par présence au poste de traction de Galata.
-    Rang(0,TEXT("Guard"),TEXT("Azab du halage"),6,84,17);
+    Rang(0,TEXT("Guard"),TEXT("Azab du halage"),6,84,17-FPlan50::Nord);
     Rang(1,TEXT("Guard"),TEXT("Garde impériale"),10,31,44);
     Rang(1,TEXT("Guard"),TEXT("Garde impériale"),6,77,58);
-    Rang(1,TEXT("Guard"),TEXT("Éclaireur varègue"),2,75,22);
+    Rang(1,TEXT("Guard"),TEXT("Éclaireur varègue"),2,75,22-FPlan50::Nord);
     Rang(1,TEXT("Guard"),TEXT("Mercenaire génois"),6,29,44);
     Rang(1,TEXT("Guard"),TEXT("Mercenaire génois"),4,63,38);
     Rang(1,TEXT("Worker"),TEXT("Ouvrier byzantin"),6,74,53);
@@ -406,7 +406,7 @@ void FEmpire::Constantinople()
     const FPion Galere=*Amiral53;
     for(int J=0;J<10;++J){
         FPion B=Galere;
-        B.CaseIndex=Local(91+J%3*4,17-J/3*4);
+        B.CaseIndex=Local(91+J%3*4,17-FPlan50::Nord-J/3*4);
         B.Pos=Position(B.CaseIndex);
         Pions.Add(B);
     }
@@ -442,7 +442,7 @@ void FEmpire::Siege53()
         }
         It.RemoveCurrent();
     }
-    const int Poste=P.Case(84,17);
+    const int Poste=P.Case(84,17-FPlan50::Nord);
     Traction53=0;
     TSet<int> Repares;
     for(auto& G:Pions){
@@ -1933,7 +1933,7 @@ bool FEmpire::Tester()
         Epreuve.Tour=FinDesMarches-1;
         Epreuve.Pas(false);
         if(Epreuve.Fin!=-1 || Epreuve.Points[0] || Epreuve.Points[1])return false;
-        const int32 CaseTest=Largeur/2+Largeur*FPaysage::BaseOuest.Y;
+        const int32 CaseTest=(FPaysage::DebutMarches()+FPaysage::FinMarches())/2+Largeur*FPaysage::BaseOuest.Y;
         Epreuve.Creer(0,Epreuve.Regles.FindChecked(TEXT("Guard")),CaseTest);
         FEmpire Libre=Epreuve;
         Libre.Marches=false;

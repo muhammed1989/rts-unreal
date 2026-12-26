@@ -94,7 +94,7 @@ private:
     TArray<FSilhouette> Silhouettes;
     TArray<FVector> Affiches,Cycles,Decalages;
     TArray<FVector2D> PositionsAvantPas;
-    bool PhotoSeule=false,VueSiege=false;
+    bool PhotoSeule=false,VueSiege=false,VueGalata54=false;
     void Panorama();
     UPROPERTY() TMap<FString,TObjectPtr<UStaticMesh>> Modeles;
     AActor* Vue=nullptr;

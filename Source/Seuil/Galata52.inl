@@ -2,6 +2,7 @@
 // Maçonnerie en assises décalées, galerie ajourée et couverture à joints debout.
 void TourDeGalata(FByzance B)
 {
+    const int Premier54=B.G.Sommets.Num();
     using C=FLinearColor;
     const C Calcaire(.48f,.367f,.24f), Clair(.65f,.52f,.36f), Joint(.23f,.162f,.106f),
         Creux(.018f,.012f,.009f), Ardoise(.072f,.096f,.121f), Bronze(.57f,.30f,.063f);
@@ -105,6 +106,13 @@ void TourDeGalata(FByzance B)
         Bande(A,A+.019,276,14,1826,2336,Ardoise*1.7f);
     }
     Cercle(25,13,2327,2365,Bronze);Cercle(13,1,2365,2445,Bronze);
+    // Fût de 14 m et flèche à 52 m. Ne transformer que les sommets de la tour.
+    const FVector Echelle54(700./289.,700./289.,5200./2445.);
+    for(int J=Premier54;J<B.G.Sommets.Num();++J){
+        B.G.Sommets[J]=B.O+(B.G.Sommets[J]-B.O)*Echelle54;
+        B.G.Normales[J]=(B.G.Normales[J]/Echelle54).GetSafeNormal();
+    }
+    UE_LOG(LogTemp,Display,TEXT("GALATA54 H=5200 fût=1400 sol=%.0f"),B.O.Z);
 }
 
 void LumiereGalata(UWorld* Monde,TArray<TWeakObjectPtr<AActor>>& Acteurs)
@@ -148,7 +156,9 @@ void LumiereGalata(UWorld* Monde,TArray<TWeakObjectPtr<AActor>>& Acteurs)
         Post.bOverride_ColorContrast=true;
         Post.ColorContrast=FVector4(1,1,1,1.052);
         Post.bOverride_ColorSaturation=true;
-        Post.ColorSaturation=FVector4(1,1,1,.935);
+        Post.ColorSaturation=FVector4(.95,.88,.86,.81);
+        Post.bOverride_ColorGain=true;
+        Post.ColorGain=FVector4(1.025,1.,.945,1.);
         const auto* Nettete=IConsoleManager::Get().FindConsoleVariable(TEXT("r.Tonemapper.Sharpen"));
         UE_LOG(LogTemp,Display,TEXT("GALATA52 soleil=31 brume=235m contraste=1.052 EV=0 sharpen=%.2f"),Nettete?Nettete->GetFloat():-1.f);
     }

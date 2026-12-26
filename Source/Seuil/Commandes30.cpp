@@ -26,7 +26,8 @@ void UCommandes30::Afficher(const FEmpire& Jeu, const TArray<int32>& Ordres, con
     if(!Toiles)return;
     if(GetVisibility()!=ESlateVisibility::HitTestInvisible)SetVisibility(ESlateVisibility::HitTestInvisible);
     // Le HUD travaille en 1600 × 900 au minimum. Les positions UMG incluent déjà le DPI.
-    constexpr float X=581,W=320,D=197,Col=51,Row=51;
+    const float X=Jeu.Siege?L-332:581;
+    constexpr float W=320,D=197,Col=51,Row=51;
     constexpr int32 Colonnes=6;
     const float Y=H-209;
     const float E=K/FMath::Max(.01f,UWidgetLayoutLibrary::GetViewportScale(this));
@@ -100,8 +101,9 @@ void UCommandes30::Afficher(const FEmpire& Jeu, const TArray<int32>& Ordres, con
         Element->SetVisibility(ESlateVisibility::HitTestInvisible);
     };
     using C=FLinearColor;
-    const C Nuit(.005f,.023f,.031f,.98f),Fond(.012f,.049f,.063f),Actif(.019f,.14f,.151f),
-        Filet(.09f,.25f,.245f),OrFin(.94f,.65f,.24f),Blanc(.96f,.9f,.73f),
+    const C Nuit=Jeu.Siege?C(.009f,.011f,.015f,.97f):C(.005f,.023f,.031f,.98f),
+        Fond=Jeu.Siege?C(.038f,.032f,.024f):C(.012f,.049f,.063f),Actif=Jeu.Siege?C(.13f,.09f,.04f):C(.019f,.14f,.151f),
+        Filet=Jeu.Siege?C(.32f,.22f,.11f):C(.09f,.25f,.245f),OrFin(.94f,.65f,.24f),Blanc(.96f,.9f,.73f),
         Vert(.19f,.81f,.72f),Rouge(1.f,.24f,.13f);
     auto Rect=[&](float U,float V,float Large,float Haut,C Couleur,UTexture2D* Texture=nullptr){
         if(!Images30.IsValidIndex(NbImages))
@@ -141,7 +143,7 @@ void UCommandes30::Afficher(const FEmpire& Jeu, const TArray<int32>& Ordres, con
     const TCHAR* Ages[]={TEXT("I"),TEXT("II"),TEXT("III"),TEXT("IV")};
     Rect(X,Y,W,D,Filet);
     Rect(X+1,Y+1,W-2,D-2,Nuit);
-    Rect(X+1,Y+1,W-2,3,Vert);
+    Rect(X+1,Y+1,W-2,3,Jeu.Siege?Filet:Vert);
     Texte(X+11,Y+4,W-60,30,Titre,OrFin,13);
     Rect(X+W-44,Y+5,34,28,Cible==-2?Actif:Fond);
     Texte(X+W-44,Y+5,34,28,TEXT("×"),Cible==-2?OrFin:Blanc,17,true);
@@ -184,7 +186,7 @@ void UCommandes30::Afficher(const FEmpire& Jeu, const TArray<int32>& Ordres, con
     if(Cible>=0)
     {
         constexpr float Large=385,Info=197;
-        const float U=192,V=Y;
+        const float U=Jeu.Siege?X-398:192,V=Y;
         const auto* R=Jeu.Fiche(Cible);
         const float Haut=R?Info:54.f;
         Rect(U,V,Large,Haut,Filet);

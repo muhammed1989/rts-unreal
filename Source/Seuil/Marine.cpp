@@ -6,8 +6,7 @@
 
 namespace {
 const int32& NX=FPaysage::Largeur;
-// These two docks only exist in the 224-wide siege.
-constexpr int32 Chantiers[] = {30+84*224,130+88*224};
+constexpr int32 Chantiers[] = {FPlan50::Case(-22,63),FPlan50::Case(78,67)};
 int32 EcartMer(int32 A,int32 B){return FMath::Abs(A%NX-B%NX)+FMath::Abs(A/NX-B/NX);}
 FVector2D XYMer(int32 I){return FVector2D(I%NX,I/NX);}
 }
@@ -165,7 +164,7 @@ bool FEmpire::TesterPort() const
     // Check access from the campaign anchorage before the harbour duel.
     FEmpire Passage=S;
     const bool Detroit=Passage.Cap(Passage.Pions[B],FPaysage::CaseLocale(95,10),0);
-    const bool Corne=Passage.Cap(Passage.Pions[B],FPaysage::CaseLocale(63,32),0);
+    const bool Corne=Passage.Cap(Passage.Pions[B],FPaysage::CaseLocale(52,27),0);
     UE_LOG(LogTemp,Display,TEXT("RTS_DETROIT nord=%d corne=%d"),Detroit,Corne);
     if(!Detroit || Corne==Halage50.Fermee)return false;
     S.Pions[B].CaseIndex=FPaysage::CaseLocale(60,71);

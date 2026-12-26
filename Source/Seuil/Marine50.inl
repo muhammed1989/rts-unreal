@@ -74,7 +74,7 @@ bool FEmpire::AvancerHalage50(int Index)
     // 30 cm par pas (1,5 m/s), contre 72 ou 102 cm en navigation.
     if(Tour<Blocage53)return true;
     if(!Traction53){
-        if(Tour%25==0){Alerte=TEXT("Affectez des fantassins au treuil de Galata");H.Signaler(P.Case(84,17));}
+        if(Tour%25==0){Alerte=TEXT("Affectez des fantassins au treuil de Galata");H.Signaler(P.Case(84,17-FPlan50::Nord));}
         return true;
     }
     T->S=FMath::Min(P.Abscisses.Last(),T->S+5.*Traction53);
@@ -88,9 +88,9 @@ bool FEmpire::AvancerHalage50(int Index)
     H.Passes.Add(Index);
     const int N=H.Passes.Num();
     // Disperser les navires à flot pour dégager la cale.
-    const int Mouillage=P.Case(48+5*((N-1)%6),N<=6?32:29);
-    if(!Cap(B,Mouillage,0))Cap(B,P.Case(62,32),0);
-    H.Signaler(N==H.Objectif?P.Case(63,37):P.Arrivee);
+    const int Mouillage=P.Case(44+4*((N-1)%4),30-5*((N-1)/4));
+    if(!Cap(B,Mouillage,0))Cap(B,P.Case(52,27),0);
+    H.Signaler(N==H.Objectif?P.Case(49,37):P.Arrivee);
     if(N==H.Objectif)H.Fermee=false;
     H.SecteurLibre=N==H.Objectif && H.Breche;
     Alerte=FString::Printf(TEXT("Galata · %d/12 navires%s"),N,
@@ -118,7 +118,7 @@ bool FEmpire::TesterHalage50(bool Panorama,int Vue53)
 {
     const auto& P=Halage50.Plan;
     const int Id=Pions.IndexOfByPredicate([](const FPion& B){return B.Navire && !B.Camp && B.Modele=="Galere";});
-    const int Cible=P.Case(63,37);
+    const int Cible=P.Case(49,37);
     if(Id<0 || !Siege || !MurIntact(Cible) || !MurIntact(P.Ancre) || !Navigable(P.Depart) ||
         !Navigable(P.Arrivee) || !P.Dans(P.Arrivee,EZone50::Corne) || P.Axe.Num()!=193)return false;
     FEmpire Copie=*this;
@@ -178,7 +178,7 @@ bool FEmpire::TesterHalage50(bool Panorama,int Vue53)
         }
     }
     if(Vue53)return false;
-    if(!Huit || !Incline || H.Fermee || H.Passes.Num()!=12 || H.SecteurLibre || !Essai.Navigable(P.Case(80,33)))return false;
+    if(!Huit || !Incline || H.Fermee || H.Passes.Num()!=12 || H.SecteurLibre || !Essai.Navigable(P.Case(70,23)))return false;
     Essai.Ordre(Flotte,Cible);
     for(int K=0;K<420 && !H.Breche;++K)Essai.Pas();
     if(!H.SecteurLibre || Essai.MurIntact(Cible) || H.Passes.Num()!=12)return false;
