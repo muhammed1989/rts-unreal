@@ -29,3 +29,25 @@ Le paquet isolé Windows 404E25B9 de Saved/Facades54Export contient les quatre m
 Sur la grille 500 × 375, les journaux confirment 120 maisons, 166 pièces maritimes et 105 sections terrestres aux hauteurs visées. La différence de traitement des fenêtres reste discrète à distance RTS. L’assise de plusieurs maisons de Galata dépasse du relief sur la première passe.
 
 Le port, la brèche en deux temps, les six salves et le halage 12/12 passent. Le contrôle global RTS_TEST renvoie 0 sur les six prises, y compris les deux témoins sans les nouveaux matériaux ni les échelles. Les conditions journalisées de scénario, port et travail sont satisfaites. Le contrôle FEmpire::Tester reste à vérifier côté simulation. Ces vues à cadence imposée ne valident pas les 60 FPS. Aucune installation sur le Bureau.
+
+## Contrôle après correction de CaseTest
+
+Le binaire Win64 70571E18 remplace le témoin initial pour la validation. Campagne54-Galata.log confirme RTS_TEST 1 et HALAGE50 OK 12/12. Campagne54-Cale.log confirme RTS_TEST 1. Les captures mises à jour sont sous Saved. Le rendu de la colline inclut les soubassements du lot terrain.
+
+Les mesures isolées sous Saved/Facades54/Profil7057 utilisent qa_visual_benchmark.py via controleSiege53.py. RTX 2070 SUPER, 1600 × 900, Élevé 77 %, VSync désactivée, VSM 2048 pages et Lumen logiciel. Chaque série conserve 240 images après 120 de chauffe. Proche et Large restent les témoins Units46. Seule Halage50 mesure la campagne, à 8/12 navires et chaîne fermée. Il s’agit d’une vue de référence fixe, sans combat massif en mouvement.
+
+Toutes les durées sont en ms. Les colonnes de passes GPU indiquent le P95 individuel et ne se cumulent pas.
+
+| Vue | Série | Médiane | P95 | GPU P95 | ShadowDepths | Lumen ScreenProbeGather | Lumen Reflections | Lumen SceneLighting | FPS moyens |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Proche | 1 | 11,212 | 13,307 | 12,304 | 4,684 | 1,305 | 0,207 | 0,211 | 88,980 |
+| Proche | 2 | 10,410 | 11,168 | 9,971 | 3,301 | 0,898 | 0,205 | 0,212 | 95,950 |
+| Proche | 3 | 10,963 | 12,361 | 11,410 | 4,038 | 1,211 | 0,210 | 0,214 | 90,340 |
+| Large | 1 | 8,764 | 10,192 | 7,731 | 1,371 | 0,841 | 0,155 | 0,190 | 112,790 |
+| Large | 2 | 9,166 | 11,235 | 9,518 | 1,898 | 1,290 | 0,158 | 0,199 | 106,410 |
+| Large | 3 | 8,350 | 9,108 | 8,466 | 1,696 | 1,088 | 0,157 | 0,187 | 119,180 |
+| Halage50 | 1 | 11,693 | 13,778 | 11,752 | 2,765 | 0,881 | 0,156 | 0,167 | 83,900 |
+| Halage50 | 2 | 12,899 | 17,452 | 13,003 | 3,972 | 1,830 | 0,155 | 0,171 | 73,850 |
+| Halage50 | 3 | 11,735 | 13,767 | 11,814 | 3,276 | 1,195 | 0,156 | 0,165 | 84,240 |
+
+Les neuf processus se terminent normalement et les neuf journaux ne présentent aucun LogMaterial Warning ou Error. Huit P95 sur neuf respectent 16,67 ms. La deuxième série de halage dépasse le budget de 0,782 ms. Le fil de rendu monte à 17,528 ms au P95 contre 13,003 ms pour le GPU. Il faut profiler le fil de rendu et ses attentes avant d’attribuer ce dépassement à un matériau. Le contrôleur retourne donc 1 pour le budget. Sur les 720 images de halage cumulées, le P95 est de 15,876 ms et la moyenne de 80,36 FPS.
