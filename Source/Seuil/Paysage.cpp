@@ -13,6 +13,7 @@
 #include "EngineUtils.h"
 #include "GameFramework/Actor.h"
 #include "Materials/MaterialInterface.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "ProceduralMeshComponent.h"
@@ -194,8 +195,9 @@ double AxeSentier(double X, EAspect Aspect)
     }
 }
 
-float TraceSentier(const FVector2D& Q, EAspect Aspect)
+float TraceSentier(const FVector2D& Q, EAspect Aspect,double EcartHalage=10000.)
 {
+    if(EcartHalage<700.)return float(1.-FMath::SmoothStep(470.,700.,EcartHalage));
     if(Aspect==EAspect::SeptCollines)
         return 1.f-FMath::SmoothStep(.22f,1.21f,float(Atlas42::YediTepe::Chemin(Q,Largeur)));
     const double Debut = FPaysage::BaseOuest.X;
@@ -441,7 +443,7 @@ float PisteOuest(const FVector2D& Q)
 #include "Courbes44.inl"
 #include "Patine45.inl"
 
-void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitArray<>& Pavage, EAspect Aspect, FGeometrie& Terrain, FGeometrie& Riviere, bool Siege)
+void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitArray<>& Pavage, EAspect Aspect, FGeometrie& Terrain, FGeometrie& Riviere, bool Siege,const FPlan50& Piste)
 {
     TArray<FLinearColor> Couleurs;
     TArray<float> Lit, Couvert, Carrieres;
@@ -515,6 +517,8 @@ void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitA
         const FVector2D Q(X / double(Resolution) - 5.0, Y / double(Resolution) - 5.0);
         const double Poids = PoidsDuPavage(Pavage, Q);
         double Z = ReliefPave(Hauteur, Q, Poids);
+        double EcartHalage=10000.;
+        if(Siege)Z=Piste.Lit(Q,Z,EcartHalage);
         const float Eau44=Fondre(Rives,Q),Roc44=Fondre(Escarpe,Q),Gue44=Fondre(Passages,Q);
         if(!Siege){
             Z=Relief44::Talus(Hauteur,Q,Z,Eau44,Roc44,Gue44);
@@ -542,7 +546,7 @@ void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitA
         const FLinearColor Sediment = Aspect == EAspect::Salines ? FLinearColor(.39f, .34f, .22f) : FLinearColor(.24f, .19f, .114f);
         Couleur = FMath::Lerp(Couleur, Sediment, Rive * .76f);
         Couleur = FMath::Lerp(Couleur, FLinearColor(.30f, .18f, .088f),
-            TraceSentier(Q, Aspect) * .81f * (1.f - Rive));
+            TraceSentier(Q, Aspect,EcartHalage) * .81f * (1.f - Rive));
         const FVector2D Champ = Q + Distorsion * 1.12;
         const float Humidite = FMath::PerlinNoise2D(Champ * .119 + FVector2D(2.4, 17.1));
         const float Poussiere = FMath::PerlinNoise2D(FVector2D(Champ.X * .54 + Champ.Y * .22, Champ.Y * .31));
@@ -1318,7 +1322,9 @@ void FPaysage::ChaineVisible50(bool Visible)const
 double FPaysage::AltitudeVisuelle(const FVector2D& Q) const
 {
     const double Poids = PoidsDuPavage(Urbain, Q);
-    return FMath::Max(NiveauEau - 9.0, ReliefPave(PentesGalata.IsEmpty()?Hauteur:PentesGalata, Q, Poids) + 2.3 * Poids);
+    double Ecart=0.;
+    const double Z=ReliefPave(PentesGalata.IsEmpty()?Hauteur:PentesGalata, Q, Poids) + 2.3 * Poids;
+    return FMath::Max(NiveauEau-9.,Plan50.Abscisses.IsEmpty()?Z:Plan50.Lit(Q,Z,Ecart));
 }
 
 TArray<FString> FPaysage::Cartes()
@@ -1666,7 +1672,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
         UE_LOG(LogTemp,Error,TEXT("PILOTE45 import incomplet, vérifier Content/SeuilU2/Relief45"));
         return false;
     }
-    Modeler(Sol, RocVisuel, Urbain, Aspect, Terrain, Riviere, Siege);
+    Modeler(Sol, RocVisuel, Urbain, Aspect, Terrain, Riviere, Siege,Plan50);
     TUniquePtr<FCote1453> Rivage1453;
     if(Siege){
         Rivage1453=MakeUnique<FCote1453>();
@@ -1681,6 +1687,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
     Pilote.Surface=&Terrain;
     FPrairie47 Prairie;
     Prairie.Preparer(false);
+    if(Siege)Rivage1453->Caler(Pilote,Plan50,Support,Prairie.DebutFondu);
     if(!Siege && !SeptCollines)Relief44::Ponts(Futaie,Sol,Aspect,Detroits);
     FRandomStream Alea(11939 + Carte);
     for (int32 Y = 0; Y < Profondeur; ++Y)
@@ -1688,6 +1695,9 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
     {
         const int32 Type = Sol[Index(X, Y)];
         if(Siege && Plan50.Dans(Index(X,Y),EZone50::Couloir))continue;
+        // Trunk jitter up to 108 cm plus crown. Guard legacy tufts and rubble too.
+        if(Siege && (Type==Bois || Type==Libre || Type==Falaise) &&
+            Rivage1453->Zones.At({double(X)*Pas,double(Y)*Pas},Type==Bois?435.:225.,200.).haul<=180.)continue;
         if(Siege && (Type==Falaise || Type==Libre) && !Monuments[Index(X,Y)] && !Urbain[Index(X,Y)]
            && X>0 && Y>0 && X+1<Largeur && Y+1<Profondeur){
             Rivage1453->Roches(Pilote,X,Y,Type==Falaise);

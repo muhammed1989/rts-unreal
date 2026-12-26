@@ -41,6 +41,7 @@ int main(){
     Mask isolated(224,168);
     isolated.Segment(Zone::Haul,{2400,6000},{8400,6000},540.);
     auto edge=[&](double d,double r=0.){return isolated.At({5500,6000+d},r,100.);};
+    assert(edge(1155.,435.).haul<=180. && edge(1156.,435.).haul>180.);
     assert(edge(720.).grass==0. && edge(780.).stone==0.);
     assert(edge(845.).grass==1. && edge(905.).stone==1.);
     assert(edge(960.,240.).grass==0. && edge(1020.,240.).stone==0.);
@@ -88,7 +89,10 @@ int main(){
     mask.Plot(Zone::Dock,0,0,1); clear({100.,100.},0.);
     for(auto tier:{Tier::Medium,Tier::High,Tier::Epic}){
         auto b=Campaign(tier);
-        assert(b.printEnd>b.printStart && b.grass.fadeStart>=4882 && b.rockEnd>b.rockStart);
+        constexpr int thresholds[]={5000,6100,7800};
+        assert(b.grass.fadeStart==thresholds[int(tier)]);
+        assert(SeuilGrass::Preset(tier).fadeStart==b.grass.fadeStart);
+        assert(b.printEnd>b.printStart && b.printEnd<=b.grass.fadeStart && b.rockEnd>b.rockStart);
         assert(b.grass.maxFootprints>0 && b.density<=1.);
     }
     int counts[3]={};

@@ -35,7 +35,7 @@ constexpr Limits Campaign(Tier t){
         default: return {{3,5000,7100,12,.72f,1.14f},6800,10400,2900,4700,.45,.32};
     }
 }
-struct Weights { double grass,stone,damp,track; };
+struct Weights { double grass,stone,damp,track; double wall=500.,haul=5000.; };
 struct Primitive {
     Zone zone;
     XY a,b; // capsule endpoints or opposite corners of an axis-aligned box
@@ -131,6 +131,9 @@ public:
                 const double d=q.Gap(p);
                 w.grass=std::min(w.grass,Smooth(m.grass,m.grass+m.feather,d-radius));
                 w.stone=std::min(w.stone,Smooth(m.stone,m.stone+m.feather,d-radius));
+                if(q.zone==Zone::Wall)w.wall=std::min(w.wall,d);
+                if(q.zone==Zone::Haul || q.zone==Zone::Landing)
+                    w.haul=std::min(w.haul,d-radius);
                 if(q.zone==Zone::Haul || q.zone==Zone::Landing)
                     w.track=std::max(w.track,1.-Smooth(0.,m.feather,d));
             }

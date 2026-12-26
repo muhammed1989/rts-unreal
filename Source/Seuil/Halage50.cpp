@@ -11,6 +11,38 @@ FVector FPlan50::Point(double S)const
     return FMath::Lerp(Axe[A],Axe[B],FMath::Clamp((S-Abscisses[A])/(Abscisses[B]-Abscisses[A]),0.,1.));
 }
 
+FVector FPlan50::Ancrage(double S,double Offset)const
+{
+    const FVector Sens=Point(S+90.)-Point(S-90.);
+    return Point(S)+FVector(Sens.Y,-Sens.X,0.).GetSafeNormal()*Offset;
+}
+
+bool FPlan50::EpaveBloquante(double S,double Longueur,double Debut,double Fin)const
+{
+    if(Abscisses.IsEmpty() || S<0. || S>Abscisses.Last() || Longueur<=0.)return false;
+    return S+.5*Longueur>=FMath::Min(Debut,Fin) && S-.5*Longueur<=FMath::Max(Debut,Fin);
+}
+
+double FPlan50::Lit(FVector2D Q,double Z,double& Distance)const
+{
+    Distance=10000.;
+    if(Axe.IsEmpty() || Q.X<104 || Q.X>147 || Q.Y<31 || Q.Y>55)return Z;
+    const FVector2D P=Q*Pas;
+    double Best=FMath::Square(940.),H=Z;
+    for(int I=1;I<Axe.Num();++I){
+        const FVector2D A(Axe[I-1]),D=FVector2D(Axe[I])-A;
+        const double U=FMath::Clamp(FVector2D::DotProduct(P-A,D)/FMath::Max(1.,D.SizeSquared()),0.,1.);
+        const double DD=(P-A-D*U).SizeSquared();
+        if(DD>=Best)continue;
+        Best=DD;
+        H=FMath::Lerp(Axe[I-1].Z,Axe[I].Z,U);
+    }
+    Distance=FMath::Sqrt(Best);
+    // Keep the submerged ramps and the waterline. Bed is 38 cm below the hull.
+    if(Z<=-60. || Distance>=920.)return Z;
+    return FMath::Lerp(Z,H-38.,FMath::SmoothStep(-60.,-12.,H)*(1.-FMath::SmoothStep(515.,920.,Distance)));
+}
+
 bool FMission50::Pose(int Id,double T,FVector& Position,FRotator& Rotation)const
 {
     const FTransit50* Etat=Convoi.Find(Id);
@@ -72,14 +104,35 @@ void FPaysage::TracerHalage50()
         }
         Hauteur[I]=FMath::RoundToInt(FMath::Lerp(FMath::Max(2.,H),double(Hauteur[I]),FMath::SmoothStep(1.25,2.5,Dist[I])));
     }
+    PentesGalata.Reset();
     for(int J=0;J<P.Axe.Num();++J){
         FVector& V=P.Axe[J];
         const double ZSol=AltitudeVisuelle(FVector2D(V)/Pas);
         V.Z=FMath::Max(-60.,ZSol+FMath::SmoothStep(-55.,36.,ZSol)*38.);
         if(!J || J==P.Axe.Num()-1)V.Z=-60.;
+    }
+    // Two passes bound grade in either direction, without raising either slipway.
+    constexpr double Grade=.33;
+    double MaxGrade=0.;
+    for(int Step:{1,-1}){
+        for(int I=Step>0?1:P.Axe.Num()-2;P.Axe.IsValidIndex(I);I+=Step){
+            const auto& Prev=P.Axe[I-Step];
+            auto& Next=P.Axe[I];
+            Next.Z=FMath::Min(Next.Z,Prev.Z+Grade*FVector::Dist2D(Next,Prev));
+        }
+    }
+    for(int J=0;J<P.Axe.Num();++J){
+        const auto& V=P.Axe[J];
+        if(J)MaxGrade=FMath::Max(MaxGrade,FMath::Abs(V.Z-P.Axe[J-1].Z)/FVector::Dist2D(V,P.Axe[J-1]));
         const double Cumul=J?P.Abscisses.Last()+FVector::Distance(V,P.Axe[J-1]):0.;
         P.Abscisses.Add(Cumul);
     }
+    for(double S=6*P.PasRondin;S<P.Abscisses.Last()-600.;S+=6*P.PasRondin){
+        if(P.Point(S).Z<24.)continue;
+        P.Attelages.Add(S);
+        if(P.Attelages.Num()%5==0)P.Epaves.Add(S);
+    }
+    UE_LOG(LogTemp,Display,TEXT("SOL53 grade=%.4f pairs=%d wreckZones=%d"),MaxGrade,P.Attelages.Num(),P.Epaves.Num());
     UE_LOG(LogTemp,Display,TEXT("HALAGE50 zones=6 points=%d longueur=%.1f entree=%d sortie=%d ancre=%d"),
         P.Axe.Num(),P.Abscisses.Last(),P.Depart,P.Arrivee,P.Ancre);
 }

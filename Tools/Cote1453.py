@@ -44,7 +44,9 @@ m.set_editor_property('blend_mode',u.BlendMode.BLEND_TRANSLUCENT)
 m.set_editor_property('shading_model',u.MaterialShadingModel.MSM_UNLIT)
 m.set_editor_property('two_sided',True)
 depth=node('DepthFade',-940,0,fade_distance_default=320.,opacity_default=1.)
-water=dict(Fond=depth,Carte=node('TextureCoordinate',-960,200),Horloge=node('Time',-960,410),
+def landing(name,y):
+    return node('VectorParameter',-950,y,parameter_name=name,default_value=u.LinearColor(-1.e5,-1.e5,0.,1.))
+water=dict(Launch=landing('Entree',850),Beach=landing('Sortie',1040),Fond=depth,Carte=node('TextureCoordinate',-960,200),Horloge=node('Time',-960,410),
            Grain=tex('Relief45/Limon_D',650))
 out(custom("""
 float2 p=Carte.xy;
@@ -63,14 +65,22 @@ col*=max(.52,1.+.7*a+.58*b+.36*c);
 col+=float3(.27,.44,.47)*spec;
 float crest=sin(32.*Fond-2.25*Horloge+11.*a+6.*b+3.*c);
 float foam=(1.-smoothstep(.025,.25,Fond))*smoothstep(-.12,.34,.43*crest+1.6*b+.9*c+.13);
-return lerp(col,float3(.66,.79,.74),foam*.91);
+float shore=min(length(p*950.-Launch.xy),length(p*950.-Beach.xy));
+float churn=1.-smoothstep(320.,1280.,shore+160.*a);
+float swash=.5+.5*sin(.021*shore-2.7*Horloge+8.*b+3.*c);
+foam+=churn*(1.-smoothstep(.10,.36,Fond))*smoothstep(.30,.87,swash+b+c)*.60;
+return lerp(col,float3(.66,.79,.74),saturate(foam)*.91);
 """,water),'EMISSIVE_COLOR')
 out(custom("return .66+.31*smoothstep(.0,.37,D);",dict(D=depth),440,True),'OPACITY')
 save()
 
 m=new('M_Talus')
 pig=node('VertexColor',-950,-420)
-land=dict(BaseTone=pig,Traces=(pig,'A'),Pos=node('WorldPosition',-950,-120),
+contact=(root/'Tools/FoliageGrounding/Contact.hlsl').read_text(encoding='utf-8-sig').replace('return float3(foot','float3 contacts=float3(foot')
+assert 'float3 contacts=' in contact
+land=dict(Gaps=node('TextureCoordinate',-950,1100),Eye=node('CameraPositionWS',-950,1300),
+          EndCm=node('ScalarParameter',-950,1450,parameter_name='FinContact',default_value=5000.),
+          BaseTone=pig,Traces=(pig,'A'),Pos=node('WorldPosition',-950,-120),
           Nrm=node('PixelNormalWS',-950,110),Prairie=tex('Atelier/Terre',320),
           Sable=tex('Relief45/Limon_D',580),Strate=tex('Relief45/Strates_D',830))
 out(custom("""
@@ -92,6 +102,29 @@ turf=lerp(turf,BaseTone.rgb,.34)*(.44+meadow*1.18);
 float3 sand=lerp(float3(.50,.386,.239),float3(.305,.17,.082),road)*(.52+1.27*soil);
 float3 stone=float3(.36,.323,.258)*(.34+1.78*cliff);
 float3 col=lerp(lerp(turf,sand,max(bank,road)),stone,rock*(1.-road*.85));
+// Static scuffs near masonry and the paths on both sides of the ditch.
+// Use physical offsets, never sample the back buffer.
+float gap=min(Gaps.x,Gaps.y);
+float Life01=(1.-smoothstep(.76,1.,distance(Eye.xyz,Pos.xyz)/max(1.,EndCm)))*step(1.,EndCm);
+float UpDot=up;
+float Noise01=soil;
+float2 HalfSizeCm=float2(96.,80.);
+float2 UV=float2(.5+(.5/144.)*(96.+gap),.5);
+float3 marks;
+{
+""" + contact + """
+marks=contacts;
+}
+float foundation=marks.b;
+float lane=1.-smoothstep(40.,130.,abs(gap-125.));
+float stride=Pos.y*.012+Pos.x*.009+macro*.7;
+UV=float2(.5+(gap-128.+17.*sin(3.14159*floor(stride)+1.))*.004,frac(stride));
+{
+""" + contact + """
+marks=contacts;
+}
+float boots=marks.r*lane*(1.-smoothstep(.16,.27,abs(UV.x-.5)))*(1.-smoothstep(.19,.32,abs(UV.y-.5)));
+col*=1.-.33*foundation-.14*boots-.10*marks.g*lane;
 return col*clamp(1.+.58*macro+.39*broad,.59,1.38)*lerp(.55,1.,smoothstep(-6.,48.,Pos.z+60.));
 """,land),'BASE_COLOR')
 out(node('Constant',-260,390,r=.83),'ROUGHNESS')
@@ -104,7 +137,6 @@ for usage in (u.MaterialUsage.MATUSAGE_NANITE,u.MaterialUsage.MATUSAGE_INSTANCED
 rock=dict(Pos=node('WorldPosition',-950,-430),Coord=node('TextureCoordinate',-950,-160),
           Roc=tex('Relief45/Strates_D',50),Tache=tex('Relief45/Limon_D',300),
           Variation=node('PerInstanceRandom',-950,550))
-contact=(root/'Tools/FoliageGrounding/Contact.hlsl').read_text(encoding='utf-8-sig').replace('return float3(foot','float3 contacts=float3(foot')
 out(custom("""
 float a=Texture2DSample(Roc,RocSampler,Coord.xy*1.8).r;
 float b=Texture2DSample(Tache,TacheSampler,Pos.xy*.0029).r;

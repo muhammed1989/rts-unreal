@@ -4,7 +4,7 @@ struct FPrairie47
     UStaticMesh* Motte=nullptr;
     TArray<FTransform> Plants;
     float Densite=0;
-    int32 Distance=0;
+    int32 Distance=0,DebutFondu=0;
 
     void Preparer(bool Siege)
     {
@@ -13,6 +13,7 @@ struct FPrairie47
         if(!Niveau)return;
         static const int Portee[]={0,7100,9000,11200};
         Distance=Portee[Niveau];
+        DebutFondu=SeuilGrass::SelectBudget(Niveau).fadeStart;
         const auto* Echelle=IConsoleManager::Get().FindConsoleVariable(TEXT("grass.DensityScale"));
         Densite=Echelle?FMath::Clamp(Echelle->GetFloat(),0.f,1.f):Niveau/3.f;
         Motte=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/SeuilU2/Prairie47/SM_Touffe.SM_Touffe"));
@@ -47,7 +48,7 @@ struct FPrairie47
         Lot->SetGenerateOverlapEvents(false);
         Lot->SetCastShadow(false);
         Lot->SetAffectDistanceFieldLighting(false);
-        Lot->SetCullDistances(Distance*3/4,Distance);
+        Lot->SetCullDistances(DebutFondu,Distance);
         Lot->InstancingRandomSeed=4701;
         Support->AddInstanceComponent(Lot);
         Lot->AddInstances(Plants,false,false,false);

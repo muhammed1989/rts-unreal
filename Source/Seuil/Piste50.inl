@@ -4,13 +4,13 @@ if(Siege){
     const auto& P50=Plan50;
     const FLinearColor Bois50(.245f,.125f,.054f),Fer50(.064f,.066f,.065f);
     FVector Precedent50=FVector::ZeroVector;
-    for(double S=0.;S<P50.Abscisses.Last();S+=78.){
+    for(double S=0.;S<P50.Abscisses.Last();S+=P50.PasRondin){
         const FVector C=P50.Point(S)-FVector(0,0,19.);
         const FVector Axe=(P50.Point(S+90.)-P50.Point(S-90.)).GetSafeNormal();
         const FVector Cote=FVector::CrossProduct(Axe,FVector::UpVector).GetSafeNormal();
         if(C.Z>-62.){
-            Rameau(Decor,C-Cote*296.,C+Cote*296.,18.,18.,Bois50);
-            for(double K:{-165.,165.})Rameau(Decor,C+Cote*K-FVector(0,0,16.),Precedent50+Cote*K-FVector(0,0,16.),14.,14.,Bois50);
+            Rameau(Decor,C-Cote*P50.DemiRondin,C+Cote*P50.DemiRondin,18.,18.,Bois50);
+            if(S>0.)for(double K:{-165.,165.})Rameau(Decor,C+Cote*K-FVector(0,0,16.),Precedent50+Cote*K-FVector(0,0,16.),14.,14.,Bois50);
         }
         Precedent50=C;
     }

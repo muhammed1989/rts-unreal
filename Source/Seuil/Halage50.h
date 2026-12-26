@@ -15,6 +15,13 @@ struct FPlan50
     bool Dans(int I,EZone50 Z)const{return Zones.IsValidIndex(I) && (Zones[I]&uint8(Z))!=0;}
     bool Barrage(int I)const{return I>=Case(80,29) && I<=Ancre && (Ancre-I)%Largeur==0;}
     FVector Point(double S)const;
+    static constexpr double PasRondin=78., DemiRondin=296., FileBoeuf=408.;
+    // Coordinates in cm. S follows the slope, offset is perpendicular in XY.
+    FVector Ancrage(double S,double Offset)const;
+    double Lit(FVector2D Q,double Z,double& Distance)const;
+    bool EpaveBloquante(double S,double Longueur,double Debut,double Fin)const;
+    TArray<double> Attelages, Epaves; // pair centres, eligible wreck stations
+
 };
 
 enum class EEtat50 : uint8 { Approche, Attente, Traction, MiseAEau, Libre };
