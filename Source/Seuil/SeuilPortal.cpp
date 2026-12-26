@@ -59,6 +59,59 @@ void FSeuilPortal::LireCarte(int32 Map){
     }
 }
 
+namespace {
+struct FListeSalon {
+    int X=834,Y=234,W=390,N=0;
+    FListeSalon(int Id,int Nations,int Maps){
+        if(Id==93){X=550;Y=96;W=232;N=7;}
+        if(Id==97)N=Maps;
+        if(Id>=100 && Id<=104){
+            Y=302+(Id-100)*56;
+            N=Id==104?2:Id==101?4:Id==100?4:3;
+        }
+        if(Id>=200){
+            const int Col=(Id-200)/10;
+            X=Col==0?200:Col==1?462:596;
+            W=Col==0?286:Col==1?128:186;
+            Y=176+(Id%10)*48;
+            N=Col==0?Nations+int(Id!=200):8;
+        }
+        Y=Y+46+N*35<689?Y+46:Y-4-N*35;
+    }
+};
+}
+int FSeuilPortal::Valeur(int Id,int Civ,int Map) const{
+    if(Id==93)return Solo.Joueurs-2;
+    if(Id==97)return Map;
+    if(Id==100)return Solo.Taille;
+    if(Id==101)return Solo.Plafond/50-1;
+    if(Id==102)return Solo.Difficulte;
+    if(Id==103)return Solo.Vitesse;
+    if(Id==104)return Marches?0:1;
+    if(Id==200)return Civ;
+    if(Id>=201 && Id<208)return Solo.Peuples[Id-200]+1;
+    if(Id>=210 && Id<218)return Solo.Equipes[Id-210]-1;
+    if(Id>=220 && Id<228)return Solo.Couleurs[Id-220];
+    return 0;
+}
+void FSeuilPortal::Appliquer(int Id,int ValeurChoisie,int& Civ,int& Map){
+    if(Id==93)Solo.Joueurs=ValeurChoisie+2;
+    else if(Id==97)Map=ValeurChoisie;
+    else if(Id==100)Solo.Taille=ValeurChoisie;
+    else if(Id==101)Solo.Plafond=50*(1+ValeurChoisie);
+    else if(Id==102)Solo.Difficulte=ValeurChoisie;
+    else if(Id==103)Solo.Vitesse=ValeurChoisie;
+    else if(Id==104)Marches=ValeurChoisie==0;
+    else if(Id==200)Civ=ValeurChoisie;
+    else if(Id>=201 && Id<208)Solo.Peuples[Id-200]=ValeurChoisie-1;
+    else if(Id>=210 && Id<218)Solo.Equipes[Id-210]=ValeurChoisie+1;
+    else if(Id>=220 && Id<228){
+        for(int I=0;I<8;++I)if(Solo.Couleurs[I]==ValeurChoisie){
+            Swap(Solo.Couleurs[I],Solo.Couleurs[Id-220]);break;
+        }
+    }
+}
+
 int32 FSeuilPortal::Hit(FVector2D P,int32 Nations,int32 Maps) const
 {
     auto In=[&](int X,int Y,int W,int D){return P.X>=X&&P.X<X+W&&P.Y>=Y&&P.Y<Y+D;};
@@ -73,18 +126,18 @@ int32 FSeuilPortal::Hit(FVector2D P,int32 Nations,int32 Maps) const
         if(In(660,379,230,54))return 91;
         return -1;
     }
+    if(Screen==Page::Setup && Choix>=0){
+        const FListeSalon Menu(Choix,Nations,Maps);
+        for(int I=0;I<Menu.N;++I)if(In(Menu.X,Menu.Y+35*I,Menu.W,35))return 300+I;
+        return 399;
+    }
     if(In(48,622,166,52))return 90;
     if(Screen==Page::Villes){
         for(int I=0;I<Nations;++I)if(In(55+325*(I%2),158+90*(I/2),313,80))return 10+I;
         if(In(876,616,348,62))return 89;
     }
     if(Screen==Page::Setup){
-        if(Choix>=0){
-            for(int I=0;I<8;++I)if(In(344+I*50,176+Choix*48,48,42))return 300+I;
-            return 399;
-        }
-        if(In(550,96,46,42))return 93;
-        if(In(736,96,46,42))return 94;
+        if(In(550,96,232,42))return 93;
         for(int I=0;I<FMath::Min(8,Solo.Joueurs);++I){
             if(In(200,176+I*48,256,42))return 200+I;
             if(In(462,176+I*48,128,42))return 210+I;
@@ -116,7 +169,20 @@ int32 FSeuilPortal::Input(APlayerController* PC,FVector2D Mouse,float L,float H,
     if(Screen==Page::Home)Focus=(Focus+4+V)%4;
     if(Screen==Page::SoloMenu)SousMenu=(SousMenu+3+V)%3;
     if(Screen==Page::Villes && Nations)Civ=(Civ+2*Nations+U+2*V)%Nations;
-    if(Screen==Page::Setup && Maps && Choix<0){
+    if(Screen==Page::Setup && Choix>=0){
+        const FListeSalon Menu(Choix,Nations,Maps);
+        if(Menu.N<=0 || Id==90 || Id==399){Choix=-1;return 0;}
+        const float Wheel=PC->GetInputAnalogKeyState(EKeys::MouseWheelAxis);
+        const int Pas=V+int(Wheel<0)-int(Wheel>0);
+        if(Pas)Curseur=FMath::Clamp(Curseur+Pas,0,Menu.N-1);
+        if(Key(EKeys::Enter)||Key(EKeys::SpaceBar))Id=300+Curseur;
+        if(Id>=300 && Id<300+Menu.N){
+            Appliquer(Choix,Id-300,Civ,Map);
+            Choix=-1;
+        }
+        return 0;
+    }
+    if(Screen==Page::Setup && Maps){
         Map=(Map+Maps+V)%Maps;
         Solo.Joueurs=FMath::Clamp(Solo.Joueurs+U,2,8);
         if(Key(EKeys::T))Id=104;
@@ -131,14 +197,6 @@ int32 FSeuilPortal::Input(APlayerController* PC,FVector2D Mouse,float L,float H,
         case Page::Setup:case Page::Exit:Id=91;break;
         default:Id=90;break;
         }
-    }
-    if(Choix>=0){
-        if(Id<0)return 0;
-        if(Id>=300 && Id<308){
-            for(int I=0;I<8;++I)if(Solo.Couleurs[I]==Id-300){Swap(Solo.Couleurs[I],Solo.Couleurs[Choix]);break;}
-        }
-        Choix=-1;
-        return 0;
     }
     if(Id==90){
         if(Screen==Page::Setup)Screen=Page::Villes;
@@ -161,20 +219,11 @@ int32 FSeuilPortal::Input(APlayerController* PC,FVector2D Mouse,float L,float H,
     }
     else if(Id==120 && Screen==Page::Campagne)return 120;
     else if(Id==121 && Screen==Page::Sauvegarde && SauvegardePresente())return 121;
-    else if(Id==93 || Id==94)Solo.Joueurs=FMath::Clamp(Solo.Joueurs+(Id==93?-1:1),2,8);
-    else if(Id==97 && Maps)Map=(Map+1)%Maps;
     else if(Id==98){for(int I=0;I<8;++I)Solo.Equipes[I]=I+1;}
-    else if(Id==100)Solo.Taille=(Solo.Taille+1)%3;
-    else if(Id==101)Solo.Plafond=Solo.Plafond%200+50;
-    else if(Id==102)Solo.Difficulte=(Solo.Difficulte+1)%3;
-    else if(Id==103)Solo.Vitesse=(Solo.Vitesse+1)%3;
-    else if(Id==104)Marches=!Marches;
-    else if(Id>=200 && Id<208 && Nations){
-        if(Id==200)Civ=(Civ+1)%Nations;
-        else {int& P=Solo.Peuples[Id-200];P=P+1>=Nations?-1:P+1;}
+    else if(Id==93 || Id==97 || (Id>=100 && Id<=104) || (Id>=200 && Id<=227)){
+        Choix=Id;
+        Curseur=Valeur(Id,Civ,Map);
     }
-    else if(Id>=210 && Id<218){int& E=Solo.Equipes[Id-210];E=E%8+1;}
-    else if(Id>=220 && Id<228)Choix=Id-220;
     else if(Id==74)Screen=Page::Credits;
     else if(Id>=70&&Id<=73){
         if(auto* Settings=UGameUserSettings::GetGameUserSettings()){
@@ -309,11 +358,11 @@ void FSeuilPortal::Draw(AHUD* Hud,UCanvas* Canvas,FVector2D Mouse,float L,float 
         Text(585,43,TEXT("UN JOUEUR    /    SALON"),14,Gold);
         Box(54,80,1170,1,Gold);
         Text(54,104,TEXT("Joueurs et alliances"),22,Gold,true);
-        Button(93,550,96,46,42,TEXT("−"));
-        Text(612,106,FString::Printf(TEXT("%d joueurs"),Solo.Joueurs),18,Ivory);
-        Button(94,736,96,46,42,TEXT("+"));
+        Box(550,96,232,42,Hover==93?Teal:FLinearColor(.014f,.035f,.043f));
+        Text(564,106,FString::Printf(TEXT("%d joueurs"),Solo.Joueurs),17,Ivory);
+        for(int J=0;J<5;++J)Box(757+J,115+J,10-2*J,1.3f,Gold);
         Text(62,149,TEXT("JOUEUR"),13,Muted);
-        Text(214,149,TEXT("MÉTROPOLE"),13,Muted);
+        Text(214,149,TEXT("EMPIRE"),13,Muted);
         Text(476,149,TEXT("ÉQUIPE"),13,Muted);
         Text(609,149,TEXT("COULEUR"),13,Muted);
         const TCHAR* Noms[]={TEXT("Turquoise"),TEXT("Rouge"),TEXT("Bleu"),TEXT("Jaune"),TEXT("Vert"),TEXT("Violet"),TEXT("Orange"),TEXT("Rose")};
@@ -321,7 +370,7 @@ void FSeuilPortal::Draw(AHUD* Hud,UCanvas* Canvas,FVector2D Mouse,float L,float 
         auto Champ=[&](int Id,float A,float B,float W,const FString& Nom){
             Box(A,B,W,42,Hover==Id?Teal:FLinearColor(.014f,.035f,.043f));
             Text(A+14,B+10,Nom,17,Ivory);
-            Text(A+W-21,B+9,TEXT("›"),18,Gold);
+            for(int J=0;J<5;++J)Box(A+W-25+J,B+19+J,10-2*J,1.3f,Gold);
         };
         for(int I=0;I<8;++I){
             const float B=176+48*I;
@@ -334,18 +383,10 @@ void FSeuilPortal::Draw(AHUD* Hud,UCanvas* Canvas,FVector2D Mouse,float L,float 
             const auto Couleur=FLinearColor::FromSRGBColor(Teintes[C]);
             Box(54,B,4,42,Couleur);
             Text(70,B+10,FString::Printf(TEXT("%02d    %s"),I+1,I?TEXT("IA"):TEXT("Vous")),17,I?Ivory:Gold);
-            Champ(200+I,200,B,256,Peoples.IsValidIndex(P)?Metropole(Peoples[P]):FString(TEXT("Automatique")));
+            Champ(200+I,200,B,256,Peoples.IsValidIndex(P)?Peoples[P].Nom:FString(TEXT("Automatique")));
             Champ(210+I,462,B,128,FString::Printf(TEXT("%d"),Solo.Equipes[I]));
             Champ(220+I,596,B,186,FString(TEXT("       "))+Noms[C]);
             Box(608,B+11,19,19,Couleur);
-        }
-        if(Choix>=0){
-            float B=176+Choix*48;
-            Box(337,B-3,449,48,Deep);
-            for(int I=0;I<8;++I){
-                Box(344+I*50,B,48,42,Hover==300+I?Gold:Deep);
-                Box(349+I*50,B+5,38,32,FLinearColor::FromSRGBColor(Teintes[I]));
-            }
         }
         Text(62,578,TEXT("Chacun pour soi"),16,Hover==98?Ivory:Gold,true);
         Text(270,578,TEXT("Même numéro d’équipe = alliés"),16,Muted);
@@ -373,7 +414,11 @@ void FSeuilPortal::Draw(AHUD* Hud,UCanvas* Canvas,FVector2D Mouse,float L,float 
             Text(848,B+11,Nom,16,Muted);
             Text(1015,B+10,Valeur,17,Ivory);
         };
-        Regle(0,TEXT("Terrain"),FString::Printf(TEXT("%d × %d"),224-2*Solo.MargeX(),168-2*Solo.MargeY()));
+        auto FormatCarte=[](int Taille)->FString{
+            const TCHAR* Formats[]={TEXT("Grande  224 × 168"),TEXT("Moyenne  192 × 144"),TEXT("Petite  160 × 120"),TEXT("Immense  320 × 240")};
+            return Formats[FMath::Clamp(Taille,0,3)];
+        };
+        Regle(0,TEXT("Terrain"),FormatCarte(Solo.Taille));
         Regle(1,TEXT("Population max."),FString::FromInt(Solo.Plafond));
         Regle(2,TEXT("Difficulté IA"),Niveaux[FMath::Clamp(Solo.Difficulte,0,2)]);
         Regle(3,TEXT("Vitesse"),Vitesses[FMath::Clamp(Solo.Vitesse,0,2)]);
@@ -381,6 +426,34 @@ void FSeuilPortal::Draw(AHUD* Hud,UCanvas* Canvas,FVector2D Mouse,float L,float 
         Text(250,637,!Opposition()?FString(TEXT("Choisissez au moins une équipe adverse.")):!Error.IsEmpty()?Error:
              FString(Marches?TEXT("Tenez le centre ou détruisez les halles adverses."):TEXT("Détruisez les halles adverses sans limite de temps.")),16,Gold);
         Button(91,876,616,348,62,TEXT("Lancer la partie"),Opposition());
+        if(Choix>=0){
+            const FListeSalon Menu(Choix,Peoples.Num(),Maps.Num());
+            const int Actuel=Valeur(Choix,Civ,Map);
+            Box(Menu.X-5,Menu.Y-4,Menu.W+10,Menu.N*35+12,FLinearColor(.001f,.002f,.005f,.76f));
+            Box(Menu.X-2,Menu.Y-2,Menu.W+4,Menu.N*35+4,Gold);
+            for(int I=0;I<Menu.N;++I){
+                const int B=Menu.Y+35*I;
+                FString Nom;
+                if(Choix==93)Nom=FString::Printf(TEXT("%d joueurs"),I+2);
+                else if(Choix==97)Nom=Maps[I];
+                else if(Choix==100)Nom=FormatCarte(I);
+                else if(Choix==101)Nom=FString::FromInt(50*(I+1));
+                else if(Choix==102)Nom=Niveaux[I];
+                else if(Choix==103)Nom=Vitesses[I];
+                else if(Choix==104)Nom=I?TEXT("Conquête libre"):TEXT("Marches · 15 min");
+                else if(Choix>=220)Nom=Noms[I];
+                else if(Choix>=210)Nom=FString::Printf(TEXT("Équipe %d"),I+1);
+                else {
+                    const int P=I-int(Choix!=200);
+                    Nom=Peoples.IsValidIndex(P)?Peoples[P].Nom+TEXT("  ·  ")+Metropole(Peoples[P]):FString(TEXT("Automatique"));
+                }
+                const bool Vise=Hover==300+I || (Hover==399 && Curseur==I);
+                Box(Menu.X,B,Menu.W,35,Vise?Teal:FLinearColor(.005f,.018f,.024f));
+                if(I==Actuel)Box(Menu.X,B,4,35,Gold);
+                if(Choix>=220)Box(Menu.X+12,B+9,17,17,FLinearColor::FromSRGBColor(Teintes[I]));
+                Text(Menu.X+(Choix>=220?40:13),B+7,Nom,16,I==Actuel?Gold:Ivory);
+            }
+        }
         return;
     }
     Box(269,154,742,402,Deep);Box(269,154,742,1,Gold);Box(269,555,742,1,Gold);

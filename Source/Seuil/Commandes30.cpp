@@ -26,7 +26,7 @@ void UCommandes30::Afficher(const FEmpire& Jeu, const TArray<int32>& Ordres, con
     if(!Toiles)return;
     if(GetVisibility()!=ESlateVisibility::HitTestInvisible)SetVisibility(ESlateVisibility::HitTestInvisible);
     // Le HUD travaille en 1600 × 900 au minimum. Les positions UMG incluent déjà le DPI.
-    constexpr float X=12,W=320,D=197,Col=51,Row=51;
+    constexpr float X=581,W=320,D=197,Col=51,Row=51;
     constexpr int32 Colonnes=6;
     const float Y=H-209;
     const float E=K/FMath::Max(.01f,UWidgetLayoutLibrary::GetViewportScale(this));
@@ -184,7 +184,7 @@ void UCommandes30::Afficher(const FEmpire& Jeu, const TArray<int32>& Ordres, con
     if(Cible>=0)
     {
         constexpr float Large=385,Info=197;
-        const float U=336,V=Y;
+        const float U=192,V=Y;
         const auto* R=Jeu.Fiche(Cible);
         const float Haut=R?Info:54.f;
         Rect(U,V,Large,Haut,Filet);

@@ -27,8 +27,9 @@
 #include "Misc/FileHelper.h"
 
 namespace {
-constexpr int Colonnes=FPaysage::Largeur,LignesCarte=FPaysage::Profondeur;
-constexpr double UniteMini=300.*Colonnes/256.;
+const int& Colonnes=FPaysage::Largeur;
+const int& LignesCarte=FPaysage::Profondeur;
+double UniteMini=300.*224/256.;
 
 const FLinearColor Fond(.006f,.026f,.032f,.95f), Turquoise(.11f,.79f,.68f), OrFin(.92f,.61f,.21f), Blanc(.97f,.93f,.8f), Rouge(1,.23f,.12f);
 const FKey Chiffres[]={EKeys::Zero,EKeys::One,EKeys::Two,EKeys::Three,EKeys::Four,EKeys::Five,EKeys::Six,EKeys::Seven,EKeys::Eight,EKeys::Nine};
@@ -93,7 +94,12 @@ void AFrontHUD::BeginPlay()
     if(Test && FParse::Param(Args,TEXT("Huit36"))){Portail.Solo.Joueurs=8;Portail.Solo.Couleurs[0]=6;Portail.Solo.Couleurs[6]=0;Portail.Solo.Difficulte=2;Portail.Solo.Vitesse=2;}
     if(Test && FParse::Param(Args,TEXT("Metropoles36"))){Portail.Metropoles();return;}
     if(Test && FParse::Param(Args,TEXT("Solo36"))){Portail.UnJoueur();return;}
-    if(Test && FParse::Param(Args,TEXT("Prep35"))){Portail.Preparer();return;}
+    if(Test && FParse::Param(Args,TEXT("Grande38")))Portail.Solo.Taille=3;
+    if(Test && FParse::Param(Args,TEXT("Prep35"))){
+        int Liste=-1;FParse::Value(Args,TEXT("Liste38="),Liste);
+        if(Liste>=0)Portail.Preparer(Liste);else Portail.Preparer();
+        return;
+    }
     if(Test && FParse::Param(Args,TEXT("Reprise36"))){Action(121);return;}
     if(FParse::Param(Args,TEXT("Assaut21")))Action(120);
     else if(Test || Charge) Action(FParse::Param(Args,TEXT("Campagne"))?120:100);
@@ -165,6 +171,8 @@ void AFrontHUD::Demarrer(bool Siege)
 {
     for(auto& G:Groupes)G.Reset();
     Dernier=Numero=-1;
+    FPaysage::Format(!Siege && Portail.Solo.Taille==3);
+    UniteMini=300.*Colonnes/256.;
     Partie=Paysage.Creer(GetWorld(),Carte,Siege) && Paysage.BasesConnectees(Siege) && Jeu.Init(Civ,Paysage.Sol,Paysage.Hauteur,Siege,Portail.Solo) && Jeu.OuvrirPort(Paysage);
     if(!Partie){Rapport=TEXT("Échec du chargement des données"); UE_LOG(LogTemp,Error,TEXT("RTS_INIT_FAIL"));return;}
     Vitesse=Jeu.Solo.Vitesse==0?.5:Jeu.Solo.Vitesse==2?2.:1.;
@@ -335,6 +343,11 @@ void AFrontHUD::Demarrer(bool Siege)
     }
     if(Test && (FParse::Param(FCommandLine::Get(),TEXT("Huit36")) || !Reprise.IsEmpty())){
         bool Ok=Jeu.NbCamps==8 && Vitesse==2 && Jeu.Solo.Couleurs[0]==6;
+        if(Jeu.Solo.Taille==3){
+            const int DistanceBases=Jeu.Pions[6].CaseIndex-Jeu.Pions[0].CaseIndex;
+            Ok&=Paysage.Sol.Num()==76800 && DistanceBases==183 && Paysage.BasesConnectees();
+            UE_LOG(LogTemp,Display,TEXT("CARTE38 cases=%d ecart=%d"),Paysage.Sol.Num(),DistanceBases);
+        }
         if(Reprise.IsEmpty()){
             for(int T=0;T<210;++T)Jeu.Pas(false);
             Jeu.Ordre({1},Jeu.Pions[1].CaseIndex+6*Colonnes);
@@ -1428,6 +1441,32 @@ void AFrontHUD::ValiderChantier()
 void AFrontHUD::Action(int32 Id)
 {
     if(Id==999)return;
+    if(Id==805){Classement38=!Classement38;return;}
+    if(Id==806){AvisActifs38=!AvisActifs38;return;}
+    if(Id==807){Silence=!Silence;return;}
+    if(Id==809){Bords38=!Bords38;return;}
+    if(Id==808){
+        if(Paysage.Sol.IsValidIndex(Lieu38)){
+            Centre=Position({double(Lieu38%Colonnes),double(Lieu38/Colonnes)});Centre.Z=0;Cadrer();
+        }
+        return;
+    }
+    if(Id>=810 && Id<=813){
+        TArray<int32> GroupeStock;
+        for(int I=0;I<Jeu.Pions.Num();++I){
+            const auto& P=Jeu.Pions[I];
+            if(P.PV<=0 || P.Camp || !P.Ouvrier || P.Ressource<0)continue;
+            const int T=Jeu.Moutons.Contains(P.Ressource)?5:Paysage.Sol.IsValidIndex(P.Ressource)?Paysage.Sol[P.Ressource]:0;
+            const int Genre=T==4?1:T==5?0:T==6?2:T==7?3:-1;
+            if(Genre==Id-810)GroupeStock.Add(I);
+        }
+        if(GroupeStock.Num()){
+            Sel=MoveTemp(GroupeStock);OrdreDonne=false;Catalogue=false;Pose=-1;DepotChoisi=-1;Agneau=-1;
+            Centre=Position(Jeu.Pions[Sel[0]].Pos);Centre.Z=0;Cadrer();
+        }else Jeu.Alerte=TEXT("Aucun villageois affecté à cette ressource");
+        return;
+    }
+    if(Id==814){Jeu.Alerte=FichierSolo(false)?TEXT("Escarmouche enregistrée"):TEXT("Échec de la sauvegarde");Pause=false;return;}
     if(Id>=1000){
         const int I=Id-1000;
         if(!Pause && !Aide && Sel.Contains(I) && Jeu.Pions.IsValidIndex(I)){
@@ -1573,7 +1612,8 @@ void AFrontHUD::Entree(float Delta)
     if(!PhotoSeule && Touche(EKeys::LeftMouseButton))
         for(const auto& B:Boutons) if(B.Key.IsInsideOrOn(Souris)){Action(B.Value);return;}
     if(Jeu.Fin!=-1){if(Touche(EKeys::Enter)) Action(103);return;}
-    if(Touche(EKeys::SpaceBar)) Action(104);
+    if(Touche(EKeys::SpaceBar) || Touche(EKeys::F10)) Action(104);
+    if(Pause && !Jeu.Siege && Touche(EKeys::F5)){Action(814);return;}
     if(Touche(EKeys::Tab)) Action(105);
     if(Touche(EKeys::Escape)){if(Pause)Action(104);else if(Depart30>=0)Depart30=-1;else if(Pose>=0)Pose=-1;else if(Catalogue)Catalogue=false;else if(Aide)Aide=false;else if(Sel.Num())Sel.Reset();else Action(104);}
     if(Pause)return;
@@ -1594,8 +1634,9 @@ void AFrontHUD::Entree(float Delta)
     if(Touche(EKeys::H)||Touche(EKeys::Home))Action(113);
     const bool Mini=!PhotoSeule && MiniVisible && Souris.X>=L-276 && Souris.X<L-20 && Souris.Y>=H-210 && Souris.Y<H-18;
     const bool Barre=!PhotoSeule && ((Palette.bIsValid && Palette.IsInsideOrOn(Souris)) || (Souris.Y<72 && (Souris.X<330||Souris.X>L-310||FMath::Abs(Souris.X-L*.5)<60))
-        || (Souris.Y>H-210 && Souris.X<724)
-        || (Souris.Y<61 && (Souris.X<=730 || (Souris.X>L/2+67 && Souris.X<L/2+298)))
+        || (Souris.Y>H-210 && Souris.X<904)
+        || (Souris.Y>H-246 && Souris.X<188)
+        || (!Jeu.Siege && Souris.X>L-236 && Souris.Y>=132 && Souris.Y<166+(Classement38?27*Jeu.NbCamps:0))
         || (MiniVisible && Souris.X>L-290 && Souris.Y>H-260)
 
         || (Aide && Souris.X<620 && Souris.Y<481));
@@ -1616,9 +1657,9 @@ void AFrontHUD::Entree(float Delta)
     }
     else
     {
-        if(D.IsNearlyZero() && Dedans && !Cadre && !Barre && GEngine->GameViewport && GEngine->GameViewport->Viewport && GEngine->GameViewport->Viewport->HasFocus())
+        if(D.IsNearlyZero() && Dedans && !Cadre && Bords38 && GEngine->GameViewport && GEngine->GameViewport->Viewport && GEngine->GameViewport->Viewport->HasFocus())
             D=FVector((Souris.X>L-12)-(Souris.X<12),0,0);
-        if(D.IsNearlyZero() && Dedans && !Cadre && !Barre && (Souris.Y<7 || Souris.Y>H-7)
+        if(D.IsNearlyZero() && Dedans && !Cadre && Bords38 && (Souris.Y<7 || Souris.Y>H-7)
             && GEngine->GameViewport && GEngine->GameViewport->Viewport && GEngine->GameViewport->Viewport->HasFocus())D.Y=Souris.Y<7?-1:1;
         Centre+=D.GetSafeNormal().RotateAngleAxis(VueSiege?100:0,FVector::UpVector)*Zoom*(Bas(EKeys::LeftShift)||Bas(EKeys::RightShift)?2.4:1.26)*Delta;
     }
@@ -2194,9 +2235,9 @@ void AFrontHUD::DrawHUD()
     Panneau(12,12,315,59);
     const int32 Secondes=Jeu.RestantSecondes();
     Txt(24,18,Jeu.Siege?FString::Printf(TEXT("Constantinople 1453     %02d:%02d"),Secondes/60,Secondes%60):Jeu.Marches?FString::Printf(TEXT("%s   %02d:%02d    %d / %d"),*Peuples[Civ],Secondes/60,Secondes%60,Jeu.Points[0],Jeu.MeilleurRival()):Peuples[Civ],OrFin,1.0,290);
-    Txt(24,43,Jeu.Siege?(Jeu.MarcheOuverte?TEXT("Détruire le palais byzantin"):Jeu.PremiereBreche?TEXT("Percer le mur intérieur"):TEXT("Percer la première enceinte")):Jeu.Marches?TEXT("Tenir le centre ou détruire la halle"):TEXT("Détruire la halle adverse à l’est"),Blanc,.87f,290);
+    Txt(24,43,Jeu.Siege?(Jeu.MarcheOuverte?TEXT("Détruire le palais byzantin"):Jeu.PremiereBreche?TEXT("Percer le mur intérieur"):TEXT("Percer la première enceinte")):Jeu.Marches?TEXT("Tenir le centre ou détruire la halle"):TEXT("Détruire les halles adverses"),Blanc,.87f,290);
     Bouton(106,L-320,12,97,37,TEXT("Aide [J]"));Bouton(105,L-219,12,70,37,FString::Printf(TEXT("× %g"),Vitesse));
-    Bouton(104,L-145,12,133,37,TEXT("Pause  [Espace]"));
+    Bouton(104,L-145,12,133,37,TEXT("Menu  [F10]"));
     int Recolte[4]={},Inactifs=0;
     const TCHAR* Noms[]={TEXT("Vivres"),TEXT("Bois"),TEXT("Or"),TEXT("Pierre")};
     auto Genre=[&](int I){if(I<0)return -1;if(Jeu.Moutons.Contains(I))return 0;int T=Paysage.Sol.IsValidIndex(I)?Paysage.Sol[I]:0;return T==4?1:T==5?0:T==6?2:T==7?3:-1;};
@@ -2208,20 +2249,75 @@ void AFrontHUD::DrawHUD()
     if(Test && FParse::Param(FCommandLine::Get(),TEXT("DepotSeul")))DepotChoisi=FPaysage::CaseLocale(-20,48);
     if(Agneau>=0 && !Sel.Num()){DepotChoisi=Jeu.Moutons[Agneau];if(Jeu.Brebis[Agneau].Sol || Jeu.Brebis[Agneau].Camp!=0)Agneau=-1;}
     const int RessourceVue=Genre(DepotChoisi);
-    // Deux bandes courtes laissent l’âge au milieu de l’écran.
-    Panneau(335,12,394,48);
+    // Colonne économique, puis fiche de sélection et grille de commandes.
+    const float BasStock=H-209;
+    Panneau(12,BasStock,176,197);
+    Rect(13,BasStock+1,174,3,OrFin);
+    Sujet(32,BasStock+22,OrFin);
+    Txt(50,BasStock+12,FString::Printf(TEXT("%d / %d"),Jeu.Pop,Jeu.Limite),Jeu.Pop>=Jeu.Limite?OrFin:Ivoire,.98f,82);
+    Bouton(114,12,BasStock-37,176,33,FString::Printf(TEXT("Inactifs    %d"),Inactifs));
     for(int i=0;i<4;i++){
-        const float U=340+97*i;
-        Icone(i,U+17,35);
-        Txt(U+36,17,FString::FromInt(Jeu.Stock[i]),Ivoire,1.f,56);
-        Sujet(U+43,47,Turquoise);
-        Txt(U+55,39,FString::FromInt(Recolte[i]),Turquoise,.81f,35);
+        const float V=BasStock+41+i*38;
+        const FBox2D ZoneStock(FVector2D(12,V),FVector2D(188,V+37));
+        const bool Dessus=ZoneStock.IsInsideOrOn(Souris);
+        Boutons.Emplace(ZoneStock,810+i);
+        Rect(18,V,163,1,Filet);
+        if(Dessus)Rect(17,V+1,166,36,FLinearColor(.025f,.14f,.145f));
+        Icone(i,34,V+18,.84f);
+        Txt(56,V+8,FString::FromInt(Jeu.Stock[i]),Ivoire,1.f,64);
+        Sujet(139,V+18,Turquoise);
+        Txt(152,V+9,FString::FromInt(Recolte[i]),Turquoise,.9f,31);
+        if(Dessus && !Pause && !Aide){
+            Panneau(12,BasStock-100,300,58);
+            Txt(23,BasStock-94,Noms[i],OrFin,1.f);
+            Txt(23,BasStock-70,TEXT("Cliquer pour retrouver les récolteurs"),Ivoire,.86f,272);
+        }
     }
-    const float PopulationX=L/2+68;
-    Panneau(PopulationX,12,229,48);
-    Sujet(PopulationX+20,35,OrFin);
-    Txt(PopulationX+39,25,FString::Printf(TEXT("%d / %d"),Jeu.Pop,Jeu.Limite),Blanc,1.f,85);
-    Bouton(114,PopulationX+127,19,95,34,FString::Printf(TEXT("%d libre%s"),Inactifs,Inactifs>1?TEXT("s"):TEXT("")));
+
+    // Les notifications observent les transitions de la simulation.
+    const double Maintenant=FPlatformTime::Seconds();
+    auto Signaler=[&](const FString& Texte,int CaseSignal,FLinearColor Couleur){
+        Avis38=Texte; Lieu38=CaseSignal; Encre38=Couleur; FinAvis38=Maintenant+5.;
+    };
+    for(int C=0;C<Jeu.NbCamps;++C){
+        const int Epoque=Jeu.Ere(C);
+        if(Eres38[C]>0 && Epoque>Eres38[C] && Identites.IsValidIndex(Jeu.Culture(C)))
+            Signaler(FString::Printf(TEXT("%s   ·   Âge %s"),*Identites[Jeu.Culture(C)].Nom,Ages[FMath::Clamp(Epoque-1,0,3)]),-1,OrFin);
+        Eres38[C]=Epoque;
+    }
+    const int Avant=Vie38.Num();
+    Vie38.SetNum(Jeu.Pions.Num());
+    for(int I=0;I<Jeu.Pions.Num();++I){
+        const auto& P=Jeu.Pions[I];
+        if(I<Avant && Vie38[I]>P.PV && P.CaseIndex>=0 && (!P.Camp || P.Allie) && Maintenant>=ProchaineAlerte38){
+            Signaler(P.Allie?TEXT("Allié attaqué"):P.Batiment?TEXT("Votre cité est attaquée"):TEXT("Troupes attaquées"),P.CaseIndex,Rouge);
+            ProchaineAlerte38=Maintenant+5.;
+        }
+        Vie38[I]=P.PV;
+    }
+    if(AvisActifs38 && Maintenant<FinAvis38 && !Aide && !Pause){
+        const float U=L/2-195;
+        Panneau(U,126,390,36);Rect(U,126,4,36,Encre38);
+        Txt(U+15,133,Avis38,Ivoire,1.f,238);
+        if(Lieu38>=0)Bouton(808,U+245,126,145,36,TEXT("Voir sur la carte"));
+    }
+    if(!Jeu.Siege && !Aide && !Pause){
+        Bouton(805,L-236,132,224,31,Classement38?TEXT("Joueurs    −"):TEXT("Joueurs    +"));
+        if(Classement38){
+            for(int C=0;C<Jeu.NbCamps;++C){
+                const float V=166+27*C;
+                const int Culture=Jeu.Culture(C);
+                if(!Identites.IsValidIndex(Culture))continue;
+                const auto Couleur=FLinearColor::FromSRGBColor(Jeu.Teinte(C));
+                Rect(L-236,V,224,25,FLinearColor(.003f,.011f,.023f,.86f));
+                Rect(L-236,V,4,25,Couleur);
+                Txt(L-225,V+3,FString::Printf(TEXT("%d"),Jeu.Solo.Equipes[C]),Couleur,.92f);
+                Txt(L-204,V+3,Identites[Culture].Nom,Ivoire,.91f,104);
+                Txt(L-103,V+3,C==0?TEXT("Vous"):Jeu.Equipe(C)==Jeu.Equipe(0)?TEXT("Allié"):TEXT("Rival"),Couleur,.83f,49);
+                Txt(L-48,V+3,Ages[FMath::Clamp(Jeu.Ere(C)-1,0,3)],OrFin,.94f);
+            }
+        }
+    }
     if(MiniVisible)
     {
         Panneau(L-284,H-216,272,204);
@@ -2258,6 +2354,15 @@ void AFrontHUD::DrawHUD()
         Rect(X1,Y1,X2-X1,1.5,Blanc);Rect(X1,Y2,X2-X1,1.5,Blanc);
         Rect(X1,Y1,1.5,Y2-Y1,Blanc);Rect(X2,Y1,1.5,Y2-Y1,Blanc);
     }
+    if(MiniVisible && AvisActifs38 && Lieu38>=0 && Maintenant<FinAvis38){
+        const double U=L-276+(300*(Lieu38%Colonnes)+150)/UniteMini;
+        const double V=H-210+(300*(Lieu38/Colonnes)+150)/UniteMini;
+        const double Rayon=5.+11.*FMath::Frac(Maintenant*1.6);
+        for(int I=0;I<28;++I){
+            const double T=I*PI/14;
+            Rond(U+Rayon*FMath::Cos(T),V+Rayon*FMath::Sin(T),1.6,OrFin);
+        }
+    }
     int Rang=0;
     for(int J=1;J<=10;++J){
         int I=J%10;
@@ -2284,8 +2389,8 @@ void AFrontHUD::DrawHUD()
     const bool Edifice30=Civ==0 && Selection && Sel.Num()==1 && Jeu.Pions[Sel[0]].Batiment && !Catalogue;
     const bool Panache=Selection && Sel.ContainsByPredicate([&](int I){return Jeu.Pions[I].Nom!=Jeu.Pions[Sel[0]].Nom;});
     const float Quai=H-209;
-    Panneau(336,Quai,385,197);
-    Rect(337,Quai+1,383,3,OrFin);
+    Panneau(192,Quai,385,197);
+    Rect(193,Quai+1,383,3,OrFin);
     if(Selection){
         const auto& P=Jeu.Pions[Sel[0]];
         int Vie=0,MaxVie=0;
@@ -2293,9 +2398,9 @@ void AFrontHUD::DrawHUD()
         for(int I:Sel)if(Jeu.Pions.IsValidIndex(I)){
             const auto& U=Jeu.Pions[I];Vie+=U.PV;MaxVie+=U.MaxPV;
         }
-        Txt(350,Quai+13,FString::Printf(TEXT("%s   × %d"),Mixte?TEXT("Groupe mixte"):*P.Nom,Sel.Num()),OrFin,1.14f,221);
-        Txt(578,Quai+14,FString::Printf(TEXT("%d / %d PV"),Vie,MaxVie),Ivoire,.91f,132);
-        Rect(350,Quai+44,355,4,Filet);Rect(350,Quai+44,355.f*Vie/FMath::Max(1,MaxVie),4,Turquoise);
+        Txt(206,Quai+13,FString::Printf(TEXT("%s   × %d"),Mixte?TEXT("Groupe mixte"):*P.Nom,Sel.Num()),OrFin,1.14f,221);
+        Txt(434,Quai+14,FString::Printf(TEXT("%d / %d PV"),Vie,MaxVie),Ivoire,.91f,132);
+        Rect(206,Quai+44,355,4,Filet);Rect(206,Quai+44,355.f*Vie/FMath::Max(1,MaxVie),4,Turquoise);
         if(P.Batiment){
             FString Capacites;
             if(P.Places>0){
@@ -2306,9 +2411,9 @@ void AFrontHUD::DrawHUD()
             if(P.Soin)Capacites+=FString::Printf(TEXT("Soins   ·   rayon de %d cases"),P.Rayon);
             else if(P.Force>0)Capacites+=FString::Printf(TEXT("Attaque %d   ·   portée %d"),P.Force,Jeu.PorteeCombat(P));
             if(Capacites.IsEmpty())Capacites=P.Modele=="Moulin"?TEXT("Dépôt de vivres"):P.Modele=="Mine"?TEXT("Dépôt de pierre et d’or"):P.Modele=="Lumber"?TEXT("Dépôt de bois"):TEXT("Production et recherches");
-            Txt(350,Quai+57,Capacites,Ivoire,.93f,284);
+            Txt(206,Quai+57,Capacites,Ivoire,.93f,284);
         }
-        else Txt(350,Quai+57,P.Ouvrier?TEXT("Clic droit pour récolter ou se déplacer"):TEXT("Clic droit pour avancer ou attaquer"),Ivoire,.93f,355);
+        else Txt(206,Quai+57,P.Ouvrier?TEXT("Clic droit pour récolter ou se déplacer"):TEXT("Clic droit pour avancer ou attaquer"),Ivoire,.93f,355);
         if(!P.Batiment && !Catalogue){
             TArray<int> Types,Comptes;
             for(int I:Sel){
@@ -2318,7 +2423,7 @@ void AFrontHUD::DrawHUD()
             FString Detail;
             for(int J=0;J<FMath::Min(6,Types.Num());++J){
                 const auto& Unite=Jeu.Pions[Types[J]];
-                const float U=350+J*59,V=Quai+88;
+                const float U=206+J*59,V=Quai+88;
                 const FBox2D Zone(FVector2D(U,V),FVector2D(U+55,V+55));
                 const bool Vise=Zone.IsInsideOrOn(Souris);
                 if(Mixte && !Pause && !Aide)Boutons.Emplace(Zone,1000+Types[J]);
@@ -2339,33 +2444,33 @@ void AFrontHUD::DrawHUD()
                     Detail=FString::Printf(TEXT("Ressources transportées   %d"),ChargeTotale);
                 }else Detail=FString::Printf(TEXT("Attaque   %d   ·   par unité"),P.Force);
             }
-            Txt(350,Quai+156,Detail,OrFin,.95f,355);
+            Txt(206,Quai+156,Detail,OrFin,.95f,355);
         }
     }else if(RessourceVue>=0){
         const int Brebis=Jeu.Moutons.IndexOfByKey(DepotChoisi);
-        Icone(RessourceVue,370,Quai+36);
-        Txt(405,Quai+23,Brebis>=0?(Jeu.Brebis[Brebis].Sol?TEXT("Viande"):TEXT("Mouton")):Noms[RessourceVue],OrFin,1.15f,260);
-        Txt(350,Quai+68,FString::Printf(TEXT("Quantité restante    %d"),Jeu.Restant(DepotChoisi)),Ivoire,1.f,340);
-        if(Agneau>=0)Txt(350,Quai+103,TEXT("Clic droit pour guider le troupeau"),Turquoise,.95f,355);
+        Icone(RessourceVue,226,Quai+36);
+        Txt(261,Quai+23,Brebis>=0?(Jeu.Brebis[Brebis].Sol?TEXT("Viande"):TEXT("Mouton")):Noms[RessourceVue],OrFin,1.15f,260);
+        Txt(206,Quai+68,FString::Printf(TEXT("Quantité restante    %d"),Jeu.Restant(DepotChoisi)),Ivoire,1.f,340);
+        if(Agneau>=0)Txt(206,Quai+103,TEXT("Clic droit pour guider le troupeau"),Turquoise,.95f,355);
         if(Test && Image==85)UE_LOG(LogTemp,Display,TEXT("RTS_DEPOT unique=%d reste=%d"),DepotChoisi,Jeu.Restant(DepotChoisi));
     }else{
-        Txt(350,Quai+15,TEXT("Votre cité"),OrFin,1.14f,350);
-        Txt(350,Quai+58,TEXT("Sélectionnez une unité ou un bâtiment"),Ivoire,.96f,355);
+        Txt(206,Quai+15,TEXT("Votre cité"),OrFin,1.14f,350);
+        Txt(206,Quai+58,TEXT("Sélectionnez une unité ou un bâtiment"),Ivoire,.96f,355);
     }
     if((!Selection && RessourceVue<0) || Edifice30 || Catalogue)
-        Txt(350,Quai+92,Jeu.FileInfo,Blanc,.91f,284);
+        Txt(206,Quai+92,Jeu.FileInfo,Blanc,.91f,284);
     if(Edifice30 && !Aide && !Pause && Pose<0){
-        Bouton(123,348,Quai+144,163,40,Depart30>=0?TEXT("Annuler [Échap]"):TEXT("Ralliement"));
+        Bouton(123,204,Quai+144,163,40,Depart30>=0?TEXT("Annuler [Échap]"):TEXT("Ralliement"));
         int32 Nombre=0;
         for(const auto& Pion:Jeu.Pions)if(Pion.Abri30==Sel[0] && Pion.PV>0)++Nombre;
-        if(Nombre)Bouton(124,517,Quai+144,192,40,FString::Printf(TEXT("Sortir la garnison (%d)"),Nombre));
+        if(Nombre)Bouton(124,373,Quai+144,192,40,FString::Printf(TEXT("Sortir la garnison (%d)"),Nombre));
     }
     TArray<int32> Ordres;
     if(Catalogue)
     {
-        Bouton(110,347,Quai+145,110,38,TEXT("Économie"));
-        Bouton(111,462,Quai+145,130,38,TEXT("Bâtiments"));
-        Bouton(112,597,Quai+145,112,38,TEXT("Armée"));
+        Bouton(110,203,Quai+145,110,38,TEXT("Économie"));
+        Bouton(111,318,Quai+145,130,38,TEXT("Bâtiments"));
+        Bouton(112,453,Quai+145,112,38,TEXT("Armée"));
         if(Onglet==0)Ordres={0,1,3};
         if(Onglet==1){
             if(Civ==0)Ordres=Jeu.Options30(Sel,true);
@@ -2418,7 +2523,7 @@ void AFrontHUD::DrawHUD()
         if(B.Planche>0){
             for(int Id:Jeu.Options30({},true))if(Jeu.Fiche(Id)->Planche==B.Planche){ChargerPlanche30(Id);break;}
         }
-        if(auto* Pic=Portraits.FindRef(B.Modele).Get())DrawTexture(Pic,642*K,(Quai+52)*K,64*K,64*K,0,0,1,1);
+        if(auto* Pic=Portraits.FindRef(B.Modele).Get())DrawTexture(Pic,498*K,(Quai+52)*K,64*K,64*K,0,0,1,1);
     }
     // La file de recrutement reste visible pendant les autres ordres.
     if(!Pause && !Aide){
@@ -2433,7 +2538,7 @@ void AFrontHUD::DrawHUD()
             if(!Plan)continue;
             const bool Route=Type==0 && Cmd.Ouvrier>=0 && !Cmd.SurPlace;
             const float Fraction=Route?0.f:FMath::Clamp(1.f-(Cmd.Temps-float(Reste*5))/FMath::Max(1,Plan->Temps),0.f,1.f);
-            const float U=729.f,V=H-65.f-58.f*LigneFile++;
+            const float U=910.f,V=H-65.f-58.f*LigneFile++;
             Boutons.Emplace(FBox2D(FVector2D(U,V),FVector2D(U+(File.Num()>1?366:315),V+53)),999);
             Panneau(U,V,315,53);
             FString Cle=Plan->Requis=="Stable"?Plan->Nom:Plan->Modele=="Rider"?TEXT("Sipahi"):Cmd.Action==14?TEXT("GalereAmirale"):Cmd.Action==8 && Civ==0?TEXT("JanissaireOrta"):Plan->Modele;
@@ -2658,7 +2763,22 @@ void AFrontHUD::DrawHUD()
         float X=L/2-228,Y=H/2-125;
         Txt(X,Y,Jeu.Fin==0?TEXT("VICTOIRE"):Jeu.Fin==1?TEXT("DÉFAITE"):TEXT("PAUSE"),OrFin,2);
         if(Jeu.Fin>=0)Txt(X,Y+62,Jeu.Alerte,Blanc,1,450);
-        if(Jeu.Fin<0)Bouton(104,X,Y+72,456,48,TEXT("Reprendre"));
+        if(Jeu.Fin<0){
+            Y=H/2-236;
+            Panneau(X-24,Y-22,504,522);
+            Txt(X,Y,TEXT("Pause   ·   Options"),OrFin,1.65f);
+            Bouton(104,X,Y+54,456,42,TEXT("Reprendre   [Espace]"));
+            Bouton(807,X,Y+107,221,42,Silence?TEXT("Son   ·   coupé"):TEXT("Son   ·   activé"));
+            Bouton(108,X+235,Y+107,221,42,MiniVisible?TEXT("Minicarte   ·   oui"):TEXT("Minicarte   ·   non"));
+            Bouton(805,X,Y+160,221,42,Classement38?TEXT("Joueurs   ·   visibles"):TEXT("Joueurs   ·   masqués"));
+            Bouton(806,X+235,Y+160,221,42,AvisActifs38?TEXT("Alertes   ·   oui"):TEXT("Alertes   ·   non"));
+            Bouton(809,X,Y+213,221,42,Bords38?TEXT("Défilement aux bords   ·   oui"):TEXT("Défilement aux bords   ·   non"));
+            Bouton(105,X+235,Y+213,221,42,FString::Printf(TEXT("Vitesse   × %g"),Vitesse));
+            if(!Jeu.Siege)Bouton(814,X,Y+266,456,42,TEXT("Sauvegarder et reprendre   [F5]"));
+            Bouton(103,X,Y+347,456,48,TEXT("Retour à l’accueil"));
+            Bouton(107,X,Y+409,456,48,TEXT("Quitter le jeu"));
+            return;
+        }
         Bouton(103,X,Y+132,456,48,TEXT("Retour au choix de la partie"));
         Bouton(107,X,Y+192,456,48,TEXT("Quitter"));
     }

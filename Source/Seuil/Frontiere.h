@@ -48,6 +48,13 @@ private:
     double FinSon[6]={},ProchainSon[6]={},FinGroupe=0;
     int32 Alternance=0,ProchainRaid=0;
     bool Silence=false;
+    bool Classement38=true, AvisActifs38=true, Bords38=true;
+    int32 Eres38[8]={};
+    TArray<int32> Vie38;
+    int32 Lieu38=-1;
+    double FinAvis38=0.,ProchaineAlerte38=0.;
+    FString Avis38;
+    FLinearColor Encre38=FLinearColor::White;
     FString RetourGroupe;
     TArray<int32> DerniereSelection;
     void InitialiserSons();
