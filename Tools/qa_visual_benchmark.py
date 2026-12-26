@@ -125,8 +125,8 @@ def compare(before, after):
     """Refuser les paires non comparables. Delta positif = plus de temps par image."""
     a, b = [json.loads(p.read_text(encoding="utf-8")) for p in (before, after)]
     for run in (a, b):
-        if run.get("view") != CAMPAIGN or not run.get("metrics") or run["material_messages"]:
-            raise ValueError("Deux mesures Halage50 sans diagnostic ni erreur matériau sont requises")
+        if run.get("view") != CAMPAIGN or not run.get("metrics") or run["material_messages"] or run.get("exit_status", 0):
+            raise ValueError("Deux mesures Halage50 sans incident de sortie ni erreur matériau sont requises")
         if run["metrics"]["frames"] != FRAMES-WARMUP or run["metrics"]["warmup"] != WARMUP:
             raise ValueError("Fenêtre de mesure différente")
         if not run["platform"].get("gpu") or not run["settings"].get("r.ScreenPercentage"):
@@ -185,10 +185,15 @@ def main():
         if args.dry_run:
             continue
         started = time.time()
-        subprocess.run(cmd, cwd=game.parent, check=True, timeout=300,
-                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        # UE peut produire un CSV complet puis échouer en fermeture. Conserver
+        # les diagnostics, mais interdire la validation de cette exécution.
+        process = subprocess.run(cmd, cwd=game.parent, check=False, timeout=300,
+                                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        if process.returncode:
+            print("Sortie Unreal", process.returncode, "— diagnostic uniquement")
+            failed = True
         result = collect(dest, args.stats, started, args.reference, game)
-        result.update(command=cmd, binary_mtime=game.stat().st_mtime)
+        result.update(command=cmd, binary_mtime=game.stat().st_mtime, exit_status=process.returncode)
         dest.with_suffix(".json").write_text(json.dumps(result, indent=2), encoding="utf-8")
         print(view, result["metrics"], "messages matériau", len(result["material_messages"]))
         failed |= bool(result["material_messages"])

@@ -81,3 +81,18 @@ Les deux variables PowerShell représentent les chemins des `Halage50.json` de m
 **Référence antérieure à la mission** — La prise `Saved/V48-GalataAvant.png` cadre la tour seule et son voisinage. Le journal correspondant contient 74 avertissements pour 37 matériaux sans usage Nanite, dont Galata, Bastion, Courtine, les quatre maisons, GalereAmirale et Felouque. Le moteur annonce un matériau de secours. Cette prise sert à diagnostiquer les façades et ne doit pas servir de référence de performance du convoi.
 
 **Critère de livraison** — Aucun avertissement ou erreur `LogMaterial` sur les prises de campagne, aucune substitution par défaut, neuf modèles contrôlés, lecture de la chaîne et des ouvertures confirmée aux deux distances. Un export non conforme conserve ses mesures brutes pour le diagnostic. Les corrections des instances nécessitent un lot d’assets distinct. Voir aussi [la mission](halage1453.md) et [le protocole général](qa_visual_benchmark.md).
+
+## Contrôle du 26 décembre · Unreal 5.9.0 CL 61469031
+
+**Validation bloquée.** Les trois commits `ff875e0`, `8bebc0a`, `21a257f` suivent l’ordre carte, QA, berges. Les deux captures ci-dessous isolent l’espacement des coques. Elles ne mesurent pas l’effet des masques de berge.
+
+- Les 9 GLB et leurs 9 imports ont été lus. Nanite est déjà actif sur les 9 maillages. Leurs 13 matériaux inspectés sont opaques mais sans usage Nanite. Les deux coques ont seulement le LOD0 (7 729 et 2 281 sommets). Il reste à valider un niveau de repli réduit pour chaque coque. Voir `Saved/QAVisual/audit-20261226-153853-229323/audit.json`.
+- `Saved/Halage50-Galata.png` conserve le contraste des baies de la tour. Mesuré sur 3 × 3 pixels en luminance linéaire, le fond est 57,8 % plus sombre que la pierre en (800,384)/(811,384), 70,4 % en (800,425)/(810,425) et 64,1 % sur une maison en (1044,470)/(1054,470). La profondeur réelle des embrasures, la continuité des contacts et le scintillement en mouvement restent à confirmer.
+- Le plan d’ensemble montre la tour, les murailles et quatre navires répartis le long du halage après espacement. Le raccord de la chaîne au premier plan est peu lisible près des arbres. Les reflets très clairs à droite concurrencent les voiles. Contrôler le raccord sur les vues suivantes.
+
+| Dossier dans Saved/QAVisual | Image médiane / P95 ms | GPU médiane / P95 ms | Jeu médiane / P95 ms | Rendu médiane / P95 ms |
+|---|---|---|---|---|
+| avant-mesure-20261226-154654-389417 | 9,857 / 11,387 | 9,391 / 10,340 | 3,332 / 4,410 | 9,861 / 11,346 |
+| apres-mesure-20261226-154836-475274 | 9,492 / 10,254 | 8,938 / 9,537 | 3,174 / 3,850 | 9,479 / 10,225 |
+
+Ces deux prises de diagnostic sur RTX 2070 SUPER sont limitées à une passe par variante. Chacune comporte 74 lignes LogMaterial pour les mêmes 37 matériaux et une sortie non nulle `777003` après écriture du CSV. Le moteur nomme ce code `CrashReporterCrashed` dans `GenericPlatformCrashContext.h`. La cause reste à établir. La comparaison automatique doit refuser les deux fichiers, même si les 360 images sont disponibles.
