@@ -982,7 +982,7 @@ void AFrontHUD::Demarrer(bool Siege)
         const int Vue53=FParse::Param(Args50,TEXT("Raid53"))?1:FParse::Param(Args50,TEXT("Sortie53"))?2:0;
         if(Vue53 || FParse::Param(Args50,TEXT("VueHalage50"))){
             if(!Jeu.TesterHalage50(true,Vue53))UE_LOG(LogTemp,Error,TEXT("HALAGE50 VUE ECHEC"));
-            Vitesse=0;
+            Vitesse=(!Vue53 && FParse::Param(Args50,TEXT("Convoi55")))?1.:0.;
             const FVector Foyer50=Vue53==1?FVector(136*300,22*300,220):Vue53==2?FVector(111*300,35*300,220):FVector(123*300,29*300,220);
             const FVector Oeil50=Foyer50+(Vue53==1?FVector(1600,-5900,4520):Vue53==2?FVector(4700,-10300,7200):FVector(2900,-15000,10000));
             Centre=Foyer50;
@@ -1121,6 +1121,13 @@ void AFrontHUD::Actualiser(float Delta)
         Champs30[Q]->SetActorHiddenInGame(!Jeu.Restant(Q));Paysage.Sol[Q]=Jeu.Restant(Q)?5:0;
     }
     HorlogeRue+=Delta*Vitesse;
+    const FVector Oeil55=Vue->GetActorLocation();
+    const bool Siege55=Jeu.Siege && !FParse::Param(FCommandLine::Get(),TEXT("SansBudget55"));
+    if(Test && Jeu.Siege && (Image==120 || Image==350)){
+        double Trajet55=0.;
+        for(const auto& Tr55:Jeu.Halage50.Convoi)Trajet55+=Tr55.Value.S;
+        UE_LOG(LogTemp,Display,TEXT("CONVOI55 image=%d budget=%d tour=%d distance=%.1f"),Image,int(Siege55),Jeu.Temps(),Trajet55);
+    }
     int Projectile=0;
     for(const auto& Tir:Jeu.Boulets){
         const double U=(Jeu.Temps()-Tir.Depart+Reste*5.)/FEmpire::Vol;
@@ -1186,8 +1193,10 @@ void AFrontHUD::Actualiser(float Delta)
         auto* Bloc=Pair.Value;
         if(Effets.Batiment(Bloc,-1-Pair.Key,Mur.PV,Mur.MaxPV,Position({double(Pair.Key%Colonnes),double(Pair.Key/Colonnes)}),0,true,Test))Jouer(TEXT("kalkan"),4,.9f);
     }
+    int Rang55=0;
     for(auto& Passant:Passants)
     {
+        ++Rang55;
         auto* Peau=Passant.CorpsCivil.Peau;
         if(!Peau)continue;
         const FVector D=Passant.Fin-Passant.Debut;
@@ -1208,7 +1217,9 @@ void AFrontHUD::Actualiser(float Delta)
         const double CapRue=D.Rotation().Yaw+(Sens>0?-90:90)+17.*Salut*FMath::Sin(Geste);
         Peau->SetWorldLocationAndRotation(Lieu,FMath::RInterpTo(Peau->GetComponentRotation(),FRotator(0,CapRue,0),Delta,9));
         const double Foulee=U*DistanceRue*.043*(Sens>0?1.:-1.);
-        Passant.CorpsCivil.Animer({MarcheRue>0?Foulee:Geste,MarcheRue,Salut},0,true,Delta);
+        const int Pas55=Siege55 && FVector::DistSquared(Oeil55,Lieu)>FMath::Square(10500.)?4:1;
+        if(Image<2 || (Image+Rang55)%Pas55==0)
+            Passant.CorpsCivil.Animer({MarcheRue>0?Foulee:Geste,MarcheRue,Salut},0,true,Delta*Pas55);
     }
     while(Corps.Num()<Jeu.Pions.Num())
     {
@@ -1506,7 +1517,10 @@ void AFrontHUD::Actualiser(float Delta)
             const double Parcours=(Affiches[I]-Avant).Size2D();
             // En bataille dense, échelonner les mises à jour de la pose sur deux trames.
             const bool Reduit=Corps.Num()>(Silhouettes[I].Peau?Seuil47:85) && !P.Ouvrier;
-            const bool Differer=Reduit && ((I+Image)%2==1);
+            // LOD temporel de la pose uniquement. La position et le cycle avancent chaque image.
+            const double Dist55=Siege55?FVector::DistSquared(Oeil55,Affiches[I]):0.;
+            const int Pas55=Dist55>FMath::Square(22000.)?6:Dist55>FMath::Square(13000.)?4:(Reduit?2:1);
+            const bool Differer=(I+Image)%Pas55!=0 && (!Siege55 || Image>1);
             C.X+=Parcours*(P.Modele=="Rider"?.018:P.Ouvrier?.031:.032)+Delta*Vitesse*(Bouge?0:Outil?5.4:2.1);
             C.Y=FMath::FInterpTo(C.Y,Bouge?1.:0.,Delta,14.);
             C.Z=FMath::FInterpTo(C.Z,Outil?1.:0.,Delta,9.);
@@ -1540,7 +1554,8 @@ void AFrontHUD::Actualiser(float Delta)
             auto& Rig=Silhouettes[I];
             if(Rig.Peau)
             {
-                const bool Ombre=!P.Camp || FVector::DistSquared(Affiches[I],Centre)<FMath::Square(2900.);
+                const bool Ombre=Dist55<FMath::Square(18500.) &&
+                    (!P.Camp || FVector::DistSquared(Affiches[I],Centre)<FMath::Square(2900.));
                 if(Rig.Peau->CastShadow!=Ombre)Rig.Peau->SetCastShadow(Ombre);
                 const int Bete=Outil && P.Ressource>=0?Jeu.Moutons.IndexOfByKey(P.Ressource):-1;
                 const bool AGenoux=Outil && !Bati && Jeu.Restant(P.Ressource)>0 &&
@@ -1556,7 +1571,7 @@ void AFrontHUD::Actualiser(float Delta)
                     C.X=Image*.13; C.Y=1.;
                 }
                 if(!Differer && P.Modele=="Rider")Unites46.FindChecked(I).Allure(C.X,C.Y,HorlogeRue,Attaque,false);
-                else if(!Differer)Rig.Animer(C,Attaque,P.Modele=="Worker",Delta*(Reduit?2:1),AGenoux);
+                else if(!Differer)Rig.Animer(C,Attaque,P.Modele=="Worker",Delta*Pas55,AGenoux);
                 if(P.Fusil && !Differer)Unites46.FindChecked(I).Epauler(Rig.Visee,Rig.Recul);
                 if(Rig.Arme && !Differer){
                     FVector Main=Rig.Peau->GetSocketTransform(TEXT("hand_r"),RTS_Actor).GetLocation();

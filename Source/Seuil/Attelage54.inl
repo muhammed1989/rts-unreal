@@ -18,7 +18,7 @@ if(Jeu.Siege && P.Navire && P.Camp==0){
         // Distance drives all limbs. No marching in place on pause or during a raid.
         if(!Equipe54 || FVector::DistSquared(Equipe54->GetComponentLocation(),Origine54)>=16.){
             FLaine Art54;
-            Art54.V.Reserve(6200);Art54.N.Reserve(6200);Art54.C.Reserve(6200);Art54.T.Reserve(26000);
+            Art54.V.Reserve(6200);Art54.N.Reserve(6200);Art54.C.Reserve(6200);if(!Equipe54)Art54.T.Reserve(26000);
             auto Tige54=[&](FVector Deb54,FVector Fin54,double R054,double R154,FColor Teinte54){
                 const int Index54=Art54.V.Num();
                 const FVector Axe54=(Fin54-Deb54).GetSafeNormal();
@@ -32,7 +32,7 @@ if(Jeu.Siege && P.Navire && P.Camp==0){
                     Art54.N.Add(N54);Art54.N.Add(N54);
                     Art54.C.Add(Couleur54);Art54.C.Add(Couleur54);
                     const int A54=Index54+J54*2,B54=Index54+((J54+1)%Nb54)*2;
-                    Art54.T.Append({A54,B54,A54+1,B54,B54+1,A54+1});
+                    if(!Equipe54)Art54.T.Append({A54,B54,A54+1,B54,B54+1,A54+1});
                 }
             };
             const FColor Fer54(54,44,37),Miel54(215,151,64),Corde54(203,166,107),Os54(255,235,191);
@@ -68,7 +68,19 @@ if(Jeu.Siege && P.Navire && P.Camp==0){
                 const FColor Cou54=Bord54<0?FColor(99,47,24):FColor(126,65,35);
                 auto Pied54=[&](double X54,double Y54,double Z54){return Sol54+Sens54.RotateVector({X54,Y54,Z54});};
                 auto Ovale54=[&](FVector Centre54,FVector Rayons54,FColor C54,double Inclinaison54=0.,int Seg54=8){
-                    Art54.Forme(Centre54,Rayons54,C54,Sens54+FRotator(Inclinaison54,0,0),Seg54);
+                    // Même ordre de sommets que FLaine. La connectivité ne change jamais en marche.
+                    static const FLaine Unite8=[](){FLaine U;U.Forme(FVector::ZeroVector,FVector::OneVector,FColor::White,FRotator::ZeroRotator,8);return U;}();
+                    static const FLaine Unite12=[](){FLaine U;U.Forme(FVector::ZeroVector,FVector::OneVector,FColor::White,FRotator::ZeroRotator,12);return U;}();
+                    const auto& Unite55=Seg54==12?Unite12:Unite8;
+                    const FQuat Rotation55=(Sens54+FRotator(Inclinaison54,0,0)).Quaternion();
+                    const auto Couleur55=FLinearColor::FromSRGBColor(C54);
+                    const int Base55=Art54.V.Num();
+                    for(const FVector& U55:Unite55.V){
+                        Art54.V.Add(Centre54+Rotation55.RotateVector(U55*Rayons54));
+                        Art54.N.Add(Rotation55.RotateVector((U55/Rayons54).GetSafeNormal()));
+                        Art54.C.Add(Couleur55*float(.87+.13*U55.Z));
+                    }
+                    if(!Equipe54)for(int Index55:Unite55.T)Art54.T.Add(Base55+Index55);
                 };
                 // Barrel, haunches, muscular withers, folded dewlap, lowered forehead.
                 Ovale54(Pied54(-4,0,113+Hausse54),{114,51,54},Robe54,1.,12);
