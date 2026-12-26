@@ -1,8 +1,10 @@
 # Les Royaumes du Seuil · Unreal Engine 5.9
 
-Pour entrer directement dans la bataille, lancer [Assaut.cmd](Builds/U21/Windows/Assaut.cmd). F4 change la vue et F3 masque ou rétablit l’interface.
+Double-cliquer sur **Les Royaumes du Seuil** sur le Bureau ou ouvrir `Builds/U41Nanite/Windows/RoyaumesDuSeuil.exe`. Le menu du jeu s’ouvre directement. Pour accéder à la bataille, utiliser `Assaut.cmd` dans le même dossier. F4 change la vue et F3 masque ou rétablit l’interface.
 
-U21 propose la campagne Constantinople 1453 et sept terrains de partie libre solo. Le dossier Windows complet est `Builds/U21/Windows`. Voir [PROJET.md](PROJET.md) pour le lancement, les commandes, les tests et la compilation. Les sections ci-dessous décrivent le prototype historique U2.
+Pour livrer une mise à jour locale, fermer le jeu puis lancer `./Escarmouche.ps1 -Exporter` à la racine du projet. Unreal prépare les fichiers dans `Saved/StagedBuilds`. La mise à jour réutilise la même installation et laisse les sauvegardes et réglages du joueur dans `Windows/RoyaumesDuSeuil/Saved`. Le nom U41Nanite reste fixe.
+
+Voir [PROJET.md](PROJET.md) pour l’historique des jalons. Les anciens chemins de versions y sont conservés à titre documentaire. Les sections ci-dessous décrivent le prototype historique U2.
 
 # Les Royaumes du Seuil · Quartier de Constantinople
 

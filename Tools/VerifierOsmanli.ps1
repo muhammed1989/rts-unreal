@@ -1,4 +1,6 @@
-﻿param([string]$Export="Builds/U41Nanite/Windows")
+﻿param([string]$Export)
+. (Join-Path $PSScriptRoot 'Installation.ps1')
+if (!$Export) { $Export=$WindowsSeuil }
 $ErrorActionPreference='Stop'
 Push-Location (Split-Path -Parent $PSScriptRoot)
 try {

@@ -2,6 +2,7 @@
 param([string]$Moteur='D:/epic games/UE_5.9',[switch]$Exporter,[switch]$Tester)
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
+. (Join-Path $PSScriptRoot 'Tools/Installation.ps1')
 $project=Join-Path $PSScriptRoot 'RoyaumesDuSeuil.uproject'
 $bin=Join-Path $Moteur 'Engine/Binaries/Win64'
 & "$Moteur/Engine/Build/BatchFiles/Build.bat" RoyaumesDuSeuilEditor Win64 Development "-Project=$project" -WaitMutex -NoHotReloadFromIDE -MaxParallelActions=4 -NoUBA
@@ -21,13 +22,12 @@ foreach($script in @('atelier','parvis','armatures','rivage','cites','mahalle','
     }
 }
 if($Exporter){
-    & "$Moteur/Engine/Build/BatchFiles/RunUAT.bat" BuildCookRun "-project=$project" -noP4 -platform=Win64 -clientconfig=Development -build -cook -map=/Game/SeuilU2/Frontiere -stage -pak -archive "-archivedirectory=$PSScriptRoot/Builds/U41Nanite" -unattended -utf8output -noeditorcompile -nocompileeditor -iterative
+    & "$Moteur/Engine/Build/BatchFiles/RunUAT.bat" BuildCookRun "-project=$project" -noP4 -platform=Win64 -clientconfig=Development -build -cook -map=/Game/SeuilU2/Frontiere -stage -pak "-stagingdirectory=$PreparationSeuil" -unattended -utf8output -noeditorcompile -nocompileeditor -iterative
     if($LASTEXITCODE){throw 'Export Windows'}
-    Copy-Item Tools/Fluide.cmd Builds/U41Nanite/Windows/Fluide.cmd
-    Copy-Item Tools/Assaut.cmd Builds/U41Nanite/Windows/Assaut.cmd
+    Install-SeuilWindows
 }
 if($Tester){
-    $exe="$PSScriptRoot/Builds/U41Nanite/Windows/RoyaumesDuSeuil.exe"
+    $exe=$JeuSeuil
     foreach($n in 0..7){
         $log="$PSScriptRoot/Saved/Controle$n.log"
         $mode=if($n -eq 7){'-Campagne -Groupes'}else{'-Serie'}
