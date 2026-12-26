@@ -83,7 +83,9 @@ private:
     TMap<int,UProceduralMeshComponent*> Cannes,Ailes,Paniers;
     TWeakObjectPtr<AActor> Poutres;
     int DernierSite=-1,AncienneEtape=-1;
-    TMap<int32,double> Effondrement;
+    TSharedPtr<struct FFrontFX43> SiegeFX;
+    int CibleFX=-1, PhotosFX=0;
+    void ImpactsFX();
     int32 NavireActif=-1;
     TMap<int,AActor*> Champs30;
     TArray<AActor*> Corps,Projectiles;

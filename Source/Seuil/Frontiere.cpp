@@ -5,7 +5,7 @@
 #include "Misc/PackageName.h"
 #include "NavigationSystem.h"
 #include "VieQuartier.h"
-#include "Fumee.h"
+#include "SiegeFX.h"
 #include "Uniforme26.h"
 #include "DrawDebugHelpers.h"
 #include "ImageUtils.h"
@@ -784,6 +784,12 @@ void AFrontHUD::Demarrer(bool Siege)
         UE_LOG(LogTemp,Display,TEXT("BOURG37 age=%d peuple=%d"),Jeu.Age,Civ);
         Sel={1};Vitesse=0;
     }
+    if(Test && FParse::Param(FCommandLine::Get(),TEXT("SiegeFX"))){
+        CibleFX=Jeu.Expo30(3,3);
+        Centre=Position(Jeu.Pions[CibleFX].Pos); Zoom=2900; Vitesse=1;
+        const FVector Aim=Centre+FVector(0,0,208),Eye=Aim+FVector(1050,1820,1280);
+        Vue->SetActorLocationAndRotation(Eye,(Aim-Eye).Rotation());
+    }
     if(Test && FParse::Param(FCommandLine::Get(),TEXT("Raid40"))){
         const int R=Jeu.Pions.IndexOfByPredicate([](const FPion& P){return P.Camp==1 && P.Modele=="Rider";});
         if(R>=0){
@@ -949,6 +955,13 @@ FVector AFrontHUD::Position(const FVector2D& P) const
 }
 void AFrontHUD::Actualiser(float Delta)
 {
+    if(!SiegeFX)SiegeFX=MakeShared<FFrontFX43>();
+    auto& Effets=*SiegeFX;
+    Effets.Debut(GetWorld(),Delta*Vitesse,Centre,Zoom,Vue->GetActorRotation());
+    for(auto It=Effets.Secousses.CreateIterator();It;++It){
+        It.Value()*=exp(-Delta*Vitesse*12.);
+        if(It.Value().SizeSquared()<.25)It.RemoveCurrent();
+    }
     for(int Q:Jeu.Champs30){
         if(!Champs30.Contains(Q)){
             auto* Champ=GetWorld()->SpawnActor<AStaticMeshActor>();
@@ -984,7 +997,9 @@ void AFrontHUD::Actualiser(float Delta)
         auto* Boule=Projectiles[Projectile++];
         Boule->SetActorHiddenInGame(false);
         Boule->SetActorScale3D(FVector(Tir.Pierre?1.32:1.));
-        Boule->SetActorLocation(FMath::Lerp(OrigineTir,ButTir,U)+FVector(0,0,(Tir.Pierre?3600:1450)*U*(1.-U)));
+        const double ArcFX=Tir.Pierre?3600:1450;
+        Effets.Boulet(FMath::Lerp(OrigineTir,ButTir,U)+FVector(0,0,ArcFX*U*(1.-U)),(ButTir-OrigineTir+FVector(0,0,ArcFX*(1.-2.*U))).GetSafeNormal());
+        Boule->SetActorLocation(FMath::Lerp(OrigineTir,ButTir,U)+FVector(0,0,ArcFX*U*(1.-U)));
     }
     while(Projectile<Projectiles.Num())Projectiles[Projectile++]->SetActorHiddenInGame(true);
     const auto& SitesBatir=Jeu.FileActive(0);
@@ -1023,15 +1038,7 @@ void AFrontHUD::Actualiser(float Delta)
         const auto& Mur=Jeu.Murs.FindChecked(Pair.Key);
         if(Mur.PV==Mur.MaxPV)continue;
         auto* Bloc=Pair.Value;
-        double& Progression=Effondrement.FindOrAdd(Pair.Key);
-        if(Mur.PV>0){
-            Bloc->SetActorScale3D(FVector(1,1,.74+.26*Mur.PV/Mur.MaxPV));
-        }else if(Progression<1.){
-            Progression=FMath::Min(1.,Progression+Delta*Vitesse*1.6);
-            const double P=Progression*Progression;
-            Bloc->SetActorScale3D(FVector(1.-P*.16,1.+P*.21,1.-P*.968));
-            Bloc->SetActorLocation(Position({double(Pair.Key%Colonnes),double(Pair.Key/Colonnes)})-FVector(0,0,P*5));
-        }
+        if(Effets.Batiment(Bloc,-1-Pair.Key,Mur.PV,Mur.MaxPV,Position({double(Pair.Key%Colonnes),double(Pair.Key/Colonnes)}),0,true,Test))Jouer(TEXT("kalkan"),4,.9f);
     }
     for(auto& Passant:Passants)
     {
@@ -1221,22 +1228,9 @@ void AFrontHUD::Actualiser(float Delta)
         auto& P=Jeu.Pions[I]; auto* A=Corps[I];
         if(P.PV>0 && (Masque(P)||P.Abri30>=0)){A->SetActorHiddenInGame(true);continue;}
         if(P.PV>0 && A->IsHidden()){A->SetActorHiddenInGame(false);Affiches[I]=Position(P.Pos);}
-        if(P.PV<=0 && P.Planche && !Masque(P)){
-            if(!A->Tags.Contains(TEXT("Ruines30"))){
-                A->Tags.Add(TEXT("Ruines30"));
-                A->SetActorEnableCollision(false);
-                A->GetRootComponent()->SetVisibility(false,true);
-                FAtelier24 Gravats;
-                FRandomStream Hasard(P.CaseIndex);
-                for(int J=0;J<100;++J){
-                    double x=Hasard.FRandRange(-287,287),y=Hasard.FRandRange(-287,287);
-                    Gravats.Bloc({x,y,Hasard.FRandRange(3,37)},{Hasard.FRandRange(20,88),Hasard.FRandRange(18,45),Hasard.FRandRange(9,53)},J%5==1?FColor(123,63,38):J%4==0?FColor(72,49,38):FColor(149,135,118));
-                }
-                Gravats.Fixer(A)->SetVisibility(true);
-                A->SetActorLocation(Position(P.Pos)-FVector(0,0,9));
-                A->SetActorRotation(FRotator(2,7,-2));
-            }
-            continue;
+        if(P.Batiment && P.PV<P.MaxPV){
+            if(Effets.Batiment(A,I,P.PV,P.MaxPV,Position(P.Pos),P.Planche?P.Planche*10+Jeu.Ere(P.Camp):0,!Masque(P),Test))Jouer(TEXT("kalkan"),4,.9f);
+            if(P.PV<=0)continue;
         }
         if(P.PV<=0){if(!A->IsHidden()){A->SetActorHiddenInGame(true);if(Silhouettes[I].Peau)Silhouettes[I].Peau->SetComponentTickEnabled(false);}continue;}
         if(P.Planche){
@@ -1438,7 +1432,49 @@ void AFrontHUD::Actualiser(float Delta)
                 }
             }
         }
-        A->SetActorLocation(Affiches[I]);
+        if(P.Modele=="Rider" && Effets.Dessiner && V.Size2D()>1 && (Image+I)%5==0 && FVector::Dist2D(Centre,But)<Zoom)
+            Effets.Choc(Affiches[I],V.GetSafeNormal2D(),4,.49);
+        A->SetActorLocation(Affiches[I]+Effets.Secousses.FindRef(I,FVector::ZeroVector));
+    }
+    Effets.Fin();
+}
+void AFrontHUD::ImpactsFX(){
+    if(!SiegeFX)return;
+    auto& Fx=*SiegeFX;
+    for(const auto& Coup:Jeu.OnCombatHit){
+        const auto O=Position(Coup.Location);
+        if(Coup.Avant<=Coup.Apres || FVector::Dist2D(O,Centre)>Zoom*1.25)continue;
+        const int Q=FMath::RoundToInt(Coup.Location.Y)*Colonnes+FMath::RoundToInt(Coup.Location.X);
+        int Victime=Jeu.Pions.IndexOfByPredicate([&](const auto& U){return U.Pos.Equals(Coup.Location,.01) && U.PV==Coup.Apres;});
+        const bool Mur=Jeu.Murs.Contains(Q);
+        const bool B=Mur || (Victime>=0 && Jeu.Pions[Victime].Batiment);
+        FVector Dir(0,-1,0);
+        double PorteeFX=0.;
+        bool Belier=false;
+        for(int I=0;I<Jeu.Pions.Num();++I){
+            const auto& U=Jeu.Pions[I];
+            if(U.Impact!=Q || U.Feu!=Coup.Tour)continue;
+            Dir=(O-Position(U.Pos)).GetSafeNormal2D();
+            PorteeFX=FVector::Dist2D(O,Position(U.Pos));
+            Belier=U.Role30=="Belier";
+            if(Belier)Fx.Secousses.Add(I,-Dir*102);
+            break;
+        }
+        if(!B && Victime>=0)Fx.Secousses.Add(Victime,Dir*(Coup.Type=="Cavalerie"?48:26));
+        double Bord=Mur?122:B?322:32;
+        if(B && Corps.IsValidIndex(Victime)){
+            FVector Milieu,Dimensions;
+            Corps[Victime]->GetActorBounds(false,Milieu,Dimensions);
+            Bord=.91/FMath::Max(FMath::Abs(Dir.X)/FMath::Max(1.,Dimensions.X),FMath::Max(.001,FMath::Abs(Dir.Y)/FMath::Max(1.,Dimensions.Y)));
+        }
+        const FVector Point=O+FVector(0,0,B?195:128)-Dir*Bord;
+        if(Coup.Type=="Canon" || Coup.Type=="Navire" || Coup.Type=="Pierre"){
+            Fx.Choc(O,Dir,1,18);
+            if(B)Fx.Choc(Point,Dir,2,.81);
+            Jouer(TEXT("kalkan"),4,.79f);
+        }else if(Coup.Type=="Fleche" && B)Fx.Choc(Point,Dir,3,2.1,FMath::Max(0.,PorteeFX-Bord));
+        else if(Coup.Type!="Zone")Fx.Choc(Point,Dir,B?2:0,B?.83:.25);
+        if(Belier && FVector::Dist2D(O,Centre)<Zoom*.45)Fx.Camera=5.;
     }
 }
 // En coordonnées HUD, viser le corps projeté, indépendamment de la case au sol.
@@ -1963,9 +1999,9 @@ void AFrontHUD::Tick(float Delta)
     }
 
     if(!Test&&!Charge && !Peuples.IsEmpty() && !Cartes.IsEmpty())Entree(Delta);
-    if(Partie&&!Pause && Jeu.Fin<0)
+    if(Partie&&!Pause)
     {
-        if(!Charge && !Fondation)
+        if(!Charge && !Fondation && Jeu.Fin<0)
         {
             Reste+=FMath::Min(.25f,Delta)*Vitesse;
             while(Reste>=.2 && Jeu.Fin<0)
@@ -1973,8 +2009,14 @@ void AFrontHUD::Tick(float Delta)
                 PositionsAvantPas.Reset(Jeu.Pions.Num());
                 for(const auto& P:Jeu.Pions)PositionsAvantPas.Add(P.Pos);
                 const int Avant=Jeu.Pions.Num(),AncienAge=Jeu.Age,Vie=Jeu.Pions[0].PV;
-                Pas39(Test && !Jeu.Siege && !FParse::Param(FCommandLine::Get(),TEXT("Raid40")) && !FParse::Param(FCommandLine::Get(),TEXT("Duel39")));Reste-=.2;
-                SonsDuTour(Avant,AncienAge,Vie);
+                if(CibleFX>=0){
+                    const auto& B=Jeu.Pions[CibleFX];
+                    const int T=Jeu.Temps();
+                    int D=T==1?100:T==6?200:T==15?420:T==24?240:T==33?240:0;
+                    if(D)Jeu.Boulets.Add(FEmpire::FBoulet{B.Pos+FVector2D(-4.,2.),B.Pos,CibleFX,-1,D,T,false});
+                }
+                Pas39(CibleFX<0 && Test && !Jeu.Siege && !FParse::Param(FCommandLine::Get(),TEXT("Raid40")) && !FParse::Param(FCommandLine::Get(),TEXT("Duel39")));Reste-=.2;
+                SonsDuTour(Avant,AncienAge,Vie);ImpactsFX();
                 for(const auto& U:Jeu.Pions)if(U.Fusil && U.Feu==Jeu.Temps() && U.Impact>=0){
                     FVector Debut=Position(U.Pos)+FVector(0,0,146);
                     FVector Cible=Position({double(U.Impact%Colonnes),double(U.Impact/Colonnes)})+FVector(0,0,146);
@@ -1991,14 +2033,26 @@ void AFrontHUD::Tick(float Delta)
                     FVector Dir=(But-Debut).GetSafeNormal();
                     FVector Lieu=T==0?Debut+Dir*221:But-Dir*(Tir.Mur>=0?145:0);
                     if(FVector::Dist2D(Centre,Lieu)<Zoom*1.75){
-                        FImpactSiege::Nuage(GetWorld(),Lieu,T==0);
-                        if(T)Jouer(TEXT("kalkan"),4,.79f);
+                        if(!T && SiegeFX)SiegeFX->Choc(Lieu,Dir,5,.65);
                     }
                 }
                 if(!Jeu.Siege) Exploration.Voir(Jeu.Pions);
             }
         }
         Actualiser(Delta);
+        if(!Test && SiegeFX->Camera>0)Vue->AddActorWorldOffset(FVector(0,0,SiegeFX->Camera*sin(72*SiegeFX->Temps)));
+        if(CibleFX>=0){
+            auto* Z=SiegeFX->Zones.Find(CibleFX);
+            const int T=Jeu.Temps();
+            if(Z && PhotosFX<4 && (PhotosFX==0?T>=13:PhotosFX==1?T>=22:Z->Mort>=0 && SiegeFX->Temps-Z->Mort>=(PhotosFX==2?.70:4.3))){
+                const TCHAR* Noms[]={TEXT("Siege_75.png"),TEXT("Siege_40.png"),TEXT("Siege_Collapse.png"),TEXT("Siege_Ruins.png")};
+                FString Dossier=FPaths::ProjectSavedDir();
+                FParse::Value(FCommandLine::Get(),TEXT("PhotosFX="),Dossier);
+                UE_LOG(LogTemp,Display,TEXT("SIEGE43 collision=%d nav=%d cache=%d echelle=%.4f"),Corps[CibleFX]->GetActorEnableCollision(),Corps[CibleFX]->GetRootComponent()->CanEverAffectNavigation(),Corps[CibleFX]->IsHidden(),Corps[CibleFX]->GetActorScale3D().Z);
+                UE_LOG(LogTemp,Display,TEXT("SIEGE43 %s phase=%d PV=%d fumee=%d fragments=%d Niagara=%d"),Noms[PhotosFX],Z->Phase,Jeu.Pions[CibleFX].PV,SiegeFX->Fumees,SiegeFX->Fragments,SiegeFX->Nuages);
+                FScreenshotRequest::RequestScreenshot(Dossier/Noms[PhotosFX++],false,false);
+            }
+        }
     }
     Ecouter();
     if(Test && Affiches.Num()>1 && FParse::Param(FCommandLine::Get(),TEXT("Suivi")))
@@ -2117,6 +2171,7 @@ void AFrontHUD::Tick(float Delta)
 
 void AFrontHUD::DrawHUD()
 {
+    if(CibleFX>=0)return;
     Super::DrawHUD();
     if(GetOwningPlayerController())GetOwningPlayerController()->CurrentMouseCursor=EMouseCursor::Default;
     if(Jeu.Fin>=0)PhotoSeule=false;
