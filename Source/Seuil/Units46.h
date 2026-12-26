@@ -20,7 +20,7 @@ struct FPeau46 {
         Peau->SetBoundsScale(1.35f);
         Peau->RegisterComponent();
         auto* Teinte=Peau->CreateDynamicMaterialInstance(0,Mat);
-        if(Teinte)Teinte->SetVectorParameterValue(TEXT("Livree"),FLinearColor::FromSRGBColor(Camp)*.15f+FLinearColor(.028,.021,.015,0));
+        if(Teinte)Teinte->SetVectorParameterValue(TEXT("Livree"),FLinearColor::FromSRGBColor(Camp)*.15f+FLinearColor(.028f,.021f,.015f,0));
         else UE_LOG(LogTemp,Error,TEXT("UNIT46 material %s"),*Nom);
         const auto& S=Asset->GetRefSkeleton();
         Repos=S.GetRefBonePose();

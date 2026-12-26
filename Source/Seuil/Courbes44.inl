@@ -59,13 +59,13 @@ FLinearColor Terroir(FLinearColor Fond,const FVector2D& Q,EAspect Aspect,double 
     const float Tache=FMath::PerlinNoise2D(Q*.34+FVector2D(5.1,13.4));
     const float Grain=FMath::PerlinNoise2D(Q*1.43);
     const float Sec=FMath::SmoothStep(-.44f,.56f,Grand+.56f*Tache+.17f*Grain+(Aride?.22f:K==6?.29f:0.f));
-    FLinearColor Prairie=FMath::Lerp(FLinearColor(.108,.203,.067),FLinearColor(.43,.321,.122),Sec);
+    FLinearColor Prairie=FMath::Lerp(FLinearColor(.108f,.203f,.067f),FLinearColor(.43f,.321f,.122f),Sec);
     if(K==2 && Atlas42::FRepere(Largeur).Local(Q.X,Q.Y).Y<-6.)
-        Prairie=FMath::Lerp(Prairie,FLinearColor(.46,.22,.11),.49f);
-    if(K==4)Prairie=FMath::Lerp(FLinearColor(.35,.163,.069),FLinearColor(.73,.48,.26),Sec);
-    if(K==9 || K==5)Prairie=FMath::Lerp(FLinearColor(.13,.236,.163),FLinearColor(.55,.465,.284),Sec);
-    if(K==3 || K==7)Prairie=FMath::Lerp(FLinearColor(.089,.154,.064),FLinearColor(.354,.315,.135),Sec);
-    if(K==9 && Z<90.)Prairie=FMath::Lerp(Prairie,FLinearColor(.57,.489,.305),.76f);
+        Prairie=FMath::Lerp(Prairie,FLinearColor(.46f,.22f,.11f),.49f);
+    if(K==4)Prairie=FMath::Lerp(FLinearColor(.35f,.163f,.069f),FLinearColor(.73f,.48f,.26f),Sec);
+    if(K==9 || K==5)Prairie=FMath::Lerp(FLinearColor(.13f,.236f,.163f),FLinearColor(.55f,.465f,.284f),Sec);
+    if(K==3 || K==7)Prairie=FMath::Lerp(FLinearColor(.089f,.154f,.064f),FLinearColor(.354f,.315f,.135f),Sec);
+    if(K==9 && Z<90.)Prairie=FMath::Lerp(Prairie,FLinearColor(.57f,.489f,.305f),.76f);
     const float Piste=DistanceRoute(Q,Aspect);
     const float Large=1.f-FMath::SmoothStep(.52f,1.54f,Piste+.24f*Grain);
     const float Roues=1.f-FMath::SmoothStep(.035f,.255f,FMath::Abs(Piste-.34f));
@@ -76,16 +76,16 @@ FLinearColor Terroir(FLinearColor Fond,const FVector2D& Q,EAspect Aspect,double 
     const float Cailloux=FMath::SmoothStep(.006f,.56f,FMath::Max(Roche,Mine));
     const float Ombre=1.f-.38f*Humus-.18f*Cailloux;
     FLinearColor Terre=FMath::Lerp(Fond,Prairie,.55f);
-    Terre=FMath::Lerp(Terre,FLinearColor(.125,.108,.056),Humus*.46f);
-    Terre=FMath::Lerp(Terre,Aride?FLinearColor(.35,.194,.095):FLinearColor(.24,.194,.132),Cailloux*.69f);
-    Terre=FMath::Lerp(Terre,FLinearColor(.176,.15,.115),Humide*.84f);
-    FLinearColor Poussiere=K==4?FLinearColor(.71,.431,.234):K==9?FLinearColor(.62,.54,.36):FLinearColor(.484,.347,.224);
+    Terre=FMath::Lerp(Terre,FLinearColor(.125,.108f,.056f),Humus*.46f);
+    Terre=FMath::Lerp(Terre,Aride?FLinearColor(.35f,.194f,.095f):FLinearColor(.24f,.194f,.132f),Cailloux*.69f);
+    Terre=FMath::Lerp(Terre,FLinearColor(.176f,.15f,.115f),Humide*.84f);
+    FLinearColor Poussiere=K==4?FLinearColor(.71f,.431f,.234f):K==9?FLinearColor(.62f,.54f,.36f):FLinearColor(.484f,.347f,.224f);
     if(K==1){
         const double Joint=FMath::Min(FMath::Abs(FMath::Sin(8*Q.X+Grain)),FMath::Abs(FMath::Sin(12*Q.Y)));
-        Poussiere=FLinearColor(.476,.41,.327)*(.70+.38*Joint);
+        Poussiere=FLinearColor(.476f,.41f,.327f)*(.70+.38*Joint);
     }
     Terre=FMath::Lerp(Terre,Poussiere,Usure*(1.f-.94f*Humide)*(1.f-.92f*Cailloux));
-    if(GueLocal>.05f && Z>NiveauEau)Terre=FMath::Lerp(Terre,FLinearColor(.378,.289,.171),GueLocal);
+    if(GueLocal>.05f && Z>NiveauEau)Terre=FMath::Lerp(Terre,FLinearColor(.378f,.289f,.171f),GueLocal);
     return Terre*(Ombre*(.98f+.28f*Grain+.16f*Tache));
 }
 }

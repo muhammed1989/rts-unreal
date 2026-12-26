@@ -2410,7 +2410,7 @@ void AFrontHUD::DrawHUD()
                     for(int N=0;N<6;++N){
                         const auto V=FVector2D(FMath::Cos(N*2.4),FMath::Sin(N*2.4));
                         const auto A=E+V*(13*U),B=A+V*(8*(1.-U));
-                        Trait(A.X,A.Y,B.X,B.Y,FLinearColor(1,.75,.32,1.-U),2);
+                        Trait(A.X,A.Y,B.X,B.Y,FLinearColor(1,.75,.32f,1.-U),2);
                     }
                 }
             }
@@ -2429,7 +2429,7 @@ void AFrontHUD::DrawHUD()
                     auto Q=Point+FVector2D(-D.Y,D.X)*((N-(P.Salve40-1)*.5)*8*(1.-.75*T));
                     auto Lame=Q-D*23;
                     Trait(Lame.X,Lame.Y,Q.X,Q.Y,Nuit,3);
-                    Trait(Lame.X,Lame.Y,Q.X,Q.Y,OrFin,1.4);
+                    Trait(Lame.X,Lame.Y,Q.X,Q.Y,OrFin,1.4f);
                     Rond(Q.X,Q.Y,2,Blanc);
                 }
                 continue;
@@ -2453,8 +2453,8 @@ void AFrontHUD::DrawHUD()
             E/=K;
             if(Visible && T<1){
                 const float Opacite=.035f*J;
-                Trait(Precedent.X,Precedent.Y,E.X,E.Y,FLinearColor(.24,.18,.13,Opacite),6);
-                Trait(Precedent.X,Precedent.Y,E.X,E.Y,FLinearColor(1,.58,.22,Opacite),2);
+                Trait(Precedent.X,Precedent.Y,E.X,E.Y,FLinearColor(.24f,.18f,.13f,Opacite),6);
+                Trait(Precedent.X,Precedent.Y,E.X,E.Y,FLinearColor(1,.58f,.22f,Opacite),2);
             }
             Precedent=E;Visible=true;
             if(J<12){
@@ -2467,7 +2467,7 @@ void AFrontHUD::DrawHUD()
                     FVector2D V(FMath::Cos(N*2.4),FMath::Sin(N*2.4));
                     auto Bout=E+V*((14+Choc*44)*(.65+.2*(N%4)))+FVector2D(0,Choc*Choc*15);
                     auto Base=Bout-V*(14*(1.-Choc));
-                    Trait(Base.X,Base.Y,Bout.X,Bout.Y,FLinearColor(1,.52,.11,1.-Choc),2);
+                    Trait(Base.X,Base.Y,Bout.X,Bout.Y,FLinearColor(1,.52f,.11f,1.-Choc),2);
                 }
             }
         }
@@ -2652,7 +2652,7 @@ void AFrontHUD::DrawHUD()
             const int Q=Bases39[C];if(Q<0)continue;
             const float U=L-276+(300*(Q%Colonnes)+150)/UniteMini;
             const float V=H-210+(300*(Q/Colonnes)+150)/UniteMini;
-            Rond(U,V,8,Nuit);Rond(U,V,6.6,FLinearColor::FromSRGBColor(Jeu.Teinte(C)));
+            Rond(U,V,8,Nuit);Rond(U,V,6.6f,FLinearColor::FromSRGBColor(Jeu.Teinte(C)));
             Rect(U-4,V-4,2,9,Blanc);Rect(U-2,V-4,5,4,Blanc);
         }
         const double X=L-276+(Centre.X+150)/UniteMini,Y=H-210+(Centre.Y+150)/UniteMini;
@@ -2667,7 +2667,7 @@ void AFrontHUD::DrawHUD()
         const double Rayon=5.+11.*FMath::Frac(Maintenant*1.6);
         for(int I=0;I<28;++I){
             const double T=I*PI/14;
-            Rond(U+Rayon*FMath::Cos(T),V+Rayon*FMath::Sin(T),1.6,OrFin);
+            Rond(U+Rayon*FMath::Cos(T),V+Rayon*FMath::Sin(T),1.6f,OrFin);
         }
     }
     int Rang=0;

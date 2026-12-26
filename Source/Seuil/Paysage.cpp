@@ -642,7 +642,7 @@ void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitA
                 auto& Ton=Terrain.Couleurs[I];
                 Ton=FMath::Lerp(Ton,Bio->Roc*Cassure,FMath::Max(Pente,FMath::SmoothStep(640.f,1080.f,float(A.Z))));
                 if(Atlas42::Id(Aspect)==6)
-                    Ton=FMath::Lerp(Ton,FLinearColor(.89,.94,1.)*Cassure,FMath::SmoothStep(1260.f,1810.f,float(A.Z)+Grain*350));
+                    Ton=FMath::Lerp(Ton,FLinearColor(.89f,.94f,1.)*Cassure,FMath::SmoothStep(1260.f,1810.f,float(A.Z)+Grain*350));
             }
             Terrain.Couleurs[I].A=1.f;
         }
@@ -907,12 +907,12 @@ void Arbre(FGeometrie& Futaie, FRandomStream& Alea, const FVector& Pied, double 
         : Essence>.76f ? FMath::Lerp(Vert,FLinearColor(.35f,.239f,.047f),(Essence-.76f)*3.95f)
         : FMath::Lerp(FLinearColor(.038f,.143f,.084f),FLinearColor(.167f,.264f,.052f),Essence);
     const int Climat42=Atlas42::Id(Aspect);
-    if(Climat42==3 && !Elance)Olive=FMath::Lerp(FLinearColor(.43,.035,.01),FLinearColor(.86,.306,.029),Essence);
-    if(Climat42==2)Olive=FLinearColor(.242,.31,.136)*(.72f+.47f*Essence);
+    if(Climat42==3 && !Elance)Olive=FMath::Lerp(FLinearColor(.43f,.035f,.01f),FLinearColor(.86f,.306f,.029f),Essence);
+    if(Climat42==2)Olive=FLinearColor(.242f,.31f,.136f)*(.72f+.47f*Essence);
     if(Climat42==3 && Elance){
         for(int J=0;J<6;++J){
             FVector Tete=Pied+FVector(75*FMath::Cos(double(J)),75*FMath::Sin(double(J)),Hauteur*(.65+.06*J));
-            Rameau(Futaie,Pied,Tete,7,3,FLinearColor(.205,.31,.065));
+            Rameau(Futaie,Pied,Tete,7,3,FLinearColor(.205f,.31f,.065f));
             for(int N=0;N<3;++N)Aiguilles(Futaie,Alea,Tete-FVector(0,0,N*112),FVector(FMath::Cos(2.*N),FMath::Sin(2.*N),.2),89,Olive);
         }
         return;
@@ -1722,7 +1722,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
                     Voile->SetFogHeightFalloff(.095f);
                     Voile->SetFogDensity(Pilote.Canyon?.027f:.029f);
                     Voile->SetFogMaxOpacity(Pilote.Canyon?.25f:.31f);
-                    Voile->SetFogInscatteringColor(Pilote.Canyon?FLinearColor(.89,.59,.34):FLinearColor(.48,.68,.85));
+                    Voile->SetFogInscatteringColor(Pilote.Canyon?FLinearColor(.89f,.59f,.34f):FLinearColor(.48f,.68f,.85f));
                 }
             }
         }

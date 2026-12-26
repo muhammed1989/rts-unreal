@@ -178,7 +178,7 @@ struct FToison {
         Corps->SetActorRotation(FMath::RInterpTo(Corps->GetActorRotation(),Rotation,Dt,7));
         if(B.Sol)Q.Z=But.Z;
         Corps->SetActorLocation(Q);
-        if(!B.Sol && B.Camp>=0 && B.Camp<Jeu.NbCamps && !Ruban[B.Camp])RubanDuCamp(B.Camp,(FLinearColor::FromSRGBColor(Jeu.Teinte(B.Camp))*.19f+FLinearColor(.025,.02,.018,0)).ToFColorSRGB());
+        if(!B.Sol && B.Camp>=0 && B.Camp<Jeu.NbCamps && !Ruban[B.Camp])RubanDuCamp(B.Camp,(FLinearColor::FromSRGBColor(Jeu.Teinte(B.Camp))*.19f+FLinearColor(.025f,.02f,.018f,0)).ToFColorSRGB());
         for(int I=0;I<8;++I)if(Ruban[I])Ruban[I]->SetVisibility(!B.Sol && I==B.Camp);
     }
 };

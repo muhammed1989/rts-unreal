@@ -6,9 +6,9 @@ void Ponts(FGeometrie& G,const TArray<int>& Types,EAspect Aspect)
     if(!Pont(Aspect))return;
     const int K=Atlas42::Id(Aspect);
     const bool PierreLocale=K!=3;
-    const FLinearColor Pavage=PierreLocale?FLinearColor(.41,.364,.304):FLinearColor(.32,.174,.075);
-    const FLinearColor PierreClaire=PierreLocale?FLinearColor(.625,.539,.395):FLinearColor(.377,.226,.103);
-    const FLinearColor Assise=PierreLocale?FLinearColor(.205,.175,.146):FLinearColor(.155,.075,.035);
+    const FLinearColor Pavage=PierreLocale?FLinearColor(.41f,.364f,.304f):FLinearColor(.32f,.174f,.075f);
+    const FLinearColor PierreClaire=PierreLocale?FLinearColor(.625,.539f,.395f):FLinearColor(.377f,.226f,.103f);
+    const FLinearColor Assise=PierreLocale?FLinearColor(.205f,.175f,.146f):FLinearColor(.155f,.075f,.035f);
     FByzance Ouvrage{G,FVector::ZeroVector};
     TBitArray<> Vu(false,Types.Num());
     for(int Q=0;Q<Types.Num();++Q){
@@ -109,7 +109,7 @@ void Corniche(FGeometrie& G,const TArray<int>& Alt,int X,int Y,const FVector2D& 
         }
     }
     const FLinearColor Ton=Roche*R.FRandRange(.65f,1.18f);
-    const FLinearColor Dessus=Neige && Sol+H>1510?FLinearColor(.79,.86,.92):Ton*1.23f;
+    const FLinearColor Dessus=Neige && Sol+H>1510?FLinearColor(.79f,.86f,.92f):Ton*1.23f;
     const float Patine[]={.66f,1.08f,.84f,1.15f};
     const FVector Sommet=Origine+Long*(H*.12)+FVector(0.,0.,H*1.027);
     for(int I=0;I<7;++I){
@@ -131,7 +131,7 @@ void Corniche(FGeometrie& G,const TArray<int>& Alt,int X,int Y,const FVector2D& 
 
 void Haie(FGeometrie& G,FRandomStream& R,const FVector& P,double Taille,bool Sec)
 {
-    const FLinearColor Vert=Sec?FLinearColor(.31,.28,.119):FLinearColor(.126,.264,.058);
+    const FLinearColor Vert=Sec?FLinearColor(.31f,.28f,.119f):FLinearColor(.126f,.264f,.058f);
     for(int J=0;J<4;++J){
         const double A=2.4*J;
         const FVector Centre=P+Taille*FVector(49*FMath::Cos(A),49*FMath::Sin(A),R.FRandRange(22.f,54.f));
@@ -162,7 +162,7 @@ void Lisieres(FGeometrie& G,FGeometrie& Herbe,const TArray<int>& Types,const TAr
             const double H=Relief(Alt,U);
             const double Rayon=R.FRandRange(17.f,56.f)*(I==0?1.55:1.);
             if(H<NiveauEau-Rayon*.62)continue;
-            Bloc(G,R,FVector(U*Pas,H-8.),Rayon,Rayon*.83,FLinearColor(.22,.195,.143)*R.FRandRange(.61f,1.44f));
+            Bloc(G,R,FVector(U*Pas,H-8.),Rayon,Rayon*.83,FLinearColor(.22f,.195f,.143f)*R.FRandRange(.61f,1.44f));
         }
     }
     const float Distance=DistanceRoute(Q,Aspect);
@@ -176,8 +176,8 @@ void Lisieres(FGeometrie& G,FGeometrie& Herbe,const TArray<int>& Types,const TAr
         Haie(G,R,FVector(U*Pas,Relief(Alt,U)-11.),R.FRandRange(.55f,1.17f),Sec);
     }
     if(K==4 && !Rive && R.FRand()<.72f)return;
-    const FLinearColor Teinte=Sec?FLinearColor(.569,.394,.135):FLinearColor(.244,.323,.089);
-    const FLinearColor Bout=FMath::Lerp(Teinte,FLinearColor(.706,.58,.247),R.FRand()*.66f);
+    const FLinearColor Teinte=Sec?FLinearColor(.569f,.394f,.135f):FLinearColor(.244f,.323f,.089f);
+    const FLinearColor Bout=FMath::Lerp(Teinte,FLinearColor(.706f,.58f,.247f),R.FRand()*.66f);
     const FVector2D P=Q+FVector2D(R.FRandRange(-.32f,.32f),R.FRandRange(-.32f,.32f));
     const int Brins=Rive?24:Dense?15:9;
     for(int I=0;I<Brins;++I){

@@ -97,7 +97,7 @@ struct FFrontFX43 {
         for(int I=0;I<4;++I){
             auto* L=NewObject<UPointLightComponent>(S);
             L->SetMobility(EComponentMobility::Movable);L->SetCastShadows(false);
-            L->SetLightColor(C(1,.285,.054));L->SetAttenuationRadius(610);
+            L->SetLightColor(C(1,.285f,.054f));L->SetAttenuationRadius(610);
             L->SetVisibility(false);L->RegisterComponent();Lampes.Add(L);
         }
         UE_LOG(LogTemp,Display,TEXT("SIEGE43 niagara=%d voile=%d"),Poussiere.IsValid(),M->GetMaterial(1)!=nullptr);
@@ -134,7 +134,7 @@ struct FFrontFX43 {
             double U=FMath::Frac(Age*.39+double(I)/N);
             V P=O+V((.28*FMath::Sin(4*U+I)+U*.86)*R,.28*R*FMath::Cos(I*6.7+U),R*U*2.85);
             const double D=R*(.43+.75*U);
-            C K=Noir?C(.046,.039,.037):C(.205,.194,.176);
+            C K=Noir?C(.046f,.039f,.037f):C(.205f,.194f,.176f);
             K.A=Opacite*FMath::Sin(U*PI);
             Voile(P,D,D*1.08,K,I+U);++Fumees;
         }
@@ -143,11 +143,11 @@ struct FFrontFX43 {
         for(int I=0;I<Nb;++I){
             double U=FMath::Frac(Temps*1.58+I*.233);
             V P=O+V(FMath::Sin(G+I*3.+U*4)*R*.46,FMath::Cos(I+G)*R*.25,R*(.23+U));
-            Voile(P,R*(.54-U*.31),R*.95,C(3.9,.45,.026,.81*(1.-U)),.27*FMath::Sin(Temps*5+G+I));
-            Voile(P-V(0,0,R*.27),R*.22,R*.47,C(5.,2.1,.19,.91*(1.-U)));
+            Voile(P,R*(.54-U*.31),R*.95,C(3.9f,.45f,.026f,.81*(1.-U)),.27*FMath::Sin(Temps*5+G+I));
+            Voile(P-V(0,0,R*.27),R*.22,R*.47,C(5.,2.1f,.19f,.91*(1.-U)));
             double T=FMath::Frac(Temps*.65+I*.273);
             V Etincelle=O+V(R*(T+.6*FMath::Sin(G+I+T*3)),.27*R*FMath::Sin(I*3.),R*(1+2.25*T));
-            Voile(Etincelle,4,11,C(5,1.3,.09,1-T),-.25);
+            Voile(Etincelle,4,11,C(5,1.3f,.09f,1-T),-.25);
         }
     }
 
@@ -161,22 +161,22 @@ struct FFrontFX43 {
             const int Type=E.Sorte;
             if(Type==4 || Type==5){ // Sabots et bouche à feu.
                 const double D=(Type==4?47:129)*(.38+U);
-                Voile(O+V(33*U,0,1.1*D),D,.71*D,C(.38,.275,.16,.46*(1-U)),E.Graine);
+                Voile(O+V(33*U,0,1.1*D),D,.71*D,C(.38f,.275f,.16f,.46*(1-U)),E.Graine);
                 if(Type==4){
                     V X(28,0,0),Y(0,36,0),L=O+V(0,0,5);
-                    Brume.Face(L-X-Y,L+X-Y,L+X+Y,L-X+Y,C(.09,.052,.026,.55*(1.-U)));
+                    Brume.Face(L-X-Y,L+X-Y,L+X+Y,L-X+Y,C(.09f,.052f,.026f,.55*(1.-U)));
                 }
-                if(Type==5 && T<.13){Voile(O,103,103,C(6.,2.,.18,.86));Halo(O,3600);}
+                if(Type==5 && T<.13){Voile(O,103,103,C(6.,2.,.18f,.86f));Halo(O,3600);}
                 continue;
             }
             if(Type==3){
                 const V D=E.Dir*118-V(0,0,21);
                 const double Vol=FMath::Clamp(T/.16,0.,1.);
                 V Pointe=O-E.Dir*(E.Portee*(1-Vol))+V(0,0,(1-Vol)*(Vol*440.-45));
-                Dur.Trait(Pointe-D,Pointe,5,C(.19,.084,.026));
-                Dur.Trait(Pointe-D,Pointe-D*.82,9,C(.8,.52,.25));
-                Voile(Pointe+V(0,0,18),19,40,C(4,.59,.05,.97*(1-U)));
-                if(Vol<1)Voile(Pointe-D*.34,14,23,C(4.,1.43,.22,.85));
+                Dur.Trait(Pointe-D,Pointe,5,C(.19f,.084f,.026f));
+                Dur.Trait(Pointe-D,Pointe-D*.82,9,C(.8f,.52f,.25));
+                Voile(Pointe+V(0,0,18),19,40,C(4,.59f,.05f,.97*(1-U)));
+                if(Vol<1)Voile(Pointe-D*.34,14,23,C(4.,1.43f,.22f,.85f));
                 continue;
             }
             if(Type==1){
@@ -184,12 +184,12 @@ struct FFrontFX43 {
                 for(int I=0;I<5;++I){
                     V X=V(1,0,0)*D*R.FRandRange(.65f,1.f),Y=V(0,1,0)*D*.8;
                     V P=O+V(R.FRandRange(-49,49),R.FRandRange(-52,52),6+I*.5);
-                    Brume.Face(P-X-Y,P+X-Y,P+X+Y,P-X+Y,C(.024,.014,.01,.68*(1-U)));
+                    Brume.Face(P-X-Y,P+X-Y,P+X+Y,P-X+Y,C(.024f,.014f,.01f,.68*(1-U)));
                 }
-                if(T<.17){Halo(O+V(0,0,100),5700);Voile(O+V(0,0,100),154,154,C(5,1.9,.18,.9));}
+                if(T<.17){Halo(O+V(0,0,100),5700);Voile(O+V(0,0,100),154,154,C(5,1.9f,.18f,.9f));}
                 if(T<.46)for(int I=0;I<20;++I){
                     V A=O+V(cos(I*PI*.1),sin(I*PI*.1),0)*(32+675*T)+V(0,0,21);
-                    Voile(A,78,32,C(.67,.48,.29,.4*(1-T/.46)));
+                    Voile(A,78,32,C(.67f,.48f,.29f,.4*(1-T/.46)));
                 }
                 if(T>1.3)continue;
             }
@@ -200,11 +200,11 @@ struct FFrontFX43 {
                 const double Vit=R.FRandRange(140,510);
                 V Lieu=O+(Dir-E.Dir*.36)*T*Vit+V(0,0,24+T*(R.FRandRange(110,535)-490*T));
                 if(Type==0){
-                    if(Lieu.Z>O.Z-128)Voile(Lieu,3,18,C(4.5,2.1,.38,1-U),A);
+                    if(Lieu.Z>O.Z-128)Voile(Lieu,3,18,C(4.5,2.1f,.38f,1-U),A);
                 }else if(Lieu.Z>=O.Z){
-                    Dur.Bloc(Lieu,Type==2?V(62,9,10):V(26,19,17),FQuat(Dir,T*12),Type==2?C(.18,.067,.024):C(.22,.19,.15));
+                    Dur.Bloc(Lieu,Type==2?V(62,9,10):V(26,19,17),FQuat(Dir,T*12),Type==2?C(.18f,.067f,.024f):C(.22f,.19f,.15f));
                 }
-                if(I<5 && Type!=0)Voile(O+Dir*(T*113)+V(0,0,T*156+30),66+T*82,65+T*99,C(.35,.25,.16,.46*FMath::Max(0.,1.-T)));
+                if(I<5 && Type!=0)Voile(O+Dir*(T*113)+V(0,0,T*156+30),66+T*82,65+T*99,C(.35f,.25,.16f,.46*FMath::Max(0.,1.-T)));
             }
         }
         for(int I=Lumieres;I<Lampes.Num();++I)if(Lampes[I].IsValid())Lampes[I]->SetVisibility(false);
@@ -214,9 +214,9 @@ struct FFrontFX43 {
         if(!Dessiner || Zoom>10500)return;
         for(int I=0;I<7;++I){
             V P=O-D*(I*25.)+V(0,0,7*sin(I*2.+Temps*13)+3*I);
-            Voile(P,23+I*6,20+I*7,C(.29,.25,.215,.38-I*.045),I*2.);
+            Voile(P,23+I*6,20+I*7,C(.29f,.25,.215f,.38-I*.045),I*2.);
         }
-        Voile(O-D*32,18,19,C(3.,.85,.13,.89));
+        Voile(O-D*32,18,19,C(3.,.85f,.13f,.89f));
     }
 
     struct FMorceau {
@@ -266,7 +266,7 @@ struct FFrontFX43 {
             if(Piece){
                 const auto* Data=reinterpret_cast<const int16*>(Cache.GetData()+Piece->Index);
                 auto Point=[&](int J){return O+Q.RotateVector(Tr.TransformVector(V(Data[3*J],Data[3*J+1],Data[3*J+2])*.1));};
-                const C Teinte=(H>Z.Rayon.Z*1.12?C(.37,.105,.034):C(.42,.326,.219))*float(.93-.58*FMath::Min(1.,t));
+                const C Teinte=(H>Z.Rayon.Z*1.12?C(.37f,.105f,.034f):C(.42f,.326f,.219f))*float(.93-.58*FMath::Min(1.,t));
                 for(int J=0;J<Piece->Nb;J+=3){
                     V B=Point(J),D=Point(J+1),E=Point(J+2);
                     if(FMath::Max3(B.Z,D.Z,E.Z)<Z.Base.Z)continue;
@@ -275,7 +275,7 @@ struct FFrontFX43 {
                     for(int L=0;L<3;++L){Dur.N.Add(Norm);Dur.Teintes.Add(Teinte);Dur.UV.Add(FVector2D::ZeroVector);}
                 }
             }else{
-                Dur.Bloc(O,V(Z.Rayon.X*.52,Z.Rayon.Y*.42,Z.Rayon.Z*.39),Q,C(.23,.185,.135));
+                Dur.Bloc(O,V(Z.Rayon.X*.52,Z.Rayon.Y*.42,Z.Rayon.Z*.39),Q,C(.23f,.185f,.135f));
             }
             ++Fragments;
         }
@@ -286,7 +286,7 @@ struct FFrontFX43 {
         const double S=FMath::Clamp(Taille/376.,.55,1.5);
         // Lit de cendres, pierres et vestiges du soubassement.
         V X(1.38*Z.Rayon.X,0,0),Y(0,1.38*Z.Rayon.Y,0),O=Z.Base+V(0,0,8);
-        Brume.Face(O-X-Y,O+X-Y,O+X+Y,O-X+Y,C(.016,.01,.006,.93));
+        Brume.Face(O-X-Y,O+X-Y,O+X+Y,O-X+Y,C(.016f,.01f,.006f,.93f));
         for(int I=0;I<(Proche?214:26);++I){
             const double A=I*2.39996;
             V Dir(cos(A),sin(A),0);
@@ -295,7 +295,7 @@ struct FFrontFX43 {
             const bool Poutre=I%16==0,Tuile=!Poutre && I%3==0;
             V Dim=Poutre?V(246,21,24):Tuile?V(49,31,9):V(R.FRandRange(38,109),R.FRandRange(29,74),R.FRandRange(24,56));
             if(!Proche)Dim*=1.56;
-            C K=Poutre?C(.048,.026,.016):Tuile?C(.24,.062,.025):C(.19,.155,.13);
+            C K=Poutre?C(.048f,.026f,.016f):Tuile?C(.24f,.062f,.025f):C(.19f,.155f,.13f);
             K*=R.FRandRange(.42,1.46);
             const double AuSol=S*(Dim.Z*.31+(1.-D)*R.FRandRange(21,101));
             double t=FMath::Max(0.,T-R.FRandRange(.06,.68));
@@ -321,7 +321,7 @@ struct FFrontFX43 {
             for(int J=0;J<(Proche?4:1);++J){
                 double Pas=Hauteur/(Proche?4:1);
                 V Pt=Z.Base+V(X0+J*4,Y0-Pas*.09*J,Pas*(J+.44));
-                Dur.Bloc(Pt,V((112-J*11)*S,52*S,Pas*.95),FRotator(I%3*5,D*57.+J*4,-6.).Quaternion(),C(.134,.108,.087)*(1.f-J*.16f));
+                Dur.Bloc(Pt,V((112-J*11)*S,52*S,Pas*.95),FRotator(I%3*5,D*57.+J*4,-6.).Quaternion(),C(.134f,.108f,.087f)*(1.f-J*.16f));
             }
         }
         if(T<2.8){
@@ -330,7 +330,7 @@ struct FFrontFX43 {
                 V L=Z.Base+V(cos(I*2.4),sin(I*2.4),0)*Taille*sqrt(U)*R.FRandRange(1.05,2.4);
                 L.Z+=Taille*(.33+U*R.FRandRange(.25,2.23));
                 double B=Taille*(.38+U*.5);
-                Voile(L,B,B*.92,C(.42,.33,.23,.58*sin(PI*sqrt(U))),I+U);++Fumees;
+                Voile(L,B,B*.92,C(.42f,.33f,.23f,.58*sin(PI*sqrt(U))),I+U);++Fumees;
             }
         }
         if(T<22.){
@@ -389,7 +389,7 @@ struct FFrontFX43 {
             V P=Sol+V(B.X*(I%2?1.:-1.)*R.FRandRange(.41,.78),B.Y*.94,B.Z*R.FRandRange(.33,.63));
             for(int J=0;J<5;++J){
                 V Q=P+V(R.FRandRange(-21,21),0,-B.Z*.063);
-                Dur.Trait(P,Q,2.3+Palier*1.1,C(.025,.013,.008));P=Q;
+                Dur.Trait(P,Q,2.3+Palier*1.1,C(.025f,.013f,.008f));P=Q;
             }
         }
         if(!Palier)return false;

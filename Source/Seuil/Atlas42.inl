@@ -9,16 +9,16 @@ struct FClimat
     int Arbres; // densité relative des bosquets
 };
 const FClimat Profils[]={
-    {TEXT("Istanbul · Le Bosphore"),{.28,.32,.115},{.53,.44,.32},{1,.82,.59},{.60,.78,1},.006f,120},
-    {TEXT("Rome · Sept Collines"),{.37,.31,.112},{.45,.31,.20},{1,.85,.66},{.67,.80,.99},.005f,110},
-    {TEXT("Cordoue · Sierra Morena"),{.365,.29,.097},{.44,.207,.104},{1,.84,.62},{.61,.76,1},.004f,145},
-    {TEXT("Kyoto · Vallée des érables"),{.235,.295,.118},{.28,.295,.254},{1,.91,.78},{.67,.79,.96},.016f,235},
-    {TEXT("Pétra · Canyon rouge"),{.58,.365,.19},{.52,.184,.078},{1,.80,.62},{.74,.81,1},.004f,22},
-    {TEXT("Venise · La Lagune"),{.35,.352,.19},{.415,.405,.31},{1,.95,.8},{.56,.80,1},.012f,90},
-    {TEXT("Samarcande · Route de la Soie"),{.46,.354,.112},{.34,.31,.28},{1,.87,.69},{.54,.74,1},.005f,55},
-    {TEXT("Carcassonne · L’Aude"),{.202,.32,.098},{.36,.34,.275},{1,.93,.8},{.65,.81,1},.007f,220},
-    {TEXT("Gondar · Hauts plateaux"),{.341,.278,.088},{.315,.202,.134},{1,.81,.63},{.65,.80,1},.007f,90},
-    {TEXT("Mont-Saint-Michel · La Baie"),{.313,.345,.216},{.28,.30,.297},{.96,.965,1},{.59,.77,.94},.015f,85}
+    {TEXT("Istanbul · Le Bosphore"),{.28f,.32f,.115f},{.53f,.44f,.32f},{1,.82f,.59f},{.60f,.78f,1},.006f,120},
+    {TEXT("Rome · Sept Collines"),{.37f,.31f,.112f},{.45f,.31f,.20f},{1,.85f,.66f},{.67f,.80f,.99f},.005f,110},
+    {TEXT("Cordoue · Sierra Morena"),{.365f,.29f,.097f},{.44f,.207f,.104f},{1,.84f,.62f},{.61f,.76f,1},.004f,145},
+    {TEXT("Kyoto · Vallée des érables"),{.235f,.295f,.118f},{.28f,.295f,.254f},{1,.91f,.78f},{.67f,.79f,.96f},.016f,235},
+    {TEXT("Pétra · Canyon rouge"),{.58f,.365f,.19f},{.52f,.184f,.078f},{1,.80f,.62f},{.74f,.81f,1},.004f,22},
+    {TEXT("Venise · La Lagune"),{.35f,.352f,.19f},{.415f,.405f,.31f},{1,.95f,.8f},{.56f,.80f,1},.012f,90},
+    {TEXT("Samarcande · Route de la Soie"),{.46f,.354f,.112f},{.34f,.31f,.28f},{1,.87f,.69f},{.54f,.74f,1},.005f,55},
+    {TEXT("Carcassonne · L’Aude"),{.202f,.32f,.098f},{.36f,.34f,.275f},{1,.93f,.8f},{.65f,.81f,1},.007f,220},
+    {TEXT("Gondar · Hauts plateaux"),{.341f,.278f,.088f},{.315f,.202f,.134f},{1,.81f,.63f},{.65f,.80f,1},.007f,90},
+    {TEXT("Mont-Saint-Michel · La Baie"),{.313f,.345f,.216f},{.28f,.30f,.297f},{.96f,.965f,1},{.59f,.77f,.94f},.015f,85}
 };
 constexpr int Debut=7;
 int Id(EAspect A){return int(A)-int(EAspect::Historique);}

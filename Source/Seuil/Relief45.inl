@@ -114,9 +114,9 @@ struct FRelief
         const bool Fin=!Canyon && R.FRand()<.58f;
         Arbre(G,R,Pied,H,Fin,Fin?A:EAspect::Rome);
         const auto Jeune=Racine(Q-D*.33);
-        const FLinearColor Feuille=Canyon?FLinearColor(.24,.275,.093):FLinearColor(.092,.216,.063);
+        const FLinearColor Feuille=Canyon?FLinearColor(.24f,.275f,.093f):FLinearColor(.092f,.216f,.063f);
         const double Taille=H*R.FRandRange(.49f,.81f);
-        Rameau(G,Jeune,Jeune+FVector(0,0,410*Taille),10,4,FLinearColor(.12,.079,.041));
+        Rameau(G,Jeune,Jeune+FVector(0,0,410*Taille),10,4,FLinearColor(.12f,.079f,.041f));
         for(int I=0;I<3;++I){
             const auto Couronne=Jeune+FVector(64*FMath::Cos(Angle+2*I),64*FMath::Sin(Angle+2*I),341.+I*51)*Taille;
             Bouquet(G,R,Couronne,FVector(128,133,132)*Taille,Feuille*(.68f+I*.28f));
@@ -133,7 +133,7 @@ struct FRelief
         for(int I=0;I<13;++I){
             const double R0=H*(.032-.00075*I);
             Rameau(G,Tronc(I/13.),Tronc((I+1)/13.),R0,R0*.82,
-                   FLinearColor(.225,.132,.066)*R.FRandRange(.76f,1.31f));
+                   FLinearColor(.225f,.132f,.066f)*R.FRandRange(.76f,1.31f));
         }
         const FVector Pied=Tronc(1.);
         for(int F=0;F<22;++F){
@@ -143,8 +143,8 @@ struct FRelief
             const auto Palmito=[&](double D){
                 return Pied+L*(U*D*(.49+.55*T)+FVector::UpVector*(D*(1.44-T)-D*D*.94));
             };
-            const auto Feuille=FMath::Lerp(FLinearColor(.197,.34,.052),FLinearColor(.042,.143,.044),float(T));
-            const FLinearColor Ton=(F>=19?FLinearColor(.389,.264,.085):Feuille)*R.FRandRange(.75f,1.44f);
+            const auto Feuille=FMath::Lerp(FLinearColor(.197f,.34f,.052f),FLinearColor(.042f,.143f,.044f),float(T));
+            const FLinearColor Ton=(F>=19?FLinearColor(.389f,.264f,.085f):Feuille)*R.FRandRange(.75f,1.44f);
             for(int I=0;I<11;++I){
                 const double D=I/11.;
                 const auto P=Palmito(D),Q=Palmito(D+1./11.);
@@ -178,7 +178,7 @@ struct FRelief
         const auto U=Q+FVector2D(R.FRandRange(-.34f,.34f),R.FRandRange(-.34f,.34f));
         if(R.FRand()<(Bordure?.49f:.15f))
             Relief44::Haie(G,R,FVector(U*Pas,Relief(Alt,U)-11.),R.FRandRange(.51f,1.12f),Canyon);
-        const FLinearColor Ton=Canyon?FLinearColor(.57,.376,.105):FLinearColor(.247,.341,.074);
+        const FLinearColor Ton=Canyon?FLinearColor(.57f,.376f,.105f):FLinearColor(.247f,.341f,.074f);
         for(int I=0;I<(Bordure?17:9);++I){
             const auto P=U+FVector2D(R.FRandRange(-.24f,.24f),R.FRandRange(-.24f,.24f));
             const FVector Racine(P*Pas,SolVisuel(P)-7.);
@@ -219,8 +219,8 @@ struct FRelief
                 const FVector Base(P*Pas,SolVisuel(P)-12.);
                 const FVector Haut=Base+FVector(R.FRandRange(-22,20),R.FRandRange(-24,18),R.FRandRange(53,144));
                 const FVector Axe(6.*FMath::Cos(double(J)),6.*FMath::Sin(double(J)),0);
-                Brin(Brins48,Base,Haut,Axe*.64,FLinearColor(.295,.37,.105)*R.FRandRange(.91f,1.62f));
-                if(J%4==0)Brin(Brins48,Haut,Haut+FVector(1,1,29),Axe*.62,FLinearColor(.55,.375,.145));
+                Brin(Brins48,Base,Haut,Axe*.64,FLinearColor(.295f,.37f,.105f)*R.FRandRange(.91f,1.62f));
+                if(J%4==0)Brin(Brins48,Haut,Haut+FVector(1,1,29),Axe*.62,FLinearColor(.55f,.375,.145f));
             }
         }
     }
