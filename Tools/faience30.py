@@ -105,6 +105,10 @@ for i,(pin,code) in enumerate([
  e=node('Custom',-400,i*240,inputs=inputs,code=code,output_type=getattr(u.CustomMaterialOutputType,'CMOT_FLOAT'+('3' if not i else '1')))
  for n,label in [(v,'C'),(d,'D'),(relative,'P')]:assert lib.connect_material_expressions(n,'',e,label)
  assert lib.connect_material_property(e,'',getattr(u.MaterialProperty,'MP_'+pin))
+if cypres and '-classique47' not in u.SystemLibrary.get_command_line().lower().split():
+ import runpy
+ root47=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir()))
+ runpy.run_path(str(root47/'Tools/pbr47.py'))['bati'](node,relative,v)
 lib.recompile_material(m)
 assert assets.save_loaded_asset(m,False)
 u.log('OS30 MATERIAL OK '+path)

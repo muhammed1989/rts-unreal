@@ -50,8 +50,13 @@ orm=sample('Patine',730,u.TextureCompressionSettings.TC_MASKS,u.MaterialSamplerT
 v=node('VertexColor',-560,-300)
 d=node('VectorParameter',-560,-510,parameter_name='Livree',default_value=u.LinearColor(.05,.13,.14,1))
 base=fn(-180,-130,'float3 c=Pigment.rgb*Tint46.rgb;float lum=dot(c,float3(.3,.55,.15));return lerp(c,Team46.rgb*(.18+lum*2.7),.61*(1-Masque));',Pigment=(paint,''),Tint46=(v,''),Team46=(d,''),Masque=(v,'A'))
-for o,p,k in [(base,'','BASE_COLOR'),(n,'','NORMAL'),(orm,'R','AMBIENT_OCCLUSION'),(orm,'G','ROUGHNESS'),(orm,'B','METALLIC')]:
-    assert lib.connect_material_property(o,p,getattr(u.MaterialProperty,'MP_'+k)),k
+if '-classique47' in u.SystemLibrary.get_command_line().lower().split():
+    for o,p,k in [(base,'','BASE_COLOR'),(n,'','NORMAL'),(orm,'R','AMBIENT_OCCLUSION'),(orm,'G','ROUGHNESS'),(orm,'B','METALLIC')]:
+        assert lib.connect_material_property(o,p,getattr(u.MaterialProperty,'MP_'+k)),k
+else:
+    import runpy
+    root47=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir()))
+    runpy.run_path(str(root47/'Tools/pbr47.py'))['unites'](node,base,n,orm,coord,v)
 lib.recompile_material(m)
 assets.save_loaded_asset(m,False)
 u.log('UNIT46 PBR OK')

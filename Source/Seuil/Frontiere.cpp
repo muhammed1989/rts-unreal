@@ -1,4 +1,5 @@
 #include "Frontiere.h"
+#include "Scalability.h"
 #include "Serialization/MemoryWriter.h"
 #include "Serialization/MemoryReader.h"
 #include "Misc/Crc.h"
@@ -1233,6 +1234,12 @@ void AFrontHUD::Actualiser(float Delta)
         Corps.Add(A); Affiches.Add(Position(P.Pos));Decalages.Add(FVector::ZeroVector);
     }
     // Les unités empruntant exactement la même route se répartissent en rangs.
+    // Budget visuel de poses. Ne modifie ni les pas de simulation ni les ordres.
+    const auto Qualite47=Scalability::GetQualityLevels();
+    const int Seuil47=Qualite47.ViewDistanceQuality<=1?56:(Qualite47.ViewDistanceQuality==2?85:112);
+    if(Test && Image==85)
+        UE_LOG(LogTemp,Display,TEXT("VISUEL47 TSR=%.1f GI=%d ombres=%d feuillage=%d poses=%d"),
+            Qualite47.ResolutionQuality,Qualite47.GlobalIlluminationQuality,Qualite47.ShadowQuality,Qualite47.FoliageQuality,Seuil47);
     TMap<FIntPoint,int32> Rangs;
     for(int32 I=0;I<Corps.Num();++I)
     {
@@ -1381,7 +1388,7 @@ void AFrontHUD::Actualiser(float Delta)
             auto& C=Cycles[I];
             const double Parcours=(Affiches[I]-Avant).Size2D();
             // En bataille dense, échelonner les mises à jour de la pose sur deux trames.
-            const bool Reduit=Corps.Num()>85 && !P.Ouvrier;
+            const bool Reduit=Corps.Num()>(Silhouettes[I].Peau?Seuil47:85) && !P.Ouvrier;
             const bool Differer=Reduit && ((I+Image)%2==1);
             C.X+=Parcours*(P.Modele=="Rider"?.018:P.Ouvrier?.031:.032)+Delta*Vitesse*(Bouge?0:Outil?5.4:2.1);
             C.Y=FMath::FInterpTo(C.Y,Bouge?1.:0.,Delta,14.);

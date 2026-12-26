@@ -29,9 +29,8 @@ void AmbianceCypres(UWorld* Monde,TArray<TWeakObjectPtr<AActor>>& Acteurs)
     Post.bOverride_ColorSaturation=Post.bOverride_ColorContrast=true;
     Post.ColorSaturation=FVector4(1,1,1,.94);
     Post.ColorContrast=FVector4(1,1,1,1.015);
-    // SSAO à rayon métrique constant sous le zoom RTS. Lumen masque le SSAO classique.
-    Post.bOverride_DynamicGlobalIlluminationMethod=true;
-    Post.DynamicGlobalIlluminationMethod=EDynamicGlobalIlluminationMethod::None;
+    // Suivre le projet et les profils Lumen. Le SSAO reste disponible en repli.
+    Post.bOverride_DynamicGlobalIlluminationMethod=false;
     Post.bOverride_AmbientOcclusionIntensity=Post.bOverride_AmbientOcclusionRadius=true;
     Post.bOverride_AmbientOcclusionRadiusInWS=Post.AmbientOcclusionRadiusInWS=true;
     Post.bOverride_AmbientOcclusionQuality=true;

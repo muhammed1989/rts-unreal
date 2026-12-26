@@ -21,6 +21,9 @@
 #include "NavMesh/NavMeshBoundsVolume.h"
 #include "Components/BoxComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
+#include "Components/HierarchicalInstancedStaticMeshComponent.h"
+#include "HAL/IConsoleManager.h"
+#include "Scalability.h"
 #include "Engine/StaticMesh.h"
 
 namespace
@@ -1159,7 +1162,10 @@ void Planter(FGeometrie& Futaie, FGeometrie& Decor, const TArray<int32>& SolVois
     }
 }
 
-void Touffes(FGeometrie& Decor, const TArray<int32>& Hauteur, int32 X, int32 Y, EAspect Aspect, bool Lisiere)
+#include "Prairie47.inl"
+
+void Touffes(FGeometrie& Decor, const TArray<int32>& Hauteur, int32 X, int32 Y, EAspect Aspect, bool Lisiere,
+             FPrairie47& Prairie,const Relief45::FRelief& Surface47,bool PiloteActif)
 {
     if(TraceSentier(FVector2D(X,Y),Aspect)<.18f)Prairie30(Decor,Hauteur,X,Y,Lisiere);
     const FVector2D Case(X, Y);
@@ -1189,8 +1195,11 @@ void Touffes(FGeometrie& Decor, const TArray<int32>& Hauteur, int32 X, int32 Y, 
         {
             Bouquet(Decor, Herbe, Base + FVector(0,0,24), FVector(33,22,23), FLinearColor(.126f,.173f,.047f));
         }
+        if(Prairie.Motte)Prairie.Semer(Q,Index(X,Y),I,Surface47,PiloteActif);
         for (int32 Brin = 0; Brin < 4; ++Brin)
         {
+            // Garder les mêmes tirages pour les fleurs et roches de la passe historique.
+            if(Prairie.Motte){Herbe.FRand();Herbe.FRand();Herbe.FRand();continue;}
             const double Angle = Herbe.FRandRange(0.f, 2.f * PI);
             const FVector Direction(FMath::Cos(Angle), FMath::Sin(Angle), 0);
             const FVector P = Base + Direction * Herbe.FRandRange(2.f, 16.f);
@@ -1227,6 +1236,12 @@ void Eclairer(UWorld* Monde, TArray<TWeakObjectPtr<AActor>>& Acteurs, bool Cypre
             Lumiere->SetWorldRotation(FRotator(Cypres?-31:-36,-49,0));
             Lumiere->SetCastShadows(true);
             Lumiere->SetDynamicShadowDistanceMovableLight(30000);
+            if(Cypres){
+                Lumiere->ContactShadowLengthInWS=true;
+                Lumiere->ContactShadowLength=Scalability::GetQualityLevels().ShadowQuality>=2?28.f:0.f;
+                Lumiere->ContactShadowCastingIntensity=.72f;
+                Lumiere->MarkRenderStateDirty();
+            }
             Lumiere->SetIntensity(Cypres?6.35f:6.6f);
             Lumiere->SetLightColor(FLinearColor(1.f, .88f, .71f));
             Lumiere->SetAtmosphereSunLight(true);
@@ -1242,7 +1257,8 @@ void Eclairer(UWorld* Monde, TArray<TWeakObjectPtr<AActor>>& Acteurs, bool Cypre
             Lumiere->SetAtmosphereSunLight(false);
             Lumiere->SetCastShadows(false);
             Lumiere->SetWorldRotation(FRotator(-25,142,0));
-            Lumiere->SetIntensity(Cypres?2.45f:2.05f);
+            // Éviter de compter deux fois le rebond de ciel sous Lumen.
+            Lumiere->SetIntensity(Cypres?(Scalability::GetQualityLevels().GlobalIlluminationQuality>0?1.38f:2.45f):2.05f);
             Lumiere->SetLightColor(FLinearColor(.72f, .84f, 1.f));
         }
     }
@@ -1551,7 +1567,9 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
         return false;
     }
     Modeler(Sol, RocVisuel, Urbain, Aspect, Terrain, Riviere, Siege);
-    if(V2)Pilote.Surface=&Terrain;
+    Pilote.Surface=&Terrain;
+    FPrairie47 Prairie;
+    Prairie.Preparer(Siege);
     if(!Siege)Relief44::Ponts(Futaie,Sol,Aspect);
     FRandomStream Alea(11939 + Carte);
     for (int32 Y = 0; Y < Profondeur; ++Y)
@@ -1572,7 +1590,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
             if(V2)Pilote.SousBois(Futaie,RocVisuel,X,Y,Lisiere,Aspect);
             else if(!Siege && X>0 && X+1<Largeur && Y>0 && Y+1<Profondeur)
                 Relief44::Lisieres(Futaie,Decor,Sol,RocVisuel,X,Y,Aspect,Lisiere);
-            Touffes(Decor, Hauteur, X, Y, Aspect, Lisiere);
+            Touffes(Decor, Hauteur, X, Y, Aspect, Lisiere, Prairie, Pilote, V2);
             if(Siege && !Monuments[Index(X,Y)])Glacis(Decor,Hauteur,X,Y);
         }
         if (!Monuments[Index(X, Y)]) Planter(Futaie, Decor, Sol, RocVisuel, X, Y, Type, Alea, Aspect);
@@ -1594,6 +1612,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
         #include "Valens.inl"
     }
     if(V2)Pilote.Installer(Support);
+    Prairie.Installer(Support);
     Terrain.Envoyer(*Maillage, 0, V2 ? Pilote.SolPBR : (Terres ? Terres : Materiau), false);
     Terrain=FGeometrie{};
     // Une surface de navigation par bloc, sans les détails des berges et du couvert végétal.

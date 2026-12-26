@@ -230,7 +230,7 @@ int32 FSeuilPortal::Input(APlayerController* PC,FVector2D Mouse,float L,float H,
     else if(Id>=70&&Id<=73){
         if(auto* Settings=UGameUserSettings::GetGameUserSettings()){
             if(Id==73)Settings->SetFullscreenMode(Settings->GetFullscreenMode()==EWindowMode::Windowed?EWindowMode::WindowedFullscreen:EWindowMode::Windowed);
-            else {Settings->SetOverallScalabilityLevel(Id-69);Settings->SetResolutionScaleValueEx(100.f);}
+            else Settings->SetOverallScalabilityLevel(Id-69);
             Settings->ApplySettings(false);
         }
     }
@@ -482,7 +482,7 @@ void FSeuilPortal::Draw(AHUD* Hud,UCanvas* Canvas,FVector2D Mouse,float L,float 
         if(!Error.IsEmpty())Text(318,522,Error,14,Gold);
     }else if(Screen==Page::Options){
         Text(358,200,TEXT("Options graphiques"),32,Gold,true);
-        const TCHAR* Profiles[]={TEXT("Bas"),TEXT("Moyen"),TEXT("Élevé")};
+        const TCHAR* Profiles[]={TEXT("Moyen"),TEXT("Élevé"),TEXT("Épique")};
         auto* Settings=UGameUserSettings::GetGameUserSettings();
         for(int I=0;I<3;I++)Button(70+I,358+192*I,302,176,58,Profiles[I],Settings&&Settings->GetOverallScalabilityLevel()==I+1);
         Button(73,358,398,560,56,TEXT("Plein écran / Fenêtre"));

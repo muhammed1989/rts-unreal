@@ -13,7 +13,8 @@ if(Disponible){
         }
         if(Modele30){
             auto* Bloc30=CastChecked<AStaticMeshActor>(A)->GetStaticMeshComponent();
-            Bloc30->bDisallowNanite=true;
+            // Le substitut initial reste exclu dans Frontiere.cpp. Le lot statique peut utiliser Nanite.
+            Bloc30->bDisallowNanite=FParse::Param(FCommandLine::Get(),TEXT("SansArchitecture47"));
             Bloc30->SetStaticMesh(Modele30);
             Bloc30->SetCollisionResponseToAllChannels(ECR_Ignore);
             Bloc30->SetCollisionResponseToChannel(ECC_Pawn,ECR_Block);
