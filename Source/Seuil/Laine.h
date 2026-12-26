@@ -117,7 +117,7 @@ struct FLaine {
 
 struct FToison {
     AStaticMeshActor* Corps=nullptr;
-    UProceduralMeshComponent *Toison=nullptr,*Depouille=nullptr,*Parts[5]={},*Tete=nullptr,*Pattes[4]={},*Ruban[2]={};
+    UProceduralMeshComponent *Toison=nullptr,*Depouille=nullptr,*Parts[5]={},*Tete=nullptr,*Pattes[4]={},*Ruban[8]={};
     double Cycle=0;
     void Creer(UWorld* Monde,int Id,FVector But){
         Corps=Monde->SpawnActor<AStaticMeshActor>();
@@ -167,9 +167,11 @@ struct FToison {
             M.Forme({X+4,Y,29},{2,11,3},{238,190,144},{0.,-22.,0.});
             Parts[I]=M.Fixer(Corps);
         }
-        for(int I=0;I<2;++I){
-            M.Forme({0,0,0},{28,27,10},I?FColor(207,53,31):FColor(10,193,183));
-            const FColor Tissu=I?FColor(207,53,31):FColor(10,193,183);
+        Cycle=Id;
+    }
+    void RubanDuCamp(int I,FColor Tissu){
+            FLaine M;
+            M.Forme({0,0,0},{28,27,10},Tissu);
             for(double X:{-1.,1.}){
                 M.Forme({X*25.,-1,0},{9,13,9},Tissu);
                 M.Forme({X*29.,-8,-10},{4,8,19},Tissu,{0,0,-28});
@@ -178,10 +180,8 @@ struct FToison {
             }
             M.Forme({0,26,-11},{6,6,8},{234,166,68});
             Ruban[I]=M.Fixer(Corps,{0,38,76});
-        }
-        Cycle=Id;
     }
-    void Animer(FVector But,const FBrebis& B,double Dt,double Heure,int Vivres){
+    void Animer(FVector But,const FBrebis& B,double Dt,double Heure,int Vivres,const FEmpire& Jeu){
         FVector P=Corps->GetActorLocation(),V=But-P;
         bool Marche=!B.Sol && V.Size2D()>3;
         FVector Q=FMath::VInterpConstantTo(P,But,Dt,400);
@@ -191,12 +191,13 @@ struct FToison {
         Toison->SetVisibility(!B.Sol);Tete->SetVisibility(!B.Sol);
         for(auto* Patte:Pattes)Patte->SetVisibility(!B.Sol);
         Depouille->SetVisibility(B.Sol);
-        for(int I=0;I<5;++I)Parts[I]->SetVisibility(B.Sol && Vivres>I*24);
+        for(int I=0;I<5;++I)Parts[I]->SetVisibility(B.Sol && Vivres*5>I*Jeu.ViandeMax());
         Corps->SetActorRotation(FMath::RInterpTo(Corps->GetActorRotation(),Rotation,Dt,7));
         if(B.Sol)Q.Z=But.Z;
         Corps->SetActorLocation(Q);
         Tete->SetRelativeRotation(FRotator{0,0,B.Sol?0:Marche?6*FMath::Sin(Cycle*2):22+21*FMath::Sin(Heure*1.6+Cycle)});
         for(int I=0;I<4;++I)Pattes[I]->SetRelativeRotation(FRotator{0,0,Marche?29*FMath::Sin(Cycle+((I==0||I==3)?PI:0)):0});
-        for(int I=0;I<2;++I)Ruban[I]->SetVisibility(!B.Sol && I==B.Camp);
+        if(!B.Sol && B.Camp>=0 && B.Camp<Jeu.NbCamps && !Ruban[B.Camp])RubanDuCamp(B.Camp,Jeu.Teinte(B.Camp));
+        for(int I=0;I<8;++I)if(Ruban[I])Ruban[I]->SetVisibility(!B.Sol && I==B.Camp);
     }
 };

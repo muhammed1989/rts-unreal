@@ -1,4 +1,7 @@
 #include "Frontiere.h"
+#include "Serialization/MemoryWriter.h"
+#include "Serialization/MemoryReader.h"
+#include "Misc/Crc.h"
 #include "NavigationSystem.h"
 #include "VieQuartier.h"
 #include "Fumee.h"
@@ -87,7 +90,11 @@ void AFrontHUD::BeginPlay()
     if(!Peuples.IsValidIndex(Civ)) Civ=0;
     if(!Cartes.IsValidIndex(Carte)) Carte=0;
     if(Test && FParse::Param(Args,TEXT("Equipes35")))Portail.Solo={true,true,100,1,1};
+    if(Test && FParse::Param(Args,TEXT("Huit36"))){Portail.Solo.Joueurs=8;Portail.Solo.Couleurs[0]=6;Portail.Solo.Couleurs[6]=0;Portail.Solo.Difficulte=2;Portail.Solo.Vitesse=2;}
+    if(Test && FParse::Param(Args,TEXT("Metropoles36"))){Portail.Metropoles();return;}
+    if(Test && FParse::Param(Args,TEXT("Solo36"))){Portail.UnJoueur();return;}
     if(Test && FParse::Param(Args,TEXT("Prep35"))){Portail.Preparer();return;}
+    if(Test && FParse::Param(Args,TEXT("Reprise36"))){Action(121);return;}
     if(FParse::Param(Args,TEXT("Assaut21")))Action(120);
     else if(Test || Charge) Action(FParse::Param(Args,TEXT("Campagne"))?120:100);
 }
@@ -152,12 +159,15 @@ void AFrontHUD::Groupe(int32 Id,bool Creer){
     }
     Numero=Creer?-1:Id;Rappel=Maintenant;
 }
+#include "Sauvegarde36.inl"
+
 void AFrontHUD::Demarrer(bool Siege)
 {
     for(auto& G:Groupes)G.Reset();
     Dernier=Numero=-1;
     Partie=Paysage.Creer(GetWorld(),Carte,Siege) && Paysage.BasesConnectees(Siege) && Jeu.Init(Civ,Paysage.Sol,Paysage.Hauteur,Siege,Portail.Solo) && Jeu.OuvrirPort(Paysage);
     if(!Partie){Rapport=TEXT("Échec du chargement des données"); UE_LOG(LogTemp,Error,TEXT("RTS_INIT_FAIL"));return;}
+    Vitesse=Jeu.Solo.Vitesse==0?.5:Jeu.Solo.Vitesse==2?2.:1.;
     Jeu.Marches=Portail.Marches && !FParse::Param(FCommandLine::Get(),TEXT("Conquete"));
     if(Siege){
         Jeu.Constantinople();
@@ -169,6 +179,14 @@ void AFrontHUD::Demarrer(bool Siege)
     Jeu.Paturages();
     Fondation=!Siege && !Charge && FParse::Param(FCommandLine::Get(),TEXT("Fondation"));
     Exploration=FExploration{};
+    if(!Reprise.IsEmpty()){
+        FMemoryReader Ar(Reprise);
+        Ar<<Vitesse<<Zoom<<Centre;
+        Exploration.Archiver(Ar);
+        if(!Jeu.EtatSolo(Ar) || !Ar.AtEnd()){Partie=false;return;}
+        Cadrer();
+        Jeu.Alerte=TEXT("Escarmouche reprise");
+    }
     Exploration.Voir(Jeu.Pions);
     UE_LOG(LogTemp,Display,TEXT("RTS_MODE siege=%d fondation=%d adversaire_visible=%d"),Siege,Fondation,Exploration.Visible(Jeu.Pions[6].CaseIndex));
     Atlas=AtlasTactique(Paysage);
@@ -315,7 +333,18 @@ void AFrontHUD::Demarrer(bool Siege)
         if(V.Num()==4 && FCString::Atoi(*V[0])==Carte)
             Sites.Add(Position({52+FCString::Atod(*V[1]),21+FCString::Atod(*V[2])}));
     }
-    if(Test && FParse::Param(FCommandLine::Get(),TEXT("Osman30"))){
+    if(Test && (FParse::Param(FCommandLine::Get(),TEXT("Huit36")) || !Reprise.IsEmpty())){
+        bool Ok=Jeu.NbCamps==8 && Vitesse==2 && Jeu.Solo.Couleurs[0]==6;
+        if(Reprise.IsEmpty()){
+            for(int T=0;T<210;++T)Jeu.Pas(false);
+            Jeu.Ordre({1},Jeu.Pions[1].CaseIndex+6*Colonnes);
+            Ok=Jeu.Commander(1,Jeu.Pions[0].CaseIndex) && Ok;
+            Ok=FichierSolo(false) && Ok;
+        }
+        Ok=Ok && Jeu.Temps()==210 && Jeu.FileActive(1).Num()>0 && !Jeu.Pions[1].Chemin.IsEmpty();
+        UE_LOG(LogTemp,Display,TEXT("RTS_TEST %d Huit36 charge=%d camps=%d t=%d pions=%d"),Ok,!Reprise.IsEmpty(),Jeu.NbCamps,Jeu.Temps(),Jeu.Pions.Num());
+    }
+    else if(Test && FParse::Param(FCommandLine::Get(),TEXT("Osman30"))){
         const bool Ok=FEmpire::Test30() && (!FParse::Param(FCommandLine::Get(),TEXT("Strategie30")) || FEmpire::TestIA30());
         UE_LOG(LogTemp,Display,TEXT("RTS_TEST %d Osman30"),Ok);
     }
@@ -723,6 +752,19 @@ void AFrontHUD::Demarrer(bool Siege)
             break;
         }
     }
+    if(Test && FParse::Param(FCommandLine::Get(),TEXT("Bourg37"))){
+        for(int T=0;T<3200 && Jeu.Age<2;++T)Jeu.Pas(true);
+        UE_LOG(LogTemp,Display,TEXT("BOURG37 age=%d peuple=%d"),Jeu.Age,Civ);
+        Sel={1};Vitesse=0;
+    }
+    if(Test && FParse::Param(FCommandLine::Get(),TEXT("Berger37"))){
+        const int M=Jeu.Moutons[0];
+        Jeu.Ordre({1,2,3,4},M);
+        for(int I=0;I<65 && !Jeu.Brebis[0].Sol;++I)Jeu.Pas();
+        for(int I=0;I<6;++I)Jeu.Pas();
+        UE_LOG(LogTemp,Display,TEXT("BERGER37 fixe=%d sol=%d vivres=%d"),M==Jeu.Moutons[0],Jeu.Brebis[0].Sol,Jeu.Restant(M));
+        Centre=Position({double(M%Colonnes)+1.,double(M/Colonnes)});Zoom=2700;Vitesse=0;Cadrer();
+    }
     if(Test && FParse::Param(FCommandLine::Get(),TEXT("Falaises35"))){
         Centre=FVector(26700,12300,0); Zoom=4200; Cadrer();
     }
@@ -898,7 +940,7 @@ void AFrontHUD::Actualiser(float Delta)
         FVector Q=Position({double(I%Colonnes),double(I/Colonnes)});
         if(!Animal.Corps)Animal.Creer(GetWorld(),J,Q);
         Animal.Corps->SetActorHiddenInGame(false);
-        Animal.Animer(Q,B,Delta*Vitesse,HorlogeRue,Jeu.Restant(I));
+        Animal.Animer(Q,B,Delta*Vitesse,HorlogeRue,Jeu.Restant(I),Jeu);
     }
     for(auto& Paire:Ailes)Paire.Value->SetRelativeRotation(FRotator(HorlogeRue*31,0,0));
     for(const auto& Pair:Fortifications)
@@ -958,8 +1000,8 @@ void AFrontHUD::Actualiser(float Delta)
         else if(Nom=="House" && StyleData.Centre=="Hall")Nom=TEXT("Konak");
         if(Nom=="RoyalKeep") Nom="Keep";
         if(Nom=="ImperialPalace") Nom="Barracks";
-        if(Nom=="Guard" && !P.Camp) Nom=StyleData.Garde;
-        if(Nom=="Guard" && P.Camp==1) Nom="GuardC";
+        if(Nom=="Guard") Nom=StyleData.Garde;
+
         auto& Mesh=Modeles.FindOrAdd(Nom);
         const bool Humain=!P.Guetteur && (Nom.StartsWith("Guard") || Nom=="Worker");
         if(!Humain && !Mesh)
@@ -1010,9 +1052,9 @@ void AFrontHUD::Actualiser(float Delta)
                 auto* Tissu=LoadObject<UMaterialInterface>(nullptr,Orta?TEXT("/Game/SeuilU2/Corps29/M_Damas.M_Damas"):TEXT("/Game/SeuilU2/Armatures/M_Habit.M_Habit"));
                 if(auto* Mat=B->CreateDynamicMaterialInstance(0,Tissu))
                 {
-                    const FLinearColor Livrees[]={{.018f,.38f,.43f},{.06f,.19f,.8f},{.65f,.34f,.03f}};
+
                     const float Patine=.76f+.098f*((Corps.Num()*3)%5);
-                    Mat->SetVectorParameterValue(TEXT("Livree"),(P.Allie?FLinearColor(.12f,.45f,1.f):P.Camp?FLinearColor(.73f,.045f,.022f):P.Fusil?FLinearColor(.48f,.014f,.016f):Livrees[Style%3])*Patine);
+                    Mat->SetVectorParameterValue(TEXT("Livree"),FLinearColor::FromSRGBColor(Jeu.Teinte(P.Camp))*Patine);
                 }
             }
             else UE_LOG(LogTemp,Error,TEXT("RTS_NO_SKIN %s"),*Chemin);
@@ -1024,10 +1066,10 @@ void AFrontHUD::Actualiser(float Delta)
             M->SetVisibility(false,false);
             A->SetActorScale3D(FVector(1.));
             if(P.Modele=="Keep"){
-                FTopkapi Art;Art.Palais(P.Camp?FColor(181,42,37):FColor(7,139,145));Art.Fixer(A);
+                FTopkapi Art;Art.Palais(Jeu.Teinte(P.Camp));Art.Fixer(A);
             }else{
                 FAtelier24 Art;
-                if(P.Modele=="Stable")Art.Ecurie(P.Camp?FColor(181,42,37):FColor(7,139,145));
+                if(P.Modele=="Stable")Art.Ecurie(Jeu.Teinte(P.Camp));
                 else Art.Engin();
                 Art.Fixer(A);
             }
@@ -1131,7 +1173,7 @@ void AFrontHUD::Actualiser(float Delta)
                 for(auto Cle:Etapes)A->Tags.Remove(Cle);
                 A->Tags.Add(Etapes[Epoque-1]);
                 const int Culture=Jeu.Culture(P.Camp);
-                const FColor Clan=P.Allie?FColor(58,111,225):P.Camp?FColor(174,49,32):Civ==1?FColor(28,78,157):Civ==2?FColor(204,147,32):FColor(9,124,129);
+                const FColor Clan=Jeu.Teinte(P.Camp);
                 if((P.Modele=="House" && Culture==0 && Epoque>=3)||P.Modele=="Barracks"){
                     auto* Racine=A->GetRootComponent();
                     TArray<USceneComponent*> Pieces;
@@ -1465,6 +1507,7 @@ void AFrontHUD::Action(int32 Id)
     }
     if(Id==108){MiniVisible=!MiniVisible;return;}
     if(Id>=130 && Id<140){Groupe(Id-130,false);return;}
+    if(Id==121 && !Partie){if(!FichierSolo(true))Rapport=TEXT("Sauvegarde absente ou incompatible");return;}
     if(Id==121){Sel.Reset();Catalogue=false;Pose=-1;return;}
     if(Id==109){Catalogue=!Catalogue;return;}
     if(Id>=110 && Id<=112){Onglet=Id-110;Catalogue=true;return;}
@@ -1539,6 +1582,10 @@ void AFrontHUD::Entree(float Delta)
     if(Touche(EKeys::F8)&&Jeu.Siege){Centre=FVector(30*300,84*300,0);Zoom=4500;Cadrer();}
     if(Touche(EKeys::F7)&&Jeu.Siege){Centre=FVector(78*300,65*300,0);Zoom=5500;Cadrer();}
     if(Touche(EKeys::F6)&&Jeu.Siege){Centre=FVector(114*300,63*300,0);Zoom=34500;Cadrer();}
+    if(!Jeu.Siege && Touche(EKeys::F5)){
+        Jeu.Alerte=FichierSolo(false)?TEXT("Escarmouche enregistrée"):TEXT("Échec de la sauvegarde");
+        return;
+    }
     if(Touche(EKeys::F5)&&Sites.Num()){SiteActuel=(SiteActuel+1)%Sites.Num(); Centre=Sites[SiteActuel]; Centre.Z=0; Zoom=2400; Cadrer();}
     if(Touche(EKeys::E))Action(115);
     if(Touche(EKeys::J))Action(106);
@@ -2013,13 +2060,13 @@ void AFrontHUD::DrawHUD()
         }
         if(P.Batiment)
         {
-            const FLinearColor Identite=P.Allie?FLinearColor(.12f,.45f,1.f):P.Camp?Rouge:FLinearColor::FromSRGBColor(FColor::FromHex(Identites[Civ].Couleur));
+            const FLinearColor Identite=FLinearColor::FromSRGBColor(Jeu.Teinte(P.Camp));
             Rect(E.X-1,E.Y-39,2,38,OrFin);
             for(int32 J=0;J<19;++J) Rect(E.X+1,E.Y-39+J,25-abs(J-9),1.2f,Identite);
             Txt(E.X+6,E.Y-41,P.Camp?TEXT("•"):Peuples[Civ].Left(1),Blanc,.76f);
         }
         Rect(E.X-W/2-1,E.Y-1,W+2,6,Fond);
-        Rect(E.X-W/2,E.Y,W*P.PV/FMath::Max(1,P.MaxPV),4,P.Allie?FLinearColor(.12f,.45f,1.f):P.Camp?Rouge:Choisi?Blanc:Turquoise);
+        Rect(E.X-W/2,E.Y,W*P.PV/FMath::Max(1,P.MaxPV),4,Choisi?Blanc:FLinearColor::FromSRGBColor(Jeu.Teinte(P.Camp)));
         if(Choisi)Rect(E.X-3,E.Y-9,6,6,OrFin);
     }
     if(Cadre)Rect(Origine.X,Origine.Y,Souris.X-Origine.X,Souris.Y-Origine.Y,FLinearColor(.08f,.72f,.67f,.23f));
@@ -2146,7 +2193,7 @@ void AFrontHUD::DrawHUD()
     Txt(L/2+6,4,Ages[FMath::Clamp(Jeu.Age-1,0,3)],OrFin,1.5);
     Panneau(12,12,315,59);
     const int32 Secondes=Jeu.RestantSecondes();
-    Txt(24,18,Jeu.Siege?FString::Printf(TEXT("Constantinople 1453     %02d:%02d"),Secondes/60,Secondes%60):Jeu.Marches?FString::Printf(TEXT("%s   %02d:%02d    %d / %d"),*Peuples[Civ],Secondes/60,Secondes%60,Jeu.Points[0],Jeu.Points[1]):Peuples[Civ],OrFin,1.0,290);
+    Txt(24,18,Jeu.Siege?FString::Printf(TEXT("Constantinople 1453     %02d:%02d"),Secondes/60,Secondes%60):Jeu.Marches?FString::Printf(TEXT("%s   %02d:%02d    %d / %d"),*Peuples[Civ],Secondes/60,Secondes%60,Jeu.Points[0],Jeu.MeilleurRival()):Peuples[Civ],OrFin,1.0,290);
     Txt(24,43,Jeu.Siege?(Jeu.MarcheOuverte?TEXT("Détruire le palais byzantin"):Jeu.PremiereBreche?TEXT("Percer le mur intérieur"):TEXT("Percer la première enceinte")):Jeu.Marches?TEXT("Tenir le centre ou détruire la halle"):TEXT("Détruire la halle adverse à l’est"),Blanc,.87f,290);
     Bouton(106,L-320,12,97,37,TEXT("Aide [J]"));Bouton(105,L-219,12,70,37,FString::Printf(TEXT("× %g"),Vitesse));
     Bouton(104,L-145,12,133,37,TEXT("Pause  [Espace]"));
@@ -2198,7 +2245,7 @@ void AFrontHUD::DrawHUD()
             const int Index=int(&P-Jeu.Pions.GetData());
             const FVector Coord=Affiches.IsValidIndex(Index)?Affiches[Index]:Position(P.Pos);
             float x=L-276+(Coord.X+150)/UniteMini,y=H-210+(Coord.Y+150)/UniteMini,r=P.Batiment?4:2;
-            Rect(x-r-1,y-r-1,2*r+2,2*r+2,Nuit);Rect(x-r,y-r,2*r,2*r,P.Allie?FLinearColor(.12f,.45f,1.f):P.Camp?Rouge:Turquoise);
+            Rect(x-r-1,y-r-1,2*r+2,2*r+2,Nuit);Rect(x-r,y-r,2*r,2*r,FLinearColor::FromSRGBColor(Jeu.Teinte(P.Camp)));
         }
         if(Jeu.Solo.Taille){
             float DX=300*Jeu.Solo.MargeX()/UniteMini,DY=300*Jeu.Solo.MargeY()/UniteMini;
@@ -2322,7 +2369,7 @@ void AFrontHUD::DrawHUD()
         if(Onglet==0)Ordres={0,1,3};
         if(Onglet==1){
             if(Civ==0)Ordres=Jeu.Options30(Sel,true);
-            else Ordres={4,5,17,6,7,12,13,16};
+            else Ordres={4,16,26,27,5,17,6,7,12,13};
         }
         if(Onglet==2)Ordres={2,19,8,9,20,21,18,10,11};
     }
@@ -2332,7 +2379,7 @@ void AFrontHUD::DrawHUD()
         if(Civ==0){
             if(P.Batiment || (P.Ouvrier && !OrdreDonne))Ordres=Jeu.Options30(Sel,P.Ouvrier);
         }
-        else if(P.Ouvrier && !OrdreDonne)Ordres={4,5,17,6,7,12,13,16};
+        else if(P.Ouvrier && !OrdreDonne)Ordres={4,16,26,27,5,17,6,7,12,13};
         else if(P.Modele=="Hall")Ordres={0,1,3};
         else if(P.Modele=="ChantierNaval")Ordres={15,14};
         else if(P.Modele=="Bazaar")Ordres={3};
@@ -2352,7 +2399,7 @@ void AFrontHUD::DrawHUD()
         return Plan && Plan->Genre=="Batiment" && Plan->Age>Jeu.Age;
     });
     auto ChargerPlanche30=[&](int32 Id){
-        if(Civ!=0 || Id<0)return;
+        if(Id<0)return;
         const auto* Plan=Jeu.Fiche(Id);
         if(!Plan || Plan->Planche<1 || Plan->Planche>17 || Plan->Genre!=TEXT("Batiment"))return;
         const int32 Niveau=FMath::Clamp(Jeu.Age,Plan->Planche==17?3:1,4);
@@ -2469,7 +2516,7 @@ void AFrontHUD::DrawHUD()
                 Grille(CX+T,CY-2.5,CX+T,CY+2.5,false);
                 Grille(CX-2.5,CY+T,CX+2.5,CY+T,false);
             }
-            const double R=Civ==0 && Plan && Plan->Planche>0?
+            const double R=Plan && Plan->Planche>0?
                 (Plan->Planche==1?2.:Plan->Planche==2?1.:1.35):(Pose==4?1.:Pose==12?2.5:Pose==7?2.:1.5);
             for(double T:{-R,R}){
                 Grille(CX+T,CY-R,CX+T,CY+R,true);Grille(CX-R,CY+T,CX+R,CY+T,true);
@@ -2478,7 +2525,7 @@ void AFrontHUD::DrawHUD()
             if(Plan && Ecran(CX,CY,Point)){
                 if(auto* Pic=Portraits.FindRef(Plan->Modele).Get()){
                     FVector2D Bord;
-                    const float Taille=Civ==0 && Ecran(CX+R,CY,Bord)?
+                    const float Taille=Plan->Planche && Ecran(CX+R,CY,Bord)?
                         FMath::Clamp(float((Bord-Point).Size())*2.35f,65.f,345.f):108.f;
                     const auto Filtre=Libre?FLinearColor(.68f,1.f,.92f,.72f):FLinearColor(1.f,.28f,.22f,.72f);
                     DrawTexture(Pic,(Point.X-Taille*.5)*K,(Point.Y-Taille*.76)*K,Taille*K,Taille*K,0,0,1,1,Filtre);
@@ -2509,15 +2556,13 @@ void AFrontHUD::DrawHUD()
             FTopkapi S;S.Palais(Clan);Portraits.Add(TEXT("Saray"),Vignette24(S));
         }
         const FString Etape=FString::Printf(TEXT("Miniatures%d"),Jeu.Age);
-        if(Civ==0){
-            for(int32 Id:Ordres){
-                ChargerPlanche30(Id);
-                if(const auto* R=Jeu.Fiche(Id);R && R->Genre=="Recherche"){
-                    for(int i:Jeu.Options30({},true))if(Jeu.Fiche(i)->Modele==R->Requis)ChargerPlanche30(i);
-                }
+        for(int32 Id:Ordres){
+            ChargerPlanche30(Id);
+            if(const auto* R=Jeu.Fiche(Id);Civ==0 && R && R->Genre=="Recherche"){
+                for(int i:Jeu.Options30({},true))if(Jeu.Fiche(i)->Modele==R->Requis)ChargerPlanche30(i);
             }
         }
-        else if(!Portraits.Contains(Etape)){
+        if(Civ!=0 && !Portraits.Contains(Etape)){
             FAtelier24 B;B.Caserne(Clan,Jeu.Age>=3);
             auto* Pic=Vignette24(B);Portraits.Add(Etape,Pic);Portraits.Add(TEXT("Barracks"),Pic);
         }
@@ -2585,7 +2630,7 @@ void AFrontHUD::DrawHUD()
         Txt(32,106,Jeu.Siege?TEXT("Ouvrez une brèche puis détruisez le palais au sud-est de la coupole."):Jeu.Marches?TEXT("Majorité militaire par secteur central = 1 pt/s. Égalité prolongée."):TEXT("Détruire la halle adverse à l’est. Protéger la vôtre."),OrFin);
         Txt(32,146,TEXT("Rouge : vivres     Vert : bois     Jaune : or     Blanc : pierre"),Blanc,.9f);
         Txt(32,183,TEXT("ZQSD ou flèches • Maj accélère • Molette pour zoomer"),Blanc,.9f);
-        Txt(32,220,Sites.Num()?TEXT("F3 Interface • F4 Angle • F5 Sites • F6 Rives • F7 Front • F8 Port • F9 Son"):TEXT("F4 Angle • Glisser au clic milieu • H revient à la cité"),Blanc,.9f);
+        Txt(32,220,Sites.Num()?TEXT("F3 Interface • F4 Angle • F5 Sites • F6 Rives • F7 Front • F8 Port • F9 Son"):TEXT("F4 Angle • F5 Sauvegarder • H revient à la cité"),Blanc,.9f);
         Txt(32,257,TEXT("M Carte    B Ordres    F Villageois    G Armée    Tab Vitesse"),Turquoise,.9f);
     }
     if(Aide)

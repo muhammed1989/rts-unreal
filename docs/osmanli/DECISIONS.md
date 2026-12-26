@@ -27,3 +27,11 @@ Le pilote de l’agent 03 est le Janissaire.blend du dossier DirectionArtistique
 Un humain joue contre une IA par défaut. Les deux places facultatives ajoutent un allié et un adversaire. Rival règle le peuple du premier ennemi. Les autres sont attribués automatiquement. Les centres supplémentaires utilisent une plaine reliée au premier village de leur équipe. Chaque camp conserve son économie et ses commandes. Les alliés partagent la vision et le score des Marches. La conquête exige la perte des derniers centres de toute une équipe.
 
 Le plafond individuel de 50, 100, 150 ou 200 borne la capacité des logements selon la règle de population terrestre existante. Les trois surfaces 224 × 168, 192 × 144 et 160 × 120 recadrent la grille existante. Les marges deviennent infranchissables, grisées sur la minicarte. Le décor extérieur et les positions initiales des deux premiers centres sont conservés. Le siège ignore ces réglages.
+
+## U36 et U37 — Escarmouche et économie
+
+Le salon ouvre deux à huit places avec une IA par place hors joueur. La difficulté agit sur les réserves de départ des IA et leur fréquence de décision. En solo F5 écrit un instantané local versionné, avec état économique, armées, production, projectiles, animaux et exploration. La session de test utilise un fichier distinct.
+
+À six cases au maximum du centre ou du moulin, la brebis reste sur place. Au-delà le berger cherche un point accessible proche du côté d’arrivée. La valeur de 200 vivres vient de la mise à jour 11.0.782 d’AoE IV. Le moulin, le camp de bûcherons et le camp minier acceptent les livraisons de tous côtés. Le camp forestier prend le nom et le modèle de scierie à l’âge II sans nouvelle construction.
+
+Les cinq choix initiaux sont maison, caserne, moulin et les deux camps. Le second centre ottoman et le port passent à l’âge II pour alléger le départ. Ce choix prévaut sur la fiche historique du projet. Les cinq nouvelles civilisations partagent les modèles et les règles de base européennes. Les statistiques des élites et monuments sont des choix de conception à équilibrer.

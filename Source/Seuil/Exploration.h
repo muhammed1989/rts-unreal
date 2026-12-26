@@ -5,6 +5,7 @@
 
 struct FExploration
 {
+    void Archiver(FArchive& Ar){Ar<<Memoire;}
     void Voir(const TArray<FPion>& Pions)
     {
         Courante.SetRange(0, NombreCases, false);

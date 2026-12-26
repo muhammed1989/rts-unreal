@@ -58,6 +58,8 @@ private:
     TArray<FPeupleEmpire> Identites;
     TArray<FString> Peuples,Cartes;
     FEmpire Jeu;
+    TArray<uint8> Reprise;
+    bool FichierSolo(bool Lire);
     FPaysage Paysage;
     UPROPERTY() TMap<FString,TObjectPtr<UTexture2D>> Portraits;
     UPROPERTY() TObjectPtr<UCommandes30> Commandes30;

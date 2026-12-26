@@ -94,6 +94,8 @@ struct FPartieSolo
 {
     bool Allie=false, Renfort=false;
     int32 Plafond=200, Taille=0, Rival=-1;
+    int32 Joueurs=2, Difficulte=1, Vitesse=1;
+    int32 Couleurs[8]={0,1,2,3,4,5,6,7}, Equipes[8]={1,2,1,2,1,2,1,2}, Peuples[8]={-1,-1,-1,-1,-1,-1,-1,-1};
     int32 MargeX() const { return Taille*16; }
     int32 MargeY() const { return Taille*12; }
 };
@@ -102,7 +104,8 @@ class FEmpire
 public:
     FPartieSolo Solo;
     int32 NbCamps=2;
-    int32 Equipe(int32 C) const { return C==0 || (C==2 && Solo.Allie) ? 0 : 1; }
+    int32 Equipe(int32 C) const { for(int I=0;I<C;++I)if(Solo.Equipes[I]==Solo.Equipes[C])return I;
+        return C; }
     int32 Culture(int32 C) const { return Camps[C].Peuple.Ordre; }
     int32 Ennemi(int32 C) const;
     bool TesterSolo() const;
@@ -137,7 +140,10 @@ public:
     int32 Ralliement=-1;
     const FRegleEmpire* Fiche(int32 Id) const {return Regle(Id,0);}
     bool Marches=true;
-    int32 Points[2]={};
+    int32 Points[8]={};
+    int32 MeilleurRival() const;
+    bool EtatSolo(FArchive& Ar);
+    FColor Teinte(int32 C) const;
     static constexpr int32 FinDesMarches=4500;
     int32 RestantSecondes() const {return FMath::Max(0,(FinDesMarches-Tour+4)/5);}
     bool Init(int32 Civ, const TArray<int32>& Sol, const TArray<int32>& Hauteur, bool Campagne=false, FPartieSolo Options={});
@@ -145,6 +151,7 @@ public:
     TArray<int> Champs30;
     TArray<int32> Moutons;
     void Paturages();
+    int ViandeMax() const {return Osman.FindChecked(TEXT("Troupeau")).Vivres;}
     TArray<FBrebis> Brebis;
     bool Guider(int Id,int But,int Berger=-1);
     int DernierRalliement=-1;
@@ -199,7 +206,7 @@ private:
 
     TMap<FName,FRegleEmpire> Osman;
     void Activite30(int I);
-    FCamp Camps[4];
+    FCamp Camps[8];
     TArray<int32> Sol, Hauteur, Reserve;
     TMap<FName, FRegleEmpire> Regles;
     int32 Tour = 0;

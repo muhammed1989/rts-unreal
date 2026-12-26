@@ -2,7 +2,7 @@ Name,Nom,Modele,Genre,Age,Vivres,Bois,Or,Pierre,Temps,Requis,PV,Force,Descriptio
 Age2,Fondation,,Recherche,1,400,0,200,0,120,Hall,0,0,Passer à l’âge suivant,0,0,0,0,0,,0
 Age3,Essor,,Recherche,2,1200,0,600,0,180,Hall,0,0,Passer à l’âge suivant,0,0,0,0,0,,0
 Age4,Empire,,Recherche,3,2400,0,1200,0,240,Hall,0,0,Passer à l’âge suivant,0,0,0,0,0,,0
-30,Centre,Hall,Batiment,1,0,400,0,300,133,,2500,0,"Tous dépôts, villageois et passage d’âge",1,10,0,0,10,,0
+30,Centre,Hall,Batiment,2,0,400,0,300,133,,2500,0,"Tous dépôts, villageois et passage d’âge",1,10,0,0,10,,0
 4,Maison,House,Batiment,1,0,50,0,0,63,,400,0,Loge dix habitants,2,0,0,0,10,,0
 5,Caserne,Barracks,Batiment,1,0,150,0,0,90,,1200,0,Infanterie de ligne et janissaires,3,0,0,0,0,,0
 22,Archerie,Archery,Batiment,2,0,150,0,0,90,,1200,0,Tireurs et arbalétriers,4,0,0,0,0,,0
@@ -12,10 +12,10 @@ Age4,Empire,,Recherche,3,2400,0,1200,0,240,Hall,0,0,Passer à l’âge suivant,0
 24,Médersa,Academy,Batiment,2,0,200,100,0,83,,1000,0,Ingénierie et urbanisme,8,0,0,0,0,,0
 25,Forge,Smith,Batiment,2,0,150,0,0,76,,800,0,Améliore armes et armures,9,0,0,0,0,,0
 6,Bazar,Bazaar,Batiment,2,0,150,0,0,76,,800,0,Commerce et caravanes,10,0,0,0,0,,0
-16,Moulin,Moulin,Batiment,1,0,50,0,0,70,,600,0,Dépôt de nourriture et cultures,11,0,0,0,0,,0
-26,Scierie,Lumber,Batiment,1,0,50,0,0,70,,600,0,Dépôt de bois et outillage,12,0,0,0,0,,0
-27,Camp minier,Mine,Batiment,1,0,50,0,0,70,,600,0,Dépôt de pierre et d’or,13,0,0,0,0,,0
-13,Arsenal naval,ChantierNaval,Batiment,1,0,150,0,0,83,,1000,0,Sur la côte uniquement,14,0,0,0,0,,0
+16,Moulin,Moulin,Batiment,1,0,50,0,0,70,,600,0,Près du troupeau et des baies • reçoit les vivres,11,0,0,0,0,,0
+26,Camp de bûcherons,Lumber,Batiment,1,0,50,0,0,70,,600,0,Près des arbres • reçoit le bois • devient scierie à l’âge II,12,0,0,0,0,,0
+27,Camp minier,Mine,Batiment,1,0,50,0,0,70,,600,0,Près des filons • reçoit la pierre et l’or,13,0,0,0,0,,0
+13,Arsenal naval,ChantierNaval,Batiment,2,0,150,0,0,83,,1000,0,Sur la côte uniquement,14,0,0,0,0,,0
 28,Tour de guet,Tower,Batiment,2,0,100,0,100,90,,1200,24,Abrite cinq fantassins,15,5,9,0,0,,0
 7,Hisar,Keep,Batiment,3,0,0,0,800,216,,5000,42,Forteresse et garde du corps,16,15,10,0,0,,0
 29,Tour à canon,BombardTower,Batiment,4,0,0,150,350,123,,2200,94,Boulet explosif contre les groupes,17,0,11,2,0,,60
@@ -25,7 +25,7 @@ Age4,Empire,,Recherche,3,2400,0,1200,0,240,Hall,0,0,Passer à l’âge suivant,0
 9,Akıncı,Rider,Unite,2,55,0,20,0,55,Stable,135,17,Akıncı,0,0,1,0,0,Cheval,45
 10,Şahi,Cannon,Unite,4,0,110,150,0,75,Arsenal,230,75,Şahi,0,0,9,0,0,Canon,0
 14,Galère,Galere,Navire,2,0,105,45,0,55,ChantierNaval,480,64,Galère,0,0,8,0,0,Mer,0
-15,Transport,Felouque,Navire,1,0,65,0,0,45,ChantierNaval,220,0,Transport,0,0,0,0,8,Transport,0
+15,Transport,Felouque,Navire,2,0,65,0,0,45,ChantierNaval,220,0,Transport,0,0,0,0,8,Transport,0
 18,Catapulte,Catapult,Unite,3,0,115,40,0,65,Arsenal,140,38,Catapulte,0,0,7,0,0,Siege,0
 19,Balyemez,Falconet,Unite,4,0,85,60,0,75,Arsenal,130,40,Balyemez,0,0,7,0,0,Canon,0
 20,Sipahi,Rider,Unite,3,75,0,55,0,65,Stable,210,29,Sipahi,0,0,1,0,0,Cheval,50
@@ -38,7 +38,7 @@ Age4,Empire,,Recherche,3,2400,0,1200,0,240,Hall,0,0,Passer à l’âge suivant,0
 36,Imam,Worker,Unite,3,0,0,90,0,65,Mosque,90,0,Imam,0,0,5,0,6,Imam,0
 37,Caravane,Rider,Unite,2,0,70,30,0,55,Bazaar,105,0,Caravane,0,0,0,0,20,Caravane,0
 38,Agha des janissaires,GuardC,Unite,3,140,0,165,0,65,Keep,440,48,Agha des janissaires,0,0,1,0,0,Hero,0
-39,Barque de pêche,Felouque,Navire,1,0,55,0,0,45,ChantierNaval,145,0,Barque de pêche,0,0,0,0,8,Peche,0
+39,Barque de pêche,Felouque,Navire,2,0,55,0,0,45,ChantierNaval,145,0,Barque de pêche,0,0,0,0,8,Peche,0
 40,Brûlot,Felouque,Navire,3,0,90,40,0,65,ChantierNaval,340,85,Brûlot,0,0,3,0,0,Feu,0
 41,Galion armé,Galere,Navire,4,0,170,110,0,75,ChantierNaval,670,98,Galion armé,0,0,11,0,0,Mer,0
 42,Brouette,,Recherche,1,0,0,40,0,45,Hall,0,0,Brouette +25,0,0,0,0,25,Charge,0
@@ -46,7 +46,7 @@ Age4,Empire,,Recherche,3,2400,0,1200,0,240,Hall,0,0,Passer à l’âge suivant,0
 44,Hache double,,Recherche,1,0,0,40,0,45,Lumber,0,0,Hache double +15,0,0,0,0,15,Bois,0
 45,Pioche,,Recherche,1,0,0,40,0,45,Mine,0,0,Pioche +15,0,0,0,0,15,Minerai,0
 46,Routes commerciales,,Recherche,2,0,0,80,0,45,Bazaar,0,0,Routes commerciales +20,0,0,0,0,20,Commerce,0
-47,Filets,,Recherche,1,0,0,40,0,45,ChantierNaval,0,0,Filets +25,0,0,0,0,25,Filet,0
+47,Filets,,Recherche,2,0,0,40,0,45,ChantierNaval,0,0,Filets +25,0,0,0,0,25,Filet,0
 48,Coque renforcée,,Recherche,2,0,0,80,0,45,ChantierNaval,0,0,Coque renforcée +20,0,0,0,0,20,Coque,0
 49,Cotte de mailles,,Recherche,1,0,0,40,0,45,Barracks,0,0,Cotte de mailles +10,0,0,0,0,10,Cotte,0
 50,Exercice,,Recherche,2,0,0,80,0,45,Barracks,0,0,Exercice +15,0,0,0,0,15,Exercice,0
@@ -69,3 +69,5 @@ Age4,Empire,,Recherche,3,2400,0,1200,0,240,Hall,0,0,Passer à l’âge suivant,0
 67,Irrigation,,Recherche,2,0,0,80,0,45,Moulin,0,0,Irrigation +15,0,0,0,0,15,Irrigation,0
 68,Scie,,Recherche,2,0,0,80,0,45,Lumber,0,0,Scie +15,0,0,0,0,15,Scie,0
 69,Étaiement,,Recherche,2,0,0,80,0,45,Mine,0,0,Étaiement +15,0,0,0,0,15,Puits,0
+Scierie,Scierie,Lumber,Batiment,2,0,50,0,0,70,,600,0,Reçoit le bois et améliore les outils,12,0,0,0,0,,0
+Troupeau,Mouton,Sheep,Ressource,1,200,0,0,0,0,,0,0,Viande à récolter,0,0,6,0,0,,0

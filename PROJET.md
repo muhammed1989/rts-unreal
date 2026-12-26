@@ -289,3 +289,7 @@ Export réussi, préparation 0 erreur et 0 avertissement. Tests RTS_TEST 1 en so
 Export Win64 local Builds/U30/Windows/RoyaumesDuSeuil.exe. Partie libre ouvre un duel. Les boutons modifient les places IA, la civilisation rivale, le plafond et le terrain.
 
 Essais reproductibles avec -EssaiRTS -Equipes35 -Vallee=N pour N de 0 à 6. Les quatre compositions ont passé les contrôles de recrutement, ciblage des centres, plafond et élimination par équipe sur chaque carte. Chaque composition teste une combinaison de taille et de plafond. Le duel de la Vallée des Cyprès se termine au pas 2839 en pilotage automatique et au pas 1950 en restant inactif. Constantinople a renvoyé RTS_TEST 1. Captures dans Saved avec Salon35U30, EquipeSalon35U30, Duel35U30 et Plateaux35U30. Les anciens matériaux Parvis déclenchent toujours des avertissements Nanite. Les études de personnages de DirectionArtistique restent hors du build.
+
+## U36 et U37 — Huit peuples et dépôts
+
+Menu Un joueur, Escarmouche, Métropoles, salon. F5 enregistre une escarmouche et Partie enregistrée la recharge. Les essais Huit36 et Reprise36 retrouvent 76 pions au pas 210 avec file active. Les fiches additionnelles Nations37.csv et Unites37.csv complètent les tables du jeu au chargement depuis Content/Osmanli. Le lot U37 valide 32 livraisons, 17 bâtiments ottomans, 22 unités et quatre âges. Les captures VillesU37, SalonU37, BourgU37 et TroupeauU37 sont dans Saved.

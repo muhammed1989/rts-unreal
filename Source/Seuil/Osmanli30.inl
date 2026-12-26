@@ -89,6 +89,10 @@ bool FEmpire::Test30(){
             if(!R||!R->Planche)continue;
             if(R->Age>E && S.Blocage(0,*R).IsEmpty())return false;
             if(R->Age!=E)continue;
+            if(A==26 && E==2){
+                if(S.Compter(0,TEXT("Lumber"))!=1 || !S.Pions.ContainsByPredicate([R](const FPion& B){return B.Modele=="Lumber" && B.Nom==R->Nom;}))return false;
+                continue;
+            }
             int Q=(30+Nb/5*10)*Largeur+40+Nb%5*10;
             if(A==13){
                 if(S.Planifier(0,A,Q))return false;
@@ -152,7 +156,35 @@ bool FEmpire::Test30(){
     if(C.Stock[2]<=Avant){UE_LOG(LogTemp,Error,TEXT("OS30 caravane bloquée"));return false;}
     UE_LOG(LogTemp,Display,TEXT("OS30 recherches=%d soin=1 commerce=1"),Recherches);
     UE_LOG(LogTemp,Display,TEXT("OS30 batiments=%d unites=%d age=%d"),Nb,U,C.Age);
-    return Nb==17 && U==22;
+    if(Nb!=17 || U!=22)return false;
+    const int Nombre=Peuples().Num();
+    for(int Civ=0;Civ<Nombre;++Civ){
+        FEmpire Mode;
+        if(!Mode.Init(Civ,T,T))return false;
+        int Offres=0;
+        for(int I=0;I<Mode.Actions.Num();++I){
+            const auto* Plan=Mode.Fiche(I);
+            if(Plan && Plan->Genre=="Batiment" && Plan->Age==1)++Offres;
+        }
+        if(Offres!=5 || Mode.Fiche(17)->Age!=2 || Mode.Fiche(7)->Age!=3)return false;
+        for(int Type=0;Type<4;++Type){
+            FEmpire D=Mode;
+            const int Q=54*Largeur+45,Source=Q-6;
+            D.Sol[Source]=Type==0?5:Type==1?4:Type+4;
+            D.Reserve[Source]=100;
+            const int Plan=Type==0?16:Type==1?26:27;
+            D.Creer(0,*D.Fiche(Plan),Q);
+            FPion& V=D.Pions[1];V.CaseIndex=Source+1;V.Pos=Position(V.CaseIndex);
+            D.Ordre({1},Source);
+            const int Debut=D.Camps[0].Stock[Type];
+            for(int Tps=0;Tps<100 && D.Camps[0].Stock[Type]==Debut;++Tps)D.Agir(1);
+            if(D.Camps[0].Stock[Type]<=Debut || V.CaseIndex!=Q-3){
+                UE_LOG(LogTemp,Error,TEXT("DEPOT37 civ=%d type=%d position=%d"),Civ,Type,V.CaseIndex-Q);return false;
+            }
+        }
+    }
+    UE_LOG(LogTemp,Display,TEXT("DEPOT37 peuples=%d livraisons=%d age1=5"),Nombre,Nombre*4);
+    return Nombre>=8;
 }
 void FEmpire::Charge30(){
     Camps[0].Age=4;
@@ -169,7 +201,8 @@ bool FEmpire::TestIA30(){
     }
     for(int J=10;J<26;++J)for(int X=-14;X<14;++X)T[O+J*Largeur+X]=1;
     TArray<int> H;H.Init(0,NombreCases);
-    if(!S.Init(2,T,H))return false;
+    FPartieSolo Duel;Duel.Rival=0;
+    if(!S.Init(2,T,H,false,Duel))return false;
     S.Marches=false;
     for(int J=0;J<6200 && S.Fin<0;++J){
         S.Pas();
