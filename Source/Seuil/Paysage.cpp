@@ -5,6 +5,9 @@
 #include "Components/SkyAtmosphereComponent.h"
 #include "Components/SkyLightComponent.h"
 #include "Engine/DirectionalLight.h"
+#include "Engine/ExponentialHeightFog.h"
+#include "Components/ExponentialHeightFogComponent.h"
+#include "Engine/PostProcessVolume.h"
 #include "Engine/SkyLight.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -1117,7 +1120,9 @@ void Touffes(FGeometrie& Decor, const TArray<int32>& Hauteur, int32 X, int32 Y, 
     }
 }
 
-void Eclairer(UWorld* Monde, TArray<TWeakObjectPtr<AActor>>& Acteurs)
+#include "ValleeCypres.inl"
+
+void Eclairer(UWorld* Monde, TArray<TWeakObjectPtr<AActor>>& Acteurs, bool Cypres)
 {
     if (!TActorIterator<ADirectionalLight>(Monde))
     {
@@ -1127,10 +1132,10 @@ void Eclairer(UWorld* Monde, TArray<TWeakObjectPtr<AActor>>& Acteurs)
             Acteurs.Add(Soleil);
             UDirectionalLightComponent* Lumiere = Soleil->FindComponentByClass<UDirectionalLightComponent>();
             Lumiere->SetMobility(EComponentMobility::Movable);
-            Lumiere->SetWorldRotation(FRotator(-36,-49,0));
+            Lumiere->SetWorldRotation(FRotator(Cypres?-31:-36,-49,0));
             Lumiere->SetCastShadows(true);
             Lumiere->SetDynamicShadowDistanceMovableLight(30000);
-            Lumiere->SetIntensity(6.6f);
+            Lumiere->SetIntensity(Cypres?6.35f:6.6f);
             Lumiere->SetLightColor(FLinearColor(1.f, .88f, .71f));
             Lumiere->SetAtmosphereSunLight(true);
         }
@@ -1145,7 +1150,7 @@ void Eclairer(UWorld* Monde, TArray<TWeakObjectPtr<AActor>>& Acteurs)
             Lumiere->SetAtmosphereSunLight(false);
             Lumiere->SetCastShadows(false);
             Lumiere->SetWorldRotation(FRotator(-25,142,0));
-            Lumiere->SetIntensity(2.05f);
+            Lumiere->SetIntensity(Cypres?2.45f:2.05f);
             Lumiere->SetLightColor(FLinearColor(.72f, .84f, 1.f));
         }
     }
@@ -1508,7 +1513,9 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
     for(const FVector& V:Futaie.Sommets)
         Futaie.UV0.Add(FVector2D(V.X+.46*V.Z,V.Y-.73*V.Z)/315.);
     Futaie.Envoyer(*Foret, 0, Terres?Terres:Materiau, false);
-    Eclairer(Monde, Acteurs);
+    const bool Cypres=Carte==0 && !Siege;
+    Eclairer(Monde, Acteurs, Cypres);
+    if(Cypres)AmbianceCypres(Monde,Acteurs);
     return true;
 }
 

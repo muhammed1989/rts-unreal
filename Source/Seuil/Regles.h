@@ -39,6 +39,7 @@ struct FPeupleEmpire : public FTableRowBase
     UPROPERTY() int32 Ordre = 0;
     UPROPERTY() FString Nom;
     UPROPERTY() FString Bonus;
+    UPROPERTY() FString Faiblesse;
     UPROPERTY() FString Centre;
     UPROPERTY() FString Garde;
     UPROPERTY() FString Aile;

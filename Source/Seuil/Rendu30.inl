@@ -20,7 +20,14 @@ if(Disponible){
             Bloc30->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
             Bloc30->SetCanEverAffectNavigation(true);
             A->SetActorRotation(FRotator(0,180,0));
-            auto* Mat30=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SeuilU2/Batiments30/M_Faience.M_Faience"));
+            // Les paquets antérieurs à la nouvelle cuisson conservent leur faïence commune.
+            const bool Cypres30=Carte==0 && !Jeu.Siege &&
+                FPackageName::DoesPackageExist(TEXT("/Game/SeuilU2/Batiments30/M_FaienceCypres"));
+            const TCHAR* Materiau30=Cypres30
+                ? TEXT("/Game/SeuilU2/Batiments30/M_FaienceCypres.M_FaienceCypres")
+                : TEXT("/Game/SeuilU2/Batiments30/M_Faience.M_Faience");
+            auto* Mat30=LoadObject<UMaterialInterface>(nullptr,Materiau30);
+            if(Test && Mat30)UE_LOG(LogTemp,Display,TEXT("AGENT3_MATIERE %s"),*Mat30->GetName());
             if(auto* Instance=Bloc30->CreateDynamicMaterialInstance(0,Mat30))
                 Instance->SetVectorParameterValue(TEXT("Livree"),FLinearColor::FromSRGBColor(Jeu.Teinte(P.Camp)));
             const double Facteur=N==1?1.67:N==2?.91:N==13?.77:1.12;

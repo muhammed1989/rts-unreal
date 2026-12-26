@@ -340,6 +340,7 @@ void FSeuilPortal::Draw(AHUD* Hud,UCanvas* Canvas,FVector2D Mouse,float L,float 
             Box(740,160,4,78,FLinearColor::FromSRGBColor(FColor::FromHex(P.Couleur)));
             Text(758,160,Metropole(P),27,Ivory,true);
             Text(758,206,P.Bonus,16,Muted);
+            if(!P.Faiblesse.IsEmpty())Text(758,235,TEXT("Point faible · ")+P.Faiblesse,15,Ivory);
             Text(740,277,TEXT("UNITÉ DISTINCTIVE"),13,Gold);
             Text(740,302,FName::NameToDisplayString(P.Speciale.ToString(),false),20,Ivory,true);
             Text(740,373,TEXT("CONSEIL D’OUVERTURE"),13,Gold);

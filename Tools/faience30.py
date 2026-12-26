@@ -4,8 +4,11 @@ dest='/Game/SeuilU2/Batiments30'
 assets=u.get_editor_subsystem(u.EditorAssetSubsystem)
 tools=u.AssetToolsHelpers.get_asset_tools()
 lib=u.MaterialEditingLibrary
-path=dest+'/M_Faience'
-m=assets.load_asset(path) if assets.does_asset_exist(path) else tools.create_asset('M_Faience',dest,u.Material,u.MaterialFactoryNew())
+# -Cypres3 produit une variante indépendante, sans modifier la faïence commune.
+cypres='-cypres3' in u.SystemLibrary.get_command_line().lower().split()
+name_asset='M_FaienceCypres' if cypres else 'M_Faience'
+path=dest+'/'+name_asset
+m=assets.load_asset(path) if assets.does_asset_exist(path) else tools.create_asset(name_asset,dest,u.Material,u.MaterialFactoryNew())
 lib.delete_all_material_expressions(m)
 m.set_editor_property('two_sided',True)
 def node(kind,x,y,**kwargs):
@@ -67,9 +70,34 @@ base=lerp(base,D.rgb*(.82+.18*cos(u*.25)),flag);
 float contact=lerp(.57,1.,smoothstep(0,68,p.z));
 return saturate(base*relief*contact);
 '''
+roughness='return C.b>C.r*.96 && C.g<C.r*1.2 ? .46 : (C.g>C.r*1.24 ? .36 : .85);'
+if cypres:
+ # Masques issus des couleurs de sommets. Le grain fin s'efface au zoom stratégique.
+ surface=surface.replace('base=lerp(base,D.rgb*(.82+.18*cos(u*.25)),flag);','''
+float foot=1-smoothstep(8.,74.,p.z+12.*patina);
+float moss=foot*wall*smoothstep(-.25,.78,patina+.5*joint*detail);
+base=lerp(base,base*float3(.64,.47,.35),wall*foot*.58);
+base=lerp(base,float3(.10,.126,.055)*(.84+.16*block),moss*.62);
+float timber=saturate(1-wall-straw-metal-clay-accent-flag);
+float veins=sin(v*.87+sin(u*.082+patina)*2.8);
+base=lerp(base,base*float3(.91,.855,.79)*(1.+.13*detail*veins+.12*patina),timber);
+float scratch=metal*micro*smoothstep(.89,.99,sin(v*2.7+u*.36))*smoothstep(.15,.55,patina);
+base+=scratch*.14;
+float3 dyed=lerp(D.rgb,dot(D.rgb,float3(.21,.72,.07)).xxx,.14)*.82;
+float wear=saturate(.07+.07*patina+.12*micro*grain+.05*detail*fibre);
+base=lerp(base,lerp(dyed,float3(.57,.48,.35),wear)*(.91+.09*cos(u*.25)),flag);
+''')
+ roughness='''
+float nearGround=1-smoothstep(5.,70.,P.z);
+float scuff=sin(P.z*2.7+dot(P.xy,float2(.28,.29)));
+float detail=1-smoothstep(.7,4.,max(length(ddx(P)),length(ddy(P))));
+if(C.b>C.r*.96 && C.g<C.r*1.2)return .43+.17*detail*smoothstep(.89,.99,scuff);
+if(C.g<C.r*.352)return .90;
+return C.g>C.r*1.24 ? .49 : .83-.12*nearGround;
+'''
 for i,(pin,code) in enumerate([
 ('BASE_COLOR',surface),
-('ROUGHNESS','return C.b>C.r*.96 && C.g<C.r*1.2 ? .46 : (C.g>C.r*1.24 ? .36 : .85);'),
+('ROUGHNESS',roughness),
 ('METALLIC','return C.b>C.r*.96 && C.g<C.r*1.2 ? .54 : .0;')]):
  inputs=[]
  for name in ('C','D','P'):
@@ -78,5 +106,5 @@ for i,(pin,code) in enumerate([
  for n,label in [(v,'C'),(d,'D'),(relative,'P')]:assert lib.connect_material_expressions(n,'',e,label)
  assert lib.connect_material_property(e,'',getattr(u.MaterialProperty,'MP_'+pin))
 lib.recompile_material(m)
-assets.save_loaded_asset(m,False)
-u.log('OS30 MATERIAL OK')
+assert assets.save_loaded_asset(m,False)
+u.log('OS30 MATERIAL OK '+path)

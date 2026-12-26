@@ -2,6 +2,7 @@
 #include "Serialization/MemoryWriter.h"
 #include "Serialization/MemoryReader.h"
 #include "Misc/Crc.h"
+#include "Misc/PackageName.h"
 #include "NavigationSystem.h"
 #include "VieQuartier.h"
 #include "Fumee.h"
@@ -167,6 +168,7 @@ void AFrontHUD::Groupe(int32 Id,bool Creer){
 }
 #include "Sauvegarde36.inl"
 #include "Convoyeur39.inl"
+#include "VerificationCaserne.inl"
 
 void AFrontHUD::Demarrer(bool Siege)
 {
@@ -360,6 +362,11 @@ void AFrontHUD::Demarrer(bool Siege)
         }
         Ok=Ok && Jeu.Temps()==210 && Jeu.FileActive(1).Num()>0 && !Jeu.Pions[1].Chemin.IsEmpty();
         UE_LOG(LogTemp,Display,TEXT("RTS_TEST %d Huit36 charge=%d camps=%d t=%d pions=%d"),Ok,!Reprise.IsEmpty(),Jeu.NbCamps,Jeu.Temps(),Jeu.Pions.Num());
+    }
+    else if(Test && FParse::Param(FCommandLine::Get(),TEXT("Agent3"))){
+        const bool Ottomans=VerifierCaserne(0);
+        const bool Francais=VerifierCaserne(1);
+        UE_LOG(LogTemp,Display,TEXT("RTS_TEST %d Agent3"),Ottomans && Francais);
     }
     else if(Test && FParse::Param(FCommandLine::Get(),TEXT("Osman30"))){
         const bool Ok=FEmpire::Test30() && (!FParse::Param(FCommandLine::Get(),TEXT("Strategie30")) || FEmpire::TestIA30());
