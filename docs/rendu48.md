@@ -25,11 +25,13 @@ Windows 11, Unreal 5.9 Development Win64, DirectX 12, RTX 2070 SUPER et Ryzen 7 
 | Élevé | 77 % | 91,56 | 11,86 | 10,37 | 186 | 513 |
 | Épique | 90 % | 71,69 | 15,00 | 13,36 | 179 | 555 |
 
+Ces cadences sont indicatives. La première exécution de la bataille en Élevé a renvoyé 777003 après l’écriture du CSV. Le moteur classe ce code comme une anomalie du rapporteur de plantage. Les essais suivants ont livré des captures complètes, mais le premier lanceur ne distinguait pas ce code d’une sortie normale dans son bilan. Une nouvelle série avec codes de sortie enregistrés est nécessaire pour valider ces chiffres.
+
 Le scénario de test place 120 combattants de chaque côté dans la vallée des Cyprès, soit 72 cavaliers, 112 gardes et 56 fusiliers. Le combat utilise la simulation du jeu. Les compteurs de fin sont pris à l’image 600, qui survient plus tôt sur les profils rapides. Ils ne mesurent donc pas l’équilibrage. Le compteur de visibilité indique les acteurs non masqués. La mesure concerne cette mêlée courte, sans garantie de cadence pour une partie longue, une ville dense ou une autre résolution.
 
 ## Vérifications
 
-Compilation éditeur et jeu réussie, cuisson Windows avec zéro erreur et zéro avertissement. Les 30 essais de préparation couvrent neuf scènes de rendu, trois batailles, dix enregistrements et les huit peuples jouables. Le contrôle de structure porte sur les 2 151 modèles. Les cinq planches rendent les centres sur quatre âges et les monuments, avec quelques façades partiellement cachées par la végétation. L’examen visuel n’est pas exhaustif. Les deux faces des brins ne noircissent plus à contre-jour dans le plan de référence. Certaines touffes restent anguleuses et des zones d’ombre subsistent.
+Compilation éditeur et jeu réussie, cuisson Windows avec zéro erreur et zéro avertissement. Les 30 prises de préparation couvrent neuf scènes de rendu, trois batailles, dix enregistrements et les huit peuples jouables. Le contrôle de structure porte sur les 2 151 modèles. Les cinq planches rendent les centres sur quatre âges et les monuments, avec quelques façades partiellement cachées par la végétation. L’examen visuel n’est pas exhaustif. Les deux faces des brins ne noircissent plus à contre-jour dans le plan de référence. Certaines touffes restent anguleuses et des zones d’ombre subsistent.
 
 Le lancement de l’éditeur pour réimporter le matériau a émis dix-huit messages génériques « Condition failed » de LogAutomationTest déjà présents avant cette intervention. L’import du graphe a abouti. Le plugin Fab et le registre PerfToolset signalent aussi des avertissements d’outillage indépendants des matériaux. Aucun échec de compilation de matériau dans les parties testées. L’ouverture et les 176 sons ont été contrôlés dans le manifeste. La synchronisation du thème a été mesurée sur 3,968 s. Les voix de sélection ne sont disponibles qu’en turc.
 

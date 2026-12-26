@@ -19,7 +19,8 @@ function Invoke-Sceneseuil48([string]$Name,[string]$Flags,[string]$Pattern,[stri
     $p=Start-Process -FilePath $exe -WorkingDirectory $stage -ArgumentList "$common $Flags" -WindowStyle Hidden -PassThru
     if(!$p.WaitForExit(220000)){throw "Délai dépassé $Name"}
     $txt=Get-Content -Raw -LiteralPath "$base.log"
-    # UE 5.9 renvoie aussi 777003 à la fin programmée de la capture CSV.
+    # Archiver le CSV terminé, puis signaler la sortie anormale même après LogExit.
+    Set-Content -LiteralPath "$base.exitcode" -Value $p.ExitCode -Encoding ascii
     $finCsv=$p.ExitCode -eq 777003 -and $Flags.Contains('-ExitAfterCsvProfiling') -and $txt.Contains('RequestExitWithStatus(0, 0, CsvProfiler.ExitAfterCsvProfiling)')
     if(($p.ExitCode -ne 0 -and !$finCsv) -or (Get-Item "$base.log").LastWriteTimeUtc -lt $start -or $txt -notmatch 'LogExit: Exiting.' -or $txt -notmatch $Pattern -or $txt -match 'LogMaterial.*Warning|: Error: |Fatal error|RTS_INIT_FAIL|RTS_TEST 0|missing usage flag|Missing package|Failed to find object|page pool overflow'){throw "Échec de $Name ($($p.ExitCode)), voir $base.log"}
     if($Flags.Contains('csvCaptureFrames') -and !$AudioFile){
@@ -32,6 +33,7 @@ function Invoke-Sceneseuil48([string]$Name,[string]$Flags,[string]$Pattern,[stri
         if($wav.LastWriteTimeUtc -lt $start -or $wav.Length -lt 100000){throw "Prise invalide $Name"}
         Copy-Item $wav.FullName "$base.wav"
     }elseif((Get-Item "$base.png").LastWriteTimeUtc -lt $start){throw "Capture absente $Name"}
+    if($finCsv){throw "Capture de diagnostic $Name conservée, sortie anormale 777003"}
     Write-Output "$Name OK"
 }
 try {
