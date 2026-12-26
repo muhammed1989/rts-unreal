@@ -142,6 +142,11 @@ public:
     bool MurIntact(int32 I) const {const auto* M=Murs.Find(I);return M && M->PV>0;}
     int32 Temps() const {return Tour;}
     bool Siege=false, MarcheOuverte=false;
+    TArray<uint8> Rives52;
+    TArray<int32> Plages52;
+    bool Expedition52(int Camp,int But);
+    int Embarcadere52(int Navire,int Origine) const;
+    void Debarquer52(int Navire,int Plage);
     bool Fondable(int32 Case) const;
     bool Fonder(int32 Case);
     void Constantinople();

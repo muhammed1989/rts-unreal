@@ -87,7 +87,7 @@
     if(PopulationIA+3>=Capacite(Camp) && Capacite(Camp)<Solo.Plafond)Construire(4);
     if(Menace>=0)Construire(5);
     for(int32 Id:{26,16,27,5,6,22,17,28,25})Construire(Id);
-    if(Port<0 && (Tour/17)%7==0)Construire(13);
+    if(Rives52.IsEmpty() && Port<0 && (Tour/17)%7==0)Construire(13);
     if(EreIA>=3){
         Construire(7);
         if(Stocks[3]>900 || Compter(Camp,TEXT("Keep")) || EreIA==4)Construire(12);
@@ -126,7 +126,7 @@
     }
 
     // Dégager la cale au lieu d'immobiliser le premier bateau devant le quai.
-    if(Port>=0)for(auto& Nav:Pions){
+    if(Rives52.IsEmpty() && Port>=0)for(auto& Nav:Pions){
         if(!Nav.Navire || Nav.PV<=0 || Nav.Camp!=Camp || Nav.Cible>=0 ||
            Nav.Chemin.IsValidIndex(Nav.Prochain) || Distance(Port,Nav.CaseIndex)>8)continue;
         if(Nav.Force>0 && (Tour/17)%8==0 && Pions.IsValidIndex(Adverse) && Cap(Nav,Pions[Adverse].CaseIndex,Nav.PorteeMer)){
@@ -138,7 +138,7 @@
             if(Navigable(Q) && Distance(Port,Q)>8 && Distance(Nav.CaseIndex,Q)==7 && Cap(Nav,Q,0))break;
         }
     }
-    if(Etat.Files[3].IsEmpty() && Port>=0 && Stocks[1]>=140 && Cale(Port,true)>=0){
+    if(Rives52.IsEmpty() && Etat.Files[3].IsEmpty() && Port>=0 && Stocks[1]>=140 && Cale(Port,true)>=0){
         if(Pecheurs<3)Planifier(Camp,39,Port);
         else if(EreIA>=2 && Flotte<3 && Stocks[2]>OrReserve+115)
             Planifier(Camp,EreIA==4?41:14,Port);
@@ -165,6 +165,7 @@
 
     // Répondre aux incursions, puis repartir en groupe. Ne pas détourner les
     // caravanes, soigneurs ou éclaireurs de leur activité.
+    if(!Rives52.IsEmpty() && Adverse>=0 && Rives52[Base]!=Rives52[Pions[Adverse].CaseIndex])return;
     const bool Offensive=(EreIA>=3 && Soldats>=6) || (Tour>2700 && Soldats>=4) ||
                          (Tour>3900 && Soldats>0);
     for(auto& P:Pions){

@@ -14,6 +14,12 @@ FVector2D XYMer(int32 I){return FVector2D(I%NX,I/NX);}
 
 bool FEmpire::OuvrirPort(const FPaysage& Carte)
 {
+    Rives52=Carte.Rives52;
+    Plages52.Reset();
+    if(!Rives52.IsEmpty()){
+        for(int I=0;I<Sol.Num();++I)if(Sol[I]==0 && Rives52[I] && Cale(I)>=0)Plages52.Add(I);
+        MajInterface();
+    }
     if(Carte.Ilots.IsEmpty())return true;
     Halage50.Plan=Carte.Plan50;
     Halage50.Fermee=!Carte.Plan50.Axe.IsEmpty();
@@ -196,6 +202,8 @@ bool FEmpire::TesterPort() const
 
 bool FEmpire::Navigable(int32 I) const
 {
+    if(!Rives52.IsEmpty() && (I%NX<Solo.MargeX() || I%NX>=NX-Solo.MargeX() ||
+       I/NX<Solo.MargeY() || I/NX>=FPaysage::Profondeur-Solo.MargeY()))return false;
     return Sol.IsValidIndex(I) && Sol[I]==1 && !Pontons.Contains(I) && !Halage50.Bloque(I);
 }
 

@@ -21,7 +21,7 @@ const FClimat Profils[]={
     {TEXT("Mont-Saint-Michel · La Baie"),{.313f,.345f,.216f},{.28f,.30f,.297f},{.96f,.965f,1},{.59f,.77f,.94f},.015f,85}
 };
 constexpr int Debut=7;
-int Id(EAspect A){return int(A)-int(EAspect::Historique);}
+int Id(EAspect A){return A==EAspect::SeptCollines?0:int(A)-int(EAspect::Historique);}
 const FClimat* Profil(EAspect A){return Id(A)>=0 && Id(A)<int(UE_ARRAY_COUNT(Profils))?&Profils[Id(A)]:nullptr;}
 
 struct FRepere
@@ -79,11 +79,14 @@ FDetroit Bosphore(FVector2D P,bool Atlas,double Grain)
     return {Canal||Corne||Marmara,Canal&&!Marmara,535.*Galata+625.*Scutari};
 }
 
-void Generer(int K,int W,int H,TArray<int32>& Types,TArray<int32>& Z,int Carte=INDEX_NONE)
+#include "YediTepe.inl"
+
+void Generer(int K,int W,int H,TArray<int32>& Types,TArray<int32>& Z,int Carte,bool CollinesActives)
 {
     const FRepere R(W);
     const bool Detroit=K==0 && Carte!=INDEX_NONE;
-    const double Echelle=W==320?1.55:1.;
+    const bool Doux=Detroit && CollinesActives;
+    const double Echelle=YediTepe::Echelle(W);
     Types.Init(Libre,W*H);
     Z.Init(0,W*H);
     for(int J=0;J<H;++J)for(int I=0;I<W;++I){
@@ -105,6 +108,13 @@ void Generer(int K,int W,int H,TArray<int32>& Types,TArray<int32>& Z,int Carte=I
         case 0:
             if(Detroit){
                 const FVector2D Local((I-R.OX)/Echelle,(J-R.OY)/Echelle);
+                if(Doux){
+                    const auto Rives=YediTepe::Tracer(Local,Carte==Debut,W==320,Bruit+.42*Dent);
+                    Mer=Rives.Mer;
+                    Passage=Rives.Passage;
+                    Alt=24.+Rives.Altitude;
+                    break;
+                }
                 const auto Cote=Bosphore(Local,Carte==Debut,Bruit+.35*Dent);
                 Mer=Cote.Mer;
                 Passage=Cote.Passage;
@@ -168,10 +178,15 @@ void Generer(int K,int W,int H,TArray<int32>& Types,TArray<int32>& Z,int Carte=I
         const double Base=FMath::Max(FMath::Abs(U-43.5)/R.SX,V/R.SY);
         const double Plat=FMath::Max(FMath::Max((43.5-U)/R.SX-13.,(U-43.5)/R.SX-27.),V/R.SY-24.);
         const int Ligne=J-int(R.OY);
-        const bool Axe=Detroit ? (FMath::Abs(Ligne)<=3 || FMath::Abs(Ligne+FMath::RoundToInt(33.*Echelle))<=3) :
+        const int DistancePont=FMath::Min(FMath::Abs(Ligne-FMath::RoundToInt(YediTepe::Sud*Echelle)),
+                                          FMath::Abs(Ligne-FMath::RoundToInt(YediTepe::Nord*Echelle)));
+        const bool Axe=Doux ? (DistancePont<=3 || YediTepe::Chemin(FVector2D(I,J),W)<1.9) :
+            Detroit ? (FMath::Abs(Ligne)<=3 || FMath::Abs(Ligne+FMath::RoundToInt(33.*Echelle))<=3) :
             L<=2.65 || (Flanc<2.7 && K!=4 && K!=8);
         if(Plat<.6+1.6*Bruit){
-            if(!Detroit)Mer=false;
+            // Réserver aussi les deux parvis sud des petits formats, en retrait
+            // du détroit. Aucune connexion créée entre les deux continents.
+            if(!Detroit || (Doux && Plat<=0. && U>35.))Mer=false;
             Roc=false;
         }
         if(Axe && U<44)Roc=false;
@@ -179,7 +194,8 @@ void Generer(int K,int W,int H,TArray<int32>& Types,TArray<int32>& Z,int Carte=I
         Alt=FMath::Lerp(96.,FMath::Max(20.,Alt),FMath::SmoothStep(0.,7.,Plat));
         if(Mer){
             // Ne jamais transformer l'axe de la Corne d'Or en gué longitudinal.
-            const bool Pont=Detroit ? (Passage && (FMath::Abs(Ligne)<=1 ||
+            const bool Pont=Doux ? false :
+                Detroit ? (Passage && (FMath::Abs(Ligne)<=1 ||
                 FMath::Abs(Ligne+FMath::RoundToInt(33.*Echelle))<=1)) :
                 (Axe && U<44 && K!=4) || (K==2 && (Ravin<3.1 || FMath::Abs(Ravin-16)<3.4));
             Types[Q]=Pont?Gue:Eau;
@@ -249,6 +265,14 @@ void Generer(int K,int W,int H,TArray<int32>& Types,TArray<int32>& Z,int Carte=I
     File.Add(64+int(R.OY)*W);
     TBitArray<> Vu(false,W*H);
     Vu[File[0]]=true;
+    if(Doux){
+        File.Add((W==320?247:151)+int(R.OY)*W);
+        Vu[File[1]]=true;
+        // La presqu’île au nord de l’estuaire reste accessible par la mer,
+        // même si un bois ferme son accès à pied en amont de la Corne d’or.
+        const int Nord=int(R.OX)+(int(R.OY)+FMath::RoundToInt(YediTepe::Sud*YediTepe::Echelle(W)))*W;
+        if(Praticable(Types[Nord])){File.Add(Nord);Vu[Nord]=true;}
+    }
     for(int I=0;I<File.Num();++I){
         const int Q=File[I];
         for(int Delta:{1,-1,W,-W}){
@@ -259,6 +283,8 @@ void Generer(int K,int W,int H,TArray<int32>& Types,TArray<int32>& Z,int Carte=I
         }
     }
     for(int I=0;I<W*H;++I)if(!Vu[I] && Praticable(Types[I])){
+        // Les trouées enclavées dans un bois restent boisées, sans piton artificiel.
+        if(Doux){Types[I]=Bois;continue;}
         Types[I]=Z[I]<48?Eau:Falaise;
         Z[I]=Types[I]==Eau?-170:Z[I]+500;
     }

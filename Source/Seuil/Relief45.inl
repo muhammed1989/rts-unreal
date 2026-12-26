@@ -8,7 +8,7 @@ struct FRelief
     UMaterialInterface* Pierre=nullptr;
     UMaterialInterface* SolPBR=nullptr;
     int Bords=0,Parois=0,BoisDenses=0;
-    bool Canyon=false;
+    bool Canyon=false,CapBas=false;
     const FGeometrie* Surface=nullptr;
     // Le talus visuel est décalé par rapport à la grille. Reprendre le triangle du rendu
     // et sa diagonale exacte pour éviter les pierres flottantes au niveau de la rive.
@@ -26,6 +26,7 @@ struct FRelief
     bool Charger(EAspect A)
     {
         Canyon=Atlas42::Id(A)==4;
+        CapBas=A==EAspect::SeptCollines;
         const TCHAR* Noms[]={TEXT("Corniche"),TEXT("Aiguille"),TEXT("Banc")};
         for(int I=0;I<3;++I){
             const FString Cle=FString::Printf(TEXT("/Game/SeuilU2/Relief45/%s.%s"),Noms[I],Noms[I]);
@@ -204,10 +205,10 @@ struct FRelief
                     Palmier(G,R,FVector(Racine*Pas,SolVisuel(Racine)-55.),R.FRandRange(395,696));
                 }
             }
-            const int Nombre=Masse>.03f?6:2;
+            const int Nombre=CapBas?(Masse>.09f?3:0):Masse>.03f?6:2;
             for(int M=0;M<Nombre;++M){
                 const auto P=Q+N*R.FRandRange(.30f,.71f)+T*R.FRandRange(-.49f,.49f);
-                const double Rayon=M==0 && Masse>.16f?R.FRandRange(118,213):R.FRandRange(32,109);
+                const double Rayon=CapBas?R.FRandRange(24,73):M==0 && Masse>.16f?R.FRandRange(118,213):R.FRandRange(32,109);
                 const double Bas=SolVisuel(P)-Rayon*.52;
                 Poser(M==0?0:2,P,Bas,Rayon,Rayon*.91,Rayon*R.FRandRange(.82f,1.24f),R.FRandRange(-180,180),R);
             }

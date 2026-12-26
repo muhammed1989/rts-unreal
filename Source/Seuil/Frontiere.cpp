@@ -183,7 +183,7 @@ void AFrontHUD::Demarrer(bool Siege)
 {
     for(auto& G:Groupes)G.Reset();
     Dernier=Numero=-1;
-    if(Reprise.IsEmpty())Paysage.AncienDetroit=false;
+    if(Reprise.IsEmpty())Paysage.VersionDetroit=FPaysage::VersionCollines;
     FPaysage::Format(!Siege && Portail.Solo.Taille==3);
     UniteMini=300.*Colonnes/256.;
     Partie=Paysage.Creer(GetWorld(),Carte,Siege) && Paysage.BasesConnectees(Siege) && Jeu.Init(Civ,Paysage.Sol,Paysage.Hauteur,Siege,Portail.Solo) && Jeu.OuvrirPort(Paysage);
@@ -333,7 +333,7 @@ void AFrontHUD::Demarrer(bool Siege)
         int32 SX=52+FCString::Atoi(*Champs[1]),SY=21+FCString::Atoi(*Champs[2]);
         if(SX<0||SY<0||SX>=Colonnes||SY>=LignesCarte) continue;
         FString Modele=Champs[3].TrimStartAndEnd();
-        if(Modele=="GrandeCoupole" || Modele=="Hippodrome"){
+        if(Modele=="GrandeCoupole" || Modele=="Hippodrome" || (Carte==3 && Modele=="Galata")){
             Sites.Add(Position(FVector2D(SX,SY)));
             continue;
         }
@@ -1971,6 +1971,11 @@ void AFrontHUD::Entree(float Delta)
             double Meilleur=1.;
             for(int32 I=0;I<Jeu.Pions.Num();++I){
                 const auto& P=Jeu.Pions[I];
+                if(!Paysage.Rives52.IsEmpty() && !P.Camp && P.Role30=="Transport" && P.PV>0 && Affiches.IsValidIndex(I)){
+                    double Note=P.CaseIndex==Survol?0.:Mini?2.:DistanceCorps(PC,Souris,K,Affiches[I],Affiches[I]+FVector(0,0,320),205);
+                    if(Note<Meilleur){Abri=I;Meilleur=Note;}
+                    continue;
+                }
                 if(P.Camp || !P.Batiment || P.PV<=0 || !Affiches.IsValidIndex(I))continue;
                 int32 Type=P.Modele=="Hall"?1:0;
                 for(int32 Id=0;!Type && Id<Jeu.Actions.Num();++Id){
@@ -1984,7 +1989,7 @@ void AFrontHUD::Entree(float Delta)
                 if(Score<Meilleur){Abri=I;Meilleur=Score;}
             }
             if(Abri>=0){
-                Jeu.Abriter30(Sel,Abri);Jeu.Alerte=TEXT("Mise à l’abri dans la garnison");
+                Jeu.Alerte=Jeu.Pions[Abri].Navire?TEXT("Embarquement"):TEXT("Mise à l’abri dans la garnison");Jeu.Abriter30(Sel,Abri);
                 Catalogue=false;
                 return;
             }
@@ -2721,6 +2726,11 @@ void AFrontHUD::DrawHUD()
             if(Capacites.IsEmpty())Capacites=P.Modele=="Moulin"?TEXT("Dépôt de vivres"):P.Modele=="Mine"?TEXT("Dépôt de pierre et d’or"):P.Modele=="Lumber"?TEXT("Dépôt de bois"):TEXT("Production et recherches");
             Txt(206,Quai+57,Capacites,Ivoire,.93f,284);
         }
+        else if(P.Role30=="Transport" && !Paysage.Rives52.IsEmpty()){
+            int N=0;
+            for(const auto& U:Jeu.Pions)if(U.Abri30==Sel[0] && U.PV>0)++N;
+            Txt(206,Quai+57,FString::Printf(TEXT("À bord %d/%d  ·  clic droit sur la rive pour débarquer"),N,P.Places),Ivoire,.93f,355);
+        }
         else Txt(206,Quai+57,P.Ouvrier?TEXT("Clic droit pour récolter ou se déplacer"):TEXT("Clic droit pour avancer ou attaquer"),Ivoire,.93f,355);
         if(!P.Batiment && !Catalogue){
             TArray<int> Types,Comptes;
@@ -2802,7 +2812,9 @@ void AFrontHUD::DrawHUD()
     }
     FString Info=Depart30>=0?FString(TEXT("Point de ralliement   •   Cliquez sur le terrain")):FPlatformTime::Seconds()<FinGroupe?RetourGroupe:Pose==13?TEXT("Chantier naval   •   Cliquez sur la rive face à l’eau libre   •   F8 en campagne"):Pose>=0?TEXT("Choisissez le terrain   •   Annuler avec le clic droit"):Jeu.Alerte.EndsWith(Identites[Civ].Bonus)?FString():Jeu.Alerte;
     if(Sel.Num() && Jeu.Pions[Sel[0]].Navire)
-        Info=TEXT("Clic droit · naviguer sur l’eau ou viser un ennemi ou un rempart");
+        Info=Jeu.Pions[Sel[0]].Role30=="Transport" && !Paysage.Rives52.IsEmpty()?
+            TEXT("Sélectionnez les troupes puis clic droit sur le transport près de la rive"):
+            TEXT("Clic droit · naviguer sur l’eau ou viser un ennemi ou un rempart");
     if(Jeu.MurIntact(Survol))
         Info=FString::Printf(TEXT("%s   %d PV   ·   Clic droit pour attaquer"),Jeu.Exterieurs.Contains(Survol)?TEXT("Mur extérieur"):Paysage.Theodose.Contains(Survol)?TEXT("Grand mur"):TEXT("Rempart"),Jeu.Murs.FindChecked(Survol).PV);
     // Les portraits sont calculés hors jeu depuis les mêmes maillages que les bâtiments.

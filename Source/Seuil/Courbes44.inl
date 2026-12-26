@@ -11,6 +11,7 @@ bool Pont(EAspect Aspect)
 float DistanceRoute(const FVector2D& Q,EAspect Aspect)
 {
     const int K=Atlas42::Id(Aspect);
+    if(Aspect==EAspect::SeptCollines)return float(Atlas42::YediTepe::Chemin(Q,Largeur));
     const Atlas42::FRepere R(Largeur);
     const FVector2D P=R.Local(Q.X,Q.Y);
     const double X=P.X;

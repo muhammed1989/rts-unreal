@@ -1,5 +1,31 @@
 # Atlas historique — Les Royaumes du Seuil
 
+## U52 · Galata et escarmouches d’Istanbul
+
+Le siège de 1453 garde sa grille, ses objectifs et son circuit de halage. Le soleil, la brume et le volume de contraste sont créés et détruits avec le paysage de campagne. La tour est une interprétation originale à l’échelle de lecture du jeu. Elle est dessinée dans le décor sans changer la collision du site ni le maillage source. Les ruelles de la colline ont une hauteur de rendu distincte de celle de la simulation.
+
+Sur les nouvelles parties des cartes 3 et 7, les profils du Bosphore, de la Corne d’Or et de Marmara sont exprimés dans un repère commun. Les sept collines sont des reliefs jouables. Les distances sont comprimées pour le jeu. Les nouvelles parties sont enregistrées au format 3603, les versions 3601 et 3602 conservent leurs cartes d’origine. Les 2 continents sont séparés même après épuisement des ressources. Le plateau du départ est réservé à la construction. Le transport occupe la commande 15 sur les deux cartes, y compris à la place de la félouque armée des peuples non ottomans. Les galères restent disponibles. Les adversaires sur une même rive peuvent se battre directement.
+
+### Contrôle de simulation
+
+Les contrôles sont consignés dans les journaux de simulation `Saved/Collines52-QA*.log`. L'essai `-EssaiRTS -Atlas42 -TestMer52 -Vallee=3` suit une copie de la partie, sans accélérer la production ni créditer des ressources à l’IA. Remplacer 3 par 7 pour le second territoire, ajouter `-Grande38` pour Immense. Temps exprimés en tours de simulation depuis le lancement. Le joueur humain reste inactif. Les deux trajets terrestres de contrôle desservent chacun leur propre rive. Le test vérifie l'absence de gué et une même étendue d'eau joignant les deux côtes.
+
+| Carte | Grille | Départs conformes | Port | Transport | À bord | Débarquement | Dégâts à la halle |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Istanbul | 224 × 168 | 24/24 | 291 | 336 | 417 | 631 | 878 |
+| Istanbul | 320 × 240 | 8/8 | 291 | 336 | 629 | 869 | 1410 |
+| Le Bosphore | 224 × 168 | 24/24 | 510 | 557 | 642 | 1124 | 1275 |
+| Le Bosphore | 320 × 240 | 8/8 | 291 | 336 | 612 | 869 | 1393 |
+
+Les grilles 224 × 168 incluent trois tailles de zone jouable. Sauvegarde et recharge du contrôle à huit joueurs sur Istanbul Immense au tour 210, 77 pions. Ces essais ne mesurent pas l’équilibrage entre les huit peuples ou les performances d’une partie complète.
+
+### Vérification visuelle et limites
+
+- Binaire Windows Development du 26 décembre, empreinte commençant par 610F2ED7. Les quatre contrôles des cartes 3 et 7 confirment la séparation des continents et les itinéraires locaux avec Recast. Au sud du cap, le détroit mesure 39 cases sur Istanbul Immense et 44 sur Le Bosphore Immense. L’estuaire mesure 11 cases à la coupe de contrôle.
+- `Saved/Collines52-QA3.png` et `Saved/Collines52-QA3XL.png` montrent l'escarmouche. L'ancienne sauvegarde 3602 a été relue sur une copie isolée. Aucun test manuel complet des ordres au clic n’a été réalisé.
+- Même cadrage de campagne avant et après en 1600 × 900. Plan de la tour avec `-EssaiRTS -Campagne -SansHUD -Galata` dans `Saved/Collines52-Avant.png` puis `Saved/CoteGalata.png`. Ensemble avec `-VueHalage50` à la place de `-Galata` dans `Saved/Collines52-AvantLarge.png` puis `Saved/CoteVueHalage50.png`. Les prises finales incluent également les nouveaux matériaux de côte et de façade. Elles ne mesurent donc pas l'éclairage seul.
+- Ombre continue de la tour jusqu’à la piste, ouvertures et toiture visibles, premier plan dégagé. L’horizon lointain est hors champ de ces deux vues. Le journal de campagne donne 31°, 235 m, contraste 1,052, EV 0 et netteté 0,38. Aucun avertissement LogMaterial dans les deux prises finales. Le contrôle `-TestHalage50` confirme 12/12 navires et une brèche. Aucun réglage global modifié.
+
 ## Istanbul · détroits et péninsule (51)
 
 Dans **Un joueur → Escarmouche**, sélectionner **Istanbul** (3) ou **Istanbul · Le Bosphore** (7). Le salon privilégie Immense (320 × 240) à la sélection. Le joueur peut ensuite réduire le terrain. Les deux halles principales sont espacées de 183 cases en Immense, contre 87 sur la grille standard. L’aperçu reprend la grille de la partie. Les marges des deux formats réduits ne sont pas représentées.

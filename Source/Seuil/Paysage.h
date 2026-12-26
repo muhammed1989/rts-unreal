@@ -38,11 +38,14 @@ public:
     TBitArray<> Urbain;
     TArray<int32> Sol;
     TArray<int32> Hauteur;
+    TArray<int32> PentesGalata; // visuel des ruelles, jamais utilisé pour les coûts de déplacement
 
     static TArray<FString> Cartes();
     static bool Istanbul(int32 Carte){return Carte==3 || Carte==7;}
     static bool ApercuHistorique(int32 Carte,TArray<uint8>& Mini,bool Immense);
-    bool AncienDetroit=false; // sauvegardes 3601, géométrie d'origine
+    TArray<uint8> Rives52; // vide hors des nouvelles escarmouches maritimes
+    static constexpr uint32 VersionCollines=3603;
+    uint32 VersionDetroit=VersionCollines; // 3601 CSV/Atlas, 3602 détroit, 3603 sept collines
     bool VerifierNav(UWorld* Monde) const;
     bool Creer(UWorld* Monde, int32 Carte, bool Siege);
     bool BasesConnectees(bool Siege=false) const;

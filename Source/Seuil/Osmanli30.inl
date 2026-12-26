@@ -26,6 +26,12 @@ void FEmpire::Abriter30(const TArray<int32>& Selection,int32 Index){
     for(int I:Selection)if(Pions.IsValidIndex(I)){
         auto& P=Pions[I];
         if(P.Camp || P.Navire || P.Batiment || P.PV<=0 || P.Abri30>=0 || (B.Modele=="Hall"&&!P.Ouvrier) || (B.Planche==15&&(P.Modele=="Rider"||P.PorteeMur()>1)))continue;
+        if(B.Navire && !Rives52.IsEmpty()){
+            const int Q=Embarcadere52(Index,P.CaseIndex);
+            if(Q<0){Alerte=TEXT("Approchez le transport de votre rive");continue;}
+            P.Mur=-1;P.Refuge=Index;P.Cible=P.Ressource=-1;P.Retour=false;
+            Bouger(P,Q);continue;
+        }
         P.Mur=-1;P.Refuge=Index;P.Cible=P.Ressource=-1;P.Retour=false;
         Bouger(P,B.Modele=="Hall"?B.CaseIndex:TrouverPlace(B.CaseIndex,3));
     }

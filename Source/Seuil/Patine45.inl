@@ -32,6 +32,7 @@ FLinearColor Patine(FLinearColor Fond,const FVector2D& Q,EAspect A,float EauLoca
         const double Acces=35.5+7.7*FMath::SmoothStep(0.,16.,FMath::Abs(Y)/R.SY);
         D=FMath::Min(D,1.44*FMath::Abs((X-Acces)/R.SX+Usure));
     }
+    if(A==EAspect::SeptCollines)D=Atlas42::YediTepe::Chemin(Q,Largeur)*1.46+Usure*.57;
     const float Route=1.f-FMath::SmoothStep(.33f,1.42f,float(D)+Sol*.24f);
     const float Orniere=1.f-FMath::SmoothStep(.04f,.21f,FMath::Abs(float(D)-.41f));
     const auto Poussiere=Canyon?FLinearColor(.78f,.537f,.316f):FLinearColor(.605f,.462f,.29f);

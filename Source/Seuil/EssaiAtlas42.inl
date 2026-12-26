@@ -28,6 +28,7 @@ for(int Taille42:{0,1,2,3}){
             if(Paysage.Hauteur[I]!=Paysage.Hauteur[Q])Plat=false;
         }
         if(Plat && (Masque & 240)==240 && Essai42.TerrainLibre(Q+6,5) && Essai42.TerrainLibre(Q-6,16))++Bases42;
+        else UE_LOG(LogTemp,Error,TEXT("ATLAS42 base non conforme taille=%d x=%d y=%d plat=%d ressources=%d"),Taille42,Q%Colonnes,Q/Colonnes,Plat,Masque);
     }
 }
 int Trajets42=0;
@@ -45,7 +46,7 @@ if(FPaysage::Istanbul(Carte) || Carte==12){
 }
 for(int Camp42:{0,1}){
     FEmpire Essai42=Jeu;
-    const int But42=(Camp42?FPaysage::BaseOuest.X+6:FPaysage::BaseEst.X-6)+FPaysage::BaseEst.Y*Colonnes;
+    const int But42=((Paysage.Rives52.IsEmpty()?Camp42:1-Camp42)?FPaysage::BaseOuest.X+6:FPaysage::BaseEst.X-6)+FPaysage::BaseEst.Y*Colonnes;
     for(int J=0;J<Essai42.Pions.Num();++J){
         if(!Essai42.Pions[J].Eclaireur || Essai42.Pions[J].Camp!=Camp42)continue;
         // Les ordres locaux ne pilotent que le camp 0. Essai sur une copie isolée.
@@ -76,27 +77,66 @@ for(int Camp42:{0,1}){
 }
 UE_LOG(LogTemp,Display,TEXT("ATLAS42 arrivees=%d rives=%d"),Arrivees42,Ports42);
 Grille42=Grille42 && Arrivees42==2 && Pente42<=65 && Bases42==(Colonnes==320?8:24) && Trajets42==2;
+if(FPaysage::Istanbul(Carte) && Paysage.VersionDetroit==FPaysage::VersionCollines){
+    int Parois=0,Sommet=0;
+    for(int I=0;I<Paysage.Sol.Num();++I){
+        Parois+=int(Paysage.Sol[I]==2);
+        Sommet=FMath::Max(Sommet,Paysage.Hauteur[I]);
+    }
+    const int Nord52=(FPaysage::BaseEst.X+FPaysage::BaseOuest.X)/2+
+        (FPaysage::BaseOuest.Y-(Colonnes==320?40:26))*Colonnes;
+    const bool Doux=Parois==0 && Sommet>=220 && Sommet<=720 && Paysage.Sol[Nord52]==0;
+    Grille42&=Doux;
+    UE_LOG(LogTemp,Display,TEXT("TEPE52 falaises=%d hauteur_max_cm=%d doux=%d"),Parois,Sommet,Doux);
+}
+if(!Paysage.Rives52.IsEmpty() && FParse::Param(FCommandLine::Get(),TEXT("TestMer52"))){
+    FEmpire Mer=Jeu;
+    int Port=-1,Bateau=-1,Depart=-1,Arrivee=-1,Frappe=-1;
+    const int Ville=Mer.Pions.IndexOfByPredicate([](const FPion& P){return P.Modele=="Hall" && !P.Camp;});
+    const int PV=Mer.Pions[Ville].PV;
+    for(int T=0;T<8500 && Mer.Fin<0;++T){
+        Mer.Pas(false);
+        for(const auto& P:Mer.Pions)if(P.Camp==1){
+            if(P.Modele=="ChantierNaval" && Port<0)Port=T;
+            if(P.Role30=="Transport" && Bateau<0)Bateau=T;
+            if(P.Abri30>=0 && Depart<0 && Mer.Pions[P.Abri30].Navire)Depart=T;
+            if(Depart>=0 && P.Abri30<0 && !P.Navire && !P.Batiment && P.Force>0 &&
+               Paysage.Rives52[P.CaseIndex]==1 && Arrivee<0)Arrivee=T;
+        }
+        if(Mer.Pions[Ville].PV<PV){Frappe=T;break;}
+    }
+    const bool Succes=Port>=0 && Bateau>Port && Depart>Bateau && Arrivee>Depart && Frappe>Arrivee;
+    Grille42&=Succes;
+    UE_LOG(LogTemp,Display,TEXT("MER52 port=%d bateau=%d embarquement=%d arrivee=%d frappe=%d age=%d ok=%d"),
+        Port,Bateau,Depart,Arrivee,Frappe,Mer.Ere(1),Succes);
+}
 UE_LOG(LogTemp,Display,TEXT("ATLAS42 carte=%d grille=%d bases=%d pente=%d trajets=%d"),Carte,Grille42,Bases42,Pente42,Trajets42);
 Centre=FVector((FPaysage::BaseOuest.X+FPaysage::BaseEst.X)*150.,300.*(FPaysage::BaseEst.Y-4),0);
 Zoom=Carte==13?30900:Carte==11?18300:Carte==15?20700:25500;
-if(FPaysage::Istanbul(Carte) && !Paysage.AncienDetroit){
+if(FPaysage::Istanbul(Carte) && Paysage.VersionDetroit!=3601){
     const double Echelle=Colonnes==320?1.55:1.;
     const int X0=(FPaysage::BaseEst.X+FPaysage::BaseOuest.X)/2,Y0=FPaysage::BaseOuest.Y;
-    auto Eau51=[&](int X,int Y){return Paysage.Sol[X+Y*Colonnes]==1;};
+    auto Eau51=[&](int X,int Y){
+        const int Type=Paysage.Sol[X+Y*Colonnes];
+        return Type==1 || Type==3;
+    };
     // Coupes réelles de la grille, entre les ponts et à l'ouest du confluent.
-    int O=X0,E=X0;
+    const bool Tepe=Paysage.VersionDetroit==FPaysage::VersionCollines;
+    int O=X0+(Tepe?FMath::RoundToInt(11*Echelle):0),E=O;
     const int Sud=Y0+FMath::RoundToInt(8*Echelle);
     while(O>0 && Eau51(O,Sud))--O;
     while(E+1<Colonnes && Eau51(E,Sud))++E;
-    const int XCorne=X0-FMath::RoundToInt(24*Echelle);
+    const int XCorne=X0-FMath::RoundToInt((Tepe?32:24)*Echelle);
     int A=Y0,B=Y0,C=Y0;
     while(A>0 && !Eau51(XCorne,A))--A;
     B=A;
     while(B>0 && Eau51(XCorne,B))--B;
     while(C+1<LignesCarte && !Eau51(XCorne,C))++C;
+    // Vérifier la largeur sur la rive à l'est de la pointe arrondie.
     const bool Proportions=A>B && C+1<LignesCarte && E-O-1>=3*(A-B) && C-A-1>=32*Echelle;
     Grille42&=Proportions;
     UE_LOG(LogTemp,Display,TEXT("DETROIT51 carte=%d largeur=%d bosphore=%d corne=%d presquile=%d ok=%d"),Carte,Colonnes,E-O-1,A-B,C-A-1,Proportions);
+    if(!Proportions)UE_LOG(LogTemp,Error,TEXT("Proportions du detroit hors limites"));
     Centre.X-=3600*Echelle;
     Zoom=Colonnes==320?34500:26500;
 }
@@ -108,6 +148,13 @@ if(FPaysage::Istanbul(Carte) && FParse::Param(FCommandLine::Get(),TEXT("Panorama
     const FVector PointVue((Colonnes*.5-10)*300.,(FPaysage::BaseEst.Y-8)*300.,0.);
     const FRotator Angle(-68.,-90.,0.);
     Vue->SetActorLocationAndRotation(PointVue-Angle.Vector()*Distance,Angle);
+}
+if(FPaysage::Istanbul(Carte) && FParse::Param(FCommandLine::Get(),TEXT("Corne52"))){
+    const bool Grand=Colonnes==320;
+    const double Echelle=Grand?1.55:1.;
+    const FVector PointVue(((Grand?155.5:107.5)-19*Echelle)*300.,(FPaysage::BaseEst.Y-7*Echelle)*300.,0.);
+    const FRotator Angle(-44.,-90.,0.);
+    Vue->SetActorLocationAndRotation(PointVue-Angle.Vector()*(28000.*Echelle),Angle);
 }
 // Photographies optionnelles, uniquement dans le contrôle de carte hors partie.
 if((Carte==7 || Carte==11) && Colonnes==224){

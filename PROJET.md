@@ -1,5 +1,13 @@
 # Les Royaumes du Seuil
 
+## U52 · La tour de Galata et les sept collines
+
+**Campagne 1453.** Le site local (69,23) reçoit une tour en maçonnerie à galerie ouverte, avec toiture nervurée et épi de faîtage. La construction visuelle passe par `Galata52.inl` comme les autres monuments de campagne. L'ancien fichier du monument reste intact. Le profil temporaire de campagne utilise un soleil à 31°, un appoint froid réduit, une perspective aérienne et une brume à partir de 235 m et un contraste de 1,052. L’exposition reste fixe et la netteté conserve la valeur du projet. Les rues en creux autour du site sont raccordées au relief visuel sans modifier les coûts de déplacement.
+
+**Escarmouches Istanbul et Istanbul · Le Bosphore.** Lancer une nouvelle partie. Le salon propose Immense. Entre les continents, le transport se construit au chantier naval dès l’âge II. Approcher le bateau de la rive, sélectionner les troupes, faire un clic droit sur la coque. Vérifier le nombre de passagers avant de donner au navire un ordre sur l’eau puis sur la plage adverse. La conquête se joue sur les halles. Le mode Marches conserve sa victoire aux points.
+
+Voir [le rapport des cartes](RAPPORT_MAPS.md) pour les essais et la compatibilité des sauvegardes.
+
 ## U51 · Istanbul en escarmouche
 
 Les variantes 3 et 7 utilisent les côtes d’Atlas42.inl et les ponts de Rives44.inl. Le salon propose Immense à la sélection. Les anciennes sauvegardes et la campagne gardent leurs cartes. Voir [le rapport des cartes](RAPPORT_MAPS.md) pour les mesures, les limites et le contrôle de navigation.

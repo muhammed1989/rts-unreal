@@ -272,6 +272,7 @@ bool FEmpire::Init(int32 Civ, const TArray<int32>& InSol, const TArray<int32>& I
 
 const FRegleEmpire* FEmpire::Regle(int32 Action, int32 Camp) const
 {
+    if(Action==15 && !Rives52.IsEmpty())return Osman.Find(TEXT("15"));
     if(Action==26 && Camps[Camp].Age>=Osman.FindChecked(TEXT("Scierie")).Age)return Osman.Find(TEXT("Scierie"));
     if(Action==26 || Action==27 || Action==16)return Osman.Find(FName(*FString::FromInt(Action)));
     if(Camps[Camp].Peuple.Ordre==0){
@@ -619,6 +620,9 @@ bool FEmpire::Planifier(int32 Camp, int32 Action, int32 CaseIndex)
             {
                 Manque = TEXT("une case de terre constructible");
             }
+            else if(!Rives52.IsEmpty() && Rives52[CaseIndex]!=Rives52[Pions[Etat.Centre].CaseIndex] &&
+                !Pions.ContainsByPredicate([&](const FPion& P){return P.Camp==Camp && P.Ouvrier && P.PV>0 &&
+                    P.Abri30<0 && Rives52[P.CaseIndex]==Rives52[CaseIndex];}))Manque=TEXT("débarquez un villageois sur cette rive");
             else if(Action==13 && Cale(CaseIndex)<0) Manque=TEXT("un rivage avec trois cases d’eau libre");
             else if(!EspaceLibre(CaseIndex,Action)) Manque=TEXT("plus d’espace entre les bâtiments");
         }
@@ -1133,9 +1137,7 @@ void FEmpire::Ordre(const TArray<int32>& Selection, int32 CaseIndex)
             if(Siege && OrdreHalage50(Index,CaseIndex))continue;
             if(Pion.Role30=="Transport" && !Bloquee(CaseIndex)){
                 if(Distance(Pion.CaseIndex,CaseIndex)>3){Alerte=TEXT("Approchez le transport du rivage");continue;}
-                for(auto& Passager:Pions)if(Passager.Abri30==Index){
-                    Passager.Abri30=-1;Passager.CaseIndex=CaseIndex;Passager.Pos=Position(CaseIndex);Passager.Chemin.Reset();
-                }
+                Debarquer52(Index,CaseIndex);
                 Alerte=TEXT("Débarquement");continue;
             }
             const bool ViseMur=MurIntact(CaseIndex);
@@ -1467,8 +1469,11 @@ bool FEmpire::TesterSolo() const
 void FEmpire::IA30(int Camp){
 #include "Strategie30.inl"
 }
+#include "Expedition52.inl"
+
 void FEmpire::IA(int32 Camp)
 {
+    const bool OutreMer=!Rives52.IsEmpty() && Expedition52(Camp,Ennemi(Camp));
     if(!Camps[Camp].Peuple.Ordre && !Siege){IA30(Camp);return;}
     FCamp& Etat = Camps[Camp];
     const int32 Base = Pions[Etat.Centre].CaseIndex;
@@ -1546,7 +1551,7 @@ void FEmpire::IA(int32 Camp)
         {
             Planifier(Camp, 1, INDEX_NONE);
         }
-        else if (Etat.Age == 4 || Menace != INDEX_NONE || (Soldats < 2 && Etat.Stock[0] >= 125))
+        else if (Etat.Age == 4 || Menace != INDEX_NONE || ((Soldats < 2 || (OutreMer && Etat.Age>=2 && Soldats<6)) && Etat.Stock[0] >= 125))
         {
             const int32 Arme = Etat.Age == 4 && Compter(Camp, TEXT("Cannon")) < 4 ? 10 :
                 (Etat.Age >= 2 ? 8 : 2);
@@ -1554,6 +1559,7 @@ void FEmpire::IA(int32 Camp)
         }
     }
 
+    if(OutreMer)return;
     const bool Offensive = Etat.Age == 4 && (Soldats >= 4 || (Soldats > 0 && Tour > 3300));
     for (int32 Index = 0; Index < Pions.Num(); ++Index)
     {
