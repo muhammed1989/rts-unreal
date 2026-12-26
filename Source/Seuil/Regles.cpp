@@ -346,59 +346,157 @@ void FEmpire::Constantinople()
     Coeur.Pos=Position(Coeur.CaseIndex);
     Coeur.Nom=TEXT("Palais byzantin");
     Coeur.PV=Coeur.MaxPV=1453;
-    for(int32 I=0;I<8;++I){
-        Creer(0,Regles.FindChecked(I<2?TEXT("Sahi"):TEXT("Janissaire")),FPaysage::CaseLocale(-17+I%4,44+I/4));
-        Creer(1,Regles.FindChecked(TEXT("Guard")),FPaysage::CaseLocale(77+I%4,58+I/4));
+    const auto Local=[](int X,int Y){return FPaysage::CaseLocale(X,Y);};
+    for(auto& Paire:Murs){
+        const int I=Paire.Key;
+        const int PV=I==Local(26,47)?6000:Exterieurs.Contains(I)?4500:
+            I>=Local(43,37) && I<=Local(80,37)?3200:9000;
+        Paire.Value={PV,PV};
     }
-    TArray<int32> Emplacements;
-    Murs.GetKeys(Emplacements);
-    Emplacements.Sort();
-    TArray<int32> Vigies={FPaysage::CaseLocale(27,44)};
-    for(int32 I:Emplacements){
-        if(!Vigies.ContainsByPredicate([I](int32 A){return Distance(A,I)<8;}))Vigies.Add(I);
-    }
-    for(int32 I:Vigies){
-        if(!MurIntact(I))continue;
-        FPion& G=Pions[Creer(1,Regles.FindChecked(TEXT("Guard")),I)];
-        G.Guetteur=true;G.Nom=TEXT("Arbalétrier du rempart");G.Force=5;
-    }
-    const FRegleEmpire& Garde = Regles.FindChecked(TEXT("Guard"));
-    for (int32 I : Emplacements)
-    {
-        if (Vigies.ContainsByPredicate([I](int32 A){return Distance(A,I) < 3;})) continue;
-        FPion& G = Pions[Creer(1, Garde, I)];
-        G.Guetteur = true;
-        G.Nom = TEXT("Arbalétrier du rempart");
-        G.Force = 2;
-        Vigies.Add(I);
-    }
-
-    const FIntPoint Quartiers[] = {{46,59},{48,55},{57,59},{58,47},{63,58},{66,55},{70,61},{72,45}};
-    for (const FIntPoint& P : Quartiers)
-    {
-        int32 Place = INDEX_NONE;
-        for (int32 Y = -2; Y <= 2 && Place == INDEX_NONE; ++Y)
-        for (int32 X = -2; X <= 2 && Place == INDEX_NONE; ++X)
-        {
-            const int32 I = FPaysage::CaseLocale(P.X + X, P.Y + Y);
-            if (!Bloquee(I) && !Pions.ContainsByPredicate([I](const FPion& A){return A.PV > 0 && A.CaseIndex == I;}))
-                Place = I;
+    // Recherche en anneaux, sans placer deux soldats sur la même case.
+    auto Rang=[&](int Camp,const TCHAR* Cle,const TCHAR* Nom,int N,int X,int Y){
+        const int Origine=Local(X,Y);
+        for(int D=0;D<=14 && N>0;++D)
+        for(int DY=-D;DY<=D && N>0;++DY)
+        for(int DX=-D;DX<=D && N>0;++DX){
+            const int Q=Origine+DX+DY*Largeur;
+            if(FMath::Max(FMath::Abs(DX),FMath::Abs(DY))!=D || Bloquee(Q) ||
+               Pions.ContainsByPredicate([Q](const FPion& A){return A.PV>0 && A.CaseIndex==Q;}))continue;
+            FPion& U=Pions[Creer(Camp,Regles.FindChecked(FName(Cle)),Q)];
+            U.Nom=Nom;
+            U.Genois53=U.Nom==TEXT("Mercenaire génois");
+            U.Sapeur53=U.Nom==TEXT("Sapeur");
+            U.Raid53=U.Nom==TEXT("Éclaireur varègue");
+            if(U.Sahi53)U.PV=U.MaxPV=350;
+            if(!Camp)++Renforts;
+            --N;
         }
-        if (Place == INDEX_NONE) continue;
-        FPion& G = Pions[Creer(1, Garde, Place)];
-        G.Nom = TEXT("Garde urbaine");
-        G.Force = 9;
+        ensure(N==0);
+    };
+    Rang(0,TEXT("Sahi"),TEXT("Şahi"),1,-14,44);
+    Rang(0,TEXT("Cannon"),TEXT("Bombarde légère"),4,-16,41);
+    Rang(0,TEXT("Janissaire"),TEXT("Janissaire"),26,-12,38);
+    Rang(0,TEXT("Guard"),TEXT("Azab"),44,-7,44);
+    Rang(0,TEXT("Guard"),TEXT("Sapeur"),7,-13,48);
+    Rang(0,TEXT("Sipahi"),TEXT("Sipahi"),14,-8,52);
+    // Affectation par présence au poste de traction de Galata.
+    Rang(0,TEXT("Guard"),TEXT("Azab du halage"),6,84,17);
+    Rang(1,TEXT("Guard"),TEXT("Garde impériale"),10,31,44);
+    Rang(1,TEXT("Guard"),TEXT("Garde impériale"),6,77,58);
+    Rang(1,TEXT("Guard"),TEXT("Éclaireur varègue"),2,75,22);
+    Rang(1,TEXT("Guard"),TEXT("Mercenaire génois"),6,29,44);
+    Rang(1,TEXT("Guard"),TEXT("Mercenaire génois"),4,63,38);
+    Rang(1,TEXT("Worker"),TEXT("Ouvrier byzantin"),6,74,53);
+    for(int X:{26,27,27,27,27,27,27,45,54,63,72,78}){
+        const int Y=X==26?47:X==27?44:37;
+        int Place=-1,Best=999;
+        for(const auto& Pair:Murs){
+            const int Q=Pair.Key;
+            const int D=Distance(Q,Local(X,Y));
+            if(D>=Best || Exterieurs.Contains(Q) || Pions.ContainsByPredicate([Q](const FPion& G){
+                return G.Guetteur && Distance(G.CaseIndex,Q)<5;}))continue;
+            Best=D;Place=Q;
+        }
+        if(Place<0)continue;
+        FPion& G=Pions[Creer(1,Regles.FindChecked(TEXT("Guard")),Place)];
+        G.Guetteur=true;G.Nom=TEXT("Arbalétrier du rempart");G.Force=3;
     }
-    UE_LOG(LogTemp,Display,TEXT("RTS_GARNISON remparts=%d ville=%d"),Vigies.Num(),Pions.FilterByPredicate([](const FPion& P){return P.Camp==1 && P.PV>0 && !P.Batiment && !P.Guetteur && !P.Navire;}).Num());
-    Alerte=TEXT("Établissez votre camp · les remparts sont défendus");
+    const auto* Amiral53=Pions.FindByPredicate([](const FPion& B){return !B.Camp && B.Navire && B.Modele=="Galere";});
+    if(!ensure(Amiral53))return;
+    const FPion Galere=*Amiral53;
+    for(int J=0;J<10;++J){
+        FPion B=Galere;
+        B.CaseIndex=Local(91+J%3*4,17-J/3*4);
+        B.Pos=Position(B.CaseIndex);
+        Pions.Add(B);
+    }
+    int Grecs=0;
+    for(auto& B:Pions)if(B.Navire && B.Camp){
+        B.Nom=TEXT("Feu grégeois");B.Force=85;B.PorteeMer=5;++Grecs;
+    }
+    if(Grecs==3){
+        FPion B=*Pions.FindByPredicate([](const FPion& A){return A.Navire && A.Camp;});
+        const int Q=Local(58,74);
+        if(Navigable(Q)){B.CaseIndex=Q;B.Pos=Position(Q);Pions.Add(B);}
+    }
+    for(int Camp=0;Camp<2;++Camp){
+        int N=0,Mer=0;
+        for(const auto& U:Pions)if(U.Camp==Camp && U.PV>0 && !U.Batiment){++N;if(U.Navire)++Mer;}
+        UE_LOG(LogTemp,Display,TEXT("SIEGE53 camp=%d total=%d navires=%d"),Camp,N,Mer);
+    }
+    Alerte=TEXT("Galata · clic droit dans la Corne d’Or · 120 bois et 60 or");
     MajInterface();
 }
 
 // Variante jouable isolée de la campagne économique. Les ordres et les dégâts
 // passent par la même simulation que dans une partie lancée depuis le portail.
+void FEmpire::Siege53()
+{
+    const auto& P=Halage50.Plan;
+    for(auto It=Halage50.Convoi.CreateIterator();It;++It){
+        if(Pions[It.Key()].PV>0)continue;
+        if(It.Value().SurRails()){
+            Blocage53=Tour+100;
+            Alerte=TEXT("Épave · dégagement de la piste en 20 s");
+            Halage50.Signaler(Pions[It.Key()].CaseIndex);
+        }
+        It.RemoveCurrent();
+    }
+    const int Poste=P.Case(84,17);
+    Traction53=0;
+    TSet<int> Repares;
+    for(auto& G:Pions){
+        if(G.PV<=0 || G.Batiment || G.Navire || G.Abri30>=0 || G.Guetteur)continue;
+        if(!G.Camp){
+            if((G.Modele=="Guard" || G.Modele=="GuardB") && Distance(G.CaseIndex,Poste)<=5)
+                Traction53=FMath::Min(6,Traction53+1);
+            continue;
+        }
+        if(G.Raid53 && TraceSentier && !Halage50.Convoi.IsEmpty()){
+            if(!ProchainRaid53)ProchainRaid53=Tour+300;
+            if(Tour>=ProchainRaid53){
+                if(Distance(G.CaseIndex,Poste)>3){
+                    if(!G.Chemin.IsValidIndex(G.Prochain))Bouger(G,Poste);
+                }else{
+                    Blocage53=Tour+30;
+                    UE_LOG(LogTemp,Display,TEXT("SIEGE53 raid tour=%d piste=30"),Tour);
+                    ProchainRaid53=Tour+300;
+                    Alerte=TEXT("Raid sur les rondins · piste bloquée 6 s");
+                    Halage50.Signaler(Poste);
+                    for(const auto& Tr:Halage50.Convoi)if(Tr.Value.SurRails() && Tr.Value.S<3000.){
+                        auto& B=Pions[Tr.Key];
+                        Blesser41(B.PV,120,TEXT("Fleche"),B.Pos);break;
+                    }
+                }
+            }
+        }
+        if(!G.Genois53 || Tour%5)continue;
+        int But=-1,D=12;
+        for(auto& Pair:Murs){
+            const int E=Distance(G.CaseIndex,Pair.Key);
+            if(Pair.Value.PV>0 && Pair.Value.PV<Pair.Value.MaxPV && E<D){D=E;But=Pair.Key;}
+        }
+        if(But>=0 && D<=2){
+            if(Repares.Contains(But))continue;
+            Repares.Add(But);
+            auto& M=Murs.FindChecked(But);
+            M.PV=FMath::Min(M.MaxPV,M.PV+8);
+        }else if(!G.Chemin.IsValidIndex(G.Prochain) && G.Cible<0){
+            if(But>=0)Bouger(G,But);
+            else if(!Halage50.Passes.IsEmpty() && Distance(G.CaseIndex,P.Case(63,39))>6)
+                Bouger(G,P.Case(63,39));
+        }
+    }
+}
+
 void FEmpire::Assaut()
 {
-    if(!Siege || Renforts)return;
+    if(!Siege)return;
+    if(Renforts){
+        for(int I=0;I<Pions.Num();++I)if(Pions[I].Sahi53 || (!Pions[I].Camp && Pions[I].Modele=="Cannon"))
+            Ordre({I},FPaysage::CaseLocale(26,47));
+        return;
+    }
     const int Porte=FPaysage::CaseLocale(27,44)-5;
     if(!MurIntact(Porte))return;
     TArray<int> Cavaliers,Milice,AvantGarde;
@@ -465,6 +563,12 @@ FString FEmpire::Blocage(int32 Camp, const FRegleEmpire& Donnee) const
     TArray<FString> Manques;
     if(Donnee.Requis=="Smith" && Etat.Bonus.FindRef(Donnee.Effet)>=Donnee.Bonus*(Etat.Age-1))return TEXT("niveau maximal pour cet âge");
     if(Donnee.Requis!="Smith" && Donnee.Genre=="Recherche" && Etat.Bonus.Contains(Donnee.Effet))return TEXT("déjà acquis");
+    if(Siege && Donnee.Nom==TEXT("Şahi")){
+        int N=0;
+        for(const auto& U:Pions)if(U.Camp==Camp && U.Sahi53 && U.PV>0)++N;
+        for(const auto& C:Etat.Files[1])if(C.Action==10)++N;
+        if(N>=2)return TEXT("Deux Şahi au maximum");
+    }
     if(Donnee.Effet=="Hero" && (Etat.Files[1].ContainsByPredicate([](const FCommande& C){return C.Action==38;}) || Pions.ContainsByPredicate([Camp](const FPion& P){return P.Camp==Camp && P.PV>0 && P.Role30=="Hero";})))return TEXT("agha unique");
     if (Etat.Age < Donnee.Age) Manques.Add(FString::Printf(TEXT("âge %s"), Ages[Donnee.Age - 1]));
     if (!Donnee.Requis.IsEmpty() && Compter(Camp, Donnee.Requis) == 0 && !(Donnee.Genre=="Unite" && !Etat.Peuple.Ordre && (Donnee.Requis=="Stable"||Donnee.Requis=="Barracks"||Donnee.Requis=="Archery") && Compter(Camp,"Keep")))
@@ -548,6 +652,7 @@ int32 FEmpire::Creer(int32 Camp, const FRegleEmpire& Donnee, int32 CaseIndex)
     Pion.Pos = Position(CaseIndex);
     Pion.Modele = Donnee.Modele;
     Pion.Nom = Donnee.Nom;
+    Pion.Sahi53=Siege && Donnee.Nom==TEXT("Şahi");
     if(Donnee.Modele=="Rider" && Donnee.Requis=="Stable")Pion.RangMonte=Donnee.Age-1;
     Pion.Fusil=Donnee.Modele=="GuardB" && Camps[Camp].Peuple.Ordre==0 && !Donnee.Genre.Equals(TEXT("Batiment"));
     Pion.Batiment = Donnee.Genre == TEXT("Batiment");
@@ -1268,7 +1373,7 @@ void FEmpire::Agir(int32 Index)
                 {
                     if(Pion.PorteeMur()>1){
                         Pion.Feu=Tour;
-                        Boulets.Add(FBoulet{Pion.Pos,Adversaire.Pos,Cible,-1,Pion.Force*2*(100+Etat.Bonus.FindRef("Poudre")+Etat.Bonus.FindRef("Fonte"))/300+(Etat.Acier?5:0),Tour,Pion.Modele=="Catapult"});
+                        Boulets.Add(FBoulet{Pion.Pos,Adversaire.Pos,Cible,-1,Pion.Sahi53?900:Pion.Force*2*(100+Etat.Bonus.FindRef("Poudre")+Etat.Bonus.FindRef("Fonte"))/300+(Etat.Acier?5:0),Tour,Pion.Modele=="Catapult"});
                     }else {
                         Pion.Feu=Tour;Pion.Impact=Adversaire.CaseIndex;Pion.Choc40=Adversaire.Batiment;
                         const int Mod=Etat.Bonus.FindRef(Portee>1?"Trait":"Lame");
@@ -1286,11 +1391,12 @@ void FEmpire::Agir(int32 Index)
                         if(Contre)Dmg+=Dmg*Pion.Contre/100;
                         const TCHAR* Type41=Pion.Fusil?TEXT("Fusil"):Portee>1?TEXT("Fleche"):
                             Pion.Modele=="Rider"?TEXT("Cavalerie"):TEXT("Melee");
+                        if(Adversaire.Sahi53 && Portee==1)Dmg*=3;
                         Blesser41(Adversaire.PV,Dmg,Type41,Adversaire.Pos);
                         if(Pion.Zone)for(auto& E:Pions)if(&E!=&Adversaire && E.PV>0 && E.Abri30<0 && Equipe(E.Camp)!=Equipe(Pion.Camp) && Distance(E.CaseIndex,Adversaire.CaseIndex)<=Pion.Zone)
                             Blesser41(E.PV,Dmg/2,TEXT("Zone"),E.Pos);
                     }
-                    Pion.Horloge = Centre40?Osman.FindChecked(TEXT("Defense40")).Temps:Pion.Zone?22:Pion.Modele=="Catapult"?14:Pion.PorteeMur()>1?11:Pion.Fusil?8:6;
+                    Pion.Horloge = Pion.Sahi53?90:Centre40?Osman.FindChecked(TEXT("Defense40")).Temps:Pion.Zone?22:Pion.Modele=="Catapult"?14:Pion.PorteeMur()>1?11:Pion.Fusil?8:6;
                 }
                 return;
             }
@@ -1313,7 +1419,7 @@ void FEmpire::Agir(int32 Index)
         }
         const FVector2D But = Position(CaseSuivante);
         const double Denivele = FMath::Abs(Hauteur[CaseSuivante] - Hauteur[Pion.CaseIndex]);
-        const double VitesseBase = Pion.Modele == TEXT("Rider") ?
+        const double VitesseBase = Pion.Sahi53?.075:Pion.Modele == TEXT("Rider") ?
             (Pion.Eclaireur ? .50 : Pion.RangMonte==1?.44:Pion.RangMonte==3?.29:.36) * (1.0 + (Etat.Peuple.BonusCavalerie+Etat.Bonus.FindRef("Haras")) / 100.0) : (Pion.Ouvrier ? 1.0/3.0 : 0.20);
         const double Vitesse = VitesseBase /
             (1.0 + Denivele / 190.0 + (Sol[CaseSuivante] == 3 ? 0.3 : 0.0));
@@ -1704,6 +1810,7 @@ void FEmpire::Pas(bool AutoJoueur)
         Produire(Camp);
         if ((!Siege || !Camp) && (Camp > 0 || AutoJoueur) && Tour % Cycle == (Camp * 3)%Cycle && Ennemi(Camp)>=0) IA(Camp);
     }
+    if(Siege)Siege53();
     if(Siege && MarcheOuverte && Tour%15==1){
         for(auto& G:Pions)if(G.Camp && G.PV>0 && !G.Navire && !G.Batiment && !G.Guetteur){
             int32 D=G.Nom==TEXT("Garde urbaine")?7:10;

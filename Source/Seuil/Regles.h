@@ -75,6 +75,7 @@ struct FPion : FBatiment30
     bool Allie=false;
     int32 Camp = 0, PV = 0, MaxPV = 0, CaseIndex = INDEX_NONE;
     FString Modele, Nom;
+    bool Sahi53=false, Sapeur53=false, Genois53=false, Raid53=false;
     int PorteeMur() const {if(Role30=="Belier")return 1;return Modele=="Cannon"?11:Modele=="Catapult"?9:Modele=="Falconet"?6:1;}
     bool Fusil=false;
     int RangMonte=0;
@@ -136,7 +137,10 @@ public:
     bool PremiereBreche=false;
     void PassageTest(int I){Percer(I-5,10000);Percer(I,10000);}
     FMission50 Halage50;
-    bool TesterHalage50(bool Panorama);
+    bool TraceSentier=false;
+    int Blocage53=0, Traction53=0, ProchainRaid53=0;
+    void Siege53();
+    bool TesterHalage50(bool Panorama,int Vue53=0);
     bool TesterPort() const;
     bool OuvrirPort(const FPaysage& Carte);
     bool MurIntact(int32 I) const {const auto* M=Murs.Find(I);return M && M->PV>0;}

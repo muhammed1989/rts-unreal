@@ -8,12 +8,8 @@ bool FEmpire::OrdreHalage50(int Index,int But)
         return true;
     }
     const auto& P=H.Plan;
-    if(H.Bloque(But)){
-        if(Cap(B,P.Ancre,B.PorteeMer)){
-            H.Convoi.Remove(Index);
-            B.Mur=P.Ancre;B.Cible=-1;
-            Alerte=TEXT("Chaîne · visez le point d’ancrage sur la muraille");
-        }
+    if(H.Bloque(But) || (H.Fermee && But==P.Ancre)){
+        Alerte=TEXT("Chaîne verrouillée · visez la Corne d’Or pour haler");
         return true;
     }
     const bool VisePiste=P.Dans(But,EZone50::Couloir);
@@ -31,8 +27,13 @@ bool FEmpire::OrdreHalage50(int Index,int But)
         Alerte=TEXT("Les douze places du convoi sont réservées");
         return true;
     }
+    auto& Stock53=Camps[0].Stock;
+    if(!TraceSentier && (Stock53[1]<120 || Stock53[2]<60)){
+        Alerte=TEXT("Rondins et suif · 120 bois et 60 or nécessaires");return true;
+    }
     if(!Cap(B,P.Depart,0)){Alerte=TEXT("Rejoignez le Bosphore pour commencer le halage");return true;}
     B.Mur=-1;B.Cible=-1;
+    if(!TraceSentier){Stock53[1]-=120;Stock53[2]-=60;TraceSentier=true;}
     H.Convoi.Add(Index,FTransit50{});
     Alerte=TEXT("Cap sur le couloir de Galata");
     return true;
@@ -71,7 +72,12 @@ bool FEmpire::AvancerHalage50(int Index)
     }
     T->Avant=T->S;
     // 30 cm par pas (1,5 m/s), contre 72 ou 102 cm en navigation.
-    T->S=FMath::Min(P.Abscisses.Last(),T->S+30.);
+    if(Tour<Blocage53)return true;
+    if(!Traction53){
+        if(Tour%25==0){Alerte=TEXT("Affectez des fantassins au treuil de Galata");H.Signaler(P.Case(84,17));}
+        return true;
+    }
+    T->S=FMath::Min(P.Abscisses.Last(),T->S+5.*Traction53);
     const FVector V=P.Point(T->S);
     B.Pos=FVector2D(V)/P.Pas;
     B.CaseIndex=FMath::RoundToInt(B.Pos.X)+NX*FMath::RoundToInt(B.Pos.Y);
@@ -89,6 +95,10 @@ bool FEmpire::AvancerHalage50(int Index)
     H.SecteurLibre=N==H.Objectif && H.Breche;
     Alerte=FString::Printf(TEXT("Galata · %d/12 navires%s"),N,
         H.SecteurLibre?TEXT(" · secteur libéré"):N==12?TEXT(" · sapez la muraille maritime"):TEXT(""));
+    if(N==1){
+        Alerte=TEXT("Alerte Corne d’Or · renforts génois en route");
+        UE_LOG(LogTemp,Display,TEXT("SIEGE53 alerte=Corne tour=%d"),Tour);
+    }
     UE_LOG(LogTemp,Display,TEXT("HALAGE50 livres=%d/12 unite=%d tour=%d"),N,Index,Tour);
     return true;
 }
@@ -96,11 +106,6 @@ bool FEmpire::AvancerHalage50(int Index)
 void FEmpire::BrecheHalage50(int I)
 {
     auto& H=Halage50;
-    if(I==H.Plan.Ancre && H.Fermee){
-        H.Fermee=false;
-        H.Signaler(I);
-        Alerte=TEXT("Ancrage détruit · la chaîne est ouverte");
-    }
     if(H.Breche || I<H.Plan.Case(43,37) || I>H.Plan.Case(79,37) || Exterieurs.Contains(I))return;
     H.Breche=true;
     H.SecteurLibre=H.Passes.Num()==H.Objectif;
@@ -109,7 +114,7 @@ void FEmpire::BrecheHalage50(int I)
 }
 
 // Essai autonome, sur copies de la simulation. Les captures n'utilisent aucune pose forcée.
-bool FEmpire::TesterHalage50(bool Panorama)
+bool FEmpire::TesterHalage50(bool Panorama,int Vue53)
 {
     const auto& P=Halage50.Plan;
     const int Id=Pions.IndexOfByPredicate([](const FPion& B){return B.Navire && !B.Camp && B.Modele=="Galere";});
@@ -117,42 +122,48 @@ bool FEmpire::TesterHalage50(bool Panorama)
     if(Id<0 || !Siege || !MurIntact(Cible) || !MurIntact(P.Ancre) || !Navigable(P.Depart) ||
         !Navigable(P.Arrivee) || !P.Dans(P.Arrivee,EZone50::Corne) || P.Axe.Num()!=193)return false;
     FEmpire Copie=*this;
+    const int Porte=P.Case(26,47);
+    auto* Canon=Copie.Pions.FindByPredicate([](const FPion& G){return G.Sahi53;});
+    if(!Canon || Copie.Murs.FindChecked(Porte).PV!=6000 || Copie.Murs.FindChecked(Porte-5).PV!=4500 ||
+        Copie.Murs.FindChecked(Cible).PV!=3200 || Copie.Murs.FindChecked(P.Case(27,44)).PV!=9000)return false;
+    Copie.Frapper(*Canon,Porte);
+    if(Canon->Horloge!=90 || Copie.Boulets.IsEmpty() || Copie.Boulets.Last().Degats!=1215)return false;
+    FPion Azab=FPion{};
+    Azab.Force=100;
+    Copie.Frapper(Azab,Porte-5);
+    Azab.Horloge=0;
+    Copie.Frapper(Azab,P.Case(27,44));
+    if(Copie.Murs.FindChecked(Porte-5).PV!=4480 || Copie.Murs.FindChecked(P.Case(27,44)).PV!=8985)return false;
+    UE_LOG(LogTemp,Display,TEXT("SIEGE53 Saint-Romain=1215 recharge=90 normaux=20/15"));
     auto& Nav=Copie.Pions[Id];
     if(!Copie.Cap(Nav,P.Depart,0) || Copie.Cap(Nav,P.Arrivee,0))return false;
-    // Un tir sur la chaîne doit cibler son ancrage et rouvrir le passage sans créditer de halage.
-    Nav.CaseIndex=P.Case(85,35);Nav.Pos=XYMer(Nav.CaseIndex);
-    Copie.Ordre({Id},P.Case(80,34));
-    if(Nav.Mur!=P.Ancre)return false;
-    for(int K=0;K<190 && Copie.Halage50.Fermee;++K)Copie.Pas();
-    if(Copie.Halage50.Fermee || !Copie.Halage50.Passes.IsEmpty() || Copie.Halage50.Breche ||
-        !Copie.Cap(Copie.Pions[Id],P.Arrivee,0))return false;
-    UE_LOG(LogTemp,Display,TEXT("HALAGE50 passage verrouille puis rouvert par tir sur ancre"));
+    Copie.Percer(P.Ancre,10000);
+    if(!Copie.Halage50.Fermee || !Copie.MurIntact(P.Ancre))return false;
     FEmpire Essai=*this;
-    const FPion Modele=Pions[Id];
     TArray<int> Flotte;
-    for(int J=0;J<12;++J){
-        FPion B=Modele;
-        B.CaseIndex=P.Case(91+J%3*4,17-J/3*4);
-        if(!Navigable(B.CaseIndex))return false;
-        B.Pos=XYMer(B.CaseIndex);
-        Flotte.Add(Essai.Pions.Add(B));
-    }
+    for(int J=0;J<Pions.Num();++J)if(Pions[J].Navire && !Pions[J].Camp)Flotte.Add(J);
+    if(Flotte.Num()!=12)return false;
+    // Le premier navire de la série est déjà à la cale.
+    Flotte.Swap(0,2);
+    Copie.Camps[0].Stock[1]=119;
+    Copie.Ordre(Flotte,P.Arrivee);
+    if(Copie.TraceSentier || Copie.Halage50.Convoi.Num())return false;
     Essai.Ordre(Flotte,P.Arrivee);
     auto& H=Essai.Halage50;
     if(H.Convoi.Num()!=12)return false;
-    Essai.Ordre({Id},P.Arrivee);
-    if(H.Convoi.Contains(Id))return false;
+    if(Essai.Camps[0].Stock[1]!=200 || Essai.Camps[0].Stock[2]!=120)return false;
     FEmpire Perte=Essai;
     Perte.Pas();
     Perte.Pions[Flotte[0]].PV=0;
-    Perte.Ordre({Id},P.Arrivee);
-    if(!Perte.Halage50.Convoi.Contains(Id) || !Perte.Halage50.Passes.IsEmpty())return false;
-    Perte.Ordre({Id},P.Case(95,10));
-    if(Perte.Halage50.Convoi.Contains(Id))return false;
-    UE_LOG(LogTemp,Display,TEXT("HALAGE50 limite=12 perte=1 remplacement=1 annulation=1"));
+    Perte.Pas();
+    if(Perte.Blocage53<=Perte.Tour || Perte.Halage50.Convoi.Contains(Flotte[0]))return false;
+    UE_LOG(LogTemp,Display,TEXT("SIEGE53 chaine=1 cout=120/60 epave=100 traction=%d"),Perte.Traction53);
     bool Huit=false,Incline=false;
-    for(int K=0;K<2200 && H.Passes.Num()<12;++K){
+    for(int K=0;K<4000 && H.Passes.Num()<12;++K){
         Essai.Pas();
+        if((Vue53==1 && Essai.Blocage53>Essai.Tour) || (Vue53==2 && H.Passes.Num()==1)){
+            *this=MoveTemp(Essai);return true;
+        }
         for(const auto& Tr:H.Convoi)if(Tr.Value.SurRails()){
             FVector V;FRotator Angle;
             if(!H.Pose(Tr.Key,1.,V,Angle) || V.ContainsNaN() || Angle.ContainsNaN() || Tr.Value.S-Tr.Value.Avant>30.001)return false;
@@ -163,12 +174,13 @@ bool FEmpire::TesterHalage50(bool Panorama)
         if(H.Passes.Num()==8 && !Huit){
             Huit=H.Fermee && !H.SecteurLibre;
             UE_LOG(LogTemp,Display,TEXT("HALAGE50 jalon=8/12 verrou=%d"),H.Fermee);
-            if(Panorama){*this=MoveTemp(Essai);return Huit && Incline;}
+            if(Panorama && !Vue53){*this=MoveTemp(Essai);return Huit && Incline;}
         }
     }
+    if(Vue53)return false;
     if(!Huit || !Incline || H.Fermee || H.Passes.Num()!=12 || H.SecteurLibre || !Essai.Navigable(P.Case(80,33)))return false;
     Essai.Ordre(Flotte,Cible);
-    for(int K=0;K<160 && !H.Breche;++K)Essai.Pas();
+    for(int K=0;K<420 && !H.Breche;++K)Essai.Pas();
     if(!H.SecteurLibre || Essai.MurIntact(Cible) || H.Passes.Num()!=12)return false;
     UE_LOG(LogTemp,Display,TEXT("HALAGE50 OK 12/12 pente=1 chaine=0 breche=1 secteur=1"));
     return true;

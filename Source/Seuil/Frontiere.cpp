@@ -393,16 +393,16 @@ void AFrontHUD::Demarrer(bool Siege)
         bool Scenario=true;
         if(Siege){
             int32 Canon=Epreuve.Pions.IndexOfByPredicate([](const FPion& P){return P.Modele=="Cannon";});
-            const int Grand=FPaysage::CaseLocale(27,44),Petit=Grand-5;
+            const int Grand=FPaysage::CaseLocale(26,47),Petit=Grand-5;
             Epreuve.Ordre({Canon},Grand);
-            for(int T=0;T<630 && Epreuve.MurIntact(Petit);++T)Epreuve.Pas();
+            for(int T=0;T<1500 && Epreuve.MurIntact(Petit);++T)Epreuve.Pas();
             const auto* Second=Epreuve.Murs.Find(Grand);
             const bool Double=Epreuve.PremiereBreche && !Epreuve.MarcheOuverte && !Epreuve.MurIntact(Petit) && Second && Second->PV==Second->MaxPV;
             UE_LOG(LogTemp,Display,TEXT("RTS_DOUBLE %d sections=%d"),Double,Epreuve.Exterieurs.Num());
             Epreuve.Ordre({Canon},Grand);
             int32 Depart=-1;
             int32 Salves=0;
-            for(int32 I=0;I<630 && !Epreuve.MarcheOuverte;++I){
+            for(int32 I=0;I<1500 && !Epreuve.MarcheOuverte;++I){
                 Epreuve.Pas();
                 if(Epreuve.Pions[Canon].Feu==Epreuve.Temps()){
                     ++Salves;if(Depart<0)Depart=Epreuve.Pions[Canon].CaseIndex;
@@ -421,7 +421,7 @@ void AFrontHUD::Demarrer(bool Siege)
             Epreuve.Ordre(Assaut,FPaysage::CaseLocale(79,54));
             for(int32 I=0;I<900 && Epreuve.Fin<0;++I)Epreuve.Pas();
             UE_LOG(LogTemp,Display,TEXT("RTS_SIEGE breche=%d fin=%d palais=%d"),Epreuve.MarcheOuverte,Epreuve.Fin,Epreuve.Pions[6].PV);
-            Scenario=Double && Riposte && Stable && Salves==16 && Epreuve.MarcheOuverte && Epreuve.Fin==0;
+            Scenario=Double && Riposte && Stable && Salves>=5 && Salves<=9 && Epreuve.MarcheOuverte && Epreuve.Fin==0;
         }else Scenario=!Epreuve.Fonder(-1) && Epreuve.Fonder(FPaysage::CaseLocale(12,42)) && !Exploration.Visible(Jeu.Pions[6].CaseIndex);
         if(!Siege){
             FExploration VueTest=Exploration;
@@ -970,10 +970,11 @@ void AFrontHUD::Demarrer(bool Siege)
         const auto* Args50=FCommandLine::Get();
         if(FParse::Param(Args50,TEXT("TestHalage50")) && !Jeu.TesterHalage50(false))
             UE_LOG(LogTemp,Error,TEXT("HALAGE50 ECHEC"));
-        if(FParse::Param(Args50,TEXT("VueHalage50"))){
-            if(!Jeu.TesterHalage50(true))UE_LOG(LogTemp,Error,TEXT("HALAGE50 VUE ECHEC"));
+        const int Vue53=FParse::Param(Args50,TEXT("Raid53"))?1:FParse::Param(Args50,TEXT("Sortie53"))?2:0;
+        if(Vue53 || FParse::Param(Args50,TEXT("VueHalage50"))){
+            if(!Jeu.TesterHalage50(true,Vue53))UE_LOG(LogTemp,Error,TEXT("HALAGE50 VUE ECHEC"));
             Vitesse=0;
-            const FVector Foyer50(123*300,45*300,220);
+            const FVector Foyer50=Vue53==1?FVector(136*300,38*300,220):Vue53==2?FVector(111*300,51*300,220):FVector(123*300,45*300,220);
             const FVector Oeil50=Foyer50+FVector(2500,-8800,9250);
             Centre=Foyer50;
             Vue->SetActorLocationAndRotation(Oeil50,(Foyer50-Oeil50).Rotation());
@@ -2535,7 +2536,13 @@ void AFrontHUD::DrawHUD()
     Panneau(12,12,315,59);
     const int32 Secondes=Jeu.RestantSecondes();
     Txt(24,18,Jeu.Siege?FString::Printf(TEXT("Constantinople 1453     %02d:%02d"),Secondes/60,Secondes%60):Jeu.Marches?FString::Printf(TEXT("%s   %02d:%02d    %d / %d"),*Peuples[Civ],Secondes/60,Secondes%60,Jeu.Points[0],Jeu.MeilleurRival()):Peuples[Civ],OrFin,1.0,290);
-    Txt(24,43,Jeu.Siege?(Jeu.MarcheOuverte?TEXT("Détruire le palais byzantin"):Jeu.PremiereBreche?TEXT("Percer le mur intérieur"):TEXT("Percer la première enceinte")):Jeu.Marches?TEXT("Tenir le centre ou détruire la halle"):TEXT("Détruire les halles adverses"),Blanc,.87f,290);
+    if(Jeu.Siege && Jeu.TraceSentier && !Jeu.Halage50.SecteurLibre){
+        const int Livres53=Jeu.Halage50.Passes.Num();
+        FString Mission53=FString::Printf(TEXT("Galata %d/12 · traction %d/6"),Livres53,Jeu.Traction53);
+        if(Jeu.Blocage53>Jeu.Temps())Mission53=FString::Printf(TEXT("Piste bloquée · %d s"),(Jeu.Blocage53-Jeu.Temps()+4)/5);
+        else if(Livres53==12)Mission53=TEXT("Percer le mur de la Corne d’Or");
+        Txt(24,43,Mission53,Blanc,.87f,290);
+    }else Txt(24,43,Jeu.Siege?(Jeu.MarcheOuverte?TEXT("Détruire le palais byzantin"):Jeu.PremiereBreche?TEXT("Percer le mur intérieur"):TEXT("Percer la première enceinte")):Jeu.Marches?TEXT("Tenir le centre ou détruire la halle"):TEXT("Détruire les halles adverses"),Blanc,.87f,290);
     Bouton(106,L-320,12,97,37,TEXT("Aide [J]"));Bouton(105,L-219,12,70,37,FString::Printf(TEXT("× %g"),Vitesse));
     Bouton(104,L-145,12,133,37,TEXT("Menu  [F10]"));
     int Recolte[4]={},Inactifs=0;

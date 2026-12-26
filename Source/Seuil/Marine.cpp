@@ -130,12 +130,12 @@ bool FEmpire::TesterPort() const
     const int32 B = S.Pions.IndexOfByPredicate([](const FPion& P){return P.Navire && P.Camp == 0 && P.Modele == TEXT("Galere");});
     const int32 E = S.Pions.IndexOfByPredicate([](const FPion& P){return P.Navire && P.Camp == 1;});
     const int32 R = S.Pions.IndexOfByPredicate([](const FPion& P){return P.Eclaireur && P.Camp == 0;});
-    if (B < 0 || R < 0 || E < 0 || S.Compter(0, TEXT("Galere")) != 1 || S.Compter(0, TEXT("Felouque")) != 1)
+    if (B < 0 || R < 0 || E < 0 || S.Compter(0, TEXT("Galere")) != (Siege?11:1) || S.Compter(0, TEXT("Felouque")) != 1)
         return false;
     for (const FPion& P : Pions)
     {
         if (!P.Navire || P.Camp != 0) continue;
-        if (!Navigable(P.CaseIndex) || EcartMer(P.CaseIndex, Chantiers[0]) > 12
+        if (!Navigable(P.CaseIndex) || (!Siege && EcartMer(P.CaseIndex, Chantiers[0]) > 12)
             || EcartMer(P.CaseIndex, Mur) <= P.PorteeMer) return false;
     }
     if (!S.ConstruireFlotteTest())
@@ -149,7 +149,7 @@ bool FEmpire::TesterPort() const
         if (G.Camp == 1 && G.PV > 0 && !G.Navire && !G.Batiment && S.Pions[I].CaseIndex != G.CaseIndex)
             return false;
     }
-    UE_LOG(LogTemp, Display, TEXT("RTS_CALE depart=2 chantiers=2 production=3 garnison_en_place=1"));
+    UE_LOG(LogTemp, Display, TEXT("RTS_CALE depart=12 chantiers=2 production=3 garnison_en_place=1"));
     for (int32 I = 0; I < S.Pions.Num(); ++I)
     {
         FPion& P = S.Pions[I];
@@ -159,6 +159,9 @@ bool FEmpire::TesterPort() const
     // The test ship orders and scout traversal must be isolated from the city garrison.
     for (FPion& P : S.Pions)
         if (P.Camp == 1 && !P.Navire && !P.Batiment) P.Force = 0;
+    // Isoler le tir sur la muraille du duel naval, désormais plus court que le bombardement.
+    const int FeuGrec=S.Pions[E].Force;
+    S.Pions[E].Force=0;
     // Check access from the campaign anchorage before the harbour duel.
     FEmpire Passage=S;
     const bool Detroit=Passage.Cap(Passage.Pions[B],FPaysage::CaseLocale(95,10),0);
@@ -180,8 +183,11 @@ bool FEmpire::TesterPort() const
     }
     if(S.Pions[B].CaseIndex!=Mer)return false;
     S.Ordre({B},Mur);
-    for(int32 I=0;I<100 && S.MurIntact(Mur);++I)S.Pas(false);
-    if(S.Bloquee(Mur)||S.MurIntact(Mur))return false;
+    for(int32 I=0;I<1800 && S.MurIntact(Mur);++I)S.Pas(false);
+    if(S.Bloquee(Mur)||S.MurIntact(Mur)){
+        UE_LOG(LogTemp,Warning,TEXT("SIEGE53 tir mer mur=%d galere=%d"),S.Murs.FindChecked(Mur).PV,S.Pions[B].PV);
+        return false;
+    }
     S.PassageTest(FPaysage::CaseLocale(26,47));
     S.Ordre({R},Mur);
     for(int32 I=0;I<710 && S.Pions[R].CaseIndex!=Mur;++I)S.Pas(false);
@@ -189,14 +195,19 @@ bool FEmpire::TesterPort() const
     S.Ordre({R},Mur+NX);
     for(int32 I=0;I<10;++I)S.Pas(false);
     if(S.Pions[R].CaseIndex!=Mur+NX)return false;
+    S.Pions[E].Force=FeuGrec;
+    UE_LOG(LogTemp,Display,TEXT("SIEGE53 passage mer=1 feu=%d"),FeuGrec);
     S.Ordre({B},S.Pions[E].CaseIndex);
     for(int32 I=0;I<110 && S.Pions[E].PV>0;++I)S.Pas(false);
-    if(S.Pions[E].PV>0)return false;
+    if(S.Pions[E].PV>0){UE_LOG(LogTemp,Warning,TEXT("SIEGE53 duel %d %d"),S.Pions[B].PV,S.Pions[E].PV);return false;}
     FEmpire Terre=*this;
     for(auto& G:Terre.Pions)if(G.Camp==1 && !G.Navire && !G.Batiment)G.Force=0;
     Terre.PassageTest(FPaysage::CaseLocale(26,47));
-    Terre.Ordre({R},Mur);
-    for(int32 I=0;I<1050 && Terre.MurIntact(Mur);++I)Terre.Pas(false);
+    const int Sape=Terre.Pions.IndexOfByPredicate([](const FPion& U){return U.Sapeur53;});
+    if(Sape<0)return false;
+    Terre.Ordre({Sape},Mur);
+    for(int32 I=0;I<4000 && Terre.MurIntact(Mur);++I)Terre.Pas(false);
+    UE_LOG(LogTemp,Display,TEXT("SIEGE53 sape mur=%d"),Terre.Murs.FindChecked(Mur).PV);
     return !Terre.Bloquee(Mur);
 }
 
@@ -236,20 +247,32 @@ void FEmpire::Frapper(FPion& P,int32 Cible)
     auto* Mur=Murs.Find(Cible);
     if(!Mur || Mur->PV<=0 || P.Horloge>0)return;
     const bool Canon=P.PorteeMur()>1;
-    P.Horloge=P.Navire?P.Cadence:Canon?16:6;
+    P.Horloge=P.Sahi53?90:P.Navire?P.Cadence:Canon?16:6;
+    int Degats=P.Fusil?2:P.Force;
+    if(Siege){
+        const bool Piece=Canon || P.Navire || P.Sapeur53 || P.Role30=="Belier";
+        const int Armure=Mur->MaxPV==4500?80:Mur->MaxPV==9000?85:50;
+        if(P.Sahi53)Degats=Mur->MaxPV==6000?1215:900-900*Armure/1000;
+        else if(Piece){
+            if(Canon)Degats=P.Force*4;
+            if(P.Sapeur53)Degats=75;
+            if(Mur->MaxPV==6000)Degats=Degats*135/100;
+        }else Degats=FMath::Max(1,Degats*(100-Armure)/100);
+    }
     P.Feu=Tour;
     if(Canon){
-        Boulets.Add(FBoulet{P.Pos,XYMer(Cible),-1,Cible,P.Force/3,Tour,P.Modele=="Catapult"});
+        Boulets.Add(FBoulet{P.Pos,XYMer(Cible),-1,Cible,Siege?Degats:P.Force/3,Tour,P.Modele=="Catapult"});
         return;
     }
     P.Impact=Cible;
-    Percer(Cible,P.Fusil?2:P.Force,P.Navire?TEXT("Navire"):P.Fusil?TEXT("Fusil"):P.Modele=="Rider"?TEXT("Cavalerie"):TEXT("Melee"));
+    Percer(Cible,Degats,P.Navire?TEXT("Navire"):P.Fusil?TEXT("Fusil"):P.Modele=="Rider"?TEXT("Cavalerie"):TEXT("Melee"));
 }
 
 void FEmpire::Percer(int32 Cible,int32 Degats,const TCHAR* Type)
 {
     auto* Mur=Murs.Find(Cible);
     if(!Mur || Mur->PV<=0)return;
+    if(Siege && Halage50.Fermee && Cible==Halage50.Plan.Ancre)return;
     Blesser41(Mur->PV,Degats,Type,XYMer(Cible));
     if(!Mur->PV){
         Sol[Cible]=0;
