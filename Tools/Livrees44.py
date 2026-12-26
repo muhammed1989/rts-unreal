@@ -2,12 +2,6 @@
 from pathlib import Path
 import numpy as np
 import json, struct, sys, zlib
-art=Path(sys.argv[1])/'Architecture'
-out=Path(__file__).resolve().parents[1]/'Content'/'Osmanli'/'Livrees44'
-out.mkdir(parents=True,exist_ok=True)
-data=json.loads((art/'Manifest.json').read_text('utf8'))['modeles']
-codes=['ot','fr','hr','en','by','mo','ay','fr']
-wonders=['','notre-dame','great-palace-of-flensburg','cathedral-of-st-thomas','cathedral-of-divine-wisdom','monument-of-the-great-khan','prayer-hall-of-uqba','guild-hall']
 def convert(path,pays):
     raw=path.read_bytes()
     size=struct.unpack_from('<I',raw,12)[0]
@@ -54,18 +48,26 @@ def convert(path,pays):
     assert ids.max()<len(v)<65536 and len(ids)%3==0 and np.isfinite(v).all()
     verts=np.concatenate([(v*1000).round().astype('<i2').view('u1').reshape(-1,6),(n*127).round().astype('i1').view('u1'),c],axis=1)
     return struct.pack('<ii',len(v),len(ids))+verts.tobytes()+ids.astype('<u2').tobytes()
-for i,civ in enumerate(codes):
-    if i==0:continue
-    pack=bytearray()
-    for typ,model in enumerate(['capital-town-center','house','barracks','market','keep','stable','dock',wonders[i],'red-palace' if i==1 else 'burgrave-palace','mill']):
-        if typ==8 and i not in (1,2):continue
-        if civ=='mo':model={'house':'ger','keep':'steppe-redoubt','mill':'pasture'}.get(model,model)
-        choices=[v for v in data if v['civilisation']==civ and v['id']==model]
-        if not choices: raise ValueError((civ,model))
-        for x in choices:
-            key=10*typ+x['age']
-            buf=convert(art/x['fichier'],i)
-            blob=zlib.compress(buf,6)
-            pack+=struct.pack('<iii',key,len(blob),len(buf))+blob
-    (out/f'{i}.bin').write_bytes(pack)
-    print(civ,i,len(pack))
+
+if __name__=="__main__":
+    art=Path(sys.argv[1])/'Architecture'
+    out=Path(__file__).resolve().parents[1]/'Content'/'Osmanli'/'Livrees44'
+    out.mkdir(parents=True,exist_ok=True)
+    data=json.loads((art/'Manifest.json').read_text('utf8'))['modeles']
+    codes=['ot','fr','hr','en','by','mo','ay','fr']
+    wonders=['','notre-dame','great-palace-of-flensburg','cathedral-of-st-thomas','cathedral-of-divine-wisdom','monument-of-the-great-khan','prayer-hall-of-uqba','guild-hall']
+    for i,civ in enumerate(codes):
+        if i==0:continue
+        pack=bytearray()
+        for typ,model in enumerate(['capital-town-center','house','barracks','market','keep','stable','dock',wonders[i],'red-palace' if i==1 else 'burgrave-palace','mill']):
+            if typ==8 and i not in (1,2):continue
+            if civ=='mo':model={'house':'ger','keep':'steppe-redoubt','mill':'pasture'}.get(model,model)
+            choices=[v for v in data if v['civilisation']==civ and v['id']==model]
+            if not choices: raise ValueError((civ,model))
+            for x in choices:
+                key=10*typ+x['age']
+                buf=convert(art/x['fichier'],i)
+                blob=zlib.compress(buf,6)
+                pack+=struct.pack('<iii',key,len(blob),len(buf))+blob
+        (out/f'{i}.bin').write_bytes(pack)
+        print(civ,i,len(pack))

@@ -1165,9 +1165,9 @@ void Planter(FGeometrie& Futaie, FGeometrie& Decor, const TArray<int32>& SolVois
 #include "Prairie47.inl"
 
 void Touffes(FGeometrie& Decor, const TArray<int32>& Hauteur, int32 X, int32 Y, EAspect Aspect, bool Lisiere,
-             FPrairie47& Prairie,const Relief45::FRelief& Surface47,bool PiloteActif)
+             FGeometrie& Brins48,FPrairie47& Prairie,const Relief45::FRelief& Surface47,bool PiloteActif)
 {
-    if(TraceSentier(FVector2D(X,Y),Aspect)<.18f)Prairie30(Decor,Hauteur,X,Y,Lisiere);
+    if(TraceSentier(FVector2D(X,Y),Aspect)<.18f)Prairie30(Brins48,Hauteur,X,Y,Lisiere);
     const FVector2D Case(X, Y);
     const float Densite = FMath::PerlinNoise2D(Case * .42);
     const int32 Nombre = FMath::RoundToInt((Lisiere ? 4.7f : 3.8f) + 5.f * Densite);
@@ -1203,20 +1203,20 @@ void Touffes(FGeometrie& Decor, const TArray<int32>& Hauteur, int32 X, int32 Y, 
             const double Angle = Herbe.FRandRange(0.f, 2.f * PI);
             const FVector Direction(FMath::Cos(Angle), FMath::Sin(Angle), 0);
             const FVector P = Base + Direction * Herbe.FRandRange(2.f, 16.f);
-            const int32 A = Decor.Ajouter(P, Normale, FLinearColor(.065f, .085f, .022f));
-            Decor.Ajouter(P + FVector(-Direction.Y, Direction.X, 0) * 5, Normale, FLinearColor(.113f, .13f, .033f));
-            Decor.Ajouter(P + Direction * 11 + FVector(0, 0, Herbe.FRandRange(10.f, 26.f)), Normale, Pointe);
+            const int32 A = Brins48.Ajouter(P, Normale, FLinearColor(.065f, .085f, .022f));
+            Brins48.Ajouter(P + FVector(-Direction.Y, Direction.X, 0) * 5, Normale, FLinearColor(.113f, .13f, .033f));
+            Brins48.Ajouter(P + Direction * 11 + FVector(0, 0, Herbe.FRandRange(10.f, 26.f)), Normale, Pointe);
             // Conserver la normale éclairée sur la face visible depuis la caméra sud.
-            if(Direction.Y * 26. > 11.) Decor.Triangle(A,A+1,A+2);
-            else Decor.Triangle(A,A+2,A+1);
+            if(Direction.Y * 26. > 11.) Brins48.Triangle(A,A+1,A+2);
+            else Brins48.Triangle(A,A+2,A+1);
         }
         if (I % 4 == 0 && Densite > .17f)
         {
             const FVector Tige = Base + FVector(3, -2, 22);
             const FLinearColor Fleur = Aspect == EAspect::Salines ? FLinearColor(.70f, .61f, .42f)
                 : FLinearColor(.49f, .32f, .43f);
-            Facette(Decor, Base, Base + FVector(2, 0, 5), Tige, FLinearColor(.21f, .29f, .073f));
-            Facette(Decor, Tige + FVector(-4, 0, -1), Tige + FVector(3, -4, 0), Tige + FVector(4, 3, 0), Fleur);
+            Facette(Brins48, Base, Base + FVector(2, 0, 5), Tige, FLinearColor(.21f, .29f, .073f));
+            Facette(Brins48, Tige + FVector(-4, 0, -1), Tige + FVector(3, -4, 0), Tige + FVector(4, 3, 0), Fleur);
         }
     }
 }
@@ -1497,7 +1497,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
     Foret->RegisterComponent();
 
     const EAspect Aspect = K42>=0?EAspect(int(EAspect::Historique)+K42):Atlas[Carte].Aspect;
-    FGeometrie Terrain, Riviere, Decor, Futaie;
+    FGeometrie Terrain, Riviere, Decor, Futaie, Brins48;
     TBitArray<> Monuments = Siege ? CasesMonuments(Carte) : TBitArray<>(false,Total);
     TArray<FString> Rues;
     TArray<FIntPoint> Jardins;
@@ -1579,7 +1579,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
         if(V2){
             if(Type==Falaise){Pilote.Paroi(RocVisuel,Sol,X,Y);continue;}
             if(Type==Bois){Pilote.Bosquet(Futaie,RocVisuel,X,Y,Aspect);continue;}
-            if(Type==Libre)Pilote.Rivage(Futaie,Sol,X,Y);
+            if(Type==Libre)Pilote.Rivage(Futaie,Brins48,Sol,X,Y);
         }
         if (Type == Libre && !Urbain[Index(X,Y)])
         {
@@ -1587,11 +1587,11 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
                 || (X+1 < Largeur && Sol[Index(X+1,Y)] == Bois)
                 || (Y > 0 && Sol[Index(X,Y-1)] == Bois)
                 || (Y+1 < Profondeur && Sol[Index(X,Y+1)] == Bois);
-            if(V2)Pilote.SousBois(Futaie,RocVisuel,X,Y,Lisiere,Aspect);
+            if(V2)Pilote.SousBois(Futaie,Brins48,RocVisuel,X,Y,Lisiere,Aspect);
             else if(!Siege && X>0 && X+1<Largeur && Y>0 && Y+1<Profondeur)
-                Relief44::Lisieres(Futaie,Decor,Sol,RocVisuel,X,Y,Aspect,Lisiere);
-            Touffes(Decor, Hauteur, X, Y, Aspect, Lisiere, Prairie, Pilote, V2);
-            if(Siege && !Monuments[Index(X,Y)])Glacis(Decor,Hauteur,X,Y);
+                Relief44::Lisieres(Futaie,Brins48,Sol,RocVisuel,X,Y,Aspect,Lisiere);
+            Touffes(Decor, Hauteur, X, Y, Aspect, Lisiere, Brins48, Prairie, Pilote, V2);
+            if(Siege && !Monuments[Index(X,Y)])Glacis(Brins48,Hauteur,X,Y);
         }
         if (!Monuments[Index(X, Y)]) Planter(Futaie, Decor, Sol, RocVisuel, X, Y, Type, Alea, Aspect);
     }
@@ -1676,6 +1676,12 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
     Riviere=FGeometrie{};
     Decor.Envoyer(*Maillage, 2, Materiau, false);
     Decor=FGeometrie{};
+    if(!Brins48.Sommets.IsEmpty()){
+        auto* Herbe48=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SeuilU2/Prairie47/M_Lisieres48.M_Lisieres48"));
+        Brins48.Envoyer(*Maillage,3,Herbe48?Herbe48:Materiau,false);
+        UE_LOG(LogTemp,Display,TEXT("HERBE48 triangles=%d mat=%d"),Brins48.Triangles.Num()/3,Herbe48!=nullptr);
+        Brins48=FGeometrie{};
+    }
     // Oblique projection retains grain on both the crown and vertical branches.
     Futaie.UV0.Reserve(Futaie.Sommets.Num());
     for(const FVector& V:Futaie.Sommets)

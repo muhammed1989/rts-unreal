@@ -1,0 +1,2152 @@
+style;index;code;age;nom;plan
+1;0;AB_lumber_camp_A1;1;Camp de bûcherons;bois
+1;1;AB_lumber_camp_A2;2;Camp de bûcherons;bois
+1;2;AB_lumber_camp_A3;3;Camp de bûcherons;bois
+1;3;AB_lumber_camp_A4;4;Camp de bûcherons;bois
+1;4;AB_mining_camp_A1;1;Camp de mineurs;mine
+1;5;AB_mining_camp_A2;2;Camp de mineurs;mine
+1;6;AB_mining_camp_A3;3;Camp de mineurs;mine
+1;7;AB_mining_camp_A4;4;Camp de mineurs;mine
+1;8;AB_farm_A1;1;Ferme;champ
+1;9;AB_farm_A2;2;Ferme;champ
+1;10;AB_farm_A3;3;Ferme;champ
+1;11;AB_farm_A4;4;Ferme;champ
+1;12;AB_capital_town_center_A1;1;Forum de la capitale;capitale
+1;13;AB_capital_town_center_A2;2;Forum de la capitale;capitale
+1;14;AB_capital_town_center_A3;3;Forum de la capitale;capitale
+1;15;AB_capital_town_center_A4;4;Forum de la capitale;capitale
+1;16;AB_house_A1;1;Habitation;logis
+1;17;AB_house_A2;2;Habitation;logis
+1;18;AB_house_A3;3;Habitation;logis
+1;19;AB_house_A4;4;Habitation;logis
+1;20;AB_mill_A1;1;Moulin;moulin
+1;21;AB_mill_A2;2;Moulin;moulin
+1;22;AB_mill_A3;3;Moulin;moulin
+1;23;AB_mill_A4;4;Moulin;moulin
+1;24;AB_barracks_A1;1;Caserne;caserne
+1;25;AB_barracks_A2;2;Caserne;caserne
+1;26;AB_barracks_A3;3;Caserne;caserne
+1;27;AB_barracks_A4;4;Caserne;caserne
+1;28;AB_dock_A1;1;Port;quai
+1;29;AB_dock_A2;2;Port;quai
+1;30;AB_dock_A3;3;Port;quai
+1;31;AB_dock_A4;4;Port;quai
+1;32;AB_palisade_A1;1;Palissade;pieux
+1;33;AB_palisade_A2;2;Palissade;pieux
+1;34;AB_palisade_A3;3;Palissade;pieux
+1;35;AB_palisade_A4;4;Palissade;pieux
+1;36;AB_palisade_gate_A1;1;Porte de palissade;barriere
+1;37;AB_palisade_gate_A2;2;Porte de palissade;barriere
+1;38;AB_palisade_gate_A3;3;Porte de palissade;barriere
+1;39;AB_palisade_gate_A4;4;Porte de palissade;barriere
+1;40;AB_outpost_A1;1;Poste avancé;tour
+1;41;AB_outpost_A2;2;Poste avancé;tour
+1;42;AB_outpost_A3;3;Poste avancé;tour
+1;43;AB_outpost_A4;4;Poste avancé;tour
+1;44;AB_house_of_wisdom_A1;1;Maison de la sagesse;college
+1;45;AB_house_of_wisdom_A2;2;Maison de la sagesse;college
+1;46;AB_house_of_wisdom_A3;3;Maison de la sagesse;college
+1;47;AB_house_of_wisdom_A4;4;Maison de la sagesse;college
+1;48;AB_town_center_A2;2;Forum supplémentaire;forum
+1;49;AB_town_center_A3;3;Forum supplémentaire;forum
+1;50;AB_town_center_A4;4;Forum supplémentaire;forum
+1;51;AB_market_A2;2;Marché;marche
+1;52;AB_market_A3;3;Marché;marche
+1;53;AB_market_A4;4;Marché;marche
+1;54;AB_archery_range_A2;2;Camp de tir à l’arc;tir
+1;55;AB_archery_range_A3;3;Camp de tir à l’arc;tir
+1;56;AB_archery_range_A4;4;Camp de tir à l’arc;tir
+1;57;AB_stable_A2;2;Écurie;ecurie
+1;58;AB_stable_A3;3;Écurie;ecurie
+1;59;AB_stable_A4;4;Écurie;ecurie
+1;60;AB_stone_wall_A2;2;Mur de pierre;mur
+1;61;AB_stone_wall_A3;3;Mur de pierre;mur
+1;62;AB_stone_wall_A4;4;Mur de pierre;mur
+1;63;AB_stone_wall_gate_A2;2;Porte de mur de pierre;portail
+1;64;AB_stone_wall_gate_A3;3;Porte de mur de pierre;portail
+1;65;AB_stone_wall_gate_A4;4;Porte de mur de pierre;portail
+1;66;AB_stone_wall_tower_A2;2;Tour en pierre;bastion
+1;67;AB_stone_wall_tower_A3;3;Tour en pierre;bastion
+1;68;AB_stone_wall_tower_A4;4;Tour en pierre;bastion
+1;69;AB_blacksmith_A2;2;Atelier de forgeron;forge
+1;70;AB_blacksmith_A3;3;Atelier de forgeron;forge
+1;71;AB_blacksmith_A4;4;Atelier de forgeron;forge
+1;72;AB_siege_workshop_A3;3;Atelier de siège;atelier
+1;73;AB_siege_workshop_A4;4;Atelier de siège;atelier
+1;74;AB_keep_A3;3;Donjon;fort
+1;75;AB_keep_A4;4;Donjon;fort
+1;76;AB_mosque_A3;3;Mosquée;mosquee
+1;77;AB_mosque_A4;4;Mosquée;mosquee
+1;78;AB_madrasa_A4;4;Médersa;college
+1;79;AB_prayer_hall_of_uqba_A4;4;Salle de prière d’Oqba;grandeMosquee
+2;0;AY_lumber_camp_A1;1;Camp de bûcherons;bois
+2;1;AY_lumber_camp_A2;2;Camp de bûcherons;bois
+2;2;AY_lumber_camp_A3;3;Camp de bûcherons;bois
+2;3;AY_lumber_camp_A4;4;Camp de bûcherons;bois
+2;4;AY_mining_camp_A1;1;Camp de mineurs;mine
+2;5;AY_mining_camp_A2;2;Camp de mineurs;mine
+2;6;AY_mining_camp_A3;3;Camp de mineurs;mine
+2;7;AY_mining_camp_A4;4;Camp de mineurs;mine
+2;8;AY_farm_A1;1;Ferme;champ
+2;9;AY_farm_A2;2;Ferme;champ
+2;10;AY_farm_A3;3;Ferme;champ
+2;11;AY_farm_A4;4;Ferme;champ
+2;12;AY_capital_town_center_A1;1;Forum de la capitale;capitale
+2;13;AY_capital_town_center_A2;2;Forum de la capitale;capitale
+2;14;AY_capital_town_center_A3;3;Forum de la capitale;capitale
+2;15;AY_capital_town_center_A4;4;Forum de la capitale;capitale
+2;16;AY_house_A1;1;Habitation;logis
+2;17;AY_house_A2;2;Habitation;logis
+2;18;AY_house_A3;3;Habitation;logis
+2;19;AY_house_A4;4;Habitation;logis
+2;20;AY_mill_A1;1;Moulin;moulin
+2;21;AY_mill_A2;2;Moulin;moulin
+2;22;AY_mill_A3;3;Moulin;moulin
+2;23;AY_mill_A4;4;Moulin;moulin
+2;24;AY_barracks_A1;1;Caserne;caserne
+2;25;AY_barracks_A2;2;Caserne;caserne
+2;26;AY_barracks_A3;3;Caserne;caserne
+2;27;AY_barracks_A4;4;Caserne;caserne
+2;28;AY_dock_A1;1;Port;quai
+2;29;AY_dock_A2;2;Port;quai
+2;30;AY_dock_A3;3;Port;quai
+2;31;AY_dock_A4;4;Port;quai
+2;32;AY_palisade_A1;1;Palissade;pieux
+2;33;AY_palisade_A2;2;Palissade;pieux
+2;34;AY_palisade_A3;3;Palissade;pieux
+2;35;AY_palisade_A4;4;Palissade;pieux
+2;36;AY_palisade_gate_A1;1;Porte de palissade;barriere
+2;37;AY_palisade_gate_A2;2;Porte de palissade;barriere
+2;38;AY_palisade_gate_A3;3;Porte de palissade;barriere
+2;39;AY_palisade_gate_A4;4;Porte de palissade;barriere
+2;40;AY_outpost_A1;1;Poste avancé;tour
+2;41;AY_outpost_A2;2;Poste avancé;tour
+2;42;AY_outpost_A3;3;Poste avancé;tour
+2;43;AY_outpost_A4;4;Poste avancé;tour
+2;44;AY_house_of_wisdom_A1;1;Maison de la sagesse;college
+2;45;AY_house_of_wisdom_A2;2;Maison de la sagesse;college
+2;46;AY_house_of_wisdom_A3;3;Maison de la sagesse;college
+2;47;AY_house_of_wisdom_A4;4;Maison de la sagesse;college
+2;48;AY_town_center_A2;2;Forum supplémentaire;forum
+2;49;AY_town_center_A3;3;Forum supplémentaire;forum
+2;50;AY_town_center_A4;4;Forum supplémentaire;forum
+2;51;AY_market_A2;2;Marché;marche
+2;52;AY_market_A3;3;Marché;marche
+2;53;AY_market_A4;4;Marché;marche
+2;54;AY_archery_range_A2;2;Camp de tir à l’arc;tir
+2;55;AY_archery_range_A3;3;Camp de tir à l’arc;tir
+2;56;AY_archery_range_A4;4;Camp de tir à l’arc;tir
+2;57;AY_stable_A2;2;Écurie;ecurie
+2;58;AY_stable_A3;3;Écurie;ecurie
+2;59;AY_stable_A4;4;Écurie;ecurie
+2;60;AY_stone_wall_A2;2;Mur de pierre;mur
+2;61;AY_stone_wall_A3;3;Mur de pierre;mur
+2;62;AY_stone_wall_A4;4;Mur de pierre;mur
+2;63;AY_stone_wall_gate_A2;2;Porte de mur de pierre;portail
+2;64;AY_stone_wall_gate_A3;3;Porte de mur de pierre;portail
+2;65;AY_stone_wall_gate_A4;4;Porte de mur de pierre;portail
+2;66;AY_stone_wall_tower_A2;2;Tour en pierre;bastion
+2;67;AY_stone_wall_tower_A3;3;Tour en pierre;bastion
+2;68;AY_stone_wall_tower_A4;4;Tour en pierre;bastion
+2;69;AY_blacksmith_A2;2;Atelier de forgeron;forge
+2;70;AY_blacksmith_A3;3;Atelier de forgeron;forge
+2;71;AY_blacksmith_A4;4;Atelier de forgeron;forge
+2;72;AY_siege_workshop_A3;3;Atelier de siège;atelier
+2;73;AY_siege_workshop_A4;4;Atelier de siège;atelier
+2;74;AY_keep_A3;3;Donjon;fort
+2;75;AY_keep_A4;4;Donjon;fort
+2;76;AY_mosque_A3;3;Mosquée;mosquee
+2;77;AY_mosque_A4;4;Mosquée;mosquee
+2;78;AY_madrasa_A4;4;Médersa;college
+2;79;AY_prayer_hall_of_uqba_A4;4;Salle de prière d’Oqba;grandeMosquee
+3;0;BY_lumber_camp_A1;1;Camp de bûcherons;bois
+3;1;BY_lumber_camp_A2;2;Camp de bûcherons;bois
+3;2;BY_lumber_camp_A3;3;Camp de bûcherons;bois
+3;3;BY_lumber_camp_A4;4;Camp de bûcherons;bois
+3;4;BY_mining_camp_A1;1;Camp de mineurs;mine
+3;5;BY_mining_camp_A2;2;Camp de mineurs;mine
+3;6;BY_mining_camp_A3;3;Camp de mineurs;mine
+3;7;BY_mining_camp_A4;4;Camp de mineurs;mine
+3;8;BY_cistern_A1;1;Citerne;citerne
+3;9;BY_cistern_A2;2;Citerne;citerne
+3;10;BY_cistern_A3;3;Citerne;citerne
+3;11;BY_cistern_A4;4;Citerne;citerne
+3;12;BY_capital_town_center_A1;1;Forum de la capitale;capitale
+3;13;BY_capital_town_center_A2;2;Forum de la capitale;capitale
+3;14;BY_capital_town_center_A3;3;Forum de la capitale;capitale
+3;15;BY_capital_town_center_A4;4;Forum de la capitale;capitale
+3;16;BY_house_A1;1;Habitation;logis
+3;17;BY_house_A2;2;Habitation;logis
+3;18;BY_house_A3;3;Habitation;logis
+3;19;BY_house_A4;4;Habitation;logis
+3;20;BY_mill_A1;1;Moulin;moulin
+3;21;BY_mill_A2;2;Moulin;moulin
+3;22;BY_mill_A3;3;Moulin;moulin
+3;23;BY_mill_A4;4;Moulin;moulin
+3;24;BY_olive_grove_A1;1;Oliveraie;oliviers
+3;25;BY_olive_grove_A2;2;Oliveraie;oliviers
+3;26;BY_olive_grove_A3;3;Oliveraie;oliviers
+3;27;BY_olive_grove_A4;4;Oliveraie;oliviers
+3;28;BY_barracks_A1;1;Caserne;caserne
+3;29;BY_barracks_A2;2;Caserne;caserne
+3;30;BY_barracks_A3;3;Caserne;caserne
+3;31;BY_barracks_A4;4;Caserne;caserne
+3;32;BY_dock_A1;1;Port;quai
+3;33;BY_dock_A2;2;Port;quai
+3;34;BY_dock_A3;3;Port;quai
+3;35;BY_dock_A4;4;Port;quai
+3;36;BY_aqueduct_A1;1;Aqueduc;aqua
+3;37;BY_aqueduct_A2;2;Aqueduc;aqua
+3;38;BY_aqueduct_A3;3;Aqueduc;aqua
+3;39;BY_aqueduct_A4;4;Aqueduc;aqua
+3;40;BY_palisade_A1;1;Palissade;pieux
+3;41;BY_palisade_A2;2;Palissade;pieux
+3;42;BY_palisade_A3;3;Palissade;pieux
+3;43;BY_palisade_A4;4;Palissade;pieux
+3;44;BY_palisade_gate_A1;1;Porte de palissade;barriere
+3;45;BY_palisade_gate_A2;2;Porte de palissade;barriere
+3;46;BY_palisade_gate_A3;3;Porte de palissade;barriere
+3;47;BY_palisade_gate_A4;4;Porte de palissade;barriere
+3;48;BY_outpost_A1;1;Poste avancé;tour
+3;49;BY_outpost_A2;2;Poste avancé;tour
+3;50;BY_outpost_A3;3;Poste avancé;tour
+3;51;BY_outpost_A4;4;Poste avancé;tour
+3;52;BY_town_center_A2;2;Forum supplémentaire;forum
+3;53;BY_town_center_A3;3;Forum supplémentaire;forum
+3;54;BY_town_center_A4;4;Forum supplémentaire;forum
+3;55;BY_market_A2;2;Marché;marche
+3;56;BY_market_A3;3;Marché;marche
+3;57;BY_market_A4;4;Marché;marche
+3;58;BY_archery_range_A2;2;Camp de tir à l’arc;tir
+3;59;BY_archery_range_A3;3;Camp de tir à l’arc;tir
+3;60;BY_archery_range_A4;4;Camp de tir à l’arc;tir
+3;61;BY_stable_A2;2;Écurie;ecurie
+3;62;BY_stable_A3;3;Écurie;ecurie
+3;63;BY_stable_A4;4;Écurie;ecurie
+3;64;BY_mercenary_house_A2;2;Maison des mercenaires;mercenaires
+3;65;BY_mercenary_house_A3;3;Maison des mercenaires;mercenaires
+3;66;BY_mercenary_house_A4;4;Maison des mercenaires;mercenaires
+3;67;BY_stone_wall_A2;2;Mur de pierre;mur
+3;68;BY_stone_wall_A3;3;Mur de pierre;mur
+3;69;BY_stone_wall_A4;4;Mur de pierre;mur
+3;70;BY_stone_wall_gate_A2;2;Porte de mur de pierre;portail
+3;71;BY_stone_wall_gate_A3;3;Porte de mur de pierre;portail
+3;72;BY_stone_wall_gate_A4;4;Porte de mur de pierre;portail
+3;73;BY_stone_wall_tower_A2;2;Tour en pierre;bastion
+3;74;BY_stone_wall_tower_A3;3;Tour en pierre;bastion
+3;75;BY_stone_wall_tower_A4;4;Tour en pierre;bastion
+3;76;BY_blacksmith_A2;2;Atelier de forgeron;forge
+3;77;BY_blacksmith_A3;3;Atelier de forgeron;forge
+3;78;BY_blacksmith_A4;4;Atelier de forgeron;forge
+3;79;BY_grand_winery_A2;2;Grand vignoble;vignoble
+3;80;BY_grand_winery_A3;3;Grand vignoble;vignoble
+3;81;BY_grand_winery_A4;4;Grand vignoble;vignoble
+3;82;BY_imperial_hippodrome_A2;2;Hippodrome impérial;piste
+3;83;BY_imperial_hippodrome_A3;3;Hippodrome impérial;piste
+3;84;BY_imperial_hippodrome_A4;4;Hippodrome impérial;piste
+3;85;BY_siege_workshop_A3;3;Atelier de siège;atelier
+3;86;BY_siege_workshop_A4;4;Atelier de siège;atelier
+3;87;BY_keep_A3;3;Donjon;fort
+3;88;BY_keep_A4;4;Donjon;fort
+3;89;BY_monastery_A3;3;Monastère;abbaye
+3;90;BY_monastery_A4;4;Monastère;abbaye
+3;91;BY_cistern_of_the_first_hill_A3;3;Citerne de la Première colline;aqueduc
+3;92;BY_cistern_of_the_first_hill_A4;4;Citerne de la Première colline;aqueduc
+3;93;BY_golden_horn_tower_A3;3;Tour de la Corne d’Or;vigie
+3;94;BY_golden_horn_tower_A4;4;Tour de la Corne d’Or;vigie
+3;95;BY_university_A4;4;Université;college
+3;96;BY_palatine_school_A4;4;École palatine;academie
+3;97;BY_foreign_engineering_company_A4;4;Société d’ingénierie étrangère;arsenal
+3;98;BY_cathedral_of_divine_wisdom_A4;4;Cathédrale de la Sagesse divine;basilique
+4;0;CH_lumber_camp_A1;1;Camp de bûcherons;bois
+4;1;CH_lumber_camp_A2;2;Camp de bûcherons;bois
+4;2;CH_lumber_camp_A3;3;Camp de bûcherons;bois
+4;3;CH_lumber_camp_A4;4;Camp de bûcherons;bois
+4;4;CH_mining_camp_A1;1;Camp de mineurs;mine
+4;5;CH_mining_camp_A2;2;Camp de mineurs;mine
+4;6;CH_mining_camp_A3;3;Camp de mineurs;mine
+4;7;CH_mining_camp_A4;4;Camp de mineurs;mine
+4;8;CH_farm_A1;1;Ferme;champ
+4;9;CH_farm_A2;2;Ferme;champ
+4;10;CH_farm_A3;3;Ferme;champ
+4;11;CH_farm_A4;4;Ferme;champ
+4;12;CH_capital_town_center_A1;1;Forum de la capitale;capitale
+4;13;CH_capital_town_center_A2;2;Forum de la capitale;capitale
+4;14;CH_capital_town_center_A3;3;Forum de la capitale;capitale
+4;15;CH_capital_town_center_A4;4;Forum de la capitale;capitale
+4;16;CH_house_A1;1;Habitation;logis
+4;17;CH_house_A2;2;Habitation;logis
+4;18;CH_house_A3;3;Habitation;logis
+4;19;CH_house_A4;4;Habitation;logis
+4;20;CH_mill_A1;1;Moulin;moulin
+4;21;CH_mill_A2;2;Moulin;moulin
+4;22;CH_mill_A3;3;Moulin;moulin
+4;23;CH_mill_A4;4;Moulin;moulin
+4;24;CH_village_A1;1;Village;hameau
+4;25;CH_village_A2;2;Village;hameau
+4;26;CH_village_A3;3;Village;hameau
+4;27;CH_village_A4;4;Village;hameau
+4;28;CH_barracks_A1;1;Caserne;caserne
+4;29;CH_barracks_A2;2;Caserne;caserne
+4;30;CH_barracks_A3;3;Caserne;caserne
+4;31;CH_barracks_A4;4;Caserne;caserne
+4;32;CH_dock_A1;1;Port;quai
+4;33;CH_dock_A2;2;Port;quai
+4;34;CH_dock_A3;3;Port;quai
+4;35;CH_dock_A4;4;Port;quai
+4;36;CH_palisade_A1;1;Palissade;pieux
+4;37;CH_palisade_A2;2;Palissade;pieux
+4;38;CH_palisade_A3;3;Palissade;pieux
+4;39;CH_palisade_A4;4;Palissade;pieux
+4;40;CH_palisade_gate_A1;1;Porte de palissade;barriere
+4;41;CH_palisade_gate_A2;2;Porte de palissade;barriere
+4;42;CH_palisade_gate_A3;3;Porte de palissade;barriere
+4;43;CH_palisade_gate_A4;4;Porte de palissade;barriere
+4;44;CH_outpost_A1;1;Poste avancé;tour
+4;45;CH_outpost_A2;2;Poste avancé;tour
+4;46;CH_outpost_A3;3;Poste avancé;tour
+4;47;CH_outpost_A4;4;Poste avancé;tour
+4;48;CH_town_center_A2;2;Forum supplémentaire;forum
+4;49;CH_town_center_A3;3;Forum supplémentaire;forum
+4;50;CH_town_center_A4;4;Forum supplémentaire;forum
+4;51;CH_market_A2;2;Marché;marche
+4;52;CH_market_A3;3;Marché;marche
+4;53;CH_market_A4;4;Marché;marche
+4;54;CH_granary_A2;2;Silo à grain;grange
+4;55;CH_granary_A3;3;Silo à grain;grange
+4;56;CH_granary_A4;4;Silo à grain;grange
+4;57;CH_archery_range_A2;2;Camp de tir à l’arc;tir
+4;58;CH_archery_range_A3;3;Camp de tir à l’arc;tir
+4;59;CH_archery_range_A4;4;Camp de tir à l’arc;tir
+4;60;CH_stable_A2;2;Écurie;ecurie
+4;61;CH_stable_A3;3;Écurie;ecurie
+4;62;CH_stable_A4;4;Écurie;ecurie
+4;63;CH_stone_wall_A2;2;Mur de pierre;mur
+4;64;CH_stone_wall_A3;3;Mur de pierre;mur
+4;65;CH_stone_wall_A4;4;Mur de pierre;mur
+4;66;CH_stone_wall_gate_A2;2;Porte de mur de pierre;portail
+4;67;CH_stone_wall_gate_A3;3;Porte de mur de pierre;portail
+4;68;CH_stone_wall_gate_A4;4;Porte de mur de pierre;portail
+4;69;CH_stone_wall_tower_A2;2;Tour en pierre;bastion
+4;70;CH_stone_wall_tower_A3;3;Tour en pierre;bastion
+4;71;CH_stone_wall_tower_A4;4;Tour en pierre;bastion
+4;72;CH_blacksmith_A2;2;Atelier de forgeron;forge
+4;73;CH_blacksmith_A3;3;Atelier de forgeron;forge
+4;74;CH_blacksmith_A4;4;Atelier de forgeron;forge
+4;75;CH_imperial_academy_A2;2;Académie impériale;academie
+4;76;CH_imperial_academy_A3;3;Académie impériale;academie
+4;77;CH_imperial_academy_A4;4;Académie impériale;academie
+4;78;CH_barbican_of_the_sun_A2;2;Barbacane du soleil;portes
+4;79;CH_barbican_of_the_sun_A3;3;Barbacane du soleil;portes
+4;80;CH_barbican_of_the_sun_A4;4;Barbacane du soleil;portes
+4;81;CH_siege_workshop_A3;3;Atelier de siège;atelier
+4;82;CH_siege_workshop_A4;4;Atelier de siège;atelier
+4;83;CH_keep_A3;3;Donjon;fort
+4;84;CH_keep_A4;4;Donjon;fort
+4;85;CH_monastery_A3;3;Monastère;abbaye
+4;86;CH_monastery_A4;4;Monastère;abbaye
+4;87;CH_pagoda_A3;3;Pagode;pagode
+4;88;CH_pagoda_A4;4;Pagode;pagode
+4;89;CH_astronomical_clocktower_A3;3;Horloge astronomique;horloge
+4;90;CH_astronomical_clocktower_A4;4;Horloge astronomique;horloge
+4;91;CH_imperial_palace_A3;3;Palais impérial;imperial
+4;92;CH_imperial_palace_A4;4;Palais impérial;imperial
+4;93;CH_university_A4;4;Université;college
+4;94;CH_spirit_way_A4;4;Allée des esprits;jardin
+4;95;CH_great_wall_gatehouse_A4;4;Porterie de la Grande Muraille;portes
+4;96;CH_enclave_of_the_emperor_A4;4;Enclave de l’empereur;imperial
+5;0;DE_lumber_camp_A1;1;Camp de bûcherons;bois
+5;1;DE_lumber_camp_A2;2;Camp de bûcherons;bois
+5;2;DE_lumber_camp_A3;3;Camp de bûcherons;bois
+5;3;DE_lumber_camp_A4;4;Camp de bûcherons;bois
+5;4;DE_mining_camp_A1;1;Camp de mineurs;mine
+5;5;DE_mining_camp_A2;2;Camp de mineurs;mine
+5;6;DE_mining_camp_A3;3;Camp de mineurs;mine
+5;7;DE_mining_camp_A4;4;Camp de mineurs;mine
+5;8;DE_farm_A1;1;Ferme;champ
+5;9;DE_farm_A2;2;Ferme;champ
+5;10;DE_farm_A3;3;Ferme;champ
+5;11;DE_farm_A4;4;Ferme;champ
+5;12;DE_capital_town_center_A1;1;Forum de la capitale;capitale
+5;13;DE_capital_town_center_A2;2;Forum de la capitale;capitale
+5;14;DE_capital_town_center_A3;3;Forum de la capitale;capitale
+5;15;DE_capital_town_center_A4;4;Forum de la capitale;capitale
+5;16;DE_house_A1;1;Habitation;logis
+5;17;DE_house_A2;2;Habitation;logis
+5;18;DE_house_A3;3;Habitation;logis
+5;19;DE_house_A4;4;Habitation;logis
+5;20;DE_mill_A1;1;Moulin;moulin
+5;21;DE_mill_A2;2;Moulin;moulin
+5;22;DE_mill_A3;3;Moulin;moulin
+5;23;DE_mill_A4;4;Moulin;moulin
+5;24;DE_barracks_A1;1;Caserne;caserne
+5;25;DE_barracks_A2;2;Caserne;caserne
+5;26;DE_barracks_A3;3;Caserne;caserne
+5;27;DE_barracks_A4;4;Caserne;caserne
+5;28;DE_dock_A1;1;Port;quai
+5;29;DE_dock_A2;2;Port;quai
+5;30;DE_dock_A3;3;Port;quai
+5;31;DE_dock_A4;4;Port;quai
+5;32;DE_palisade_A1;1;Palissade;pieux
+5;33;DE_palisade_A2;2;Palissade;pieux
+5;34;DE_palisade_A3;3;Palissade;pieux
+5;35;DE_palisade_A4;4;Palissade;pieux
+5;36;DE_palisade_gate_A1;1;Porte de palissade;barriere
+5;37;DE_palisade_gate_A2;2;Porte de palissade;barriere
+5;38;DE_palisade_gate_A3;3;Porte de palissade;barriere
+5;39;DE_palisade_gate_A4;4;Porte de palissade;barriere
+5;40;DE_outpost_A1;1;Poste avancé;tour
+5;41;DE_outpost_A2;2;Poste avancé;tour
+5;42;DE_outpost_A3;3;Poste avancé;tour
+5;43;DE_outpost_A4;4;Poste avancé;tour
+5;44;DE_mosque_A1;1;Mosquée;mosquee
+5;45;DE_mosque_A2;2;Mosquée;mosquee
+5;46;DE_mosque_A3;3;Mosquée;mosquee
+5;47;DE_mosque_A4;4;Mosquée;mosquee
+5;48;DE_town_center_A2;2;Forum supplémentaire;forum
+5;49;DE_town_center_A3;3;Forum supplémentaire;forum
+5;50;DE_town_center_A4;4;Forum supplémentaire;forum
+5;51;DE_market_A2;2;Marché;marche
+5;52;DE_market_A3;3;Marché;marche
+5;53;DE_market_A4;4;Marché;marche
+5;54;DE_archery_range_A2;2;Camp de tir à l’arc;tir
+5;55;DE_archery_range_A3;3;Camp de tir à l’arc;tir
+5;56;DE_archery_range_A4;4;Camp de tir à l’arc;tir
+5;57;DE_stable_A2;2;Écurie;ecurie
+5;58;DE_stable_A3;3;Écurie;ecurie
+5;59;DE_stable_A4;4;Écurie;ecurie
+5;60;DE_stone_wall_A2;2;Mur de pierre;mur
+5;61;DE_stone_wall_A3;3;Mur de pierre;mur
+5;62;DE_stone_wall_A4;4;Mur de pierre;mur
+5;63;DE_stone_wall_gate_A2;2;Porte de mur de pierre;portail
+5;64;DE_stone_wall_gate_A3;3;Porte de mur de pierre;portail
+5;65;DE_stone_wall_gate_A4;4;Porte de mur de pierre;portail
+5;66;DE_stone_wall_tower_A2;2;Tour en pierre;bastion
+5;67;DE_stone_wall_tower_A3;3;Tour en pierre;bastion
+5;68;DE_stone_wall_tower_A4;4;Tour en pierre;bastion
+5;69;DE_blacksmith_A2;2;Atelier de forgeron;forge
+5;70;DE_blacksmith_A3;3;Atelier de forgeron;forge
+5;71;DE_blacksmith_A4;4;Atelier de forgeron;forge
+5;72;DE_dome_of_the_faith_A2;2;Dôme de la foi;grandeMosquee
+5;73;DE_dome_of_the_faith_A3;3;Dôme de la foi;grandeMosquee
+5;74;DE_dome_of_the_faith_A4;4;Dôme de la foi;grandeMosquee
+5;75;DE_tower_of_victory_A2;2;Tour de la victoire;vigie
+5;76;DE_tower_of_victory_A3;3;Tour de la victoire;vigie
+5;77;DE_tower_of_victory_A4;4;Tour de la victoire;vigie
+5;78;DE_siege_workshop_A3;3;Atelier de siège;atelier
+5;79;DE_siege_workshop_A4;4;Atelier de siège;atelier
+5;80;DE_keep_A3;3;Donjon;fort
+5;81;DE_keep_A4;4;Donjon;fort
+5;82;DE_compound_of_the_defender_A3;3;Enceinte du défenseur;citadelle
+5;83;DE_compound_of_the_defender_A4;4;Enceinte du défenseur;citadelle
+5;84;DE_house_of_learning_A3;3;Maison du savoir;academie
+5;85;DE_house_of_learning_A4;4;Maison du savoir;academie
+5;86;DE_madrasa_A4;4;Médersa;college
+5;87;DE_hisar_academy_A4;4;Académie d’Hisar;academie
+5;88;DE_palace_of_the_sultan_A4;4;Palais du sultan;palais
+5;89;DE_great_palace_of_agra_A4;4;Grand palais d’Agra;palais
+6;0;EN_lumber_camp_A1;1;Camp de bûcherons;bois
+6;1;EN_lumber_camp_A2;2;Camp de bûcherons;bois
+6;2;EN_lumber_camp_A3;3;Camp de bûcherons;bois
+6;3;EN_lumber_camp_A4;4;Camp de bûcherons;bois
+6;4;EN_mining_camp_A1;1;Camp de mineurs;mine
+6;5;EN_mining_camp_A2;2;Camp de mineurs;mine
+6;6;EN_mining_camp_A3;3;Camp de mineurs;mine
+6;7;EN_mining_camp_A4;4;Camp de mineurs;mine
+6;8;EN_farm_A1;1;Ferme;champ
+6;9;EN_farm_A2;2;Ferme;champ
+6;10;EN_farm_A3;3;Ferme;champ
+6;11;EN_farm_A4;4;Ferme;champ
+6;12;EN_capital_town_center_A1;1;Forum de la capitale;capitale
+6;13;EN_capital_town_center_A2;2;Forum de la capitale;capitale
+6;14;EN_capital_town_center_A3;3;Forum de la capitale;capitale
+6;15;EN_capital_town_center_A4;4;Forum de la capitale;capitale
+6;16;EN_house_A1;1;Habitation;logis
+6;17;EN_house_A2;2;Habitation;logis
+6;18;EN_house_A3;3;Habitation;logis
+6;19;EN_house_A4;4;Habitation;logis
+6;20;EN_mill_A1;1;Moulin;moulin
+6;21;EN_mill_A2;2;Moulin;moulin
+6;22;EN_mill_A3;3;Moulin;moulin
+6;23;EN_mill_A4;4;Moulin;moulin
+6;24;EN_barracks_A1;1;Caserne;caserne
+6;25;EN_barracks_A2;2;Caserne;caserne
+6;26;EN_barracks_A3;3;Caserne;caserne
+6;27;EN_barracks_A4;4;Caserne;caserne
+6;28;EN_dock_A1;1;Port;quai
+6;29;EN_dock_A2;2;Port;quai
+6;30;EN_dock_A3;3;Port;quai
+6;31;EN_dock_A4;4;Port;quai
+6;32;EN_palisade_A1;1;Palissade;pieux
+6;33;EN_palisade_A2;2;Palissade;pieux
+6;34;EN_palisade_A3;3;Palissade;pieux
+6;35;EN_palisade_A4;4;Palissade;pieux
+6;36;EN_palisade_gate_A1;1;Porte de palissade;barriere
+6;37;EN_palisade_gate_A2;2;Porte de palissade;barriere
+6;38;EN_palisade_gate_A3;3;Porte de palissade;barriere
+6;39;EN_palisade_gate_A4;4;Porte de palissade;barriere
+6;40;EN_outpost_A1;1;Poste avancé;tour
+6;41;EN_outpost_A2;2;Poste avancé;tour
+6;42;EN_outpost_A3;3;Poste avancé;tour
+6;43;EN_outpost_A4;4;Poste avancé;tour
+6;44;EN_town_center_A2;2;Forum supplémentaire;forum
+6;45;EN_town_center_A3;3;Forum supplémentaire;forum
+6;46;EN_town_center_A4;4;Forum supplémentaire;forum
+6;47;EN_market_A2;2;Marché;marche
+6;48;EN_market_A3;3;Marché;marche
+6;49;EN_market_A4;4;Marché;marche
+6;50;EN_archery_range_A2;2;Camp de tir à l’arc;tir
+6;51;EN_archery_range_A3;3;Camp de tir à l’arc;tir
+6;52;EN_archery_range_A4;4;Camp de tir à l’arc;tir
+6;53;EN_stable_A2;2;Écurie;ecurie
+6;54;EN_stable_A3;3;Écurie;ecurie
+6;55;EN_stable_A4;4;Écurie;ecurie
+6;56;EN_stone_wall_A2;2;Mur de pierre;mur
+6;57;EN_stone_wall_A3;3;Mur de pierre;mur
+6;58;EN_stone_wall_A4;4;Mur de pierre;mur
+6;59;EN_stone_wall_gate_A2;2;Porte de mur de pierre;portail
+6;60;EN_stone_wall_gate_A3;3;Porte de mur de pierre;portail
+6;61;EN_stone_wall_gate_A4;4;Porte de mur de pierre;portail
+6;62;EN_stone_wall_tower_A2;2;Tour en pierre;bastion
+6;63;EN_stone_wall_tower_A3;3;Tour en pierre;bastion
+6;64;EN_stone_wall_tower_A4;4;Tour en pierre;bastion
+6;65;EN_blacksmith_A2;2;Atelier de forgeron;forge
+6;66;EN_blacksmith_A3;3;Atelier de forgeron;forge
+6;67;EN_blacksmith_A4;4;Atelier de forgeron;forge
+6;68;EN_abbey_of_kings_A2;2;Abbaye des rois;eglise
+6;69;EN_abbey_of_kings_A3;3;Abbaye des rois;eglise
+6;70;EN_abbey_of_kings_A4;4;Abbaye des rois;eglise
+6;71;EN_council_hall_A2;2;Salle de conseil;cour
+6;72;EN_council_hall_A3;3;Salle de conseil;cour
+6;73;EN_council_hall_A4;4;Salle de conseil;cour
+6;74;EN_siege_workshop_A3;3;Atelier de siège;atelier
+6;75;EN_siege_workshop_A4;4;Atelier de siège;atelier
+6;76;EN_keep_A3;3;Donjon;fort
+6;77;EN_keep_A4;4;Donjon;fort
+6;78;EN_monastery_A3;3;Monastère;abbaye
+6;79;EN_monastery_A4;4;Monastère;abbaye
+6;80;EN_the_white_tower_A3;3;La tour blanche;citadelle
+6;81;EN_the_white_tower_A4;4;La tour blanche;citadelle
+6;82;EN_kings_palace_A3;3;Palais du roi;palais
+6;83;EN_kings_palace_A4;4;Palais du roi;palais
+6;84;EN_university_A4;4;Université;college
+6;85;EN_wynguard_palace_A4;4;Palais de Wynguard;palais
+6;86;EN_berkshire_palace_A4;4;Palais du Berkshire;citadelle
+6;87;EN_cathedral_of_st_thomas_A4;4;Cathédrale Saint-Thomas;cathedrale
+7;0;FR_lumber_camp_A1;1;Camp de bûcherons;bois
+7;1;FR_lumber_camp_A2;2;Camp de bûcherons;bois
+7;2;FR_lumber_camp_A3;3;Camp de bûcherons;bois
+7;3;FR_lumber_camp_A4;4;Camp de bûcherons;bois
+7;4;FR_mining_camp_A1;1;Camp de mineurs;mine
+7;5;FR_mining_camp_A2;2;Camp de mineurs;mine
+7;6;FR_mining_camp_A3;3;Camp de mineurs;mine
+7;7;FR_mining_camp_A4;4;Camp de mineurs;mine
+7;8;FR_farm_A1;1;Ferme;champ
+7;9;FR_farm_A2;2;Ferme;champ
+7;10;FR_farm_A3;3;Ferme;champ
+7;11;FR_farm_A4;4;Ferme;champ
+7;12;FR_capital_town_center_A1;1;Forum de la capitale;capitale
+7;13;FR_capital_town_center_A2;2;Forum de la capitale;capitale
+7;14;FR_capital_town_center_A3;3;Forum de la capitale;capitale
+7;15;FR_capital_town_center_A4;4;Forum de la capitale;capitale
+7;16;FR_house_A1;1;Habitation;logis
+7;17;FR_house_A2;2;Habitation;logis
+7;18;FR_house_A3;3;Habitation;logis
+7;19;FR_house_A4;4;Habitation;logis
+7;20;FR_mill_A1;1;Moulin;moulin
+7;21;FR_mill_A2;2;Moulin;moulin
+7;22;FR_mill_A3;3;Moulin;moulin
+7;23;FR_mill_A4;4;Moulin;moulin
+7;24;FR_barracks_A1;1;Caserne;caserne
+7;25;FR_barracks_A2;2;Caserne;caserne
+7;26;FR_barracks_A3;3;Caserne;caserne
+7;27;FR_barracks_A4;4;Caserne;caserne
+7;28;FR_dock_A1;1;Port;quai
+7;29;FR_dock_A2;2;Port;quai
+7;30;FR_dock_A3;3;Port;quai
+7;31;FR_dock_A4;4;Port;quai
+7;32;FR_palisade_A1;1;Palissade;pieux
+7;33;FR_palisade_A2;2;Palissade;pieux
+7;34;FR_palisade_A3;3;Palissade;pieux
+7;35;FR_palisade_A4;4;Palissade;pieux
+7;36;FR_palisade_gate_A1;1;Porte de palissade;barriere
+7;37;FR_palisade_gate_A2;2;Porte de palissade;barriere
+7;38;FR_palisade_gate_A3;3;Porte de palissade;barriere
+7;39;FR_palisade_gate_A4;4;Porte de palissade;barriere
+7;40;FR_outpost_A1;1;Poste avancé;tour
+7;41;FR_outpost_A2;2;Poste avancé;tour
+7;42;FR_outpost_A3;3;Poste avancé;tour
+7;43;FR_outpost_A4;4;Poste avancé;tour
+7;44;FR_town_center_A2;2;Forum supplémentaire;forum
+7;45;FR_town_center_A3;3;Forum supplémentaire;forum
+7;46;FR_town_center_A4;4;Forum supplémentaire;forum
+7;47;FR_market_A2;2;Marché;marche
+7;48;FR_market_A3;3;Marché;marche
+7;49;FR_market_A4;4;Marché;marche
+7;50;FR_archery_range_A2;2;Camp de tir à l’arc;tir
+7;51;FR_archery_range_A3;3;Camp de tir à l’arc;tir
+7;52;FR_archery_range_A4;4;Camp de tir à l’arc;tir
+7;53;FR_stable_A2;2;Écurie;ecurie
+7;54;FR_stable_A3;3;Écurie;ecurie
+7;55;FR_stable_A4;4;Écurie;ecurie
+7;56;FR_stone_wall_A2;2;Mur de pierre;mur
+7;57;FR_stone_wall_A3;3;Mur de pierre;mur
+7;58;FR_stone_wall_A4;4;Mur de pierre;mur
+7;59;FR_stone_wall_gate_A2;2;Porte de mur de pierre;portail
+7;60;FR_stone_wall_gate_A3;3;Porte de mur de pierre;portail
+7;61;FR_stone_wall_gate_A4;4;Porte de mur de pierre;portail
+7;62;FR_stone_wall_tower_A2;2;Tour en pierre;bastion
+7;63;FR_stone_wall_tower_A3;3;Tour en pierre;bastion
+7;64;FR_stone_wall_tower_A4;4;Tour en pierre;bastion
+7;65;FR_blacksmith_A2;2;Atelier de forgeron;forge
+7;66;FR_blacksmith_A3;3;Atelier de forgeron;forge
+7;67;FR_blacksmith_A4;4;Atelier de forgeron;forge
+7;68;FR_chamber_of_commerce_A2;2;Chambre de commerce;comptoir
+7;69;FR_chamber_of_commerce_A3;3;Chambre de commerce;comptoir
+7;70;FR_chamber_of_commerce_A4;4;Chambre de commerce;comptoir
+7;71;FR_school_of_cavalry_A2;2;École de cavalerie;haras
+7;72;FR_school_of_cavalry_A3;3;École de cavalerie;haras
+7;73;FR_school_of_cavalry_A4;4;École de cavalerie;haras
+7;74;FR_siege_workshop_A3;3;Atelier de siège;atelier
+7;75;FR_siege_workshop_A4;4;Atelier de siège;atelier
+7;76;FR_keep_A3;3;Donjon;fort
+7;77;FR_keep_A4;4;Donjon;fort
+7;78;FR_monastery_A3;3;Monastère;abbaye
+7;79;FR_monastery_A4;4;Monastère;abbaye
+7;80;FR_guild_hall_A3;3;Hall de guilde;comptoir
+7;81;FR_guild_hall_A4;4;Hall de guilde;comptoir
+7;82;FR_royal_institute_A3;3;Institut royal;academie
+7;83;FR_royal_institute_A4;4;Institut royal;academie
+7;84;FR_university_A4;4;Université;college
+7;85;FR_college_of_artillery_A4;4;École d’artillerie;arsenal
+7;86;FR_red_palace_A4;4;Palais rouge;palais
+7;87;FR_notre_dame_A4;4;Notre-Dame;cathedrale
+8;0;GOL_stockyard_A1;1;Enclos à bétail;betail
+8;1;GOL_stockyard_A2;2;Enclos à bétail;betail
+8;2;GOL_stockyard_A3;3;Enclos à bétail;betail
+8;3;GOL_stockyard_A4;4;Enclos à bétail;betail
+8;4;GOL_capital_town_center_A1;1;Forum de la capitale;capitale
+8;5;GOL_capital_town_center_A2;2;Forum de la capitale;capitale
+8;6;GOL_capital_town_center_A3;3;Forum de la capitale;capitale
+8;7;GOL_capital_town_center_A4;4;Forum de la capitale;capitale
+8;8;GOL_ger_A1;1;Ger;camp
+8;9;GOL_ger_A2;2;Ger;camp
+8;10;GOL_ger_A3;3;Ger;camp
+8;11;GOL_ger_A4;4;Ger;camp
+8;12;GOL_ovoo_A1;1;Ovoo;pierres
+8;13;GOL_ovoo_A2;2;Ovoo;pierres
+8;14;GOL_ovoo_A3;3;Ovoo;pierres
+8;15;GOL_ovoo_A4;4;Ovoo;pierres
+8;16;GOL_barracks_A1;1;Caserne;caserne
+8;17;GOL_barracks_A2;2;Caserne;caserne
+8;18;GOL_barracks_A3;3;Caserne;caserne
+8;19;GOL_barracks_A4;4;Caserne;caserne
+8;20;GOL_stable_A1;1;Écurie;ecurie
+8;21;GOL_stable_A2;2;Écurie;ecurie
+8;22;GOL_stable_A3;3;Écurie;ecurie
+8;23;GOL_stable_A4;4;Écurie;ecurie
+8;24;GOL_dock_A1;1;Port;quai
+8;25;GOL_dock_A2;2;Port;quai
+8;26;GOL_dock_A3;3;Port;quai
+8;27;GOL_dock_A4;4;Port;quai
+8;28;GOL_palisade_A1;1;Palissade;pieux
+8;29;GOL_palisade_A2;2;Palissade;pieux
+8;30;GOL_palisade_A3;3;Palissade;pieux
+8;31;GOL_palisade_A4;4;Palissade;pieux
+8;32;GOL_palisade_gate_A1;1;Porte de palissade;barriere
+8;33;GOL_palisade_gate_A2;2;Porte de palissade;barriere
+8;34;GOL_palisade_gate_A3;3;Porte de palissade;barriere
+8;35;GOL_palisade_gate_A4;4;Porte de palissade;barriere
+8;36;GOL_fortified_outpost_A1;1;Poste avancé fortifié;tour
+8;37;GOL_fortified_outpost_A2;2;Poste avancé fortifié;tour
+8;38;GOL_fortified_outpost_A3;3;Poste avancé fortifié;tour
+8;39;GOL_fortified_outpost_A4;4;Poste avancé fortifié;tour
+8;40;GOL_golden_tent_A1;1;Tente dorée;tente
+8;41;GOL_golden_tent_A2;2;Tente dorée;tente
+8;42;GOL_golden_tent_A3;3;Tente dorée;tente
+8;43;GOL_golden_tent_A4;4;Tente dorée;tente
+8;44;GOL_town_center_A2;2;Forum supplémentaire;forum
+8;45;GOL_town_center_A3;3;Forum supplémentaire;forum
+8;46;GOL_town_center_A4;4;Forum supplémentaire;forum
+8;47;GOL_market_A2;2;Marché;marche
+8;48;GOL_market_A3;3;Marché;marche
+8;49;GOL_market_A4;4;Marché;marche
+8;50;GOL_archery_range_A2;2;Camp de tir à l’arc;tir
+8;51;GOL_archery_range_A3;3;Camp de tir à l’arc;tir
+8;52;GOL_archery_range_A4;4;Camp de tir à l’arc;tir
+8;53;GOL_blacksmith_A2;2;Atelier de forgeron;forge
+8;54;GOL_blacksmith_A3;3;Atelier de forgeron;forge
+8;55;GOL_blacksmith_A4;4;Atelier de forgeron;forge
+8;56;GOL_relic_ovoo_A3;3;Ovoo à relique;pierres
+8;57;GOL_relic_ovoo_A4;4;Ovoo à relique;pierres
+8;58;GOL_siege_workshop_A3;3;Atelier de siège;atelier
+8;59;GOL_siege_workshop_A4;4;Atelier de siège;atelier
+8;60;GOL_prayer_tent_A3;3;Tente de prière;tente
+8;61;GOL_prayer_tent_A4;4;Tente de prière;tente
+8;62;GOL_monument_of_the_great_khan_A4;4;Monument du grand khan;stupa
+9;0;HL_lumber_camp_A1;1;Camp de bûcherons;bois
+9;1;HL_lumber_camp_A2;2;Camp de bûcherons;bois
+9;2;HL_lumber_camp_A3;3;Camp de bûcherons;bois
+9;3;HL_lumber_camp_A4;4;Camp de bûcherons;bois
+9;4;HL_mining_camp_A1;1;Camp de mineurs;mine
+9;5;HL_mining_camp_A2;2;Camp de mineurs;mine
+9;6;HL_mining_camp_A3;3;Camp de mineurs;mine
+9;7;HL_mining_camp_A4;4;Camp de mineurs;mine
+9;8;HL_farm_A1;1;Ferme;champ
+9;9;HL_farm_A2;2;Ferme;champ
+9;10;HL_farm_A3;3;Ferme;champ
+9;11;HL_farm_A4;4;Ferme;champ
+9;12;HL_capital_town_center_A1;1;Forum de la capitale;capitale
+9;13;HL_capital_town_center_A2;2;Forum de la capitale;capitale
+9;14;HL_capital_town_center_A3;3;Forum de la capitale;capitale
+9;15;HL_capital_town_center_A4;4;Forum de la capitale;capitale
+9;16;HL_house_A1;1;Habitation;logis
+9;17;HL_house_A2;2;Habitation;logis
+9;18;HL_house_A3;3;Habitation;logis
+9;19;HL_house_A4;4;Habitation;logis
+9;20;HL_mill_A1;1;Moulin;moulin
+9;21;HL_mill_A2;2;Moulin;moulin
+9;22;HL_mill_A3;3;Moulin;moulin
+9;23;HL_mill_A4;4;Moulin;moulin
+9;24;HL_barracks_A1;1;Caserne;caserne
+9;25;HL_barracks_A2;2;Caserne;caserne
+9;26;HL_barracks_A3;3;Caserne;caserne
+9;27;HL_barracks_A4;4;Caserne;caserne
+9;28;HL_dock_A1;1;Port;quai
+9;29;HL_dock_A2;2;Port;quai
+9;30;HL_dock_A3;3;Port;quai
+9;31;HL_dock_A4;4;Port;quai
+9;32;HL_palisade_A1;1;Palissade;pieux
+9;33;HL_palisade_A2;2;Palissade;pieux
+9;34;HL_palisade_A3;3;Palissade;pieux
+9;35;HL_palisade_A4;4;Palissade;pieux
+9;36;HL_palisade_gate_A1;1;Porte de palissade;barriere
+9;37;HL_palisade_gate_A2;2;Porte de palissade;barriere
+9;38;HL_palisade_gate_A3;3;Porte de palissade;barriere
+9;39;HL_palisade_gate_A4;4;Porte de palissade;barriere
+9;40;HL_outpost_A1;1;Poste avancé;tour
+9;41;HL_outpost_A2;2;Poste avancé;tour
+9;42;HL_outpost_A3;3;Poste avancé;tour
+9;43;HL_outpost_A4;4;Poste avancé;tour
+9;44;HL_town_center_A2;2;Forum supplémentaire;forum
+9;45;HL_town_center_A3;3;Forum supplémentaire;forum
+9;46;HL_town_center_A4;4;Forum supplémentaire;forum
+9;47;HL_manor_A2;2;Manoir;manoir
+9;48;HL_manor_A3;3;Manoir;manoir
+9;49;HL_manor_A4;4;Manoir;manoir
+9;50;HL_market_A2;2;Marché;marche
+9;51;HL_market_A3;3;Marché;marche
+9;52;HL_market_A4;4;Marché;marche
+9;53;HL_archery_range_A2;2;Camp de tir à l’arc;tir
+9;54;HL_archery_range_A3;3;Camp de tir à l’arc;tir
+9;55;HL_archery_range_A4;4;Camp de tir à l’arc;tir
+9;56;HL_stable_A2;2;Écurie;ecurie
+9;57;HL_stable_A3;3;Écurie;ecurie
+9;58;HL_stable_A4;4;Écurie;ecurie
+9;59;HL_stone_wall_A2;2;Mur de pierre;mur
+9;60;HL_stone_wall_A3;3;Mur de pierre;mur
+9;61;HL_stone_wall_A4;4;Mur de pierre;mur
+9;62;HL_stone_wall_gate_A2;2;Porte de mur de pierre;portail
+9;63;HL_stone_wall_gate_A3;3;Porte de mur de pierre;portail
+9;64;HL_stone_wall_gate_A4;4;Porte de mur de pierre;portail
+9;65;HL_stone_wall_tower_A2;2;Tour en pierre;bastion
+9;66;HL_stone_wall_tower_A3;3;Tour en pierre;bastion
+9;67;HL_stone_wall_tower_A4;4;Tour en pierre;bastion
+9;68;HL_blacksmith_A2;2;Atelier de forgeron;forge
+9;69;HL_blacksmith_A3;3;Atelier de forgeron;forge
+9;70;HL_blacksmith_A4;4;Atelier de forgeron;forge
+9;71;HL_abbey_of_kings_A2;2;Abbaye des rois;eglise
+9;72;HL_abbey_of_kings_A3;3;Abbaye des rois;eglise
+9;73;HL_abbey_of_kings_A4;4;Abbaye des rois;eglise
+9;74;HL_lancaster_castle_A2;2;Château de Lancastre;citadelle
+9;75;HL_lancaster_castle_A3;3;Château de Lancastre;citadelle
+9;76;HL_lancaster_castle_A4;4;Château de Lancastre;citadelle
+9;77;HL_siege_workshop_A3;3;Atelier de siège;atelier
+9;78;HL_siege_workshop_A4;4;Atelier de siège;atelier
+9;79;HL_keep_A3;3;Donjon;fort
+9;80;HL_keep_A4;4;Donjon;fort
+9;81;HL_monastery_A3;3;Monastère;abbaye
+9;82;HL_monastery_A4;4;Monastère;abbaye
+9;83;HL_kings_college_A3;3;King’s College;academie
+9;84;HL_kings_college_A4;4;King’s College;academie
+9;85;HL_the_white_tower_A3;3;La tour blanche;citadelle
+9;86;HL_the_white_tower_A4;4;La tour blanche;citadelle
+9;87;HL_university_A4;4;Université;college
+9;88;HL_wynguard_palace_A4;4;Palais de Wynguard;palais
+9;89;HL_berkshire_palace_A4;4;Palais du Berkshire;citadelle
+9;90;HL_cathedral_of_st_thomas_A4;4;Cathédrale Saint-Thomas;cathedrale
+10;0;HR_lumber_camp_A1;1;Camp de bûcherons;bois
+10;1;HR_lumber_camp_A2;2;Camp de bûcherons;bois
+10;2;HR_lumber_camp_A3;3;Camp de bûcherons;bois
+10;3;HR_lumber_camp_A4;4;Camp de bûcherons;bois
+10;4;HR_mining_camp_A1;1;Camp de mineurs;mine
+10;5;HR_mining_camp_A2;2;Camp de mineurs;mine
+10;6;HR_mining_camp_A3;3;Camp de mineurs;mine
+10;7;HR_mining_camp_A4;4;Camp de mineurs;mine
+10;8;HR_farm_A1;1;Ferme;champ
+10;9;HR_farm_A2;2;Ferme;champ
+10;10;HR_farm_A3;3;Ferme;champ
+10;11;HR_farm_A4;4;Ferme;champ
+10;12;HR_capital_town_center_A1;1;Forum de la capitale;capitale
+10;13;HR_capital_town_center_A2;2;Forum de la capitale;capitale
+10;14;HR_capital_town_center_A3;3;Forum de la capitale;capitale
+10;15;HR_capital_town_center_A4;4;Forum de la capitale;capitale
+10;16;HR_house_A1;1;Habitation;logis
+10;17;HR_house_A2;2;Habitation;logis
+10;18;HR_house_A3;3;Habitation;logis
+10;19;HR_house_A4;4;Habitation;logis
+10;20;HR_mill_A1;1;Moulin;moulin
+10;21;HR_mill_A2;2;Moulin;moulin
+10;22;HR_mill_A3;3;Moulin;moulin
+10;23;HR_mill_A4;4;Moulin;moulin
+10;24;HR_barracks_A1;1;Caserne;caserne
+10;25;HR_barracks_A2;2;Caserne;caserne
+10;26;HR_barracks_A3;3;Caserne;caserne
+10;27;HR_barracks_A4;4;Caserne;caserne
+10;28;HR_dock_A1;1;Port;quai
+10;29;HR_dock_A2;2;Port;quai
+10;30;HR_dock_A3;3;Port;quai
+10;31;HR_dock_A4;4;Port;quai
+10;32;HR_palisade_A1;1;Palissade;pieux
+10;33;HR_palisade_A2;2;Palissade;pieux
+10;34;HR_palisade_A3;3;Palissade;pieux
+10;35;HR_palisade_A4;4;Palissade;pieux
+10;36;HR_palisade_gate_A1;1;Porte de palissade;barriere
+10;37;HR_palisade_gate_A2;2;Porte de palissade;barriere
+10;38;HR_palisade_gate_A3;3;Porte de palissade;barriere
+10;39;HR_palisade_gate_A4;4;Porte de palissade;barriere
+10;40;HR_outpost_A1;1;Poste avancé;tour
+10;41;HR_outpost_A2;2;Poste avancé;tour
+10;42;HR_outpost_A3;3;Poste avancé;tour
+10;43;HR_outpost_A4;4;Poste avancé;tour
+10;44;HR_town_center_A2;2;Forum supplémentaire;forum
+10;45;HR_town_center_A3;3;Forum supplémentaire;forum
+10;46;HR_town_center_A4;4;Forum supplémentaire;forum
+10;47;HR_market_A2;2;Marché;marche
+10;48;HR_market_A3;3;Marché;marche
+10;49;HR_market_A4;4;Marché;marche
+10;50;HR_archery_range_A2;2;Camp de tir à l’arc;tir
+10;51;HR_archery_range_A3;3;Camp de tir à l’arc;tir
+10;52;HR_archery_range_A4;4;Camp de tir à l’arc;tir
+10;53;HR_stable_A2;2;Écurie;ecurie
+10;54;HR_stable_A3;3;Écurie;ecurie
+10;55;HR_stable_A4;4;Écurie;ecurie
+10;56;HR_stone_wall_A2;2;Mur de pierre;mur
+10;57;HR_stone_wall_A3;3;Mur de pierre;mur
+10;58;HR_stone_wall_A4;4;Mur de pierre;mur
+10;59;HR_stone_wall_gate_A2;2;Porte de mur de pierre;portail
+10;60;HR_stone_wall_gate_A3;3;Porte de mur de pierre;portail
+10;61;HR_stone_wall_gate_A4;4;Porte de mur de pierre;portail
+10;62;HR_stone_wall_tower_A2;2;Tour en pierre;bastion
+10;63;HR_stone_wall_tower_A3;3;Tour en pierre;bastion
+10;64;HR_stone_wall_tower_A4;4;Tour en pierre;bastion
+10;65;HR_blacksmith_A2;2;Atelier de forgeron;forge
+10;66;HR_blacksmith_A3;3;Atelier de forgeron;forge
+10;67;HR_blacksmith_A4;4;Atelier de forgeron;forge
+10;68;HR_aachen_chapel_A2;2;Chapelle d’Aix-la-Chapelle;eglise
+10;69;HR_aachen_chapel_A3;3;Chapelle d’Aix-la-Chapelle;eglise
+10;70;HR_aachen_chapel_A4;4;Chapelle d’Aix-la-Chapelle;eglise
+10;71;HR_meinwerk_palace_A2;2;Palais de Meinwerk;palais
+10;72;HR_meinwerk_palace_A3;3;Palais de Meinwerk;palais
+10;73;HR_meinwerk_palace_A4;4;Palais de Meinwerk;palais
+10;74;HR_siege_workshop_A3;3;Atelier de siège;atelier
+10;75;HR_siege_workshop_A4;4;Atelier de siège;atelier
+10;76;HR_keep_A3;3;Donjon;fort
+10;77;HR_keep_A4;4;Donjon;fort
+10;78;HR_monastery_A3;3;Monastère;abbaye
+10;79;HR_monastery_A4;4;Monastère;abbaye
+10;80;HR_regnitz_cathedral_A3;3;Cathédrale de Regnitz;cathedrale
+10;81;HR_regnitz_cathedral_A4;4;Cathédrale de Regnitz;cathedrale
+10;82;HR_burgrave_palace_A3;3;Palais du Burgrave;palais
+10;83;HR_burgrave_palace_A4;4;Palais du Burgrave;palais
+10;84;HR_university_A4;4;Université;college
+10;85;HR_palace_of_swabia_A4;4;Palais de Souabe;palais
+10;86;HR_elzbach_palace_A4;4;Palais d’Elzbach;palais
+10;87;HR_great_palace_of_flensburg_A4;4;Grand palais de Flensburg;palais
+11;0;JA_lumber_camp_A1;1;Camp de bûcherons;bois
+11;1;JA_lumber_camp_A2;2;Camp de bûcherons;bois
+11;2;JA_lumber_camp_A3;3;Camp de bûcherons;bois
+11;3;JA_lumber_camp_A4;4;Camp de bûcherons;bois
+11;4;JA_farm_A1;1;Ferme;champ
+11;5;JA_farm_A2;2;Ferme;champ
+11;6;JA_farm_A3;3;Ferme;champ
+11;7;JA_farm_A4;4;Ferme;champ
+11;8;JA_capital_town_center_A1;1;Forum de la capitale;capitale
+11;9;JA_capital_town_center_A2;2;Forum de la capitale;capitale
+11;10;JA_capital_town_center_A3;3;Forum de la capitale;capitale
+11;11;JA_capital_town_center_A4;4;Forum de la capitale;capitale
+11;12;JA_farmhouse_A1;1;Maison de ferme;maison
+11;13;JA_farmhouse_A2;2;Maison de ferme;maison
+11;14;JA_farmhouse_A3;3;Maison de ferme;maison
+11;15;JA_farmhouse_A4;4;Maison de ferme;maison
+11;16;JA_barracks_A1;1;Caserne;caserne
+11;17;JA_barracks_A2;2;Caserne;caserne
+11;18;JA_barracks_A3;3;Caserne;caserne
+11;19;JA_barracks_A4;4;Caserne;caserne
+11;20;JA_dock_A1;1;Port;quai
+11;21;JA_dock_A2;2;Port;quai
+11;22;JA_dock_A3;3;Port;quai
+11;23;JA_dock_A4;4;Port;quai
+11;24;JA_palisade_A1;1;Palissade;pieux
+11;25;JA_palisade_A2;2;Palissade;pieux
+11;26;JA_palisade_A3;3;Palissade;pieux
+11;27;JA_palisade_A4;4;Palissade;pieux
+11;28;JA_palisade_gate_A1;1;Porte de palissade;barriere
+11;29;JA_palisade_gate_A2;2;Porte de palissade;barriere
+11;30;JA_palisade_gate_A3;3;Porte de palissade;barriere
+11;31;JA_palisade_gate_A4;4;Porte de palissade;barriere
+11;32;JA_outpost_A1;1;Poste avancé;tour
+11;33;JA_outpost_A2;2;Poste avancé;tour
+11;34;JA_outpost_A3;3;Poste avancé;tour
+11;35;JA_outpost_A4;4;Poste avancé;tour
+11;36;JA_forge_A1;1;Forge;forge
+11;37;JA_forge_A2;2;Forge;forge
+11;38;JA_forge_A3;3;Forge;forge
+11;39;JA_forge_A4;4;Forge;forge
+11;40;JA_town_center_A2;2;Forum supplémentaire;forum
+11;41;JA_town_center_A3;3;Forum supplémentaire;forum
+11;42;JA_town_center_A4;4;Forum supplémentaire;forum
+11;43;JA_market_A2;2;Marché;marche
+11;44;JA_market_A3;3;Marché;marche
+11;45;JA_market_A4;4;Marché;marche
+11;46;JA_archery_range_A2;2;Camp de tir à l’arc;tir
+11;47;JA_archery_range_A3;3;Camp de tir à l’arc;tir
+11;48;JA_archery_range_A4;4;Camp de tir à l’arc;tir
+11;49;JA_stable_A2;2;Écurie;ecurie
+11;50;JA_stable_A3;3;Écurie;ecurie
+11;51;JA_stable_A4;4;Écurie;ecurie
+11;52;JA_stone_wall_A2;2;Mur de pierre;mur
+11;53;JA_stone_wall_A3;3;Mur de pierre;mur
+11;54;JA_stone_wall_A4;4;Mur de pierre;mur
+11;55;JA_stone_wall_gate_A2;2;Porte de mur de pierre;portail
+11;56;JA_stone_wall_gate_A3;3;Porte de mur de pierre;portail
+11;57;JA_stone_wall_gate_A4;4;Porte de mur de pierre;portail
+11;58;JA_stone_wall_tower_A2;2;Tour en pierre;bastion
+11;59;JA_stone_wall_tower_A3;3;Tour en pierre;bastion
+11;60;JA_stone_wall_tower_A4;4;Tour en pierre;bastion
+11;61;JA_koka_township_A2;2;Commune de Kôka;garnison
+11;62;JA_koka_township_A3;3;Commune de Kôka;garnison
+11;63;JA_koka_township_A4;4;Commune de Kôka;garnison
+11;64;JA_kura_storehouse_A2;2;Entrepôt Kura;vignoble
+11;65;JA_kura_storehouse_A3;3;Entrepôt Kura;vignoble
+11;66;JA_kura_storehouse_A4;4;Entrepôt Kura;vignoble
+11;67;JA_siege_workshop_A3;3;Atelier de siège;atelier
+11;68;JA_siege_workshop_A4;4;Atelier de siège;atelier
+11;69;JA_shinto_shrine_A3;3;Sanctuaire shinto;sanctuaire
+11;70;JA_shinto_shrine_A4;4;Sanctuaire shinto;sanctuaire
+11;71;JA_buddhist_temple_A3;3;Temple bouddhiste;sanctuaire
+11;72;JA_buddhist_temple_A4;4;Temple bouddhiste;sanctuaire
+11;73;JA_floating_gate_A3;3;Porte flottante;ile
+11;74;JA_floating_gate_A4;4;Porte flottante;ile
+11;75;JA_temple_of_equality_A3;3;Temple de l’Égalité;temple
+11;76;JA_temple_of_equality_A4;4;Temple de l’Égalité;temple
+11;77;JA_castle_A4;4;Château;donjon
+11;78;JA_university_A4;4;Université;college
+11;79;JA_castle_of_the_crow_A4;4;Château du corbeau;citadelle
+11;80;JA_tanegashima_gunsmith_A4;4;Forgeron d’armes de Tanegashima;arsenal
+11;81;JA_tokugawa_shrine_A4;4;Sanctuaire de Tokugawa;imperial
+12;0;JE_lumber_camp_A1;1;Camp de bûcherons;bois
+12;1;JE_lumber_camp_A2;2;Camp de bûcherons;bois
+12;2;JE_lumber_camp_A3;3;Camp de bûcherons;bois
+12;3;JE_lumber_camp_A4;4;Camp de bûcherons;bois
+12;4;JE_mining_camp_A1;1;Camp de mineurs;mine
+12;5;JE_mining_camp_A2;2;Camp de mineurs;mine
+12;6;JE_mining_camp_A3;3;Camp de mineurs;mine
+12;7;JE_mining_camp_A4;4;Camp de mineurs;mine
+12;8;JE_farm_A1;1;Ferme;champ
+12;9;JE_farm_A2;2;Ferme;champ
+12;10;JE_farm_A3;3;Ferme;champ
+12;11;JE_farm_A4;4;Ferme;champ
+12;12;JE_capital_town_center_A1;1;Forum de la capitale;capitale
+12;13;JE_capital_town_center_A2;2;Forum de la capitale;capitale
+12;14;JE_capital_town_center_A3;3;Forum de la capitale;capitale
+12;15;JE_capital_town_center_A4;4;Forum de la capitale;capitale
+12;16;JE_house_A1;1;Habitation;logis
+12;17;JE_house_A2;2;Habitation;logis
+12;18;JE_house_A3;3;Habitation;logis
+12;19;JE_house_A4;4;Habitation;logis
+12;20;JE_mill_A1;1;Moulin;moulin
+12;21;JE_mill_A2;2;Moulin;moulin
+12;22;JE_mill_A3;3;Moulin;moulin
+12;23;JE_mill_A4;4;Moulin;moulin
+12;24;JE_barracks_A1;1;Caserne;caserne
+12;25;JE_barracks_A2;2;Caserne;caserne
+12;26;JE_barracks_A3;3;Caserne;caserne
+12;27;JE_barracks_A4;4;Caserne;caserne
+12;28;JE_dock_A1;1;Port;quai
+12;29;JE_dock_A2;2;Port;quai
+12;30;JE_dock_A3;3;Port;quai
+12;31;JE_dock_A4;4;Port;quai
+12;32;JE_palisade_A1;1;Palissade;pieux
+12;33;JE_palisade_A2;2;Palissade;pieux
+12;34;JE_palisade_A3;3;Palissade;pieux
+12;35;JE_palisade_A4;4;Palissade;pieux
+12;36;JE_palisade_gate_A1;1;Porte de palissade;barriere
+12;37;JE_palisade_gate_A2;2;Porte de palissade;barriere
+12;38;JE_palisade_gate_A3;3;Porte de palissade;barriere
+12;39;JE_palisade_gate_A4;4;Porte de palissade;barriere
+12;40;JE_outpost_A1;1;Poste avancé;tour
+12;41;JE_outpost_A2;2;Poste avancé;tour
+12;42;JE_outpost_A3;3;Poste avancé;tour
+12;43;JE_outpost_A4;4;Poste avancé;tour
+12;44;JE_town_center_A2;2;Forum supplémentaire;forum
+12;45;JE_town_center_A3;3;Forum supplémentaire;forum
+12;46;JE_town_center_A4;4;Forum supplémentaire;forum
+12;47;JE_market_A2;2;Marché;marche
+12;48;JE_market_A3;3;Marché;marche
+12;49;JE_market_A4;4;Marché;marche
+12;50;JE_archery_range_A2;2;Camp de tir à l’arc;tir
+12;51;JE_archery_range_A3;3;Camp de tir à l’arc;tir
+12;52;JE_archery_range_A4;4;Camp de tir à l’arc;tir
+12;53;JE_stable_A2;2;Écurie;ecurie
+12;54;JE_stable_A3;3;Écurie;ecurie
+12;55;JE_stable_A4;4;Écurie;ecurie
+12;56;JE_stone_wall_A2;2;Mur de pierre;mur
+12;57;JE_stone_wall_A3;3;Mur de pierre;mur
+12;58;JE_stone_wall_A4;4;Mur de pierre;mur
+12;59;JE_stone_wall_gate_A2;2;Porte de mur de pierre;portail
+12;60;JE_stone_wall_gate_A3;3;Porte de mur de pierre;portail
+12;61;JE_stone_wall_gate_A4;4;Porte de mur de pierre;portail
+12;62;JE_stone_wall_tower_A2;2;Tour en pierre;bastion
+12;63;JE_stone_wall_tower_A3;3;Tour en pierre;bastion
+12;64;JE_stone_wall_tower_A4;4;Tour en pierre;bastion
+12;65;JE_blacksmith_A2;2;Atelier de forgeron;forge
+12;66;JE_blacksmith_A3;3;Atelier de forgeron;forge
+12;67;JE_blacksmith_A4;4;Atelier de forgeron;forge
+12;68;JE_chamber_of_commerce_A2;2;Chambre de commerce;comptoir
+12;69;JE_chamber_of_commerce_A3;3;Chambre de commerce;comptoir
+12;70;JE_chamber_of_commerce_A4;4;Chambre de commerce;comptoir
+12;71;JE_school_of_cavalry_A2;2;École de cavalerie;haras
+12;72;JE_school_of_cavalry_A3;3;École de cavalerie;haras
+12;73;JE_school_of_cavalry_A4;4;École de cavalerie;haras
+12;74;JE_siege_workshop_A3;3;Atelier de siège;atelier
+12;75;JE_siege_workshop_A4;4;Atelier de siège;atelier
+12;76;JE_keep_A3;3;Donjon;fort
+12;77;JE_keep_A4;4;Donjon;fort
+12;78;JE_monastery_A3;3;Monastère;abbaye
+12;79;JE_monastery_A4;4;Monastère;abbaye
+12;80;JE_guild_hall_A3;3;Hall de guilde;comptoir
+12;81;JE_guild_hall_A4;4;Hall de guilde;comptoir
+12;82;JE_royal_institute_A3;3;Institut royal;academie
+12;83;JE_royal_institute_A4;4;Institut royal;academie
+12;84;JE_university_A4;4;Université;college
+12;85;JE_college_of_artillery_A4;4;École d’artillerie;arsenal
+12;86;JE_red_palace_A4;4;Palais rouge;palais
+12;87;JE_notre_dame_A4;4;Notre-Dame;cathedrale
+13;0;JIN_lumber_camp_A1;1;Camp de bûcherons;bois
+13;1;JIN_lumber_camp_A2;2;Camp de bûcherons;bois
+13;2;JIN_lumber_camp_A3;3;Camp de bûcherons;bois
+13;3;JIN_lumber_camp_A4;4;Camp de bûcherons;bois
+13;4;JIN_mining_camp_A1;1;Camp de mineurs;mine
+13;5;JIN_mining_camp_A2;2;Camp de mineurs;mine
+13;6;JIN_mining_camp_A3;3;Camp de mineurs;mine
+13;7;JIN_mining_camp_A4;4;Camp de mineurs;mine
+13;8;JIN_farm_A1;1;Ferme;champ
+13;9;JIN_farm_A2;2;Ferme;champ
+13;10;JIN_farm_A3;3;Ferme;champ
+13;11;JIN_farm_A4;4;Ferme;champ
+13;12;JIN_capital_town_center_A1;1;Forum de la capitale;capitale
+13;13;JIN_capital_town_center_A2;2;Forum de la capitale;capitale
+13;14;JIN_capital_town_center_A3;3;Forum de la capitale;capitale
+13;15;JIN_capital_town_center_A4;4;Forum de la capitale;capitale
+13;16;JIN_house_A1;1;Habitation;logis
+13;17;JIN_house_A2;2;Habitation;logis
+13;18;JIN_house_A3;3;Habitation;logis
+13;19;JIN_house_A4;4;Habitation;logis
+13;20;JIN_mill_A1;1;Moulin;moulin
+13;21;JIN_mill_A2;2;Moulin;moulin
+13;22;JIN_mill_A3;3;Moulin;moulin
+13;23;JIN_mill_A4;4;Moulin;moulin
+13;24;JIN_barracks_A1;1;Caserne;caserne
+13;25;JIN_barracks_A2;2;Caserne;caserne
+13;26;JIN_barracks_A3;3;Caserne;caserne
+13;27;JIN_barracks_A4;4;Caserne;caserne
+13;28;JIN_dock_A1;1;Port;quai
+13;29;JIN_dock_A2;2;Port;quai
+13;30;JIN_dock_A3;3;Port;quai
+13;31;JIN_dock_A4;4;Port;quai
+13;32;JIN_palisade_A1;1;Palissade;pieux
+13;33;JIN_palisade_A2;2;Palissade;pieux
+13;34;JIN_palisade_A3;3;Palissade;pieux
+13;35;JIN_palisade_A4;4;Palissade;pieux
+13;36;JIN_palisade_gate_A1;1;Porte de palissade;barriere
+13;37;JIN_palisade_gate_A2;2;Porte de palissade;barriere
+13;38;JIN_palisade_gate_A3;3;Porte de palissade;barriere
+13;39;JIN_palisade_gate_A4;4;Porte de palissade;barriere
+13;40;JIN_outpost_A1;1;Poste avancé;tour
+13;41;JIN_outpost_A2;2;Poste avancé;tour
+13;42;JIN_outpost_A3;3;Poste avancé;tour
+13;43;JIN_outpost_A4;4;Poste avancé;tour
+13;44;JIN_town_center_A2;2;Forum supplémentaire;forum
+13;45;JIN_town_center_A3;3;Forum supplémentaire;forum
+13;46;JIN_town_center_A4;4;Forum supplémentaire;forum
+13;47;JIN_market_A2;2;Marché;marche
+13;48;JIN_market_A3;3;Marché;marche
+13;49;JIN_market_A4;4;Marché;marche
+13;50;JIN_machine_workshop_A2;2;Atelier de machines;atelier
+13;51;JIN_machine_workshop_A3;3;Atelier de machines;atelier
+13;52;JIN_machine_workshop_A4;4;Atelier de machines;atelier
+13;53;JIN_war_stable_A2;2;Écurie de guerre;ecurie
+13;54;JIN_war_stable_A3;3;Écurie de guerre;ecurie
+13;55;JIN_war_stable_A4;4;Écurie de guerre;ecurie
+13;56;JIN_grassland_A2;2;Prairie;paturage
+13;57;JIN_grassland_A3;3;Prairie;paturage
+13;58;JIN_grassland_A4;4;Prairie;paturage
+13;59;JIN_stone_wall_A2;2;Mur de pierre;mur
+13;60;JIN_stone_wall_A3;3;Mur de pierre;mur
+13;61;JIN_stone_wall_A4;4;Mur de pierre;mur
+13;62;JIN_stone_wall_gate_A2;2;Porte de mur de pierre;portail
+13;63;JIN_stone_wall_gate_A3;3;Porte de mur de pierre;portail
+13;64;JIN_stone_wall_gate_A4;4;Porte de mur de pierre;portail
+13;65;JIN_stone_wall_tower_A2;2;Tour en pierre;bastion
+13;66;JIN_stone_wall_tower_A3;3;Tour en pierre;bastion
+13;67;JIN_stone_wall_tower_A4;4;Tour en pierre;bastion
+13;68;JIN_blacksmith_A2;2;Atelier de forgeron;forge
+13;69;JIN_blacksmith_A3;3;Atelier de forgeron;forge
+13;70;JIN_blacksmith_A4;4;Atelier de forgeron;forge
+13;71;JIN_great_pasture_A2;2;Grande pâture;haras
+13;72;JIN_great_pasture_A3;3;Grande pâture;haras
+13;73;JIN_great_pasture_A4;4;Grande pâture;haras
+13;74;JIN_flower_pagoda_A2;2;Pagode des fleurs;pyramide
+13;75;JIN_flower_pagoda_A3;3;Pagode des fleurs;pyramide
+13;76;JIN_flower_pagoda_A4;4;Pagode des fleurs;pyramide
+13;77;JIN_keep_A3;3;Donjon;fort
+13;78;JIN_keep_A4;4;Donjon;fort
+13;79;JIN_monastery_A3;3;Monastère;abbaye
+13;80;JIN_monastery_A4;4;Monastère;abbaye
+13;81;JIN_mountain_hall_A3;3;Hall de la montagne;cour
+13;82;JIN_mountain_hall_A4;4;Hall de la montagne;cour
+13;83;JIN_dragon_pavilion_A3;3;Pavillon du Dragon;imperial
+13;84;JIN_dragon_pavilion_A4;4;Pavillon du Dragon;imperial
+13;85;JIN_university_A4;4;Université;college
+13;86;JIN_great_wall_bastion_A4;4;Bastion de la Grande Muraille;portes
+13;87;JIN_pagoda_forest_A4;4;Forêt de pagodes;pyramide
+13;88;JIN_enclave_of_the_emperor_A4;4;Enclave de l’empereur;imperial
+14;0;KT_mining_camp_A1;1;Camp de mineurs;mine
+14;1;KT_mining_camp_A2;2;Camp de mineurs;mine
+14;2;KT_mining_camp_A3;3;Camp de mineurs;mine
+14;3;KT_mining_camp_A4;4;Camp de mineurs;mine
+14;4;KT_farm_A1;1;Ferme;champ
+14;5;KT_farm_A2;2;Ferme;champ
+14;6;KT_farm_A3;3;Ferme;champ
+14;7;KT_farm_A4;4;Ferme;champ
+14;8;KT_capital_town_center_A1;1;Forum de la capitale;capitale
+14;9;KT_capital_town_center_A2;2;Forum de la capitale;capitale
+14;10;KT_capital_town_center_A3;3;Forum de la capitale;capitale
+14;11;KT_capital_town_center_A4;4;Forum de la capitale;capitale
+14;12;KT_house_A1;1;Habitation;logis
+14;13;KT_house_A2;2;Habitation;logis
+14;14;KT_house_A3;3;Habitation;logis
+14;15;KT_house_A4;4;Habitation;logis
+14;16;KT_mill_A1;1;Moulin;moulin
+14;17;KT_mill_A2;2;Moulin;moulin
+14;18;KT_mill_A3;3;Moulin;moulin
+14;19;KT_mill_A4;4;Moulin;moulin
+14;20;KT_barracks_A1;1;Caserne;caserne
+14;21;KT_barracks_A2;2;Caserne;caserne
+14;22;KT_barracks_A3;3;Caserne;caserne
+14;23;KT_barracks_A4;4;Caserne;caserne
+14;24;KT_harbor_A1;1;Capitainerie;quai
+14;25;KT_harbor_A2;2;Capitainerie;quai
+14;26;KT_harbor_A3;3;Capitainerie;quai
+14;27;KT_harbor_A4;4;Capitainerie;quai
+14;28;KT_palisade_A1;1;Palissade;pieux
+14;29;KT_palisade_A2;2;Palissade;pieux
+14;30;KT_palisade_A3;3;Palissade;pieux
+14;31;KT_palisade_A4;4;Palissade;pieux
+14;32;KT_palisade_gate_A1;1;Porte de palissade;barriere
+14;33;KT_palisade_gate_A2;2;Porte de palissade;barriere
+14;34;KT_palisade_gate_A3;3;Porte de palissade;barriere
+14;35;KT_palisade_gate_A4;4;Porte de palissade;barriere
+14;36;KT_outpost_A1;1;Poste avancé;tour
+14;37;KT_outpost_A2;2;Poste avancé;tour
+14;38;KT_outpost_A3;3;Poste avancé;tour
+14;39;KT_outpost_A4;4;Poste avancé;tour
+14;40;KT_town_center_A2;2;Forum supplémentaire;forum
+14;41;KT_town_center_A3;3;Forum supplémentaire;forum
+14;42;KT_town_center_A4;4;Forum supplémentaire;forum
+14;43;KT_market_A2;2;Marché;marche
+14;44;KT_market_A3;3;Marché;marche
+14;45;KT_market_A4;4;Marché;marche
+14;46;KT_archery_range_A2;2;Camp de tir à l’arc;tir
+14;47;KT_archery_range_A3;3;Camp de tir à l’arc;tir
+14;48;KT_archery_range_A4;4;Camp de tir à l’arc;tir
+14;49;KT_stable_A2;2;Écurie;ecurie
+14;50;KT_stable_A3;3;Écurie;ecurie
+14;51;KT_stable_A4;4;Écurie;ecurie
+14;52;KT_stone_wall_A2;2;Mur de pierre;mur
+14;53;KT_stone_wall_A3;3;Mur de pierre;mur
+14;54;KT_stone_wall_A4;4;Mur de pierre;mur
+14;55;KT_stone_wall_gate_A2;2;Porte de mur de pierre;portail
+14;56;KT_stone_wall_gate_A3;3;Porte de mur de pierre;portail
+14;57;KT_stone_wall_gate_A4;4;Porte de mur de pierre;portail
+14;58;KT_stone_wall_tower_A2;2;Tour en pierre;bastion
+14;59;KT_stone_wall_tower_A3;3;Tour en pierre;bastion
+14;60;KT_stone_wall_tower_A4;4;Tour en pierre;bastion
+14;61;KT_blacksmith_A2;2;Atelier de forgeron;forge
+14;62;KT_blacksmith_A3;3;Atelier de forgeron;forge
+14;63;KT_blacksmith_A4;4;Atelier de forgeron;forge
+14;64;KT_fortress_A2;2;Forteresse;fort
+14;65;KT_fortress_A3;3;Forteresse;fort
+14;66;KT_fortress_A4;4;Forteresse;fort
+14;67;KT_siege_workshop_A3;3;Atelier de siège;atelier
+14;68;KT_siege_workshop_A4;4;Atelier de siège;atelier
+14;69;KT_monastery_A3;3;Monastère;abbaye
+14;70;KT_monastery_A4;4;Monastère;abbaye
+14;71;KT_university_A4;4;Université;college
+14;72;KT_notre_dame_A4;4;Notre-Dame;cathedrale
+15;0;MA_lumber_camp_A1;1;Camp de bûcherons;bois
+15;1;MA_lumber_camp_A2;2;Camp de bûcherons;bois
+15;2;MA_lumber_camp_A3;3;Camp de bûcherons;bois
+15;3;MA_lumber_camp_A4;4;Camp de bûcherons;bois
+15;4;MA_mining_camp_A1;1;Camp de mineurs;mine
+15;5;MA_mining_camp_A2;2;Camp de mineurs;mine
+15;6;MA_mining_camp_A3;3;Camp de mineurs;mine
+15;7;MA_mining_camp_A4;4;Camp de mineurs;mine
+15;8;MA_farm_A1;1;Ferme;champ
+15;9;MA_farm_A2;2;Ferme;champ
+15;10;MA_farm_A3;3;Ferme;champ
+15;11;MA_farm_A4;4;Ferme;champ
+15;12;MA_capital_town_center_A1;1;Forum de la capitale;capitale
+15;13;MA_capital_town_center_A2;2;Forum de la capitale;capitale
+15;14;MA_capital_town_center_A3;3;Forum de la capitale;capitale
+15;15;MA_capital_town_center_A4;4;Forum de la capitale;capitale
+15;16;MA_house_A1;1;Habitation;logis
+15;17;MA_house_A2;2;Habitation;logis
+15;18;MA_house_A3;3;Habitation;logis
+15;19;MA_house_A4;4;Habitation;logis
+15;20;MA_pit_mine_A1;1;Mine à ciel ouvert;fosse
+15;21;MA_pit_mine_A2;2;Mine à ciel ouvert;fosse
+15;22;MA_pit_mine_A3;3;Mine à ciel ouvert;fosse
+15;23;MA_pit_mine_A4;4;Mine à ciel ouvert;fosse
+15;24;MA_mill_A1;1;Moulin;moulin
+15;25;MA_mill_A2;2;Moulin;moulin
+15;26;MA_mill_A3;3;Moulin;moulin
+15;27;MA_mill_A4;4;Moulin;moulin
+15;28;MA_barracks_A1;1;Caserne;caserne
+15;29;MA_barracks_A2;2;Caserne;caserne
+15;30;MA_barracks_A3;3;Caserne;caserne
+15;31;MA_barracks_A4;4;Caserne;caserne
+15;32;MA_dock_A1;1;Port;quai
+15;33;MA_dock_A2;2;Port;quai
+15;34;MA_dock_A3;3;Port;quai
+15;35;MA_dock_A4;4;Port;quai
+15;36;MA_palisade_A1;1;Palissade;pieux
+15;37;MA_palisade_A2;2;Palissade;pieux
+15;38;MA_palisade_A3;3;Palissade;pieux
+15;39;MA_palisade_A4;4;Palissade;pieux
+15;40;MA_palisade_gate_A1;1;Porte de palissade;barriere
+15;41;MA_palisade_gate_A2;2;Porte de palissade;barriere
+15;42;MA_palisade_gate_A3;3;Porte de palissade;barriere
+15;43;MA_palisade_gate_A4;4;Porte de palissade;barriere
+15;44;MA_toll_outpost_A1;1;Poste à péage;tour
+15;45;MA_toll_outpost_A2;2;Poste à péage;tour
+15;46;MA_toll_outpost_A3;3;Poste à péage;tour
+15;47;MA_toll_outpost_A4;4;Poste à péage;tour
+15;48;MA_town_center_A2;2;Forum supplémentaire;forum
+15;49;MA_town_center_A3;3;Forum supplémentaire;forum
+15;50;MA_town_center_A4;4;Forum supplémentaire;forum
+15;51;MA_market_A2;2;Marché;marche
+15;52;MA_market_A3;3;Marché;marche
+15;53;MA_market_A4;4;Marché;marche
+15;54;MA_cattle_ranch_A2;2;Ranch de bovins;betail
+15;55;MA_cattle_ranch_A3;3;Ranch de bovins;betail
+15;56;MA_cattle_ranch_A4;4;Ranch de bovins;betail
+15;57;MA_archery_range_A2;2;Camp de tir à l’arc;tir
+15;58;MA_archery_range_A3;3;Camp de tir à l’arc;tir
+15;59;MA_archery_range_A4;4;Camp de tir à l’arc;tir
+15;60;MA_stable_A2;2;Écurie;ecurie
+15;61;MA_stable_A3;3;Écurie;ecurie
+15;62;MA_stable_A4;4;Écurie;ecurie
+15;63;MA_stone_wall_A2;2;Mur de pierre;mur
+15;64;MA_stone_wall_A3;3;Mur de pierre;mur
+15;65;MA_stone_wall_A4;4;Mur de pierre;mur
+15;66;MA_stone_wall_gate_A2;2;Porte de mur de pierre;portail
+15;67;MA_stone_wall_gate_A3;3;Porte de mur de pierre;portail
+15;68;MA_stone_wall_gate_A4;4;Porte de mur de pierre;portail
+15;69;MA_stone_wall_tower_A2;2;Tour en pierre;bastion
+15;70;MA_stone_wall_tower_A3;3;Tour en pierre;bastion
+15;71;MA_stone_wall_tower_A4;4;Tour en pierre;bastion
+15;72;MA_blacksmith_A2;2;Atelier de forgeron;forge
+15;73;MA_blacksmith_A3;3;Atelier de forgeron;forge
+15;74;MA_blacksmith_A4;4;Atelier de forgeron;forge
+15;75;MA_mansa_quarry_A2;2;Carrière de Mansa;carriere
+15;76;MA_mansa_quarry_A3;3;Carrière de Mansa;carriere
+15;77;MA_mansa_quarry_A4;4;Carrière de Mansa;carriere
+15;78;MA_saharan_trade_network_A2;2;Réseau commercial saharien;comptoir
+15;79;MA_saharan_trade_network_A3;3;Réseau commercial saharien;comptoir
+15;80;MA_saharan_trade_network_A4;4;Réseau commercial saharien;comptoir
+15;81;MA_siege_workshop_A3;3;Atelier de siège;atelier
+15;82;MA_siege_workshop_A4;4;Atelier de siège;atelier
+15;83;MA_keep_A3;3;Donjon;fort
+15;84;MA_keep_A4;4;Donjon;fort
+15;85;MA_mosque_A3;3;Mosquée;mosquee
+15;86;MA_mosque_A4;4;Mosquée;mosquee
+15;87;MA_farimba_garrison_A3;3;Garnison de Farimba;garnison
+15;88;MA_farimba_garrison_A4;4;Garnison de Farimba;garnison
+15;89;MA_grand_fulani_corral_A3;3;Grand corral peul;haras
+15;90;MA_grand_fulani_corral_A4;4;Grand corral peul;haras
+15;91;MA_madrasa_A4;4;Médersa;college
+15;92;MA_fort_of_the_huntress_A4;4;Fort de la Chasseresse;citadelle
+15;93;MA_griot_bara_A4;4;Griot Bara;cour
+15;94;MA_great_mosque_A4;4;Grande Mosquée;grandeMosquee
+16;0;MAC_lumber_camp_A1;1;Camp de bûcherons;bois
+16;1;MAC_lumber_camp_A2;2;Camp de bûcherons;bois
+16;2;MAC_lumber_camp_A3;3;Camp de bûcherons;bois
+16;3;MAC_lumber_camp_A4;4;Camp de bûcherons;bois
+16;4;MAC_mining_camp_A1;1;Camp de mineurs;mine
+16;5;MAC_mining_camp_A2;2;Camp de mineurs;mine
+16;6;MAC_mining_camp_A3;3;Camp de mineurs;mine
+16;7;MAC_mining_camp_A4;4;Camp de mineurs;mine
+16;8;MAC_farm_A1;1;Ferme;champ
+16;9;MAC_farm_A2;2;Ferme;champ
+16;10;MAC_farm_A3;3;Ferme;champ
+16;11;MAC_farm_A4;4;Ferme;champ
+16;12;MAC_capital_town_center_A1;1;Forum de la capitale;capitale
+16;13;MAC_capital_town_center_A2;2;Forum de la capitale;capitale
+16;14;MAC_capital_town_center_A3;3;Forum de la capitale;capitale
+16;15;MAC_capital_town_center_A4;4;Forum de la capitale;capitale
+16;16;MAC_house_A1;1;Habitation;logis
+16;17;MAC_house_A2;2;Habitation;logis
+16;18;MAC_house_A3;3;Habitation;logis
+16;19;MAC_house_A4;4;Habitation;logis
+16;20;MAC_mill_A1;1;Moulin;moulin
+16;21;MAC_mill_A2;2;Moulin;moulin
+16;22;MAC_mill_A3;3;Moulin;moulin
+16;23;MAC_mill_A4;4;Moulin;moulin
+16;24;MAC_varangian_warcamp_A1;1;Camp de guerre varègue;mercenaires
+16;25;MAC_varangian_warcamp_A2;2;Camp de guerre varègue;mercenaires
+16;26;MAC_varangian_warcamp_A3;3;Camp de guerre varègue;mercenaires
+16;27;MAC_varangian_warcamp_A4;4;Camp de guerre varègue;mercenaires
+16;28;MAC_varangian_stronghold_A1;1;Citadelle varègue;fort
+16;29;MAC_varangian_stronghold_A2;2;Citadelle varègue;fort
+16;30;MAC_varangian_stronghold_A3;3;Citadelle varègue;fort
+16;31;MAC_varangian_stronghold_A4;4;Citadelle varègue;fort
+16;32;MAC_dock_A1;1;Port;quai
+16;33;MAC_dock_A2;2;Port;quai
+16;34;MAC_dock_A3;3;Port;quai
+16;35;MAC_dock_A4;4;Port;quai
+16;36;MAC_palisade_A1;1;Palissade;pieux
+16;37;MAC_palisade_A2;2;Palissade;pieux
+16;38;MAC_palisade_A3;3;Palissade;pieux
+16;39;MAC_palisade_A4;4;Palissade;pieux
+16;40;MAC_palisade_gate_A1;1;Porte de palissade;barriere
+16;41;MAC_palisade_gate_A2;2;Porte de palissade;barriere
+16;42;MAC_palisade_gate_A3;3;Porte de palissade;barriere
+16;43;MAC_palisade_gate_A4;4;Porte de palissade;barriere
+16;44;MAC_outpost_A1;1;Poste avancé;tour
+16;45;MAC_outpost_A2;2;Poste avancé;tour
+16;46;MAC_outpost_A3;3;Poste avancé;tour
+16;47;MAC_outpost_A4;4;Poste avancé;tour
+16;48;MAC_town_center_A2;2;Forum supplémentaire;forum
+16;49;MAC_town_center_A3;3;Forum supplémentaire;forum
+16;50;MAC_town_center_A4;4;Forum supplémentaire;forum
+16;51;MAC_market_A2;2;Marché;marche
+16;52;MAC_market_A3;3;Marché;marche
+16;53;MAC_market_A4;4;Marché;marche
+16;54;MAC_archery_range_A2;2;Camp de tir à l’arc;tir
+16;55;MAC_archery_range_A3;3;Camp de tir à l’arc;tir
+16;56;MAC_archery_range_A4;4;Camp de tir à l’arc;tir
+16;57;MAC_stable_A2;2;Écurie;ecurie
+16;58;MAC_stable_A3;3;Écurie;ecurie
+16;59;MAC_stable_A4;4;Écurie;ecurie
+16;60;MAC_stone_wall_A2;2;Mur de pierre;mur
+16;61;MAC_stone_wall_A3;3;Mur de pierre;mur
+16;62;MAC_stone_wall_A4;4;Mur de pierre;mur
+16;63;MAC_stone_wall_gate_A2;2;Porte de mur de pierre;portail
+16;64;MAC_stone_wall_gate_A3;3;Porte de mur de pierre;portail
+16;65;MAC_stone_wall_gate_A4;4;Porte de mur de pierre;portail
+16;66;MAC_stone_wall_tower_A2;2;Tour en pierre;bastion
+16;67;MAC_stone_wall_tower_A3;3;Tour en pierre;bastion
+16;68;MAC_stone_wall_tower_A4;4;Tour en pierre;bastion
+16;69;MAC_varangian_arsenal_A2;2;Arsenal varègue;forge
+16;70;MAC_varangian_arsenal_A3;3;Arsenal varègue;forge
+16;71;MAC_varangian_arsenal_A4;4;Arsenal varègue;forge
+16;72;MAC_grand_winery_A2;2;Grand vignoble;vignoble
+16;73;MAC_grand_winery_A3;3;Grand vignoble;vignoble
+16;74;MAC_grand_winery_A4;4;Grand vignoble;vignoble
+16;75;MAC_imperial_hippodrome_A2;2;Hippodrome impérial;piste
+16;76;MAC_imperial_hippodrome_A3;3;Hippodrome impérial;piste
+16;77;MAC_imperial_hippodrome_A4;4;Hippodrome impérial;piste
+16;78;MAC_siege_workshop_A3;3;Atelier de siège;atelier
+16;79;MAC_siege_workshop_A4;4;Atelier de siège;atelier
+16;80;MAC_keep_A3;3;Donjon;fort
+16;81;MAC_keep_A4;4;Donjon;fort
+16;82;MAC_monastery_A3;3;Monastère;abbaye
+16;83;MAC_monastery_A4;4;Monastère;abbaye
+16;84;MAC_cistern_of_the_first_hill_A3;3;Citerne de la Première colline;aqueduc
+16;85;MAC_cistern_of_the_first_hill_A4;4;Citerne de la Première colline;aqueduc
+16;86;MAC_golden_horn_tower_A3;3;Tour de la Corne d’Or;vigie
+16;87;MAC_golden_horn_tower_A4;4;Tour de la Corne d’Or;vigie
+16;88;MAC_palatine_school_A4;4;École palatine;academie
+16;89;MAC_foreign_engineering_company_A4;4;Société d’ingénierie étrangère;arsenal
+16;90;MAC_cathedral_of_divine_wisdom_A4;4;Cathédrale de la Sagesse divine;basilique
+17;0;MO_capital_town_center_A1;1;Forum de la capitale;capitale
+17;1;MO_capital_town_center_A2;2;Forum de la capitale;capitale
+17;2;MO_capital_town_center_A3;3;Forum de la capitale;capitale
+17;3;MO_capital_town_center_A4;4;Forum de la capitale;capitale
+17;4;MO_ger_A1;1;Ger;camp
+17;5;MO_ger_A2;2;Ger;camp
+17;6;MO_ger_A3;3;Ger;camp
+17;7;MO_ger_A4;4;Ger;camp
+17;8;MO_pasture_A1;1;Pâturage;paturage
+17;9;MO_pasture_A2;2;Pâturage;paturage
+17;10;MO_pasture_A3;3;Pâturage;paturage
+17;11;MO_pasture_A4;4;Pâturage;paturage
+17;12;MO_barracks_A1;1;Caserne;caserne
+17;13;MO_barracks_A2;2;Caserne;caserne
+17;14;MO_barracks_A3;3;Caserne;caserne
+17;15;MO_barracks_A4;4;Caserne;caserne
+17;16;MO_stable_A1;1;Écurie;ecurie
+17;17;MO_stable_A2;2;Écurie;ecurie
+17;18;MO_stable_A3;3;Écurie;ecurie
+17;19;MO_stable_A4;4;Écurie;ecurie
+17;20;MO_dock_A1;1;Port;quai
+17;21;MO_dock_A2;2;Port;quai
+17;22;MO_dock_A3;3;Port;quai
+17;23;MO_dock_A4;4;Port;quai
+17;24;MO_outpost_A1;1;Poste avancé;tour
+17;25;MO_outpost_A2;2;Poste avancé;tour
+17;26;MO_outpost_A3;3;Poste avancé;tour
+17;27;MO_outpost_A4;4;Poste avancé;tour
+17;28;MO_ovoo_A1;1;Ovoo;pierres
+17;29;MO_ovoo_A2;2;Ovoo;pierres
+17;30;MO_ovoo_A3;3;Ovoo;pierres
+17;31;MO_ovoo_A4;4;Ovoo;pierres
+17;32;MO_town_center_A2;2;Forum supplémentaire;forum
+17;33;MO_town_center_A3;3;Forum supplémentaire;forum
+17;34;MO_town_center_A4;4;Forum supplémentaire;forum
+17;35;MO_market_A2;2;Marché;marche
+17;36;MO_market_A3;3;Marché;marche
+17;37;MO_market_A4;4;Marché;marche
+17;38;MO_archery_range_A2;2;Camp de tir à l’arc;tir
+17;39;MO_archery_range_A3;3;Camp de tir à l’arc;tir
+17;40;MO_archery_range_A4;4;Camp de tir à l’arc;tir
+17;41;MO_blacksmith_A2;2;Atelier de forgeron;forge
+17;42;MO_blacksmith_A3;3;Atelier de forgeron;forge
+17;43;MO_blacksmith_A4;4;Atelier de forgeron;forge
+17;44;MO_the_silver_tree_A2;2;L’arbre d’argent;jardin
+17;45;MO_the_silver_tree_A3;3;L’arbre d’argent;jardin
+17;46;MO_the_silver_tree_A4;4;L’arbre d’argent;jardin
+17;47;MO_deer_stones_A2;2;Pierres à cerf;jardin
+17;48;MO_deer_stones_A3;3;Pierres à cerf;jardin
+17;49;MO_deer_stones_A4;4;Pierres à cerf;jardin
+17;50;MO_siege_workshop_A3;3;Atelier de siège;atelier
+17;51;MO_siege_workshop_A4;4;Atelier de siège;atelier
+17;52;MO_prayer_tent_A3;3;Tente de prière;tente
+17;53;MO_prayer_tent_A4;4;Tente de prière;tente
+17;54;MO_kurultai_A3;3;Qurultay;campRoyal
+17;55;MO_kurultai_A4;4;Qurultay;campRoyal
+17;56;MO_steppe_redoubt_A3;3;Redoute de la steppe;campRoyal
+17;57;MO_steppe_redoubt_A4;4;Redoute de la steppe;campRoyal
+17;58;MO_the_white_stupa_A4;4;Le stupa blanc;stupa
+17;59;MO_khaganate_palace_A4;4;Palais du khaganat;campRoyal
+17;60;MO_monument_of_the_great_khan_A4;4;Monument du grand khan;stupa
+18;0;OD_lumber_camp_A1;1;Camp de bûcherons;bois
+18;1;OD_lumber_camp_A2;2;Camp de bûcherons;bois
+18;2;OD_lumber_camp_A3;3;Camp de bûcherons;bois
+18;3;OD_lumber_camp_A4;4;Camp de bûcherons;bois
+18;4;OD_mining_camp_A1;1;Camp de mineurs;mine
+18;5;OD_mining_camp_A2;2;Camp de mineurs;mine
+18;6;OD_mining_camp_A3;3;Camp de mineurs;mine
+18;7;OD_mining_camp_A4;4;Camp de mineurs;mine
+18;8;OD_farm_A1;1;Ferme;champ
+18;9;OD_farm_A2;2;Ferme;champ
+18;10;OD_farm_A3;3;Ferme;champ
+18;11;OD_farm_A4;4;Ferme;champ
+18;12;OD_capital_town_center_A1;1;Forum de la capitale;capitale
+18;13;OD_capital_town_center_A2;2;Forum de la capitale;capitale
+18;14;OD_capital_town_center_A3;3;Forum de la capitale;capitale
+18;15;OD_capital_town_center_A4;4;Forum de la capitale;capitale
+18;16;OD_house_A1;1;Habitation;logis
+18;17;OD_house_A2;2;Habitation;logis
+18;18;OD_house_A3;3;Habitation;logis
+18;19;OD_house_A4;4;Habitation;logis
+18;20;OD_mill_A1;1;Moulin;moulin
+18;21;OD_mill_A2;2;Moulin;moulin
+18;22;OD_mill_A3;3;Moulin;moulin
+18;23;OD_mill_A4;4;Moulin;moulin
+18;24;OD_barracks_A1;1;Caserne;caserne
+18;25;OD_barracks_A2;2;Caserne;caserne
+18;26;OD_barracks_A3;3;Caserne;caserne
+18;27;OD_barracks_A4;4;Caserne;caserne
+18;28;OD_dock_A1;1;Port;quai
+18;29;OD_dock_A2;2;Port;quai
+18;30;OD_dock_A3;3;Port;quai
+18;31;OD_dock_A4;4;Port;quai
+18;32;OD_palisade_A1;1;Palissade;pieux
+18;33;OD_palisade_A2;2;Palissade;pieux
+18;34;OD_palisade_A3;3;Palissade;pieux
+18;35;OD_palisade_A4;4;Palissade;pieux
+18;36;OD_palisade_gate_A1;1;Porte de palissade;barriere
+18;37;OD_palisade_gate_A2;2;Porte de palissade;barriere
+18;38;OD_palisade_gate_A3;3;Porte de palissade;barriere
+18;39;OD_palisade_gate_A4;4;Porte de palissade;barriere
+18;40;OD_outpost_A1;1;Poste avancé;tour
+18;41;OD_outpost_A2;2;Poste avancé;tour
+18;42;OD_outpost_A3;3;Poste avancé;tour
+18;43;OD_outpost_A4;4;Poste avancé;tour
+18;44;OD_town_center_A2;2;Forum supplémentaire;forum
+18;45;OD_town_center_A3;3;Forum supplémentaire;forum
+18;46;OD_town_center_A4;4;Forum supplémentaire;forum
+18;47;OD_market_A2;2;Marché;marche
+18;48;OD_market_A3;3;Marché;marche
+18;49;OD_market_A4;4;Marché;marche
+18;50;OD_archery_range_A2;2;Camp de tir à l’arc;tir
+18;51;OD_archery_range_A3;3;Camp de tir à l’arc;tir
+18;52;OD_archery_range_A4;4;Camp de tir à l’arc;tir
+18;53;OD_stable_A2;2;Écurie;ecurie
+18;54;OD_stable_A3;3;Écurie;ecurie
+18;55;OD_stable_A4;4;Écurie;ecurie
+18;56;OD_stone_wall_A2;2;Mur de pierre;mur
+18;57;OD_stone_wall_A3;3;Mur de pierre;mur
+18;58;OD_stone_wall_A4;4;Mur de pierre;mur
+18;59;OD_stone_wall_gate_A2;2;Porte de mur de pierre;portail
+18;60;OD_stone_wall_gate_A3;3;Porte de mur de pierre;portail
+18;61;OD_stone_wall_gate_A4;4;Porte de mur de pierre;portail
+18;62;OD_stone_wall_tower_A2;2;Tour en pierre;bastion
+18;63;OD_stone_wall_tower_A3;3;Tour en pierre;bastion
+18;64;OD_stone_wall_tower_A4;4;Tour en pierre;bastion
+18;65;OD_blacksmith_A2;2;Atelier de forgeron;forge
+18;66;OD_blacksmith_A3;3;Atelier de forgeron;forge
+18;67;OD_blacksmith_A4;4;Atelier de forgeron;forge
+18;68;OD_aachen_chapel_A2;2;Chapelle d’Aix-la-Chapelle;eglise
+18;69;OD_aachen_chapel_A3;3;Chapelle d’Aix-la-Chapelle;eglise
+18;70;OD_aachen_chapel_A4;4;Chapelle d’Aix-la-Chapelle;eglise
+18;71;OD_meinwerk_palace_A2;2;Palais de Meinwerk;palais
+18;72;OD_meinwerk_palace_A3;3;Palais de Meinwerk;palais
+18;73;OD_meinwerk_palace_A4;4;Palais de Meinwerk;palais
+18;74;OD_siege_workshop_A3;3;Atelier de siège;atelier
+18;75;OD_siege_workshop_A4;4;Atelier de siège;atelier
+18;76;OD_keep_A3;3;Donjon;fort
+18;77;OD_keep_A4;4;Donjon;fort
+18;78;OD_monastery_A3;3;Monastère;abbaye
+18;79;OD_monastery_A4;4;Monastère;abbaye
+18;80;OD_regnitz_cathedral_A3;3;Cathédrale de Regnitz;cathedrale
+18;81;OD_regnitz_cathedral_A4;4;Cathédrale de Regnitz;cathedrale
+18;82;OD_burgrave_palace_A3;3;Palais du Burgrave;palais
+18;83;OD_burgrave_palace_A4;4;Palais du Burgrave;palais
+18;84;OD_university_A4;4;Université;college
+18;85;OD_palace_of_swabia_A4;4;Palais de Souabe;palais
+18;86;OD_elzbach_palace_A4;4;Palais d’Elzbach;palais
+18;87;OD_great_palace_of_flensburg_A4;4;Grand palais de Flensburg;palais
+19;0;OT_lumber_camp_A1;1;Camp de bûcherons;bois
+19;1;OT_lumber_camp_A2;2;Camp de bûcherons;bois
+19;2;OT_lumber_camp_A3;3;Camp de bûcherons;bois
+19;3;OT_lumber_camp_A4;4;Camp de bûcherons;bois
+19;4;OT_mining_camp_A1;1;Camp de mineurs;mine
+19;5;OT_mining_camp_A2;2;Camp de mineurs;mine
+19;6;OT_mining_camp_A3;3;Camp de mineurs;mine
+19;7;OT_mining_camp_A4;4;Camp de mineurs;mine
+19;8;OT_farm_A1;1;Ferme;champ
+19;9;OT_farm_A2;2;Ferme;champ
+19;10;OT_farm_A3;3;Ferme;champ
+19;11;OT_farm_A4;4;Ferme;champ
+19;12;OT_capital_town_center_A1;1;Forum de la capitale;capitale
+19;13;OT_capital_town_center_A2;2;Forum de la capitale;capitale
+19;14;OT_capital_town_center_A3;3;Forum de la capitale;capitale
+19;15;OT_capital_town_center_A4;4;Forum de la capitale;capitale
+19;16;OT_house_A1;1;Habitation;logis
+19;17;OT_house_A2;2;Habitation;logis
+19;18;OT_house_A3;3;Habitation;logis
+19;19;OT_house_A4;4;Habitation;logis
+19;20;OT_mill_A1;1;Moulin;moulin
+19;21;OT_mill_A2;2;Moulin;moulin
+19;22;OT_mill_A3;3;Moulin;moulin
+19;23;OT_mill_A4;4;Moulin;moulin
+19;24;OT_barracks_A1;1;Caserne;caserne
+19;25;OT_barracks_A2;2;Caserne;caserne
+19;26;OT_barracks_A3;3;Caserne;caserne
+19;27;OT_barracks_A4;4;Caserne;caserne
+19;28;OT_military_school_A1;1;École militaire;ecole
+19;29;OT_military_school_A2;2;École militaire;ecole
+19;30;OT_military_school_A3;3;École militaire;ecole
+19;31;OT_military_school_A4;4;École militaire;ecole
+19;32;OT_dock_A1;1;Port;quai
+19;33;OT_dock_A2;2;Port;quai
+19;34;OT_dock_A3;3;Port;quai
+19;35;OT_dock_A4;4;Port;quai
+19;36;OT_palisade_A1;1;Palissade;pieux
+19;37;OT_palisade_A2;2;Palissade;pieux
+19;38;OT_palisade_A3;3;Palissade;pieux
+19;39;OT_palisade_A4;4;Palissade;pieux
+19;40;OT_palisade_gate_A1;1;Porte de palissade;barriere
+19;41;OT_palisade_gate_A2;2;Porte de palissade;barriere
+19;42;OT_palisade_gate_A3;3;Porte de palissade;barriere
+19;43;OT_palisade_gate_A4;4;Porte de palissade;barriere
+19;44;OT_outpost_A1;1;Poste avancé;tour
+19;45;OT_outpost_A2;2;Poste avancé;tour
+19;46;OT_outpost_A3;3;Poste avancé;tour
+19;47;OT_outpost_A4;4;Poste avancé;tour
+19;48;OT_town_center_A2;2;Forum supplémentaire;forum
+19;49;OT_town_center_A3;3;Forum supplémentaire;forum
+19;50;OT_town_center_A4;4;Forum supplémentaire;forum
+19;51;OT_market_A2;2;Marché;marche
+19;52;OT_market_A3;3;Marché;marche
+19;53;OT_market_A4;4;Marché;marche
+19;54;OT_archery_range_A2;2;Camp de tir à l’arc;tir
+19;55;OT_archery_range_A3;3;Camp de tir à l’arc;tir
+19;56;OT_archery_range_A4;4;Camp de tir à l’arc;tir
+19;57;OT_stable_A2;2;Écurie;ecurie
+19;58;OT_stable_A3;3;Écurie;ecurie
+19;59;OT_stable_A4;4;Écurie;ecurie
+19;60;OT_stone_wall_A2;2;Mur de pierre;mur
+19;61;OT_stone_wall_A3;3;Mur de pierre;mur
+19;62;OT_stone_wall_A4;4;Mur de pierre;mur
+19;63;OT_stone_wall_gate_A2;2;Porte de mur de pierre;portail
+19;64;OT_stone_wall_gate_A3;3;Porte de mur de pierre;portail
+19;65;OT_stone_wall_gate_A4;4;Porte de mur de pierre;portail
+19;66;OT_stone_wall_tower_A2;2;Tour en pierre;bastion
+19;67;OT_stone_wall_tower_A3;3;Tour en pierre;bastion
+19;68;OT_stone_wall_tower_A4;4;Tour en pierre;bastion
+19;69;OT_blacksmith_A2;2;Atelier de forgeron;forge
+19;70;OT_blacksmith_A3;3;Atelier de forgeron;forge
+19;71;OT_blacksmith_A4;4;Atelier de forgeron;forge
+19;72;OT_twin_minaret_medrese_A2;2;Minarets jumeaux de Medrese;academie
+19;73;OT_twin_minaret_medrese_A3;3;Minarets jumeaux de Medrese;academie
+19;74;OT_twin_minaret_medrese_A4;4;Minarets jumeaux de Medrese;academie
+19;75;OT_sultanhani_trade_network_A2;2;Réseau commercial Sultanhani;comptoir
+19;76;OT_sultanhani_trade_network_A3;3;Réseau commercial Sultanhani;comptoir
+19;77;OT_sultanhani_trade_network_A4;4;Réseau commercial Sultanhani;comptoir
+19;78;OT_siege_workshop_A3;3;Atelier de siège;atelier
+19;79;OT_siege_workshop_A4;4;Atelier de siège;atelier
+19;80;OT_keep_A3;3;Donjon;fort
+19;81;OT_keep_A4;4;Donjon;fort
+19;82;OT_mosque_A3;3;Mosquée;mosquee
+19;83;OT_mosque_A4;4;Mosquée;mosquee
+19;84;OT_mehmed_imperial_armory_A3;3;Armurerie impériale de Mehmed;arsenal
+19;85;OT_mehmed_imperial_armory_A4;4;Armurerie impériale de Mehmed;arsenal
+19;86;OT_istanbul_imperial_palace_A3;3;Palais impérial d’Istanbul;palais
+19;87;OT_istanbul_imperial_palace_A4;4;Palais impérial d’Istanbul;palais
+19;88;OT_university_A4;4;Université;college
+19;89;OT_sea_gate_castle_A4;4;Château de Seagate;citadelle
+19;90;OT_istanbul_observatory_A4;4;Observatoire d’Istanbul;horloge
+19;91;OT_azure_mosque_A4;4;Mosquée bleue;grandeMosquee
+20;0;RU_hunting_cabin_A1;1;Cabane de chasse;chasse
+20;1;RU_hunting_cabin_A2;2;Cabane de chasse;chasse
+20;2;RU_hunting_cabin_A3;3;Cabane de chasse;chasse
+20;3;RU_hunting_cabin_A4;4;Cabane de chasse;chasse
+20;4;RU_lumber_camp_A1;1;Camp de bûcherons;bois
+20;5;RU_lumber_camp_A2;2;Camp de bûcherons;bois
+20;6;RU_lumber_camp_A3;3;Camp de bûcherons;bois
+20;7;RU_lumber_camp_A4;4;Camp de bûcherons;bois
+20;8;RU_mining_camp_A1;1;Camp de mineurs;mine
+20;9;RU_mining_camp_A2;2;Camp de mineurs;mine
+20;10;RU_mining_camp_A3;3;Camp de mineurs;mine
+20;11;RU_mining_camp_A4;4;Camp de mineurs;mine
+20;12;RU_farm_A1;1;Ferme;champ
+20;13;RU_farm_A2;2;Ferme;champ
+20;14;RU_farm_A3;3;Ferme;champ
+20;15;RU_farm_A4;4;Ferme;champ
+20;16;RU_capital_town_center_A1;1;Forum de la capitale;capitale
+20;17;RU_capital_town_center_A2;2;Forum de la capitale;capitale
+20;18;RU_capital_town_center_A3;3;Forum de la capitale;capitale
+20;19;RU_capital_town_center_A4;4;Forum de la capitale;capitale
+20;20;RU_house_A1;1;Habitation;logis
+20;21;RU_house_A2;2;Habitation;logis
+20;22;RU_house_A3;3;Habitation;logis
+20;23;RU_house_A4;4;Habitation;logis
+20;24;RU_barracks_A1;1;Caserne;caserne
+20;25;RU_barracks_A2;2;Caserne;caserne
+20;26;RU_barracks_A3;3;Caserne;caserne
+20;27;RU_barracks_A4;4;Caserne;caserne
+20;28;RU_dock_A1;1;Port;quai
+20;29;RU_dock_A2;2;Port;quai
+20;30;RU_dock_A3;3;Port;quai
+20;31;RU_dock_A4;4;Port;quai
+20;32;RU_wooden_fortress_A1;1;Forteresse en bois;fort
+20;33;RU_wooden_fortress_A2;2;Forteresse en bois;fort
+20;34;RU_wooden_fortress_A3;3;Forteresse en bois;fort
+20;35;RU_wooden_fortress_A4;4;Forteresse en bois;fort
+20;36;RU_fortified_palisade_wall_A1;1;Palissade fortifiée;pieux
+20;37;RU_fortified_palisade_wall_A2;2;Palissade fortifiée;pieux
+20;38;RU_fortified_palisade_wall_A3;3;Palissade fortifiée;pieux
+20;39;RU_fortified_palisade_wall_A4;4;Palissade fortifiée;pieux
+20;40;RU_fortified_palisade_gate_A1;1;Porte de palissade fortifiée;barriere
+20;41;RU_fortified_palisade_gate_A2;2;Porte de palissade fortifiée;barriere
+20;42;RU_fortified_palisade_gate_A3;3;Porte de palissade fortifiée;barriere
+20;43;RU_fortified_palisade_gate_A4;4;Porte de palissade fortifiée;barriere
+20;44;RU_town_center_A2;2;Forum supplémentaire;forum
+20;45;RU_town_center_A3;3;Forum supplémentaire;forum
+20;46;RU_town_center_A4;4;Forum supplémentaire;forum
+20;47;RU_market_A2;2;Marché;marche
+20;48;RU_market_A3;3;Marché;marche
+20;49;RU_market_A4;4;Marché;marche
+20;50;RU_archery_range_A2;2;Camp de tir à l’arc;tir
+20;51;RU_archery_range_A3;3;Camp de tir à l’arc;tir
+20;52;RU_archery_range_A4;4;Camp de tir à l’arc;tir
+20;53;RU_stable_A2;2;Écurie;ecurie
+20;54;RU_stable_A3;3;Écurie;ecurie
+20;55;RU_stable_A4;4;Écurie;ecurie
+20;56;RU_blacksmith_A2;2;Atelier de forgeron;forge
+20;57;RU_blacksmith_A3;3;Atelier de forgeron;forge
+20;58;RU_blacksmith_A4;4;Atelier de forgeron;forge
+20;59;RU_kremlin_A2;2;Kremlin;citadelle
+20;60;RU_kremlin_A3;3;Kremlin;citadelle
+20;61;RU_kremlin_A4;4;Kremlin;citadelle
+20;62;RU_the_golden_gate_A2;2;La Porte dorée;portes
+20;63;RU_the_golden_gate_A3;3;La Porte dorée;portes
+20;64;RU_the_golden_gate_A4;4;La Porte dorée;portes
+20;65;RU_siege_workshop_A3;3;Atelier de siège;atelier
+20;66;RU_siege_workshop_A4;4;Atelier de siège;atelier
+20;67;RU_keep_A3;3;Donjon;fort
+20;68;RU_keep_A4;4;Donjon;fort
+20;69;RU_monastery_A3;3;Monastère;abbaye
+20;70;RU_monastery_A4;4;Monastère;abbaye
+20;71;RU_abbey_of_the_trinity_A3;3;Abbaye de la Trinité;basilique
+20;72;RU_abbey_of_the_trinity_A4;4;Abbaye de la Trinité;basilique
+20;73;RU_high_trade_house_A3;3;Haute maison de commerce;comptoir
+20;74;RU_high_trade_house_A4;4;Haute maison de commerce;comptoir
+20;75;RU_stone_wall_A4;4;Mur de pierre;mur
+20;76;RU_stone_wall_gate_A4;4;Porte de mur de pierre;portail
+20;77;RU_stone_wall_tower_A4;4;Tour en pierre;bastion
+20;78;RU_university_A4;4;Université;college
+20;79;RU_high_armory_A4;4;Haut arsenal;arsenal
+20;80;RU_spasskaya_tower_A4;4;Tour Spasskaïa;portes
+20;81;RU_cathedral_of_the_tsar_A4;4;Cathédrale du tsar;basilique
+21;0;SCO_lumber_camp_A1;1;Camp de bûcherons;bois
+21;1;SCO_lumber_camp_A2;2;Camp de bûcherons;bois
+21;2;SCO_lumber_camp_A3;3;Camp de bûcherons;bois
+21;3;SCO_lumber_camp_A4;4;Camp de bûcherons;bois
+21;4;SCO_mining_camp_A1;1;Camp de mineurs;mine
+21;5;SCO_mining_camp_A2;2;Camp de mineurs;mine
+21;6;SCO_mining_camp_A3;3;Camp de mineurs;mine
+21;7;SCO_mining_camp_A4;4;Camp de mineurs;mine
+21;8;SCO_farm_A1;1;Ferme;champ
+21;9;SCO_farm_A2;2;Ferme;champ
+21;10;SCO_farm_A3;3;Ferme;champ
+21;11;SCO_farm_A4;4;Ferme;champ
+21;12;SCO_capital_town_center_A1;1;Forum de la capitale;capitale
+21;13;SCO_capital_town_center_A2;2;Forum de la capitale;capitale
+21;14;SCO_capital_town_center_A3;3;Forum de la capitale;capitale
+21;15;SCO_capital_town_center_A4;4;Forum de la capitale;capitale
+21;16;SCO_house_A1;1;Habitation;logis
+21;17;SCO_house_A2;2;Habitation;logis
+21;18;SCO_house_A3;3;Habitation;logis
+21;19;SCO_house_A4;4;Habitation;logis
+21;20;SCO_mill_A1;1;Moulin;moulin
+21;21;SCO_mill_A2;2;Moulin;moulin
+21;22;SCO_mill_A3;3;Moulin;moulin
+21;23;SCO_mill_A4;4;Moulin;moulin
+21;24;SCO_fishpond_A1;1;Vivier;eau
+21;25;SCO_fishpond_A2;2;Vivier;eau
+21;26;SCO_fishpond_A3;3;Vivier;eau
+21;27;SCO_fishpond_A4;4;Vivier;eau
+21;28;SCO_barracks_A1;1;Caserne;caserne
+21;29;SCO_barracks_A2;2;Caserne;caserne
+21;30;SCO_barracks_A3;3;Caserne;caserne
+21;31;SCO_barracks_A4;4;Caserne;caserne
+21;32;SCO_dock_A1;1;Port;quai
+21;33;SCO_dock_A2;2;Port;quai
+21;34;SCO_dock_A3;3;Port;quai
+21;35;SCO_dock_A4;4;Port;quai
+21;36;SCO_tower_house_A1;1;Maison-tour;tour
+21;37;SCO_tower_house_A2;2;Maison-tour;tour
+21;38;SCO_tower_house_A3;3;Maison-tour;tour
+21;39;SCO_tower_house_A4;4;Maison-tour;tour
+21;40;SCO_palisade_A1;1;Palissade;pieux
+21;41;SCO_palisade_A2;2;Palissade;pieux
+21;42;SCO_palisade_A3;3;Palissade;pieux
+21;43;SCO_palisade_A4;4;Palissade;pieux
+21;44;SCO_palisade_gate_A1;1;Porte de palissade;barriere
+21;45;SCO_palisade_gate_A2;2;Porte de palissade;barriere
+21;46;SCO_palisade_gate_A3;3;Porte de palissade;barriere
+21;47;SCO_palisade_gate_A4;4;Porte de palissade;barriere
+21;48;SCO_town_center_A2;2;Forum supplémentaire;forum
+21;49;SCO_town_center_A3;3;Forum supplémentaire;forum
+21;50;SCO_town_center_A4;4;Forum supplémentaire;forum
+21;51;SCO_market_A2;2;Marché;marche
+21;52;SCO_market_A3;3;Marché;marche
+21;53;SCO_market_A4;4;Marché;marche
+21;54;SCO_archery_range_A2;2;Camp de tir à l’arc;tir
+21;55;SCO_archery_range_A3;3;Camp de tir à l’arc;tir
+21;56;SCO_archery_range_A4;4;Camp de tir à l’arc;tir
+21;57;SCO_stable_A2;2;Écurie;ecurie
+21;58;SCO_stable_A3;3;Écurie;ecurie
+21;59;SCO_stable_A4;4;Écurie;ecurie
+21;60;SCO_stone_wall_A2;2;Mur de pierre;mur
+21;61;SCO_stone_wall_A3;3;Mur de pierre;mur
+21;62;SCO_stone_wall_A4;4;Mur de pierre;mur
+21;63;SCO_stone_wall_gate_A2;2;Porte de mur de pierre;portail
+21;64;SCO_stone_wall_gate_A3;3;Porte de mur de pierre;portail
+21;65;SCO_stone_wall_gate_A4;4;Porte de mur de pierre;portail
+21;66;SCO_stone_wall_tower_A2;2;Tour en pierre;bastion
+21;67;SCO_stone_wall_tower_A3;3;Tour en pierre;bastion
+21;68;SCO_stone_wall_tower_A4;4;Tour en pierre;bastion
+21;69;SCO_blacksmith_A2;2;Atelier de forgeron;forge
+21;70;SCO_blacksmith_A3;3;Atelier de forgeron;forge
+21;71;SCO_blacksmith_A4;4;Atelier de forgeron;forge
+21;72;SCO_mustering_hall_A2;2;Hall de rassemblement;ecole
+21;73;SCO_mustering_hall_A3;3;Hall de rassemblement;ecole
+21;74;SCO_mustering_hall_A4;4;Hall de rassemblement;ecole
+21;75;SCO_abbey_of_the_isles_A2;2;Abbaye d’Iona;eglise
+21;76;SCO_abbey_of_the_isles_A3;3;Abbaye d’Iona;eglise
+21;77;SCO_abbey_of_the_isles_A4;4;Abbaye d’Iona;eglise
+21;78;SCO_stone_of_destiny_A2;2;Pierre du destin;jardin
+21;79;SCO_stone_of_destiny_A3;3;Pierre du destin;jardin
+21;80;SCO_stone_of_destiny_A4;4;Pierre du destin;jardin
+21;81;SCO_siege_workshop_A3;3;Atelier de siège;atelier
+21;82;SCO_siege_workshop_A4;4;Atelier de siège;atelier
+21;83;SCO_keep_A3;3;Donjon;fort
+21;84;SCO_keep_A4;4;Donjon;fort
+21;85;SCO_monastery_A3;3;Monastère;abbaye
+21;86;SCO_monastery_A4;4;Monastère;abbaye
+21;87;SCO_snowdoun_gate_A3;3;Porte de Snowdoun;portes
+21;88;SCO_snowdoun_gate_A4;4;Porte de Snowdoun;portes
+21;89;SCO_tower_of_skye_A3;3;Tour de Skye;vigie
+21;90;SCO_tower_of_skye_A4;4;Tour de Skye;vigie
+21;91;SCO_university_A4;4;Université;college
+21;92;SCO_dhun_eideann_A4;4;Dhùn Èideann;citadelle
+21;93;SCO_three_loch_lookout_A4;4;Le belvédère des Trois Lochs;vigie
+21;94;SCO_guardian_of_scotland_A4;4;Gardien de l’Écosse;palais
+22;0;SEN_lumber_camp_A1;1;Camp de bûcherons;bois
+22;1;SEN_lumber_camp_A2;2;Camp de bûcherons;bois
+22;2;SEN_lumber_camp_A3;3;Camp de bûcherons;bois
+22;3;SEN_lumber_camp_A4;4;Camp de bûcherons;bois
+22;4;SEN_farm_A1;1;Ferme;champ
+22;5;SEN_farm_A2;2;Ferme;champ
+22;6;SEN_farm_A3;3;Ferme;champ
+22;7;SEN_farm_A4;4;Ferme;champ
+22;8;SEN_capital_town_center_A1;1;Forum de la capitale;capitale
+22;9;SEN_capital_town_center_A2;2;Forum de la capitale;capitale
+22;10;SEN_capital_town_center_A3;3;Forum de la capitale;capitale
+22;11;SEN_capital_town_center_A4;4;Forum de la capitale;capitale
+22;12;SEN_farmhouse_A1;1;Maison de ferme;maison
+22;13;SEN_farmhouse_A2;2;Maison de ferme;maison
+22;14;SEN_farmhouse_A3;3;Maison de ferme;maison
+22;15;SEN_farmhouse_A4;4;Maison de ferme;maison
+22;16;SEN_matsuri_A1;1;Matsuri;fete
+22;17;SEN_matsuri_A2;2;Matsuri;fete
+22;18;SEN_matsuri_A3;3;Matsuri;fete
+22;19;SEN_matsuri_A4;4;Matsuri;fete
+22;20;SEN_barracks_A1;1;Caserne;caserne
+22;21;SEN_barracks_A2;2;Caserne;caserne
+22;22;SEN_barracks_A3;3;Caserne;caserne
+22;23;SEN_barracks_A4;4;Caserne;caserne
+22;24;SEN_dock_A1;1;Port;quai
+22;25;SEN_dock_A2;2;Port;quai
+22;26;SEN_dock_A3;3;Port;quai
+22;27;SEN_dock_A4;4;Port;quai
+22;28;SEN_palisade_A1;1;Palissade;pieux
+22;29;SEN_palisade_A2;2;Palissade;pieux
+22;30;SEN_palisade_A3;3;Palissade;pieux
+22;31;SEN_palisade_A4;4;Palissade;pieux
+22;32;SEN_palisade_gate_A1;1;Porte de palissade;barriere
+22;33;SEN_palisade_gate_A2;2;Porte de palissade;barriere
+22;34;SEN_palisade_gate_A3;3;Porte de palissade;barriere
+22;35;SEN_palisade_gate_A4;4;Porte de palissade;barriere
+22;36;SEN_outpost_A1;1;Poste avancé;tour
+22;37;SEN_outpost_A2;2;Poste avancé;tour
+22;38;SEN_outpost_A3;3;Poste avancé;tour
+22;39;SEN_outpost_A4;4;Poste avancé;tour
+22;40;SEN_forge_A1;1;Forge;forge
+22;41;SEN_forge_A2;2;Forge;forge
+22;42;SEN_forge_A3;3;Forge;forge
+22;43;SEN_forge_A4;4;Forge;forge
+22;44;SEN_town_center_A2;2;Forum supplémentaire;forum
+22;45;SEN_town_center_A3;3;Forum supplémentaire;forum
+22;46;SEN_town_center_A4;4;Forum supplémentaire;forum
+22;47;SEN_archery_range_A2;2;Camp de tir à l’arc;tir
+22;48;SEN_archery_range_A3;3;Camp de tir à l’arc;tir
+22;49;SEN_archery_range_A4;4;Camp de tir à l’arc;tir
+22;50;SEN_hojo_clan_daimyo_estate_A2;2;Domaine de daimyo du clan Hojo;domaine
+22;51;SEN_hojo_clan_daimyo_estate_A3;3;Domaine de daimyo du clan Hojo;domaine
+22;52;SEN_hojo_clan_daimyo_estate_A4;4;Domaine de daimyo du clan Hojo;domaine
+22;53;SEN_oda_clan_daimyo_estate_A2;2;Domaine de daimyo du clan Oda;domaine
+22;54;SEN_oda_clan_daimyo_estate_A3;3;Domaine de daimyo du clan Oda;domaine
+22;55;SEN_oda_clan_daimyo_estate_A4;4;Domaine de daimyo du clan Oda;domaine
+22;56;SEN_takeda_clan_daimyo_estate_A2;2;Domaine de daimyo du clan Takeda;domaine
+22;57;SEN_takeda_clan_daimyo_estate_A3;3;Domaine de daimyo du clan Takeda;domaine
+22;58;SEN_takeda_clan_daimyo_estate_A4;4;Domaine de daimyo du clan Takeda;domaine
+22;59;SEN_stable_A2;2;Écurie;ecurie
+22;60;SEN_stable_A3;3;Écurie;ecurie
+22;61;SEN_stable_A4;4;Écurie;ecurie
+22;62;SEN_stone_wall_A2;2;Mur de pierre;mur
+22;63;SEN_stone_wall_A3;3;Mur de pierre;mur
+22;64;SEN_stone_wall_A4;4;Mur de pierre;mur
+22;65;SEN_stone_wall_gate_A2;2;Porte de mur de pierre;portail
+22;66;SEN_stone_wall_gate_A3;3;Porte de mur de pierre;portail
+22;67;SEN_stone_wall_gate_A4;4;Porte de mur de pierre;portail
+22;68;SEN_stone_wall_tower_A2;2;Tour en pierre;bastion
+22;69;SEN_stone_wall_tower_A3;3;Tour en pierre;bastion
+22;70;SEN_stone_wall_tower_A4;4;Tour en pierre;bastion
+22;71;SEN_koka_township_A2;2;Commune de Kôka;garnison
+22;72;SEN_koka_township_A3;3;Commune de Kôka;garnison
+22;73;SEN_koka_township_A4;4;Commune de Kôka;garnison
+22;74;SEN_ryokan_A2;2;Ryokan;cour
+22;75;SEN_ryokan_A3;3;Ryokan;cour
+22;76;SEN_ryokan_A4;4;Ryokan;cour
+22;77;SEN_siege_workshop_A3;3;Atelier de siège;atelier
+22;78;SEN_siege_workshop_A4;4;Atelier de siège;atelier
+22;79;SEN_buddhist_temple_A3;3;Temple bouddhiste;sanctuaire
+22;80;SEN_buddhist_temple_A4;4;Temple bouddhiste;sanctuaire
+22;81;SEN_sake_brewery_A3;3;Brasserie de saké;vignoble
+22;82;SEN_sake_brewery_A4;4;Brasserie de saké;vignoble
+22;83;SEN_temple_of_equality_A3;3;Temple de l’Égalité;temple
+22;84;SEN_temple_of_equality_A4;4;Temple de l’Égalité;temple
+22;85;SEN_castle_A4;4;Château;donjon
+22;86;SEN_university_A4;4;Université;college
+22;87;SEN_castle_of_the_crow_A4;4;Château du corbeau;citadelle
+22;88;SEN_sword_hunt_statue_A4;4;Statue de la chasse à l’épée;jardin
+22;89;SEN_tokugawa_shrine_A4;4;Sanctuaire de Tokugawa;imperial
+23;0;TUG_farm_A1;1;Ferme;champ
+23;1;TUG_farm_A2;2;Ferme;champ
+23;2;TUG_farm_A3;3;Ferme;champ
+23;3;TUG_farm_A4;4;Ferme;champ
+23;4;TUG_capital_town_center_A1;1;Forum de la capitale;capitale
+23;5;TUG_capital_town_center_A2;2;Forum de la capitale;capitale
+23;6;TUG_capital_town_center_A3;3;Forum de la capitale;capitale
+23;7;TUG_capital_town_center_A4;4;Forum de la capitale;capitale
+23;8;TUG_house_A1;1;Habitation;logis
+23;9;TUG_house_A2;2;Habitation;logis
+23;10;TUG_house_A3;3;Habitation;logis
+23;11;TUG_house_A4;4;Habitation;logis
+23;12;TUG_barracks_A1;1;Caserne;caserne
+23;13;TUG_barracks_A2;2;Caserne;caserne
+23;14;TUG_barracks_A3;3;Caserne;caserne
+23;15;TUG_barracks_A4;4;Caserne;caserne
+23;16;TUG_dock_A1;1;Port;quai
+23;17;TUG_dock_A2;2;Port;quai
+23;18;TUG_dock_A3;3;Port;quai
+23;19;TUG_dock_A4;4;Port;quai
+23;20;TUG_palisade_A1;1;Palissade;pieux
+23;21;TUG_palisade_A2;2;Palissade;pieux
+23;22;TUG_palisade_A3;3;Palissade;pieux
+23;23;TUG_palisade_A4;4;Palissade;pieux
+23;24;TUG_palisade_gate_A1;1;Porte de palissade;barriere
+23;25;TUG_palisade_gate_A2;2;Porte de palissade;barriere
+23;26;TUG_palisade_gate_A3;3;Porte de palissade;barriere
+23;27;TUG_palisade_gate_A4;4;Porte de palissade;barriere
+23;28;TUG_outpost_A1;1;Poste avancé;tour
+23;29;TUG_outpost_A2;2;Poste avancé;tour
+23;30;TUG_outpost_A3;3;Poste avancé;tour
+23;31;TUG_outpost_A4;4;Poste avancé;tour
+23;32;TUG_town_center_A2;2;Forum supplémentaire;forum
+23;33;TUG_town_center_A3;3;Forum supplémentaire;forum
+23;34;TUG_town_center_A4;4;Forum supplémentaire;forum
+23;35;TUG_market_A2;2;Marché;marche
+23;36;TUG_market_A3;3;Marché;marche
+23;37;TUG_market_A4;4;Marché;marche
+23;38;TUG_archery_range_A2;2;Camp de tir à l’arc;tir
+23;39;TUG_archery_range_A3;3;Camp de tir à l’arc;tir
+23;40;TUG_archery_range_A4;4;Camp de tir à l’arc;tir
+23;41;TUG_stable_A2;2;Écurie;ecurie
+23;42;TUG_stable_A3;3;Écurie;ecurie
+23;43;TUG_stable_A4;4;Écurie;ecurie
+23;44;TUG_tughlaqabad_fort_A2;2;Fort de Tughlaqabad;fort
+23;45;TUG_tughlaqabad_fort_A3;3;Fort de Tughlaqabad;fort
+23;46;TUG_tughlaqabad_fort_A4;4;Fort de Tughlaqabad;fort
+23;47;TUG_stone_wall_A2;2;Mur de pierre;mur
+23;48;TUG_stone_wall_A3;3;Mur de pierre;mur
+23;49;TUG_stone_wall_A4;4;Mur de pierre;mur
+23;50;TUG_stone_wall_gate_A2;2;Porte de mur de pierre;portail
+23;51;TUG_stone_wall_gate_A3;3;Porte de mur de pierre;portail
+23;52;TUG_stone_wall_gate_A4;4;Porte de mur de pierre;portail
+23;53;TUG_stone_wall_tower_A2;2;Tour en pierre;bastion
+23;54;TUG_stone_wall_tower_A3;3;Tour en pierre;bastion
+23;55;TUG_stone_wall_tower_A4;4;Tour en pierre;bastion
+23;56;TUG_blacksmith_A2;2;Atelier de forgeron;forge
+23;57;TUG_blacksmith_A3;3;Atelier de forgeron;forge
+23;58;TUG_blacksmith_A4;4;Atelier de forgeron;forge
+23;59;TUG_dome_of_the_faith_A2;2;Dôme de la foi;grandeMosquee
+23;60;TUG_dome_of_the_faith_A3;3;Dôme de la foi;grandeMosquee
+23;61;TUG_dome_of_the_faith_A4;4;Dôme de la foi;grandeMosquee
+23;62;TUG_tower_of_victory_A2;2;Tour de la victoire;vigie
+23;63;TUG_tower_of_victory_A3;3;Tour de la victoire;vigie
+23;64;TUG_tower_of_victory_A4;4;Tour de la victoire;vigie
+23;65;TUG_siege_workshop_A3;3;Atelier de siège;atelier
+23;66;TUG_siege_workshop_A4;4;Atelier de siège;atelier
+23;67;TUG_mosque_A3;3;Mosquée;mosquee
+23;68;TUG_mosque_A4;4;Mosquée;mosquee
+23;69;TUG_compound_of_the_defender_A3;3;Enceinte du défenseur;citadelle
+23;70;TUG_compound_of_the_defender_A4;4;Enceinte du défenseur;citadelle
+23;71;TUG_house_of_learning_A3;3;Maison du savoir;academie
+23;72;TUG_house_of_learning_A4;4;Maison du savoir;academie
+23;73;TUG_madrasa_A4;4;Médersa;college
+23;74;TUG_hisar_academy_A4;4;Académie d’Hisar;academie
+23;75;TUG_palace_of_the_sultan_A4;4;Palais du sultan;palais
+23;76;TUG_great_palace_of_agra_A4;4;Grand palais d’Agra;palais
+24;0;VIK_lumber_camp_A1;1;Camp de bûcherons;bois
+24;1;VIK_lumber_camp_A2;2;Camp de bûcherons;bois
+24;2;VIK_lumber_camp_A3;3;Camp de bûcherons;bois
+24;3;VIK_lumber_camp_A4;4;Camp de bûcherons;bois
+24;4;VIK_mining_camp_A1;1;Camp de mineurs;mine
+24;5;VIK_mining_camp_A2;2;Camp de mineurs;mine
+24;6;VIK_mining_camp_A3;3;Camp de mineurs;mine
+24;7;VIK_mining_camp_A4;4;Camp de mineurs;mine
+24;8;VIK_farm_A1;1;Ferme;champ
+24;9;VIK_farm_A2;2;Ferme;champ
+24;10;VIK_farm_A3;3;Ferme;champ
+24;11;VIK_farm_A4;4;Ferme;champ
+24;12;VIK_capital_town_center_A1;1;Forum de la capitale;capitale
+24;13;VIK_capital_town_center_A2;2;Forum de la capitale;capitale
+24;14;VIK_capital_town_center_A3;3;Forum de la capitale;capitale
+24;15;VIK_capital_town_center_A4;4;Forum de la capitale;capitale
+24;16;VIK_longhouse_A1;1;Maison longue;nef
+24;17;VIK_longhouse_A2;2;Maison longue;nef
+24;18;VIK_longhouse_A3;3;Maison longue;nef
+24;19;VIK_longhouse_A4;4;Maison longue;nef
+24;20;VIK_mill_A1;1;Moulin;moulin
+24;21;VIK_mill_A2;2;Moulin;moulin
+24;22;VIK_mill_A3;3;Moulin;moulin
+24;23;VIK_mill_A4;4;Moulin;moulin
+24;24;VIK_barracks_A1;1;Caserne;caserne
+24;25;VIK_barracks_A2;2;Caserne;caserne
+24;26;VIK_barracks_A3;3;Caserne;caserne
+24;27;VIK_barracks_A4;4;Caserne;caserne
+24;28;VIK_dock_A1;1;Port;quai
+24;29;VIK_dock_A2;2;Port;quai
+24;30;VIK_dock_A3;3;Port;quai
+24;31;VIK_dock_A4;4;Port;quai
+24;32;VIK_palisade_A1;1;Palissade;pieux
+24;33;VIK_palisade_A2;2;Palissade;pieux
+24;34;VIK_palisade_A3;3;Palissade;pieux
+24;35;VIK_palisade_A4;4;Palissade;pieux
+24;36;VIK_palisade_gate_A1;1;Porte de palissade;barriere
+24;37;VIK_palisade_gate_A2;2;Porte de palissade;barriere
+24;38;VIK_palisade_gate_A3;3;Porte de palissade;barriere
+24;39;VIK_palisade_gate_A4;4;Porte de palissade;barriere
+24;40;VIK_outpost_A1;1;Poste avancé;tour
+24;41;VIK_outpost_A2;2;Poste avancé;tour
+24;42;VIK_outpost_A3;3;Poste avancé;tour
+24;43;VIK_outpost_A4;4;Poste avancé;tour
+24;44;VIK_saga_pillars_A1;1;Piliers de Saga;runes
+24;45;VIK_saga_pillars_A2;2;Piliers de Saga;runes
+24;46;VIK_saga_pillars_A3;3;Piliers de Saga;runes
+24;47;VIK_saga_pillars_A4;4;Piliers de Saga;runes
+24;48;VIK_town_center_A2;2;Forum supplémentaire;forum
+24;49;VIK_town_center_A3;3;Forum supplémentaire;forum
+24;50;VIK_town_center_A4;4;Forum supplémentaire;forum
+24;51;VIK_market_A2;2;Marché;marche
+24;52;VIK_market_A3;3;Marché;marche
+24;53;VIK_market_A4;4;Marché;marche
+24;54;VIK_archery_range_A2;2;Camp de tir à l’arc;tir
+24;55;VIK_archery_range_A3;3;Camp de tir à l’arc;tir
+24;56;VIK_archery_range_A4;4;Camp de tir à l’arc;tir
+24;57;VIK_stable_A2;2;Écurie;ecurie
+24;58;VIK_stable_A3;3;Écurie;ecurie
+24;59;VIK_stable_A4;4;Écurie;ecurie
+24;60;VIK_sacred_grove_A2;2;Verger sacré;bassin
+24;61;VIK_sacred_grove_A3;3;Verger sacré;bassin
+24;62;VIK_sacred_grove_A4;4;Verger sacré;bassin
+24;63;VIK_baugr_fort_A2;2;Baugr Fort;citadelle
+24;64;VIK_baugr_fort_A3;3;Baugr Fort;citadelle
+24;65;VIK_baugr_fort_A4;4;Baugr Fort;citadelle
+24;66;VIK_konungr_hall_A2;2;Grande halle Konungr;cour
+24;67;VIK_konungr_hall_A3;3;Grande halle Konungr;cour
+24;68;VIK_konungr_hall_A4;4;Grande halle Konungr;cour
+24;69;VIK_siege_workshop_A3;3;Atelier de siège;atelier
+24;70;VIK_siege_workshop_A4;4;Atelier de siège;atelier
+24;71;VIK_danevirke_A3;3;Danevirke;pieux
+24;72;VIK_danevirke_A4;4;Danevirke;pieux
+24;73;VIK_keep_A3;3;Donjon;fort
+24;74;VIK_keep_A4;4;Donjon;fort
+24;75;VIK_danevirke_gate_A3;3;Porte Danevirke;barriere
+24;76;VIK_danevirke_gate_A4;4;Porte Danevirke;barriere
+24;77;VIK_monastery_A3;3;Monastère;abbaye
+24;78;VIK_monastery_A4;4;Monastère;abbaye
+24;79;VIK_valdemar_castle_A3;3;Château de Valdemar;citadelle
+24;80;VIK_valdemar_castle_A4;4;Château de Valdemar;citadelle
+24;81;VIK_gullinn_temple_A3;3;Temple de Gullinn;temple
+24;82;VIK_gullinn_temple_A4;4;Temple de Gullinn;temple
+24;83;VIK_university_A4;4;Université;college
+24;84;VIK_kongens_d_r_cathedral_A4;4;Cathédrale de Kongens Dør;cathedrale
+24;85;VIK_rikets_nyckel_castle_A4;4;Château de Rikets Nyckel;citadelle
+24;86;VIK_dreki_stave_church_A4;4;Église à piliers Dreki;eglise
+25;0;ZX_lumber_camp_A1;1;Camp de bûcherons;bois
+25;1;ZX_lumber_camp_A2;2;Camp de bûcherons;bois
+25;2;ZX_lumber_camp_A3;3;Camp de bûcherons;bois
+25;3;ZX_lumber_camp_A4;4;Camp de bûcherons;bois
+25;4;ZX_mining_camp_A1;1;Camp de mineurs;mine
+25;5;ZX_mining_camp_A2;2;Camp de mineurs;mine
+25;6;ZX_mining_camp_A3;3;Camp de mineurs;mine
+25;7;ZX_mining_camp_A4;4;Camp de mineurs;mine
+25;8;ZX_farm_A1;1;Ferme;champ
+25;9;ZX_farm_A2;2;Ferme;champ
+25;10;ZX_farm_A3;3;Ferme;champ
+25;11;ZX_farm_A4;4;Ferme;champ
+25;12;ZX_capital_town_center_A1;1;Forum de la capitale;capitale
+25;13;ZX_capital_town_center_A2;2;Forum de la capitale;capitale
+25;14;ZX_capital_town_center_A3;3;Forum de la capitale;capitale
+25;15;ZX_capital_town_center_A4;4;Forum de la capitale;capitale
+25;16;ZX_house_A1;1;Habitation;logis
+25;17;ZX_house_A2;2;Habitation;logis
+25;18;ZX_house_A3;3;Habitation;logis
+25;19;ZX_house_A4;4;Habitation;logis
+25;20;ZX_mill_A1;1;Moulin;moulin
+25;21;ZX_mill_A2;2;Moulin;moulin
+25;22;ZX_mill_A3;3;Moulin;moulin
+25;23;ZX_mill_A4;4;Moulin;moulin
+25;24;ZX_village_A1;1;Village;hameau
+25;25;ZX_village_A2;2;Village;hameau
+25;26;ZX_village_A3;3;Village;hameau
+25;27;ZX_village_A4;4;Village;hameau
+25;28;ZX_barracks_A1;1;Caserne;caserne
+25;29;ZX_barracks_A2;2;Caserne;caserne
+25;30;ZX_barracks_A3;3;Caserne;caserne
+25;31;ZX_barracks_A4;4;Caserne;caserne
+25;32;ZX_dock_A1;1;Port;quai
+25;33;ZX_dock_A2;2;Port;quai
+25;34;ZX_dock_A3;3;Port;quai
+25;35;ZX_dock_A4;4;Port;quai
+25;36;ZX_palisade_A1;1;Palissade;pieux
+25;37;ZX_palisade_A2;2;Palissade;pieux
+25;38;ZX_palisade_A3;3;Palissade;pieux
+25;39;ZX_palisade_A4;4;Palissade;pieux
+25;40;ZX_palisade_gate_A1;1;Porte de palissade;barriere
+25;41;ZX_palisade_gate_A2;2;Porte de palissade;barriere
+25;42;ZX_palisade_gate_A3;3;Porte de palissade;barriere
+25;43;ZX_palisade_gate_A4;4;Porte de palissade;barriere
+25;44;ZX_outpost_A1;1;Poste avancé;tour
+25;45;ZX_outpost_A2;2;Poste avancé;tour
+25;46;ZX_outpost_A3;3;Poste avancé;tour
+25;47;ZX_outpost_A4;4;Poste avancé;tour
+25;48;ZX_town_center_A2;2;Forum supplémentaire;forum
+25;49;ZX_town_center_A3;3;Forum supplémentaire;forum
+25;50;ZX_town_center_A4;4;Forum supplémentaire;forum
+25;51;ZX_market_A2;2;Marché;marche
+25;52;ZX_market_A3;3;Marché;marche
+25;53;ZX_market_A4;4;Marché;marche
+25;54;ZX_granary_A2;2;Silo à grain;grange
+25;55;ZX_granary_A3;3;Silo à grain;grange
+25;56;ZX_granary_A4;4;Silo à grain;grange
+25;57;ZX_archery_range_A2;2;Camp de tir à l’arc;tir
+25;58;ZX_archery_range_A3;3;Camp de tir à l’arc;tir
+25;59;ZX_archery_range_A4;4;Camp de tir à l’arc;tir
+25;60;ZX_stable_A2;2;Écurie;ecurie
+25;61;ZX_stable_A3;3;Écurie;ecurie
+25;62;ZX_stable_A4;4;Écurie;ecurie
+25;63;ZX_stone_wall_A2;2;Mur de pierre;mur
+25;64;ZX_stone_wall_A3;3;Mur de pierre;mur
+25;65;ZX_stone_wall_A4;4;Mur de pierre;mur
+25;66;ZX_stone_wall_gate_A2;2;Porte de mur de pierre;portail
+25;67;ZX_stone_wall_gate_A3;3;Porte de mur de pierre;portail
+25;68;ZX_stone_wall_gate_A4;4;Porte de mur de pierre;portail
+25;69;ZX_stone_wall_tower_A2;2;Tour en pierre;bastion
+25;70;ZX_stone_wall_tower_A3;3;Tour en pierre;bastion
+25;71;ZX_stone_wall_tower_A4;4;Tour en pierre;bastion
+25;72;ZX_blacksmith_A2;2;Atelier de forgeron;forge
+25;73;ZX_blacksmith_A3;3;Atelier de forgeron;forge
+25;74;ZX_blacksmith_A4;4;Atelier de forgeron;forge
+25;75;ZX_meditation_gardens_A2;2;Jardins de méditation;jardin
+25;76;ZX_meditation_gardens_A3;3;Jardins de méditation;jardin
+25;77;ZX_meditation_gardens_A4;4;Jardins de méditation;jardin
+25;78;ZX_jiangnan_tower_A2;2;Tour du Jiangnan;vigie
+25;79;ZX_jiangnan_tower_A3;3;Tour du Jiangnan;vigie
+25;80;ZX_jiangnan_tower_A4;4;Tour du Jiangnan;vigie
+25;81;ZX_siege_workshop_A3;3;Atelier de siège;atelier
+25;82;ZX_siege_workshop_A4;4;Atelier de siège;atelier
+25;83;ZX_keep_A3;3;Donjon;fort
+25;84;ZX_keep_A4;4;Donjon;fort
+25;85;ZX_monastery_A3;3;Monastère;abbaye
+25;86;ZX_monastery_A4;4;Monastère;abbaye
+25;87;ZX_pagoda_A3;3;Pagode;pagode
+25;88;ZX_pagoda_A4;4;Pagode;pagode
+25;89;ZX_mount_lu_academy_A3;3;Académie du mont Lu;academie
+25;90;ZX_mount_lu_academy_A4;4;Académie du mont Lu;academie
+25;91;ZX_shaolin_monastery_A3;3;Monastère Shaolin;temple
+25;92;ZX_shaolin_monastery_A4;4;Monastère Shaolin;temple
+25;93;ZX_university_A4;4;Université;college
+25;94;ZX_zhu_xis_library_A4;4;Bibliothèque de Zhu Xi;academie
+25;95;ZX_temple_of_the_sun_A4;4;Temple du soleil;temple
+25;96;ZX_enclave_of_the_emperor_A4;4;Enclave de l’empereur;imperial

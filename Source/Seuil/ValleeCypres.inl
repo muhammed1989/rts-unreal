@@ -27,8 +27,8 @@ void AmbianceCypres(UWorld* Monde,TArray<TWeakObjectPtr<AActor>>& Acteurs)
     Volume->Priority=5.f;
     auto& Post=Volume->Settings;
     Post.bOverride_ColorSaturation=Post.bOverride_ColorContrast=true;
-    Post.ColorSaturation=FVector4(1,1,1,.94);
-    Post.ColorContrast=FVector4(1,1,1,1.015);
+    Post.ColorSaturation=FVector4(1,1,1,.87);
+    Post.ColorContrast=FVector4(1,1,1,1.038);
     // Suivre le projet et les profils Lumen. Le SSAO reste disponible en repli.
     Post.bOverride_DynamicGlobalIlluminationMethod=false;
     Post.bOverride_AmbientOcclusionIntensity=Post.bOverride_AmbientOcclusionRadius=true;

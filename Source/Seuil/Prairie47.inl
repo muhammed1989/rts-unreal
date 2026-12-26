@@ -30,8 +30,8 @@ struct FPrairie47
         const double DX=Sol47.SolVisuel(Q+Est)-Sol47.SolVisuel(Q-Est);
         const double DY=Sol47.SolVisuel(Q+Nord)-Sol47.SolVisuel(Q-Nord);
         if(DX*DX+DY*DY>27.*27.)return;
-        const float Facteur=Flux.FRandRange(.76f,1.35f);
-        const float H=Flux.FRandRange(.64f,1.18f);
+        const float Facteur=Flux.FRandRange(.88f,1.44f);
+        const float H=Flux.FRandRange(.55f,1.03f);
         Plants.Emplace(FRotator(0,Flux.FRand()*360.,0),FVector(Q*Pas,Z-1.6),FVector(Facteur,Facteur,H));
     }
 

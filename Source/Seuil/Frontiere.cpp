@@ -95,6 +95,13 @@ void AFrontHUD::BeginPlay()
     if(!Cartes.IsValidIndex(Carte)) Carte=0;
     if(Test && FParse::Param(Args,TEXT("Equipes35")))Portail.Solo={true,true,100,1,1};
     if(Test && FParse::Param(Args,TEXT("Huit36"))){Portail.Solo.Joueurs=8;Portail.Solo.Couleurs[0]=6;Portail.Solo.Couleurs[6]=0;Portail.Solo.Difficulte=2;Portail.Solo.Vitesse=2;}
+    if(Test){
+        FParse::Value(Args,TEXT("Style48="),Portail.Style48);
+        Portail.Style48=FMath::Clamp(Portail.Style48,0,25);
+        int Indice48=-1;
+        if(FParse::Value(Args,TEXT("Maquette48="),Indice48))Portail.Maquette48=FMath::Clamp(Indice48,0,98);
+        if(FParse::Param(Args,TEXT("Options48"))){Portail.Options48();return;}
+    }
     if(Test && FParse::Param(Args,TEXT("Metropoles36"))){Portail.Metropoles();return;}
     if(Test && FParse::Param(Args,TEXT("Solo36"))){Portail.UnJoueur();return;}
     if(Test && FParse::Param(Args,TEXT("Grande38")))Portail.Solo.Taille=3;
@@ -958,6 +965,31 @@ void AFrontHUD::Demarrer(bool Siege)
         }
         if(FParse::Param(Options,TEXT("Lisiere"))){Centre=FVector(22*300,57*300,0);Zoom=3900;Cadrer();}
     }
+    if(Test && FParse::Param(FCommandLine::Get(),TEXT("Ouvriere49")))Sel={2};
+    if(Test && FParse::Param(FCommandLine::Get(),TEXT("Expo48"))){
+        // Planche de comparaison en lecture seule. Pas de pions ni d'obstacles simulés.
+        Vitesse=0;
+        int An48=4,Role48=0,Total48=0;
+        FParse::Value(FCommandLine::Get(),TEXT("Age48="),An48);
+        FParse::Value(FCommandLine::Get(),TEXT("Role48="),Role48);
+        const FVector2D OrigineExpo48=Jeu.Pions[0].Pos+FVector2D(0,13.);
+        for(int NumeroExpo48=0;NumeroExpo48<25;++NumeroExpo48){
+            const auto Place=OrigineExpo48+FVector2D((2-NumeroExpo48%5)*5.8,(NumeroExpo48/5-2)*4.65);
+            auto* Vue48=GetWorld()->SpawnActor<AStaticMeshActor>();
+            auto* Pied48=Vue48->GetStaticMeshComponent();
+            Pied48->SetMobility(EComponentMobility::Movable);
+            Pied48->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Pied48->SetCanEverAffectNavigation(false);
+            Vue48->SetActorLocation(FVector(Place*300.,Paysage.AltitudeVisuelle(Place)+15.));
+            if(FLivrees44::Edifice(Vue48,101+NumeroExpo48,Role48,An48,Jeu.Teinte(0)))++Total48;
+        }
+        Centre=Position(OrigineExpo48);
+        const FVector Focus48=Centre+FVector(0,0,180);
+        const FVector Cam48=Focus48+FVector(0,7900,9400);
+        Vue->SetActorLocationAndRotation(Cam48,(Focus48-Cam48).Rotation());
+        UE_LOG(LogTemp,Display,TEXT("EXPO48 total=%d age=%d role=%d"),Total48,An48,Role48);
+    }
+    #include "Bataille48.inl"
     if(Test && FParse::Param(FCommandLine::Get(),TEXT("SansCarte"))) MiniVisible=false;
     if(Test && FParse::Param(FCommandLine::Get(),TEXT("Duel39"))){
         int Depots=0,Actifs=0,Visibles=0;
@@ -1253,14 +1285,22 @@ void AFrontHUD::Actualiser(float Delta)
         if(P.PV<=0){if(!A->IsHidden()){
             if(auto* U46=Unites46.Find(I);U46 && U46->Chute(Delta*Vitesse))continue;
             A->SetActorHiddenInGame(true);if(Silhouettes[I].Peau)Silhouettes[I].Peau->SetComponentTickEnabled(false);}continue;}
+        const bool Costume48=P.Batiment && P.Camp==0 && Portail.Style48>0 && !Jeu.Siege;
+        auto Habiller48=[&](){
+            return FLivrees44::Edifice(A,100+Portail.Style48,FLivrees44::Genre(P.Modele),Jeu.Ere(P.Camp),
+                Jeu.Teinte(P.Camp),I==0?Portail.Maquette48:-1,P.Planche!=0);
+        };
         if(P.Planche){
             #include "Rendu30.inl"
+            if(Costume48)Habiller48();
             if(P.Modele=="Mine"){
                 auto& Atelier=Convoyeurs39.FindOrAdd(I);
                 if(!Atelier)Atelier=MakeShared<FConvoyeur39>();
                 const auto* Lot=Livraisons39.Find(P.CaseIndex);
                 Atelier->Poser(A,Lot?Jeu.Temps()+Reste*5.-Lot->X:-1.,Lot?Lot->Y:0);
             }
+        }else if(Costume48 && Habiller48()){
+            // L'acteur racine conserve l'emprise et le comportement de la civilisation jouée.
         }else if(P.Batiment && Jeu.Culture(P.Camp)>0 && !Jeu.Siege &&
                 FLivrees44::Edifice(A,Jeu.Culture(P.Camp),FLivrees44::Genre(P.Modele),Jeu.Ere(P.Camp),Jeu.Teinte(P.Camp))){
             // Les acteurs existants conservent leur collision et leur emprise.
@@ -1940,7 +1980,7 @@ void AFrontHUD::Entree(float Delta)
         DepotChoisi=Jeu.Restant(Survol)>0?Survol:-1;
         if(Pose>=0)Pose=-1;
         else if(Survol>=0 && Sel.Num()){const bool Attaque=Jeu.MurIntact(Survol)||Jeu.Pions.ContainsByPredicate([&](const FPion& P){return P.Camp && !P.Allie && P.PV>0 && P.CaseIndex==Survol;});
-            Reponse(Attaque?2:Jeu.Moutons.Contains(Survol)?5:Jeu.Restant(Survol)>0?Paysage.Sol[Survol]:1);
+            Reponse(Attaque?2:Jeu.Moutons.Contains(Survol)?1:Jeu.Restant(Survol)>0?Paysage.Sol[Survol]:1);
             Jeu.Ordre(Sel,Survol);OrdreDonne=true;Catalogue=false;Repere=Survol;Echeance=GetWorld()->GetTimeSeconds()+.65;}
     }
     if(Touche(EKeys::LeftMouseButton))
@@ -2049,8 +2089,9 @@ void AFrontHUD::Tick(float Delta)
                     int D=T==1?100:T==6?200:T==15?420:T==24?240:T==33?240:0;
                     if(D)Jeu.Boulets.Add(FEmpire::FBoulet{B.Pos+FVector2D(-4.,2.),B.Pos,CibleFX,-1,D,T,false});
                 }
-                Pas39(CibleFX<0 && Test && !Jeu.Siege && !FParse::Param(FCommandLine::Get(),TEXT("Raid40")) && !FParse::Param(FCommandLine::Get(),TEXT("Duel39")));Reste-=.2;
+                Pas39(Debut48<0 && CibleFX<0 && Test && !Jeu.Siege && !FParse::Param(FCommandLine::Get(),TEXT("Raid40")) && !FParse::Param(FCommandLine::Get(),TEXT("Duel39")));Reste-=.2;
                 SonsDuTour(Avant,AncienAge,Vie);ImpactsFX();
+                if(Debut48>=0)Coups48+=Jeu.OnCombatHit.Num();
                 for(const auto& U:Jeu.Pions)if(U.Fusil && U.Feu==Jeu.Temps() && U.Impact>=0){
                     FVector Debut=Position(U.Pos)+FVector(0,0,146);
                     FVector Cible=Position({double(U.Impact%Colonnes),double(U.Impact/Colonnes)})+FVector(0,0,146);
@@ -2074,6 +2115,15 @@ void AFrontHUD::Tick(float Delta)
             }
         }
         Actualiser(Delta);
+        if(Debut48>=0 && (Image==85 || Image%60==0)){
+            int Vivants=0,Visibles=0,Vie48=0;
+            for(int J=Debut48;J<Debut48+240;++J){
+                const auto& U=Jeu.Pions[J];
+                Vivants+=U.PV>0;Vie48+=FMath::Max(U.PV,0);
+                Visibles+=U.PV>0 && !Corps[J]->IsHidden() && Silhouettes[J].Peau!=nullptr;
+            }
+            UE_LOG(LogTemp,Display,TEXT("BATAILLE48 image=%d tour=%d vivants=%d visibles=%d pv=%d coups=%d"),Image,Jeu.Temps(),Vivants,Visibles,Vie48,Coups48);
+        }
         if(!Test && SiegeFX->Camera>0)Vue->AddActorWorldOffset(FVector(0,0,SiegeFX->Camera*sin(72*SiegeFX->Temps)));
         if(CibleFX>=0){
             auto* Z=SiegeFX->Zones.Find(CibleFX);

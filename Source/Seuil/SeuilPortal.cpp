@@ -156,6 +156,9 @@ int32 FSeuilPortal::Hit(FVector2D P,int32 Nations,int32 Maps) const
         for(int I=0;I<3;I++)if(In(358+192*I,302,176,58))return 70+I;
         if(In(358,398,560,56))return 73;
         if(In(358,468,560,56))return 74;
+        if(In(358,556,58,50))return 75;
+        if(In(860,556,58,50))return 76;
+        if(In(421,556,434,50))return 77;
     }
     return -1;
 }
@@ -227,6 +230,8 @@ int32 FSeuilPortal::Input(APlayerController* PC,FVector2D Mouse,float L,float H,
         Curseur=Valeur(Id,Civ,Map);
     }
     else if(Id==74)Screen=Page::Credits;
+    else if(Id>=75 && Id<=77 && Screen==Page::Options)
+        Style48=Id==77?0:(Style48+(Id==75?25:1))%26;
     else if(Id>=70&&Id<=73){
         if(auto* Settings=UGameUserSettings::GetGameUserSettings()){
             if(Id==73)Settings->SetFullscreenMode(Settings->GetFullscreenMode()==EWindowMode::Windowed?EWindowMode::WindowedFullscreen:EWindowMode::Windowed);
@@ -459,7 +464,8 @@ void FSeuilPortal::Draw(AHUD* Hud,UCanvas* Canvas,FVector2D Mouse,float L,float 
         }
         return;
     }
-    Box(269,154,742,402,Deep);Box(269,154,742,1,Gold);Box(269,555,742,1,Gold);
+    const int HauteurPanneau48=Screen==Page::Options?484:402;
+    Box(269,154,742,HauteurPanneau48,Deep);Box(269,154,742,1,Gold);Box(269,153+HauteurPanneau48,742,1,Gold);
     if(Screen==Page::Reseau){
         Text(318,209,TEXT("Multijoueur"),34,Gold,true);
         Text(318,306,TEXT("Le jeu en réseau n’est pas encore disponible."),20,Ivory);
@@ -487,6 +493,16 @@ void FSeuilPortal::Draw(AHUD* Hud,UCanvas* Canvas,FVector2D Mouse,float L,float 
         for(int I=0;I<3;I++)Button(70+I,358+192*I,302,176,58,Profiles[I],Settings&&Settings->GetOverallScalabilityLevel()==I+1);
         Button(73,358,398,560,56,TEXT("Plein écran / Fenêtre"));
         Button(74,358,468,560,56,TEXT("Crédits"));
+        static const TArray<FString> Noms48=[](){
+            TArray<FString> L;
+            FFileHelper::LoadFileToStringArray(L,*(FPaths::ProjectContentDir()/TEXT("Osmanli/Styles48/Styles.txt")));
+            L.Insert(TEXT("Selon la civilisation"),0);
+            return L;
+        }();
+        Text(358,528,TEXT("Architecture du joueur en escarmouche"),16,Gold);
+        Button(75,358,556,58,50,TEXT("‹"));
+        Button(76,860,556,58,50,TEXT("›"));
+        Button(77,421,556,434,50,Noms48.IsValidIndex(Style48)?Noms48[Style48]:Noms48[0],Style48>0);
     }else if(Screen==Page::Credits){
         Text(344,219,TEXT("Les Royaumes du Seuil"),32,Gold,true);
         Text(344,310,TEXT("Moteur     ·     Unreal Engine 5.9"),18,Ivory);

@@ -31,7 +31,9 @@ def wire(node, pin, code, y, **inputs):
 
 def unites(node, base, n, orm, coord, vertex):
     # AO, rugosité, métal, dans cet ordre. N.xy est déjà décodé par le sampler Normal.
-    pins = dict(O=(orm, ''), N47=(n, ''), U47=(coord, ''), P47=(relative_position(node), ''),
+    repos = node('VertexInterpolator', -810, 1600)
+    assert lib.connect_material_expressions(node('PreSkinnedPosition', -1220, 1600), '', repos, '')
+    pins = dict(Rest48=(repos, ''), O=(orm, ''), N47=(n, ''), U47=(coord, ''), P47=(relative_position(node), ''),
                 Alpha47=(vertex, 'A'), Relief47=param(node, 'ForceNormale', 1.48, -620),
                 Wear47=param(node, 'Usure', .45, -800), Soil47=param(node, 'Terre', .32, -980),
                 Cavity47=param(node, 'Cavite', .64, -1160))
@@ -46,29 +48,48 @@ float edge47=saturate(Wear47*lod47*(seam47+smoothstep(.93,.999,wave47.x*wave47.y
 float ao47=saturate(1.-Cavity47*((1.-O.r)*1.6+.17*seam47*lod47)-foot47*.5);
 float wood47=(1.-m47)*saturate((1.-Alpha47)+1.-smoothstep(.6,.74,O.g));
 float grain47=sin(uv47.y*71.+2.*sin(uv47.x*28.))*wood47*lod47;
-// Dérouler la surface bombée du bouclier dans ses UV, sans glissement pendant les poses.
-float2 st47=(frac(uv47)-.013)/.974;
-float2 disc47=sin(st47.y*3.141593)*float2(cos(st47.x*6.283185),sin(st47.x*6.283185));
+// Projection au repos pour suivre les poses sans glissement.
+float3 p48=Rest48.xyz;
+float2 disc47=float2(p48.x+p48.y,p48.z)*.035;
+float2 weave48=sin(float2(p48.z,p48.x-p48.y)*3.81);
+float3 h48=frac(floor(p48*2.35)*float3(.1031,.1030,.0973));
+h48+=dot(h48,h48.yzx+33.33);
+float fleck48=frac((h48.x+h48.y)*h48.z)-.5;
+float stain48=sin(p48.x*.43+p48.y*.19+sin(p48.z*.27))*sin(p48.z*.76+sin(p48.x*.8));
+float scratch48=smoothstep(.88,.998,cos(1.93*p48.z+.51*p48.y+.07*p48.x+sin(.55*p48.y)))*smoothstep(.15,.55,stain48)*m47*lod47;
+float mail48=smoothstep(.26,.55,length(N47.xy))*m47*lod47;
+float2 link48=frac(float2((p48.x+p48.y)/2.75+.5*floor(p48.z/1.94),p48.z/1.94))-.5;
+float ring48=1.-smoothstep(.034,.15,abs(length(link48)-.32));
 float board47=(1.-m47)*(1.-Alpha47)*lod47;
 float cut47=frac(3.*disc47.x+.5);
 float joint47=(1.-smoothstep(.012,.065,min(cut47,1.-cut47)))*board47;
 grain47+=board47*(sin(102.*disc47.x+1.6*sin(disc47.y*5.))*.65+sin(25.*disc47.x)*.68);
-ao47*=1.-.55*joint47;
+ao47*=1.-.69*joint47;
+ao47*=1.-.34*mail48*(1.-ring48);
 """
     wire(node, 'BASE_COLOR', common+"""
 float3 diffuse47=Base47.rgb*(.43+.57*ao47)*(1.+grain47*.103);
 diffuse47=lerp(diffuse47,diffuse47*float3(.64,.49,.35),saturate(foot47));
-return saturate(diffuse47+edge47*(m47*.14+wood47*.035));
+float cloth48=1.-m47;
+float y48=dot(diffuse47,float3(.2126,.7152,.0722));
+diffuse47=lerp(diffuse47,y48*float3(1.07,1.,.89),.16*cloth48+.09*m47);
+diffuse47*=1.+lod47*(.27*fleck48+.094*stain48+.06*weave48.x*weave48.y*cloth48);
+diffuse47=lerp(diffuse47,diffuse47*float3(.88,.91,.94)+float3(.055,.05,.044),m47);
+float chips48=smoothstep(.82,1.30,fleck48+stain48+.14*grain47)*board47;
+diffuse47=lerp(diffuse47,float3(.38,.21,.091),.47*chips48);
+return saturate(diffuse47+edge47*(m47*.11+wood47*.024)+scratch48*.18+mail48*ring48*.065);
 """, -360, Base47=(base, ''), **pins)
     wire(node, 'NORMAL', common+"""
 float2 pert47=N47.xy*lerp(1.,Relief47,lod47)+float2(.021*grain47,0.);
 pert47.x+=.23*sign(.5-cut47)*joint47;
 pert47+=wave47*(.024*lod47*m47*seam47);
+pert47+=lod47*(float2(fleck48,stain48)*float2(.087,.047)+.035*weave48*(1.-m47));
+pert47+=.24*mail48*link48*ring48+float2(0.,scratch48*.086);
 return normalize(float3(pert47,max(.18,N47.z)));
 """, 100, **pins)
     wire(node, 'ROUGHNESS', common+"""
 float matte47=clamp(O.g+.025+.05*grain47,.58,.96);
-float metal47=clamp(O.g*.83+.055*wave47.y*lod47-edge47*.105,.23,.55);
+float metal47=clamp(.17+O.g*.62+(.16*fleck48+.085*stain48)*lod47-edge47*.13-scratch48*.06,.26,.61);
 return saturate(lerp(matte47,metal47,m47)+.18*foot47);
 """, 560, **pins)
     wire(node, 'METALLIC', common+'return saturate((O.b*1.10+.07*edge47)*m47*(1.-foot47));', 1020, **pins)

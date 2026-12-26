@@ -1,4 +1,5 @@
 #include "Frontiere.h"
+#include "VoixVillage49.h"
 #include "AudioMixerBlueprintLibrary.h"
 #include "Components/AudioComponent.h"
 #include "Sound/SoundWaveProcedural.h"
@@ -101,6 +102,24 @@ void AFrontHUD::Ecouter(){
     for(int I=0;I<int(UE_ARRAY_COUNT(Lecteurs));I++)if(Lecteurs[I].IsValid() && (Silence || T>=FinSon[I] || (!Partie && I>0))){
         Lecteurs[I]->Stop();Lecteurs[I].Reset();
     }
+    // Une seule ouverture par lancement. Le canal 0 est ensuite rendu à l'ambiance.
+    if(!Test && !Charge && !Partie && !Ouverture48 && !Silence){
+        Ouverture48=true;
+        const bool Mesurer=FParse::Param(FCommandLine::Get(),TEXT("Ecoute48"));
+        if(Mesurer)UAudioMixerBlueprintLibrary::StartRecordingOutput(this,6.f);
+        Canaux.Add(TEXT("Ouverture48"),2);
+        Jouer(TEXT("Ouverture48"),0,.52f);
+        UE_LOG(LogTemp,Display,TEXT("OUVERTURE48 active=%d duree=%.2f"),Lecteurs[0].IsValid() && Lecteurs[0]->IsPlaying(),FinSon[0]-T);
+    }
+    if(Ouverture48 && !FinOuverture48 && (Partie || !Lecteurs[0].IsValid())){
+        FinOuverture48=true;
+        if(Lecteurs[0].IsValid()){
+            Lecteurs[0]->FadeOut(.65f,0.f);
+            Lecteurs[0].Reset();ProchainSon[0]=T+.65;
+        }
+    }
+    if(Ouverture48 && Image==120 && FParse::Param(FCommandLine::Get(),TEXT("Ecoute48")))
+        UAudioMixerBlueprintLibrary::StopRecordingOutput(this,EAudioRecordingExportType::WavFile,TEXT("Accueil48"),TEXT(""));
     if(!Silence && !Lecteurs[0].IsValid() && T>=ProchainSon[0])Jouer(TEXT("village"),0,.178f);
     if(!Partie){DerniereSelection.Reset();return;}
 #if !UE_BUILD_SHIPPING
@@ -127,13 +146,14 @@ void AFrontHUD::Reponse(int OrdreSon){
     if(!Sel.Num()||!Jeu.Pions.IsValidIndex(Sel[0]))return;
     const FPion& P=Jeu.Pions[Sel[0]];
     if(P.Batiment)return;
-    const bool Femme=P.Ouvrier && Sel[0]%2;
-    const FString Genre=P.Ouvrier?(Femme?TEXT("koylu_kadin"):TEXT("koylu")):P.Navire || P.Modele=="Cannon"?TEXT("reis"):P.Modele=="Rider"?TEXT("sipahi"):P.Modele=="GuardB"?TEXT("okcu"):TEXT("piyade");
+    const bool Femme=P.Ouvrier && VoixVillage49::Voix(Sel,Jeu.Pions,Unites46,Alternance);
+    if(P.Ouvrier && OrdreSon==0 && Sel.Num()==1)ProchainSon[1]=0.;
+    const FString Genre=P.Ouvrier?(Femme?TEXT("koylu_kadin"):TEXT("koylu")):P.Navire || P.Modele=="Cannon"?TEXT("reis"):P.Modele=="Rider"?TEXT("sipahi"):P.Modele=="GuardB" && !P.Fusil?TEXT("okcu"):TEXT("piyade");
     int Clip=1+(Alternance++%2);
     if(OrdreSon==1)Clip=Genre=="reis"?2:Genre=="okcu"?11:4;
     if(OrdreSon==2)Clip=Genre=="reis"?15:Genre=="sipahi"?13:Genre=="okcu"?6:P.Ouvrier?4:9;
     if(P.Ouvrier){
-        if(OrdreSon==3)Clip=Femme?3:11;
+        if(OrdreSon==3)Clip=Femme?10:11;
         if(OrdreSon==4)Clip=5;
         if(OrdreSon==5)Clip=Femme?14:3;
         if(OrdreSon==6)Clip=8;
@@ -141,7 +161,7 @@ void AFrontHUD::Reponse(int OrdreSon){
     }
     Jouer(FString::Printf(TEXT("%s_%02d"),*Genre,Clip),1,.86f);
     if(OrdreSon==1)Jouer(TEXT("marche"),2,.55f);
-    if(OrdreSon==2)Jouer(TEXT("hucum"),2,.3f);
+    if(OrdreSon==2)Jouer(Civ==0?TEXT("hucum"):TEXT("savur"),2,Civ==0?.3f:.60f);
     if(OrdreSon==6)Jouer(TEXT("altin"),2,.3f);
 }
 void AFrontHUD::EcouterImpacts41(const TArray<FImpact41>& Impacts){
@@ -170,12 +190,12 @@ void AFrontHUD::SonsDuTour(int Avant,int AncienAge,int Vie){
     if(Silence||Canaux.IsEmpty())return;
     EcouterImpacts41(Jeu.OnCombatHit);
     if(Jeu.DernierRalliement==Jeu.Temps())Jouer(TEXT("sonnaille"),5,.56f);
-    if(Jeu.Fin>=0){Jouer(TEXT("cloche"),2,.7f);if(!Jeu.Fin)Jouer(TEXT("zafer"),1,.85f);return;}
-    if(AncienAge!=Jeu.Age)Jouer(TEXT("cloche"),2,.7f);
+    if(Jeu.Fin>=0){Jouer(TEXT("cloche"),2,1.35f);if(!Jeu.Fin)Jouer(TEXT("zafer"),1,.85f);return;}
+    if(AncienAge!=Jeu.Age)Jouer(TEXT("cloche"),2,1.35f);
     if(Jeu.Pions[0].PV<Vie && Jeu.Temps()>=ProchainRaid){Jouer(TEXT("baskin"),1,.8f);ProchainRaid=Jeu.Temps()+75;}
     for(int I=Avant;I<Jeu.Pions.Num();++I){
         const auto& P=Jeu.Pions[I];if(P.Camp)continue;
-        Jouer(P.Batiment?TEXT("ev"):P.Ouvrier?TEXT("yeni_isci"):TEXT("asker"),1,.8f);
+        Jouer(P.Batiment?TEXT("ev"):P.Ouvrier?(VoixVillage49::Maraichere(I,Unites46)?TEXT("yeni_isci"):TEXT("koylu_02")):TEXT("asker"),1,.8f);
         Jouer(P.Batiment?TEXT("cloche"):TEXT("isci"),2,.48f);
     }
     for(const auto& P:Jeu.Pions)if(P.Feu==Jeu.Temps() && (P.Pos-FVector2D(Centre.X/300.,Centre.Y/300.)).SizeSquared()<400.){

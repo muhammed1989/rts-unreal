@@ -47,7 +47,8 @@ private:
     TWeakObjectPtr<class UAudioComponent> Lecteurs[10];
     double FinSon[10]={},ProchainSon[10]={},FinGroupe=0;
     int32 Alternance=0,ProchainRaid=0;
-    bool Silence=false;
+    bool Silence=false,Ouverture48=false,FinOuverture48=false;
+    int32 Debut48=-1,Coups48=0;
     bool Classement38=true, AvisActifs38=true, Bords38=true;
     int32 Eres38[8]={};
     TArray<int32> Vie38;

@@ -22,7 +22,7 @@ if(Disponible){
             Bloc30->SetCanEverAffectNavigation(true);
             A->SetActorRotation(FRotator(0,180,0));
             // Les paquets antérieurs à la nouvelle cuisson conservent leur faïence commune.
-            const bool Cypres30=(Carte==0 || Carte>=7) && !Jeu.Siege &&
+            const bool Cypres30=!Jeu.Siege &&
                 FPackageName::DoesPackageExist(TEXT("/Game/SeuilU2/Batiments30/M_FaienceCypres"));
             const TCHAR* Materiau30=Cypres30
                 ? TEXT("/Game/SeuilU2/Batiments30/M_FaienceCypres.M_FaienceCypres")

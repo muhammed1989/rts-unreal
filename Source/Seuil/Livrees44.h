@@ -9,9 +9,16 @@ struct FLivrees44 : FAtelier24 {
     struct FLot {
         TArray<uint8> Octets;
         TMap<int,FIntVector> Index;
+        int32 Fonctions[76]={};
         bool Charger(int Pays){
-            if(!FFileHelper::LoadFileToArray(Octets,*(FPaths::ProjectContentDir()/FString::Printf(TEXT("Osmanli/Livrees44/%d.bin"),Pays))))return false;
+            const FString Nom=Pays>=101?FString::Printf(TEXT("Osmanli/Styles48/%d.bin"),Pays-100):
+                FString::Printf(TEXT("Osmanli/Livrees44/%d.bin"),Pays);
+            if(!FFileHelper::LoadFileToArray(Octets,*(FPaths::ProjectContentDir()/Nom)))return false;
             FMemoryReader R(Octets);
+            if(Pays>=101){
+                if(R.TotalSize()<int64(sizeof(Fonctions)))return false;
+                for(auto& K:Fonctions)R<<K;
+            }
             while(R.TotalSize()-R.Tell()>=12){
                 int Cle=0,Taille=0,Brut=0;R<<Cle<<Taille<<Brut;
                 if(Taille<1 || Taille>R.TotalSize()-R.Tell() || Brut<=0 || Brut>8000000)return false;
@@ -22,11 +29,14 @@ struct FLivrees44 : FAtelier24 {
         }
     };
     static int Genre(const FString& Modele){
-        static const TArray<FString> Noms={"Hall","House","Barracks","Bazaar","Keep","Stable","ChantierNaval","GrandeCoupole","RoyalKeep","Moulin"};
+        static const TArray<FString> Noms={"Hall","House","Barracks","Bazaar","Keep","Stable","ChantierNaval","GrandeCoupole","RoyalKeep","Moulin","Archery","Arsenal","Mosque","Academy","Smith","Lumber","Mine","Tower","BombardTower"};
         return Modele=="ImperialPalace"?8:Noms.IndexOfByKey(Modele);
     }
-    static bool Edifice(AActor* A,int Pays,int Type,int Age,FColor Clan){
-        if(Pays<=0 || Pays>7 || Type<0 || Type>=10)return false;
+    static bool Edifice(AActor* A,int Pays,int Type,int Age,FColor Clan,int Catalogue=-1,bool Retourner=false){
+        const bool Atlas=Pays>=101 && Pays<=125;
+        if((!Atlas && (Pays<=0 || Pays>7)) || Type<0 || Type>=(Atlas?19:10) || Age<1 || Age>4)return false;
+        const FName Tag(*FString::Printf(TEXT("Maison44_%d_%d_%d_%d"),Pays,Type,Age,Catalogue));
+        if(A->Tags.Contains(Tag))return true;
         static TMap<int,FLot> Lots;
         if(!Lots.Contains(Pays) && !Lots.Add(Pays).Charger(Pays)){
             UE_LOG(LogTemp,Warning,TEXT("LIVREE44 lot absent %d"),Pays);
@@ -34,20 +44,21 @@ struct FLivrees44 : FAtelier24 {
         }
         const auto& Lot=Lots.FindChecked(Pays);
         const FIntVector* Entree=nullptr;
-        for(int D=0;D<4 && !Entree;++D)for(int Sens:{-1,1}){
+        if(Atlas)Entree=Lot.Index.Find(Catalogue>=0?1000+Catalogue:Lot.Fonctions[Type*4+Age-1]);
+        else for(int D=0;D<4 && !Entree;++D)for(int Sens:{-1,1}){
             int E=Age+D*Sens;
             if(E>=1 && E<=4)Entree=Lot.Index.Find(Type*10+E);
             if(Entree)break;
         }
         if(!Entree)return false;
-        const FName Tag(*FString::Printf(TEXT("Maison44_%d_%d"),Type,Age));
-        if(A->Tags.Contains(Tag))return true;
+        if(Atlas)UE_LOG(LogTemp,Display,TEXT("STYLE48 style=%d fonction=%d age=%d modele=%d"),Pays-100,Type,Age,
+            Catalogue>=0?Catalogue:Lot.Fonctions[Type*4+Age-1]-1000);
         TArray<uint8> Buffer;Buffer.SetNumUninitialized(Entree->Z);
         if(!FCompression::UncompressMemory(NAME_Zlib,Buffer.GetData(),Buffer.Num(),Lot.Octets.GetData()+Entree->X,Entree->Y))return false;
         FMemoryReader R(Buffer);
         int Nb=0,Indices=0;R<<Nb<<Indices;
         if(Nb<3 || Nb>65535 || Indices<3 || Indices%3 || 8+13*Nb+2LL*Indices!=Buffer.Num())return false;
-        static const double Largeurs[]={1008,604,786,762,856,754,795,914,926,584};
+        static const double Largeurs[]={1008,604,786,762,856,754,795,914,926,584,752,790,806,760,658,620,640,489,573};
         FLivrees44 Art;
         const double Echelle=Largeurs[Type]/6840.;
         Art.V.Reserve(Nb);Art.N.Reserve(Nb);Art.C.Reserve(Nb);Art.T.Reserve(Indices);
@@ -59,7 +70,7 @@ struct FLivrees44 : FAtelier24 {
             Art.C.Add(Alpha?FLinearColor(R0/255.f,G0/255.f,B0/255.f):FLinearColor::FromSRGBColor(Clan));
         }
         for(int J=0;J<Indices;++J){uint16 Id=0;R<<Id;if(Id>=Nb)return false;Art.T.Add(Id);}
-        if(Type==0){
+        if(Type==0 && !Atlas){
             // Dallage décalé à l'entrée et deux bannières brodées aux couleurs du camp.
             FRandomStream Graines(154+Pays);
             for(int J=0;J<6;++J)for(int K=-4;K<=4;++K){
@@ -88,6 +99,7 @@ struct FLivrees44 : FAtelier24 {
         if(Matiere)if(auto* Peinture=Module->CreateDynamicMaterialInstance(0,Matiere))
             Peinture->SetVectorParameterValue(TEXT("Livree"),FLinearColor::FromSRGBColor(Clan));
         Module->SetRelativeScale3D(FVector(1.)/A->GetActorScale3D());
+        if(Retourner)Module->SetRelativeRotation(FRotator(0,180,0));
         Module->SetCanEverAffectNavigation(false);Module->ComponentTags.Add(TEXT("Atelier44"));
         A->Tags.Add(Tag);A->Tags.AddUnique(TEXT("Livree44"));
         return true;

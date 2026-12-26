@@ -120,7 +120,7 @@
                 const FVector Base = Racine + Direction * VegetationFosse.FRandRange(3.f,13.f);
                 const FVector Pointe = Base + Direction * VegetationFosse.FRandRange(8.f,23.f)
                     + FVector(0,0,VegetationFosse.FRandRange(18.f,37.f));
-                Facette(Futaie,Base-Perpendiculaire*3,Base+Perpendiculaire*3,Pointe,Herbe);
+                Facette(Brins48,Base-Perpendiculaire*3,Base+Perpendiculaire*3,Pointe,Herbe);
             }
         }
     }

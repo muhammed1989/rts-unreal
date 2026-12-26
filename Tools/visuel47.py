@@ -164,6 +164,24 @@ def prairie():
     save(mesh)
     u.log('VISUEL47 prairie ' + str(mesh.get_bounds().box_extent))
 
+    # Les anciennes lisières, fleurs, berges et roseaux sont des triangles sans UV.
+    # Leur normale monde reste orientée vers le ciel, quelle que soit la face visible.
+    lpath = dest + '/M_Lisieres48'
+    mat = assets.load_asset(lpath) if assets.does_asset_exist(lpath) else tools.create_asset('M_Lisieres48', dest, u.Material, u.MaterialFactoryNew())
+    lib.delete_all_material_expressions(mat)
+    mat.set_editor_property('two_sided', True)
+    mat.set_editor_property('tangent_space_normal', False)
+    tint = expr('LinearInterpolate', -120, 0)
+    connect(expr('VertexColor', -540, 0), tint, 'A')
+    connect(expr('Constant3Vector', -540, 190, constant=u.LinearColor(.32, .31, .092, 1)), tint, 'B')
+    connect(expr('Constant', -540, 340, r=.24), tint, 'Alpha')
+    normal = expr('Constant3Vector', -240, 560, constant=u.LinearColor(0, 0, 1, 1))
+    for pin, value in [('BASE_COLOR', tint), ('NORMAL', normal), ('ROUGHNESS', expr('Constant', -240, 730, r=.94))]:
+        assert lib.connect_material_property(value, '', getattr(u.MaterialProperty, 'MP_'+pin))
+    lib.recompile_material(mat)
+    save(mat)
+    u.log('HERBE48 lisieres OK')
+
 
 if apply or '-prairie47' in args:
     prairie()

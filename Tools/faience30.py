@@ -87,6 +87,25 @@ float3 dyed=lerp(D.rgb,dot(D.rgb,float3(.21,.72,.07)).xxx,.14)*.82;
 float wear=saturate(.07+.07*patina+.12*micro*grain+.05*detail*fibre);
 base=lerp(base,lerp(dyed,float3(.57,.48,.35),wear)*(.91+.09*cos(u*.25)),flag);
 ''')
+ surface=surface.replace('return saturate(base*relief*contact);','''
+// Variations minérales, carbonisation près des joints, fibres du chaume et du colombage.
+float2 sandCell=floor(uv*1.1);
+float sand=frac(52.982*frac(dot(sandCell,float2(.06711,.005837))))-.5;
+float damp=sin(.095*u+sin(.048*v))*sin(.134*v+sin(.071*u));
+float2 shingle=floor(float2(u/21.+.5*frac(.5*floor(v/17.)),v/17.));
+float tileHue=frac(52.982*frac(dot(shingle,float2(.06711,.005837))));
+float roof=step(.16,n.z)*saturate(straw+clay+metal);
+float thatch=sin(u*2.35+.8*sin(.41*u+v*.083)+.7*sin(.39*v));
+float grainWood=sin(u*1.63+sin(v*.055+2.*sin(.17*u))*.75+sin(.41*u+v*.021));
+float board=1.-smoothstep(.08,1.05,abs(frac(u/23.)-.5)*23.);
+base*=1.+micro*(.26*sand+.06*damp);
+base*=1.+detail*(wall*(.095*damp-.18*joint)+roof*(tileHue-.5)*.27);
+base=lerp(base,base*float3(.79,.81,.81)*(1.+.23*thatch*micro-.17*detail*shadow),straw);
+base*=1.+timber*(.12*grainWood*micro-.22*board*detail);
+base*=lerp(float3(1.,1.,1.),float3(.82,.74,.66),roof*.7);
+base=lerp(base,dot(base,float3(.21,.72,.07))*float3(1.07,1.,.91),.11+.10*flag);
+return saturate(base*relief*contact);
+''')
  roughness='''
 float nearGround=1-smoothstep(5.,70.,P.z);
 float scuff=sin(P.z*2.7+dot(P.xy,float2(.28,.29)));
@@ -98,7 +117,7 @@ return C.g>C.r*1.24 ? .49 : .83-.12*nearGround;
 for i,(pin,code) in enumerate([
 ('BASE_COLOR',surface),
 ('ROUGHNESS',roughness),
-('METALLIC','return C.b>C.r*.96 && C.g<C.r*1.2 ? .54 : .0;')]):
+('METALLIC','return C.b>C.r*.96 && C.g<C.r*1.2 ? .24 : .0;')]):
  inputs=[]
  for name in ('C','D','P'):
   k=u.CustomInput();k.set_editor_property('input_name',name);inputs.append(k)

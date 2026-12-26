@@ -24,6 +24,8 @@ class FSeuilPortal
     int32 Hit(FVector2D P,int32 Nations,int32 Maps) const;
 public:
     bool Marches=true;
+    int32 Style48=0, Maquette48=-1;
+    void Options48(){Screen=Page::Options;}
     FPartieSolo Solo;
     void Metropoles(){Screen=Page::Villes;}
     void UnJoueur(){Screen=Page::SoloMenu;}

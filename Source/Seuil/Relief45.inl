@@ -169,7 +169,7 @@ struct FRelief
         else G.Triangle(J,J+1,J+2);
     }
 
-    void SousBois(FGeometrie& G,const TArray<int>& Alt,int X,int Y,bool Bordure,EAspect A)
+    void SousBois(FGeometrie& G,FGeometrie& Brins48,const TArray<int>& Alt,int X,int Y,bool Bordure,EAspect A)
     {
         const FVector2D Q(X,Y);
         FRandomStream R(953+Index(X,Y)*101);
@@ -181,13 +181,13 @@ struct FRelief
         const FLinearColor Ton=Canyon?FLinearColor(.57,.376,.105):FLinearColor(.247,.341,.074);
         for(int I=0;I<(Bordure?17:9);++I){
             const auto P=U+FVector2D(R.FRandRange(-.24f,.24f),R.FRandRange(-.24f,.24f));
-            const FVector Racine(P*Pas,Relief(Alt,P)-7.);
+            const FVector Racine(P*Pas,SolVisuel(P)-7.);
             const FVector Axe(4.*FMath::Cos(I*2.4),4.*FMath::Sin(I*2.4),0);
-            Brin(G,Racine,Racine+FVector(-Axe.Y*3+9,Axe.X*3,R.FRandRange(29,66)),Axe,Ton);
+            Brin(Brins48,Racine,Racine+FVector(-Axe.Y*3+9,Axe.X*3,R.FRandRange(29,66)),Axe,Ton);
         }
     }
 
-    void Rivage(FGeometrie& G,const TArray<int>& Types,int X,int Y)
+    void Rivage(FGeometrie& G,FGeometrie& Brins48,const TArray<int>& Types,int X,int Y)
     {
         const int I=Index(X,Y);
         const FVector2D Q(X,Y);
@@ -219,8 +219,8 @@ struct FRelief
                 const FVector Base(P*Pas,SolVisuel(P)-12.);
                 const FVector Haut=Base+FVector(R.FRandRange(-22,20),R.FRandRange(-24,18),R.FRandRange(53,144));
                 const FVector Axe(6.*FMath::Cos(double(J)),6.*FMath::Sin(double(J)),0);
-                Brin(G,Base,Haut,Axe*.64,FLinearColor(.295,.37,.105)*R.FRandRange(.91f,1.62f));
-                if(J%4==0)Brin(G,Haut,Haut+FVector(1,1,29),Axe*.62,FLinearColor(.55,.375,.145));
+                Brin(Brins48,Base,Haut,Axe*.64,FLinearColor(.295,.37,.105)*R.FRandRange(.91f,1.62f));
+                if(J%4==0)Brin(Brins48,Haut,Haut+FVector(1,1,29),Axe*.62,FLinearColor(.55,.375,.145));
             }
         }
     }
