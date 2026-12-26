@@ -4,6 +4,7 @@ import json
 import os
 import re
 from pathlib import Path
+import struct
 import subprocess
 import sys
 from datetime import datetime
@@ -173,11 +174,16 @@ def check_mesh(report, key, info):
             issue(report, key, "Cible V47 de trois LOD non atteinte", "review")
         if any(a <= b for a, b in zip(info["vertices"], info["vertices"][1:])):
             issue(report, key, "LOD sans réduction du nombre de sommets", "review")
+    elif info.get("moving"):
+        if info["lods"] < 2:
+            issue(report, key, "Coque mobile sans LOD de réduction", "error")
+        elif any(a <= b for a, b in zip(info["vertices"], info["vertices"][1:])):
+            issue(report, key, "Vérifier la simplification des LOD de la coque", "review")
     elif not info["nanite"]:
         issue(report, key, "Nanite désactivé sur le décor")
 
 
-def mesh(report, key, materials=None):
+def mesh(report, key, materials=None, *, moving=False):
     skeletal = materials is None
     obj = load(key, ue.SkeletalMesh if skeletal else ue.StaticMesh)
     sub = ue.get_editor_subsystem(ue.SkeletalMeshEditorSubsystem if skeletal else ue.StaticMeshEditorSubsystem)
@@ -188,7 +194,7 @@ def mesh(report, key, materials=None):
         info.update(skeleton=sk.get_path_name() if sk else None,
                     vertices=[sub.get_num_verts(obj, i) for i in range(count)])
     else:
-        info.update(nanite=sub.get_nanite_settings(obj).get_editor_property("enabled"),
+        info.update(moving=moving, nanite=sub.get_nanite_settings(obj).get_editor_property("enabled"),
                     vertices=[sub.get_number_verts(obj, i) for i in range(count)], materials={})
         slots = [slot.material_interface for slot in obj.get_editor_property("static_materials")]
         info["slots"] = [s.get_path_name() if s else None for s in slots]
@@ -205,9 +211,66 @@ def mesh(report, key, materials=None):
             mode = parent.get_editor_property("blend_mode")
             flag = ue.MaterialEditingLibrary.has_material_usage(mat, ue.MaterialUsage.MATUSAGE_NANITE)
             info["materials"][name] = dict(nanite=flag, blend=mode.name)
-            if not flag or mode not in (ue.BlendMode.BLEND_OPAQUE, ue.BlendMode.BLEND_MASKED):
+            if (not moving or info["nanite"]) and (not flag or mode not in (ue.BlendMode.BLEND_OPAQUE, ue.BlendMode.BLEND_MASKED)):
                 issue(report, name, "Usage ou transparence incompatible avec la cible Nanite")
     check_mesh(report, key, info)
+
+
+# Contrat de campagne. Les clés des ressources sont relatives à /Game/SeuilU2.
+GALATA_FIXED = ("Cites/Galata", "Port/Courtine", "Port/Bastion", "Port/MaisonOcre",
+                "Port/MaisonRose", "Port/MaisonSaule", "Port/MaisonBleue")
+GALATA_HULLS = ("Arsenal/GalereAmirale", "Port/Felouque")
+
+
+def galata_sources(report):
+    """Contrôle des sources et des chemins uniquement, sans déduire Nanite du GLB."""
+    sites = (ROOT/"Content/Vallees/Sites.csv").read_text(encoding="utf-8-sig").splitlines()
+    if "3,69,23,Galata" not in sites:
+        issue(report, "Sites.csv", "Tour absente du repère local (69,23) de la carte 3")
+    for item in (*GALATA_FIXED, *GALATA_HULLS):
+        key = item+"/StaticMeshes/"+item.split("/")[-1]
+        try:
+            src = ROOT/"SourceArt"/(item+".glb")
+            with src.open("rb") as stream:
+                magic, version, length, size, kind = struct.unpack("<4sIII4s", stream.read(20))
+                if (magic, version, length, kind) != (b"glTF", 2, src.stat().st_size, b"JSON") or size > length-20:
+                    raise ValueError("En-tête GLB invalide")
+                scene = json.loads(stream.read(size))
+            primitives = [p for m in scene["meshes"] for p in m["primitives"]]
+            faces = 0
+            for p in primitives:
+                if p.get("mode", 4) != 4:
+                    raise ValueError("Primitive non triangulée")
+                count = scene["accessors"][p.get("indices", p["attributes"]["POSITION"])]["count"]
+                if not count or count % 3:
+                    raise ValueError("Primitive vide ou incomplète")
+                faces += count//3
+            if not faces:
+                raise ValueError("Aucune face")
+            report["sources"][key] = dict(triangles=faces, materials=len(scene.get("materials", [])),
+                                          moving=item in GALATA_HULLS)
+        except (OSError, ValueError, KeyError, IndexError, struct.error) as exc:
+            issue(report, item, str(exc))
+    for key in ["M_Relief", *report["sources"]]:
+        path = ROOT/"Content/SeuilU2"/(key+".uasset")
+        if not path.is_file() or path.stat().st_size < 256:
+            issue(report, key, "Import absent, vide ou pointeur LFS")
+    report["chain"] = dict(component="Chaine50", material=BASE+"M_Relief", geometry="FGeometrie",
+                           anchors_grid=[[132, 50], [132, 58]], validation="capture requise")
+
+
+def galata_editor(report):
+    for item in (*GALATA_FIXED, *GALATA_HULLS):
+        key = item+"/StaticMeshes/"+item.split("/")[-1]
+        try:
+            mesh(report, key, [], moving=item in GALATA_HULLS)
+        except Exception as exc:
+            issue(report, key, str(exc))
+    try:
+        mat = load("M_Relief", ue.MaterialInterface)
+        report["chain_material"] = mat.get_path_name()
+    except Exception as exc:
+        issue(report, "M_Relief", str(exc))
 
 
 def empty():
@@ -217,17 +280,20 @@ def empty():
 def editor():
     report = empty()
     report["engine"] = ue.SystemLibrary.get_engine_version()
-    inspect_sets(report, texture)
-    graphs = {m: pins for _, pins, mats, _, _ in sets() for m in mats}
-    graphs["Batiments30/M_FaienceCypres"] = dict(BASE_COLOR="proc", METALLIC="proc", ROUGHNESS="proc",
-                                              NORMAL=None, AMBIENT_OCCLUSION=None)
-    units = {"Units46/"+n+"/SkeletalMeshes/"+n: None for n in SKINS}
-    for fn, items in [(graph, graphs), (mesh, {**units, **STATIC})]:
-        for key, args in items.items():
-            try:
-                fn(report, key, args)
-            except Exception as exc:
-                issue(report, key, f"{fn.__name__}: {exc}")
+    if os.environ.get("SEUIL_QA_GALATA") == "1":
+        galata_editor(report)
+    else:
+        inspect_sets(report, texture)
+        graphs = {m: pins for _, pins, mats, _, _ in sets() for m in mats}
+        graphs["Batiments30/M_FaienceCypres"] = dict(BASE_COLOR="proc", METALLIC="proc", ROUGHNESS="proc",
+                                                  NORMAL=None, AMBIENT_OCCLUSION=None)
+        units = {"Units46/"+n+"/SkeletalMeshes/"+n: None for n in SKINS}
+        for fn, items in [(graph, graphs), (mesh, {**units, **STATIC})]:
+            for key, args in items.items():
+                try:
+                    fn(report, key, args)
+                except Exception as exc:
+                    issue(report, key, f"{fn.__name__}: {exc}")
     out = Path(os.environ["SEUIL_QA_REPORT"])
     out.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     ue.log("QA_VISUAL " + str(out))
@@ -242,6 +308,20 @@ def verify_import(report, log):
     for line in log.splitlines():
         if re.search(r"Log(?:Material\w*|Python): (?:Warning|Error):", line):
             issue(report, "editor.log", line, "error" if ": Error:" in line else "review")
+
+
+def campaign_log(path):
+    """Accepter aussi le témoin V48, qui précède le marqueur de la mission."""
+    log = path.read_text(encoding="utf-8-sig", errors="replace")
+    if not all(token in log for token in ("RTS_MODE siege=1", "RTS_TEST 1 civ=0 map=3", "LogExit: Exiting.")):
+        raise ValueError(f"{path} : journal de campagne incomplet")
+    messages = [line for line in log.splitlines()
+                if re.search(r"LogMaterial\w*:\s*(?:Warning|Error):", line, re.I)]
+    missing = sorted(set(re.findall(r"Material (/Game/\S+) missing usage flag Nanite", log, re.I)))
+    print(json.dumps(dict(log=str(path), halage="HALAGE50 zones=6" in log,
+                          material_messages=len(messages), missing_nanite_count=len(missing),
+                          missing_nanite=missing, details=messages), ensure_ascii=False, indent=2))
+    return int(bool(messages))
 
 
 def compare(report, before):
@@ -281,13 +361,17 @@ def self_test():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--editor", type=Path, default=Path("D:/epic games/UE_5.9/Engine/Binaries/Win64/UnrealEditor-Cmd.exe"))
+    parser.add_argument("--galata", action="store_true", help="Campagne 1453, architecture et coques")
     parser.add_argument("--baseline", type=Path)
     parser.add_argument("--light-editor", action="store_true", help="Audit hors écran sans permutations DXR, pour ce processus seul")
     parser.add_argument("--strict", action="store_true", help="Bloquer également les vérifications manuelles")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--sources", action="store_true", help="PNG seuls, sans Unreal")
     group.add_argument("--self-test", action="store_true")
+    group.add_argument("--campaign-log", type=Path, help="Inventaire LogMaterial d’une capture de campagne")
     args = parser.parse_args()
+    if args.campaign_log:
+        return campaign_log(args.campaign_log)
     if args.self_test:
         self_test()
         return 0
@@ -305,7 +389,8 @@ def main():
             cmd.append("-ini:Engine:[/Script/Engine.RendererSettings]:r.RayTracing=False,"
                        "[/Script/Engine.RendererSettings]:r.SkinCache.CompileShaders=0")
         print(folder, flush=True)
-        result = subprocess.run(cmd, env=dict(os.environ, SEUIL_QA_REPORT=str(path)), cwd=ROOT,
+        result = subprocess.run(cmd, env=dict(os.environ, SEUIL_QA_REPORT=str(path),
+                                              SEUIL_QA_GALATA=str(int(args.galata))), cwd=ROOT,
                                 timeout=600, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         if not path.exists():
             raise RuntimeError(f"Audit Unreal incomplet, voir {folder/'editor.log'}")
@@ -315,11 +400,15 @@ def main():
             issue(report, "Unreal", f"Code de sortie {result.returncode}, consulter editor.log")
         if args.baseline:
             compare(report, json.loads(args.baseline.read_text(encoding="utf-8")))
-    inspect_sets(report, source)
+    if args.galata:
+        galata_sources(report)
+    else:
+        inspect_sets(report, source)
+    report["profile"] = "galata" if args.galata else "vallee"
     report["scope"] = "sources" if args.sources else "sources+unreal"
     path = folder/"audit.json"
     path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(path, len(report["sources"]), "PNG,", len(report["meshes"]), "maillages")
+    print(path, len(report["sources"]), "GLB," if args.galata else "PNG,", len(report["meshes"]), "maillages")
     for item in report["issues"]:
         print(*item.values())
     return int(any(args.strict or item["level"] == "error" for item in report["issues"]))
