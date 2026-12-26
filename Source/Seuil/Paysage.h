@@ -1,6 +1,8 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Halage50.h"
+class UProceduralMeshComponent;
 
 class AActor;
 class UWorld;
@@ -31,6 +33,8 @@ public:
     TMap<int32,FLigne> Theodose;
     AActor* Echafaudage(UWorld* Monde,int I,int Phase) const;
     AActor* ConstruireMur(UWorld* Monde,int32 I) const;
+    FPlan50 Plan50;
+    void ChaineVisible50(bool Visible)const;
     TBitArray<> Urbain;
     TArray<int32> Sol;
     TArray<int32> Hauteur;
@@ -43,5 +47,7 @@ public:
     double AltitudeVisuelle(const FVector2D& Q) const;
 
 private:
+    void TracerHalage50();
+    TWeakObjectPtr<UProceduralMeshComponent> Chaine50;
     TArray<TWeakObjectPtr<AActor>> Acteurs;
 };

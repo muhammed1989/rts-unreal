@@ -965,6 +965,19 @@ void AFrontHUD::Demarrer(bool Siege)
         }
         if(FParse::Param(Options,TEXT("Lisiere"))){Centre=FVector(22*300,57*300,0);Zoom=3900;Cadrer();}
     }
+    if(Test && Siege){
+        const auto* Args50=FCommandLine::Get();
+        if(FParse::Param(Args50,TEXT("TestHalage50")) && !Jeu.TesterHalage50(false))
+            UE_LOG(LogTemp,Error,TEXT("HALAGE50 ECHEC"));
+        if(FParse::Param(Args50,TEXT("VueHalage50"))){
+            if(!Jeu.TesterHalage50(true))UE_LOG(LogTemp,Error,TEXT("HALAGE50 VUE ECHEC"));
+            Vitesse=0;
+            const FVector Foyer50(123*300,45*300,220);
+            const FVector Oeil50=Foyer50+FVector(2500,-8800,9250);
+            Centre=Foyer50;
+            Vue->SetActorLocationAndRotation(Oeil50,(Foyer50-Oeil50).Rotation());
+        }
+    }
     if(Test && FParse::Param(FCommandLine::Get(),TEXT("Ouvriere49")))Sel={2};
     if(Test && FParse::Param(FCommandLine::Get(),TEXT("Expo48"))){
         // Planche de comparaison en lecture seule. Pas de pions ni d'obstacles simulés.
@@ -1108,6 +1121,7 @@ void AFrontHUD::Actualiser(float Delta)
         if(Vue46==3 && J==0)Animal.Corps->SetActorLocationAndRotation(Q,FRotator(0,40,0));
         Animal.Animer(Q,B,Delta*Vitesse,HorlogeRue,Jeu.Restant(I),Jeu);
     }
+    if(Jeu.Siege)Paysage.ChaineVisible50(Jeu.Halage50.Fermee);
     for(auto& Paire:Ailes)Paire.Value->SetRelativeRotation(FRotator(HorlogeRue*31,0,0));
     for(const auto& Pair:Fortifications)
     {
@@ -1348,6 +1362,12 @@ void AFrontHUD::Actualiser(float Delta)
             continue;
         }
         if(P.Navire){
+            FRotator Rotation50;
+            if(Jeu.Siege && Jeu.Halage50.Pose(I,FMath::Clamp(Reste*5.,0.,1.),But,Rotation50)){
+                Affiches[I]=But;
+                A->SetActorLocationAndRotation(But,Rotation50);
+                continue;
+            }
             const double Phase=HorlogeRue*1.81+I*3.;
             But.Z=-60+5*FMath::Sin(Phase);
             const FVector Cap=But-Affiches[I];

@@ -1130,6 +1130,7 @@ void FEmpire::Ordre(const TArray<int32>& Selection, int32 CaseIndex)
             if(Nav>=0){Abriter30({Index},Nav);continue;}
         }
         if(Pion.Navire){
+            if(Siege && OrdreHalage50(Index,CaseIndex))continue;
             if(Pion.Role30=="Transport" && !Bloquee(CaseIndex)){
                 if(Distance(Pion.CaseIndex,CaseIndex)>3){Alerte=TEXT("Approchez le transport du rivage");continue;}
                 for(auto& Passager:Pions)if(Passager.Abri30==Index){
@@ -1146,6 +1147,7 @@ void FEmpire::Ordre(const TArray<int32>& Selection, int32 CaseIndex)
                 Alerte=TEXT("Destination hors de portée depuis cette mer");
                 continue;
             }
+            if(Siege)Halage50.Convoi.Remove(Index);
             Pion.Mur=ViseMur?CaseIndex:-1;
             Pion.Cible=ViseMur?-1:Cible;
             Alerte=ViseMur?TEXT("Bombardement du rempart"):Cible>=0?TEXT("Engagement naval"):TEXT("Cap fixé");

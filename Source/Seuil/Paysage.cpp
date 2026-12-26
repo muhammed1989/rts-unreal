@@ -1286,6 +1286,11 @@ void Eclairer(UWorld* Monde, TArray<TWeakObjectPtr<AActor>>& Acteurs, bool Cypre
 }
 }
 
+void FPaysage::ChaineVisible50(bool Visible)const
+{
+    if(Chaine50.IsValid() && Chaine50->IsVisible()!=Visible)Chaine50->SetVisibility(Visible);
+}
+
 double FPaysage::AltitudeVisuelle(const FVector2D& Q) const
 {
     const double Poids = PoidsDuPavage(Urbain, Q);
@@ -1437,6 +1442,8 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
     }
     Acteurs.Reset();
     Acteurs.Add(Support);
+    Plan50=FPlan50{};
+    Chaine50.Reset();
     Sol = MoveTemp(Donnees.Sol);
     Hauteur = MoveTemp(Donnees.Hauteur);
     // La rive asiatique d'une partie libre ménage une base. En campagne le détroit
@@ -1536,6 +1543,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
             for(int X=Lot.X;X<Lot.X+Lot.Taille;++X){Monuments[Index(X,Y)]=true;Urbain[Index(X,Y)]=true;}
         #include "Theodose.inl"
         #include "Quartiers.inl"
+        TracerHalage50();
         UE_LOG(LogTemp,Display,TEXT("RTS_ASIE maisons=%d"),Asie.Num());
     }
     // La simulation garde Hauteur. Seul le coeur des massifs inaccessibles monte.
@@ -1545,7 +1553,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
     for(int X=1;X<Largeur-1;++X)
     {
         const int I=Index(X,Y);
-        if(Sol[I]!=Falaise || Hauteur[I]<400)continue;
+        if(Sol[I]!=Falaise || Hauteur[I]<400 || Plan50.Dans(I,EZone50::Couloir))continue;
         bool Interieur=true;
         for(int V=-1;V<=1;++V)
         for(int U=-1;U<=1;++U)
@@ -1576,6 +1584,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
     for (int32 X = 0; X < Largeur; ++X)
     {
         const int32 Type = Sol[Index(X, Y)];
+        if(Siege && Plan50.Dans(Index(X,Y),EZone50::Couloir))continue;
         if(V2){
             if(Type==Falaise){Pilote.Paroi(RocVisuel,Sol,X,Y);continue;}
             if(Type==Bois){Pilote.Bosquet(Futaie,RocVisuel,X,Y,Aspect);continue;}
@@ -1674,6 +1683,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
     }
     Riviere.Envoyer(*Maillage, 1, V2?Pilote.Courant:(Courant?Courant:Materiau), false);
     Riviere=FGeometrie{};
+    #include "Piste50.inl"
     Decor.Envoyer(*Maillage, 2, Materiau, false);
     Decor=FGeometrie{};
     if(!Brins48.Sommets.IsEmpty()){

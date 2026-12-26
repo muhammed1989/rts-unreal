@@ -15,6 +15,9 @@ FVector2D XYMer(int32 I){return FVector2D(I%NX,I/NX);}
 bool FEmpire::OuvrirPort(const FPaysage& Carte)
 {
     if(Carte.Ilots.IsEmpty())return true;
+    Halage50.Plan=Carte.Plan50;
+    Halage50.Fermee=!Carte.Plan50.Axe.IsEmpty();
+    if(Halage50.Fermee)Halage50.Signaler(FPlan50::Depart);
     TArray<FString> Lignes;
     if(!FFileHelper::LoadFileToStringArray(Lignes,*(FPaths::ProjectContentDir()/TEXT("Rules/Marine.csv"))))return false;
     TMap<FString,TArray<FString>> Specs;
@@ -155,7 +158,7 @@ bool FEmpire::TesterPort() const
     const bool Detroit=Passage.Cap(Passage.Pions[B],FPaysage::CaseLocale(95,10),0);
     const bool Corne=Passage.Cap(Passage.Pions[B],FPaysage::CaseLocale(63,32),0);
     UE_LOG(LogTemp,Display,TEXT("RTS_DETROIT nord=%d corne=%d"),Detroit,Corne);
-    if(!Detroit || !Corne)return false;
+    if(!Detroit || Corne==Halage50.Fermee)return false;
     S.Pions[B].CaseIndex=FPaysage::CaseLocale(60,71);
     S.Pions[B].Pos=XYMer(S.Pions[B].CaseIndex);
     if(!S.MurIntact(Mur)||!S.Bloquee(Mur))return false;
@@ -193,7 +196,7 @@ bool FEmpire::TesterPort() const
 
 bool FEmpire::Navigable(int32 I) const
 {
-    return Sol.IsValidIndex(I) && Sol[I]==1 && !Pontons.Contains(I);
+    return Sol.IsValidIndex(I) && Sol[I]==1 && !Pontons.Contains(I) && !Halage50.Bloque(I);
 }
 
 bool FEmpire::Cap(FPion& B,int32 But,int32 Rayon)
@@ -246,11 +249,15 @@ void FEmpire::Percer(int32 Cible,int32 Degats,const TCHAR* Type)
             PremiereBreche=true;
             Alerte=TEXT("Première enceinte percée • visez le grand mur derrière la brèche");
         }else Alerte=TEXT("Brèche ouverte · envoyez vos troupes dans la ville");
+        if(Siege)BrecheHalage50(Cible);
     }
 }
 
+#include "Marine50.inl"
+
 void FEmpire::Naviguer(int32 Index)
 {
+    if(Siege && AvancerHalage50(Index))return;
     auto& B=Pions[Index];
     if(B.Mur>=0){
         if(!MurIntact(B.Mur)){B.Mur=-1;B.Chemin.Reset();}

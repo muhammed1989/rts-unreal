@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Engine/DataTable.h"
+#include "Halage50.h"
 #include "Regles.generated.h"
 
 USTRUCT()
@@ -134,6 +135,8 @@ public:
     TSet<int32> Exterieurs;
     bool PremiereBreche=false;
     void PassageTest(int I){Percer(I-5,10000);Percer(I,10000);}
+    FMission50 Halage50;
+    bool TesterHalage50(bool Panorama);
     bool TesterPort() const;
     bool OuvrirPort(const FPaysage& Carte);
     bool MurIntact(int32 I) const {const auto* M=Murs.Find(I);return M && M->PV>0;}
@@ -224,6 +227,9 @@ private:
     TMap<FName, FRegleEmpire> Regles;
     int32 Tour = 0;
     TSet<int32> Pontons;
+    bool OrdreHalage50(int Index,int But);
+    bool AvancerHalage50(int Index);
+    void BrecheHalage50(int I);
     bool Navigable(int32 I) const;
     bool Cap(FPion& B,int32 But,int32 Rayon);
     void Percer(int32 Cible,int32 Degats,const TCHAR* Type=nullptr);
