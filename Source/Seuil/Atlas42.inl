@@ -1,0 +1,205 @@
+// Profils en couleurs linéaires. Coordonnées locales en cases, hauteurs en centimètres.
+namespace Atlas42
+{
+struct FClimat
+{
+    const TCHAR* Nom;
+    FLinearColor Sol, Roc, Soleil, Ciel;
+    float Brume;
+    int Arbres; // densité relative des bosquets
+};
+const FClimat Profils[]={
+    {TEXT("Istanbul · Le Bosphore"),{.28,.32,.115},{.53,.44,.32},{1,.82,.59},{.60,.78,1},.006f,120},
+    {TEXT("Rome · Sept Collines"),{.37,.31,.112},{.45,.31,.20},{1,.85,.66},{.67,.80,.99},.005f,110},
+    {TEXT("Cordoue · Sierra Morena"),{.365,.29,.097},{.44,.207,.104},{1,.84,.62},{.61,.76,1},.004f,145},
+    {TEXT("Kyoto · Vallée des érables"),{.235,.295,.118},{.28,.295,.254},{1,.91,.78},{.67,.79,.96},.016f,235},
+    {TEXT("Pétra · Canyon rouge"),{.58,.365,.19},{.52,.184,.078},{1,.80,.62},{.74,.81,1},.004f,22},
+    {TEXT("Venise · La Lagune"),{.35,.352,.19},{.415,.405,.31},{1,.95,.8},{.56,.80,1},.012f,90},
+    {TEXT("Samarcande · Route de la Soie"),{.46,.354,.112},{.34,.31,.28},{1,.87,.69},{.54,.74,1},.005f,55},
+    {TEXT("Carcassonne · L’Aude"),{.202,.32,.098},{.36,.34,.275},{1,.93,.8},{.65,.81,1},.007f,220},
+    {TEXT("Gondar · Hauts plateaux"),{.341,.278,.088},{.315,.202,.134},{1,.81,.63},{.65,.80,1},.007f,90},
+    {TEXT("Mont-Saint-Michel · La Baie"),{.313,.345,.216},{.28,.30,.297},{.96,.965,1},{.59,.77,.94},.015f,85}
+};
+constexpr int Debut=7;
+int Id(EAspect A){return int(A)-int(EAspect::Historique);}
+const FClimat* Profil(EAspect A){return Id(A)>=0 && Id(A)<int(UE_ARRAY_COUNT(Profils))?&Profils[Id(A)]:nullptr;}
+
+struct FRepere
+{
+    double OX,OY,SX,SY;
+    FRepere(int W):OX(W==320?155.5:107.5),OY(W==320?90:63),SX(W==320?87./183.:1.),SY(63./OY){}
+    FVector2D Local(double X,double Y)const{return {(X-OX)*SX,(Y-OY)*SY};}
+};
+double Route(int K,double X)
+{
+    switch(K){
+    case 1:return 4.*FMath::Sin(.138*X);
+    case 3:return 2.8*FMath::Sin(.16*X);
+    case 7:return 4.*FMath::Sin(.18*X);
+    case 9:return 8.*FMath::Sin(.124*X);
+    default:return 1.8*FMath::Sin(.17*X);
+    }
+}
+void Generer(int K,int W,int H,TArray<int32>& Types,TArray<int32>& Z)
+{
+    const FRepere R(W);
+    Types.Init(Libre,W*H);
+    Z.Init(0,W*H);
+    for(int J=0;J<H;++J)for(int I=0;I<W;++I){
+        const int Q=I+J*W;
+        const FVector2D P=R.Local(I,J);
+        const double X=P.X,Y=P.Y,U=FMath::Abs(X),V=FMath::Abs(Y),D=P.Size();
+        const double Bruit=FMath::PerlinNoise2D(P*.087+FVector2D(K*7.1,4.7));
+        const double Dent=FMath::PerlinNoise2D(P*.25);
+        const double L=FMath::Abs(Y-Route(K,X));
+        const double Flanc=FMath::Abs(V-24.-3.*FMath::Sin(X*.14));
+        const double Ravin=FMath::Abs(X+3.1*FMath::Sin(.33*Y)+1.4*Dent);
+        const double Bord=FMath::Max(U-72.,V-39.)+5*Bruit;
+        double Alt=95.+61*Bruit;
+        bool Mer=false,Roc=false;
+        auto Colline=[&](double A,double B,double Rayon){
+            return 1.-FMath::SmoothStep(0.,Rayon,FVector2D(X-A,Y-B).Size());
+        };
+        switch(K){
+        case 0: // Bosphore et estuaire de la Corne d'Or, trois traversées
+            Mer=FMath::Abs(X-6.*FMath::Sin(Y*.091))<8.+2.*Bruit ||
+                (X<0 && X>-36 && FMath::Abs(Y+11.-.51*X)<4.+.08*X+Bruit) || Y>48+6*Bruit;
+            Alt+=360*(Colline(-18,17,14)+Colline(18,-15,14));
+            Roc=Bord>6 && Y<0;
+            break;
+        case 1:{
+            Mer=FMath::Abs(X+7.*FMath::Sin(Y*.147)+4.)<3.2;
+            constexpr int Collines[][2]={{-18,-16},{-19,13},{-6,-23},{7,-13},{18,-4},{14,14},{1,22}};
+            for(auto& C:Collines)Alt+=505*Colline(C[0],C[1],13);
+            Roc=Y < -34+7*Bruit || Bord>14;
+            break;}
+        case 2:
+            Mer=FMath::Abs(Y-16.-4.*FMath::Sin(X*.17))<2.8;
+            Alt+=FMath::Clamp((-Y-4.)*31.,0.,925.);
+            Roc=(Y<-12+5*Bruit && FMath::Abs(Ravin-16)>3.4 && Ravin>3.1 && U<28+6*Bruit) || Y<-36+6*Bruit;
+            break;
+        case 3:
+            Mer=FMath::Abs(U-11.-4.*FMath::Sin(Y*.139+X*.05))<2.5;
+            Alt+=260*(1.-Colline(0,0,33));
+            Roc=Bord>-4 || (FVector2D(U-21,V-15).Size()<5.2+4*Bruit);
+            break;
+        case 4:
+            Roc=(FMath::Abs(D-19.+5.7*Bruit+2*Dent)<5.9 && L>3.4+Bruit && Ravin>3.5) || Bord>-8;
+            Mer=Colline(0,-6,6)>.46;
+            Alt+=130*(1.-Colline(0,0,18));
+            break;
+        case 5:
+            Mer=(U<28 && (FMath::Abs(U-12.-3*Bruit)<4.4 || FMath::Abs(U-24.)<2.1 ||
+                 (V>8 && FMath::Abs(V-17+3*Bruit)<5 && U>3))) || Bord>0 || (V>28 && D<39);
+            Alt=25.+17*Bruit;
+            break;
+        case 6:
+            Alt+=145*FMath::Sin(X*.085)*FMath::Sin(Y*.09);
+            Roc=V>31+7*Bruit+3*Dent || Bord>5;
+            break;
+        case 7:
+            Mer=FMath::Abs(X+16.-3.*FMath::Sin(.19*Y))<2.3;
+            Alt+=510*Colline(4,0,16)+260*Colline(-8,21,15);
+            Roc=(FMath::Abs(D-13.+Bruit)<2.7 && U>4 && L>4) || Bord>6;
+            break;
+        case 8:{
+            const double Rive=FMath::Abs(D+3*Bruit-15.);
+            Alt+=735*(1.-FMath::SmoothStep(8.,23.,D));
+            Roc=(Rive<3.4 && U>3.3 && L>3.3) || Bord>0 ||
+                (FVector2D(U-23,V-12).Size()<5.4+4*Bruit);
+            break;}
+        case 9:
+            Mer=(D>9.+Bruit && U<30.+4*Bruit && L>3.1 && Flanc>2.9 && U>2.8) || Y<-34+5*Bruit;
+            Alt=22.+14*Bruit+433*Colline(0,0,9);
+            break;
+        }
+        // Les accès des deux côtés ont le même gabarit, même sur les cartes réduites.
+        const double Base=FMath::Max(FMath::Abs(U-43.5)/R.SX,V/R.SY);
+        const double Plat=FMath::Max(FMath::Max((43.5-U)/R.SX-13.,(U-43.5)/R.SX-27.),V/R.SY-24.);
+        const bool Axe=L<=2.65 || (Flanc<2.7 && K!=4 && K!=8);
+        if(Plat<.6+1.6*Bruit){Mer=false;Roc=false;}
+        if(Axe && U<44)Roc=false;
+        if((D<8.7 && K!=4 && K!=0 && K!=1) || (U>=3.3 && U<=7.6 && V>=3 && V<=6.5)){Mer=false;Roc=false;}
+        Alt=FMath::Lerp(96.,FMath::Max(20.,Alt),FMath::SmoothStep(0.,7.,Plat));
+        if(Mer){
+            const bool Pont=(Axe && U<44 && K!=4) || (K==2 && (Ravin<3.1 || FMath::Abs(Ravin-16)<3.4));
+            Types[Q]=Pont?Gue:Eau;
+            Z[Q]=Pont?-32:-185;
+        }else if(Roc){
+            Types[Q]=Falaise;
+            const double Pic=K==6?2150.:K==4?1150.:K==8?890.:1470.;
+            Z[Q]=FMath::RoundToInt(Alt+Pic*(.86+.56*Bruit+.23*Dent));
+        }else{
+            const float Masse=FMath::PerlinNoise2D(P*.177+FVector2D(38.,K*9.));
+            if(!Axe && Base>21 && Plat>1 && D>10 && U>4 && Masse>.43-Profils[K].Arbres*.0013)
+                Types[Q]=Bois;
+            Z[Q]=FMath::RoundToInt(Alt);
+        }
+    }
+    // Le talus monte vers l'intérieur du massif. Le relief reste perceptible jusque sur la crête.
+    TArray<int> Epaisseur;
+    Epaisseur.Init(10,W*H);
+    for(int Q=0;Q<W*H;++Q){
+        if(Types[Q]!=Falaise)Epaisseur[Q]=0;
+        if(Q%W)Epaisseur[Q]=FMath::Min(Epaisseur[Q],1+Epaisseur[Q-1]);
+        if(Q>=W)Epaisseur[Q]=FMath::Min(Epaisseur[Q],1+Epaisseur[Q-W]);
+    }
+    for(int Q=W*H-1;Q>=0;--Q){
+        if(Types[Q]!=Falaise)continue;
+        if(Q%W<W-1)Epaisseur[Q]=FMath::Min(Epaisseur[Q],1+Epaisseur[Q+1]);
+        if(Q<W*(H-1))Epaisseur[Q]=FMath::Min(Epaisseur[Q],1+Epaisseur[Q+W]);
+        const double T=FMath::SmoothStep(0.,K==8?3.:K==4?5.:9.,double(Epaisseur[Q]));
+        Z[Q]=FMath::RoundToInt(190.+Z[Q]*(.24+.84*T));
+    }
+    // Limiter le dénivelé des cellules ouvertes à 65 cm pour un pas de 3 m.
+    for(int Pass=0;Pass<2;++Pass){
+        for(int I=0;I<W*H;++I)if(Types[I]!=Falaise && Types[I]!=Eau){
+            if(I%W && Types[I-1]!=Falaise && Types[I-1]!=Eau)Z[I]=FMath::Min(Z[I],Z[I-1]+65);
+            if(I>=W && Types[I-W]!=Falaise && Types[I-W]!=Eau)Z[I]=FMath::Min(Z[I],Z[I-W]+65);
+        }
+        for(int I=W*H-1;I>=0;--I)if(Types[I]!=Falaise && Types[I]!=Eau){
+            if(I%W<W-1 && Types[I+1]!=Falaise && Types[I+1]!=Eau)Z[I]=FMath::Min(Z[I],Z[I+1]+65);
+            if(I<W*(H-1) && Types[I+W]!=Falaise && Types[I+W]!=Eau)Z[I]=FMath::Min(Z[I],Z[I+W]+65);
+        }
+    }
+    // Quatre emplacements par rive, réservés aux alliances du salon.
+    for(int S:{-1,1}){
+        const int BX=W==320?(S<0?64:247):(S<0?64:151);
+        const int BY=int(R.OY);
+        for(FIntPoint Decal:{FIntPoint(0,0),FIntPoint(0,-16),FIntPoint(0,16),FIntPoint(S*17,0)}){
+            const int Q=BX+Decal.X+(BY+Decal.Y)*W;
+            for(int DY=-7;DY<=7;++DY)for(int DX=-7;DX<=7;++DX){
+                const int I=Q+S*DX+W*DY;
+                if(DX>=4 && DY>=4 && DX+DY<=13)Types[I]=Bois;
+                if(DX>=4 && DX<=5 && DY>=-4 && DY<=-3)Types[I]=Vivres;
+                if(DX>=-5 && DX<=-4 && DY>=5 && DY<=6)Types[I]=Or;
+                if(DX>=-7 && DX<=-6 && DY>=-5 && DY<=-4)Types[I]=Pierre;
+            }
+        }
+        // Deux gisements contestés de chaque côté du chemin haut.
+        for(int DY:{-1,1})for(int X=4;X<=6;++X)for(int Y=4;Y<=5;++Y){
+            const int Q=int(R.OX+S*.5)+S*X+(int(R.OY)+Y*DY)*W;
+            if(Types[Q]==Libre)Types[Q]=DY<0?Or:Pierre;
+        }
+    }
+    // Supprimer les poches isolées du plateau jouable sans ouvrir de passage artificiel.
+    TArray<int> File;
+    File.Reserve(W*H);
+    File.Add(64+int(R.OY)*W);
+    TBitArray<> Vu(false,W*H);
+    Vu[File[0]]=true;
+    for(int I=0;I<File.Num();++I){
+        const int Q=File[I];
+        for(int Delta:{1,-1,W,-W}){
+            const int N=Q+Delta;
+            if(Types.IsValidIndex(N) && !Vu[N] && FMath::Abs(N%W-Q%W)<=1 && Praticable(Types[N])){
+                Vu[N]=true;File.Add(N);
+            }
+        }
+    }
+    for(int I=0;I<W*H;++I)if(!Vu[I] && Praticable(Types[I])){
+        Types[I]=Z[I]<48?Eau:Falaise;
+        Z[I]=Types[I]==Eau?-170:Z[I]+500;
+    }
+}
+}

@@ -347,7 +347,10 @@ void AFrontHUD::Demarrer(bool Siege)
         if(V.Num()==4 && FCString::Atoi(*V[0])==Carte)
             Sites.Add(Position({52+FCString::Atod(*V[1]),21+FCString::Atod(*V[2])}));
     }
-    if(Test && (FParse::Param(FCommandLine::Get(),TEXT("Huit36")) || !Reprise.IsEmpty())){
+    if(Test && FParse::Param(FCommandLine::Get(),TEXT("Atlas42"))){
+        #include "EssaiAtlas42.inl"
+    }
+    else if(Test && (FParse::Param(FCommandLine::Get(),TEXT("Huit36")) || !Reprise.IsEmpty())){
         bool Ok=Jeu.NbCamps==8 && Vitesse==2 && Jeu.Solo.Couleurs[0]==6;
         if(Jeu.Solo.Taille==3){
             const int DistanceBases=Jeu.Pions[6].CaseIndex-Jeu.Pions[0].CaseIndex;
@@ -2078,6 +2081,10 @@ void AFrontHUD::Tick(float Delta)
         bool Est=Centre.X==18000 && Centre.Y==12000;
         Action(113);Action(108);Action(109);
         UE_LOG(LogTemp,Display,TEXT("RTS_NAV east=%d home=%d map=%d orders=%d"),Est,Centre.X==Jeu.Pions[0].Pos.X*300 && Centre.Y==Jeu.Pions[0].Pos.Y*300,MiniVisible,Catalogue);
+    }
+    if(Test && Image==85 && FParse::Param(FCommandLine::Get(),TEXT("Atlas42"))){
+        const bool Ok42=Paysage.VerifierNav(GetWorld());
+        UE_LOG(LogTemp,Display,TEXT("ATLAS42 Recast=%d carte=%d"),Ok42,Carte);
     }
     if(!Photo.IsEmpty() && (Image==85 || (Image>=86 && Image<=145 && FParse::Param(FCommandLine::Get(),TEXT("SeriePas")))))
     {

@@ -17,6 +17,7 @@
 #include "Misc/Paths.h"
 #include "ProceduralMeshComponent.h"
 #include "NavigationSystem.h"
+#include "NavigationPath.h"
 #include "NavMesh/NavMeshBoundsVolume.h"
 #include "Components/BoxComponent.h"
 
@@ -27,7 +28,7 @@ const int32& Profondeur = FPaysage::Profondeur;
 const int32& Total = FPaysage::Surface;
 constexpr double Pas = FPaysage::Pas;
 constexpr double NiveauEau = -60.0;
-enum class EAspect { Vallee, Plateaux, Salines, Istanbul, Rome, Athenes, Paris };
+enum class EAspect { Vallee, Plateaux, Salines, Istanbul, Rome, Athenes, Paris, Historique };
 
 struct FEntreeAtlas
 {
@@ -80,6 +81,8 @@ bool Praticable(int32 Type)
 {
     return Type == Libre || Type == Gue;
 }
+
+#include "Atlas42.inl"
 
 int32 Index(int32 X, int32 Y)
 {
@@ -558,6 +561,25 @@ void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitA
             const float Usure=1.f-FMath::SmoothStep(.11f,.54f,float(Rue));
             Couleur = FMath::Lerp(Couleur, Pierre*(.81f+.45f*Usure), Poids * .97);
         }
+        if(const auto* Bio=Atlas42::Profil(Aspect)){
+            const int K=Atlas42::Id(Aspect);
+            const auto XY=Atlas42::FRepere(Largeur).Local(Q.X,Q.Y);
+            const double Axe=FMath::Abs(XY.Y-Atlas42::Route(K,XY.X)+.32*Poussiere);
+            const float Route=1.f-FMath::SmoothStep(.82f,1.87f,float(Axe));
+            const float Grain42=.90f+.44f*Poussiere+.21f*Humidite;
+            Couleur=FMath::Lerp(Couleur,Bio->Sol*Grain42,K==4?.84f:.58f);
+            FLinearColor Trace=K==9?FLinearColor(.61,.50,.31):FLinearColor(.43,.285,.151);
+            if(K==1){
+                const double Joints=FMath::Min(FMath::Abs(FMath::Sin(12*Q.X)),FMath::Abs(FMath::Sin(15*Q.Y)));
+                Trace=FLinearColor(.53,.448,.343)*(.74f+.3f*float(Joints));
+            }
+            Couleur=FMath::Lerp(Couleur,Trace*Grain42,Route*.82f);
+            if(K==9 && Z<90)
+                Couleur=FMath::Lerp(Couleur,FLinearColor(.57,.489,.305)*Grain42,.78f);
+            if(K==2 && XY.Y<-6)
+                Couleur=FMath::Lerp(Couleur,Bio->Roc*Grain42,.45f);
+            if(Source>.45f && Z>NiveauEau)Couleur=FLinearColor(.565,.424,.255)*Grain42;
+        }
         Couleur.A = 1.f;
         Terrain.Sommets.Add(FVector(Q.X * Pas, Q.Y * Pas, Z));
         Terrain.Couleurs.Add(Couleur);
@@ -589,6 +611,12 @@ void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitA
             const float RocheVisible=.32f*Pente+.61f*RocAffleurant;
             Terrain.Couleurs[I] = FMath::Lerp(Terrain.Couleurs[I], Pierre*Cassure, RocheVisible);
             Terrain.Couleurs[I] *= 1.f-.13f*Creux*Pente;
+            if(const auto* Bio=Atlas42::Profil(Aspect)){
+                auto& Ton=Terrain.Couleurs[I];
+                Ton=FMath::Lerp(Ton,Bio->Roc*Cassure,FMath::Max(Pente,FMath::SmoothStep(640.f,1080.f,float(A.Z))));
+                if(Atlas42::Id(Aspect)==6)
+                    Ton=FMath::Lerp(Ton,FLinearColor(.89,.94,1.)*Cassure,FMath::SmoothStep(1260.f,1810.f,float(A.Z)+Grain*350));
+            }
             Terrain.Couleurs[I].A=1.f;
         }
         if (X + 1 == Colonnes || Y + 1 == Lignes) continue;
@@ -841,9 +869,33 @@ void Arbre(FGeometrie& Futaie, FRandomStream& Alea, const FVector& Pied, double 
     const float Essence=Alea.FRand();
     const double Floraison=FMath::PerlinNoise2D(FVector2D(Pied)/1250.+FVector2D(7.7,4.2));
     const bool EnFleurs=!Elance && Floraison>.18 && Essence>.59f && Aspect!=EAspect::Salines;
-    const FLinearColor Olive = EnFleurs ? FLinearColor(.64f,.234f,.278f) : Elance ? FMath::Lerp(FLinearColor(.031f,.094f,.059f),Vert,Essence)
+    FLinearColor Olive = EnFleurs ? FLinearColor(.64f,.234f,.278f) : Elance ? FMath::Lerp(FLinearColor(.031f,.094f,.059f),Vert,Essence)
         : Essence>.76f ? FMath::Lerp(Vert,FLinearColor(.35f,.239f,.047f),(Essence-.76f)*3.95f)
         : FMath::Lerp(FLinearColor(.038f,.143f,.084f),FLinearColor(.167f,.264f,.052f),Essence);
+    const int Climat42=Atlas42::Id(Aspect);
+    if(Climat42==3 && !Elance)Olive=FMath::Lerp(FLinearColor(.43,.035,.01),FLinearColor(.86,.306,.029),Essence);
+    if(Climat42==2)Olive=FLinearColor(.242,.31,.136)*(.72f+.47f*Essence);
+    if(Climat42==3 && Elance){
+        for(int J=0;J<6;++J){
+            FVector Tete=Pied+FVector(75*FMath::Cos(double(J)),75*FMath::Sin(double(J)),Hauteur*(.65+.06*J));
+            Rameau(Futaie,Pied,Tete,7,3,FLinearColor(.205,.31,.065));
+            for(int N=0;N<3;++N)Aiguilles(Futaie,Alea,Tete-FVector(0,0,N*112),FVector(FMath::Cos(2.*N),FMath::Sin(2.*N),.2),89,Olive);
+        }
+        return;
+    }
+    if(Climat42==1 || Climat42==0 || Climat42==2){
+        const bool Fin=Climat42==0;
+        const double H42=Hauteur*(Climat42==2?.53:1.);
+        const auto Sommet=Pied+FVector(0,0,H42*.76);
+        Rameau(Futaie,Pied,Sommet,18*Taille,9*Taille,Ecorce);
+        for(int N=0;N<6;++N){
+            const auto D=FVector(FMath::Cos(N*2.4),FMath::Sin(N*2.4),0);
+            const auto Bout=Sommet+D*(Fin?15.:132.)*Taille+FVector(0,0,Fin?(N-3)*78.*Taille:32*FMath::Sin(2.*N));
+            Rameau(Futaie,Sommet-FVector(0,0,110*Taille),Bout,9,3,Ecorce);
+            Bouquet(Futaie,Alea,Bout,(Fin?FVector(89-8*N,89-8*N,178):FVector(158,152,91))*Taille,Olive);
+        }
+        return;
+    }
     const FVector Coude(Alea.FRandRange(-.075f, .075f) * Hauteur, Alea.FRandRange(-.063f, .063f) * Hauteur, .49 * Hauteur);
     const FVector Tronc = Pied + Coude;
     const FVector Cime = Pied + FVector(Coude.X * 1.44, Coude.Y * 1.44, Hauteur);
@@ -963,6 +1015,20 @@ void Planter(FGeometrie& Futaie, FGeometrie& Decor, const TArray<int32>& SolVois
     }
     if(Type==Gue)
     {
+        const int K=Atlas42::Id(Aspect);
+        if(K==0 || K==1 || K==3 || K==5 || K==7){
+            FByzance Pont{Futaie,FVector(X*Pas,Y*Pas,Hauteur[Index(X,Y)])};
+            const bool Dalle=K==1 || K==5;
+            const FLinearColor Base=Dalle?FLinearColor(.51,.417,.312):FLinearColor(.338,.176,.071);
+            for(int N=0;N<6;++N)
+                Pont.Blocage(-125+50*N,0,-36,48,302,43,Base*(.82f+.056f*((X+N)%5)));
+            for(int S:{-1,1})if(DansCarte(X,Y+S) && SolVoisin[Index(X,Y+S)]==Eau){
+                Pont.Blocage(0,139*S,-125,302,28,165,Base*.54f);
+                Pont.Blocage(0,139*S,51,304,22,17,Base*1.25f);
+                for(int N:{-75,75})Pont.Blocage(N,139*S,-110,27,32,193,Base*.68f);
+            }
+            return;
+        }
         FRandomStream Galets(Index(X,Y)+197);
         for (int32 I = 0; I < 8; ++I)
         {
@@ -983,6 +1049,8 @@ void Planter(FGeometrie& Futaie, FGeometrie& Decor, const TArray<int32>& SolVois
         const FVector2D Gradient(Hauteur[Index(X+1,Y)]-Hauteur[Index(X-1,Y)],
                                  Hauteur[Index(X,Y+1)]-Hauteur[Index(X,Y-1)]);
         const double Denivele=Gradient.Size();
+        // Les strates massives ne couvrent que les ruptures, pas le sommet entier.
+        if(Atlas42::Profil(Aspect) && Denivele<600. && (X*31+Y*17)%9!=0)return;
         if(Denivele>184.)
         {
             // Le grand axe de la strate suit la courbe de niveau.
@@ -1191,7 +1259,35 @@ TArray<FString> FPaysage::Cartes()
     {
         Noms.Add(MoveTemp(Entree.Nom));
     }
+    if(Noms.Num()==Atlas42::Debut)for(const auto& P:Atlas42::Profils)Noms.Add(P.Nom);
     return Noms;
+}
+
+bool FPaysage::ApercuHistorique(int32 Carte,TArray<uint8>& Mini)
+{
+    const int K=Carte-Atlas42::Debut;
+    if(K<0 || K>=int(UE_ARRAY_COUNT(Atlas42::Profils)))return false;
+    TArray<int> Types,Z;
+    Atlas42::Generer(K,224,168,Types,Z);
+    Mini.Init(0,56*42);
+    for(int Y=0;Y<42;++Y)for(int X=0;X<56;++X){
+        const int I=4*X+2+224*(4*Y+2);
+        Mini[X+56*Y]=Types[I]==Eau?1:Types[I]==Falaise?2:Types[I]==Bois?4:Z[I]>370?3:0;
+    }
+    return true;
+}
+
+bool FPaysage::VerifierNav(UWorld* Monde) const
+{
+    auto* Nav=FNavigationSystem::GetCurrent<UNavigationSystemV1>(Monde);
+    if(!Nav || !Nav->GetDefaultNavDataInstance())return false;
+    FNavLocation A,B;
+    auto Projeter=[&](FIntPoint P,FNavLocation& Sortie){
+        return Nav->ProjectPointToNavigation(FVector(P.X*Pas,P.Y*Pas,Hauteur[P.X+P.Y*Largeur]),Sortie,FVector(180,180,450));
+    };
+    if(!Projeter(BaseOuest+FIntPoint(5,0),A) || !Projeter(BaseEst-FIntPoint(5,0),B))return false;
+    auto* Trajet=UNavigationSystemV1::FindPathToLocationSynchronously(Monde,A.Location,B.Location);
+    return Trajet && Trajet->IsValid() && !Trajet->IsPartial();
 }
 
 bool FPaysage::BasesConnectees(bool Siege) const
@@ -1269,11 +1365,14 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
 {
     FPaysage Donnees;
     const TArray<FEntreeAtlas> Atlas = LireAtlas();
-    if (!Monde || !Atlas.IsValidIndex(Carte) || !Munir(Donnees.Sol, Donnees.Hauteur, (!Siege && Carte>=3 ? FString(TEXT("Libre")) : FString()) + Atlas[Carte].Fichier)
-        || (!Siege && !Donnees.BasesConnectees(false)))
-    {
-        return false;
-    }
+    if(!Monde)return false;
+    const int K42=Carte-Atlas42::Debut;
+    if(Siege && K42>=0)return false;
+    if(K42>=0 && K42<int(UE_ARRAY_COUNT(Atlas42::Profils)))
+        Atlas42::Generer(K42,Largeur,Profondeur,Donnees.Sol,Donnees.Hauteur);
+    else if(!Atlas.IsValidIndex(Carte) || !Munir(Donnees.Sol,Donnees.Hauteur,
+        (!Siege && Carte>=3 ? FString(TEXT("Libre")) : FString()) + Atlas[Carte].Fichier))return false;
+    if(!Siege && !Donnees.BasesConnectees(false))return false;
 
     UMaterialInterface* Materiau = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/SeuilU2/M_Relief.M_Relief"));
     if (!Materiau)
@@ -1357,7 +1456,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
     Support->AddInstanceComponent(Foret);
     Foret->RegisterComponent();
 
-    const EAspect Aspect = Atlas[Carte].Aspect;
+    const EAspect Aspect = K42>=0?EAspect(int(EAspect::Historique)+K42):Atlas[Carte].Aspect;
     FGeometrie Terrain, Riviere, Decor, Futaie;
     TBitArray<> Monuments = Siege ? CasesMonuments(Carte) : TBitArray<>(false,Total);
     TArray<FString> Rues;
@@ -1418,7 +1517,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
         const FVector2D Q(X,Y);
         const double Crete=1.-FMath::Abs(FMath::PerlinNoise2D(Q*.153)*1.7);
         const double Dent=FMath::PerlinNoise2D(Q*.48);
-        const double Gain=Aspect==EAspect::Plateaux?1.18:.93;
+        const double Gain=Atlas42::Profil(Aspect)?.27:Aspect==EAspect::Plateaux?1.18:.93;
         RocVisuel[I]+=FMath::RoundToInt(Gain*FMath::Clamp(150.+201.*Crete+124.*Dent,75.,420.));
     }
     Modeler(Sol, RocVisuel, Urbain, Aspect, Terrain, Riviere, Siege);
@@ -1514,8 +1613,22 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
         Futaie.UV0.Add(FVector2D(V.X+.46*V.Z,V.Y-.73*V.Z)/315.);
     Futaie.Envoyer(*Foret, 0, Terres?Terres:Materiau, false);
     const bool Cypres=Carte==0 && !Siege;
-    Eclairer(Monde, Acteurs, Cypres);
-    if(Cypres)AmbianceCypres(Monde,Acteurs);
+    Eclairer(Monde, Acteurs, Cypres || K42>=0);
+    if(Cypres || K42>=0)AmbianceCypres(Monde,Acteurs);
+    if(const auto* Climat=Atlas42::Profil(Aspect)){
+        for(auto Ref:Acteurs){
+            if(auto* Soleil=Cast<ADirectionalLight>(Ref.Get())){
+                auto* Lampe=Soleil->FindComponentByClass<UDirectionalLightComponent>();
+                Lampe->SetLightColor(Lampe->CastShadows?Climat->Soleil:Climat->Ciel);
+            }
+            if(auto* Ciel=Cast<ASkyLight>(Ref.Get()))Ciel->GetLightComponent()->SetLightColor(Climat->Ciel);
+            if(auto* Brume=Cast<AExponentialHeightFog>(Ref.Get())){
+                Brume->GetComponent()->SetFogDensity(Climat->Brume);
+                Brume->GetComponent()->SetFogInscatteringColor(Climat->Ciel);
+                Brume->GetComponent()->SetFogMaxOpacity(.055f+Climat->Brume*5);
+            }
+        }
+    }
     return true;
 }
 

@@ -1,4 +1,5 @@
 #include "SeuilPortal.h"
+#include "Paysage.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
 #include "GameFramework/HUD.h"
@@ -40,6 +41,7 @@ bool FSeuilPortal::Opposition() const{
 void FSeuilPortal::LireCarte(int32 Map){
     Apercu=Map;
     ReliefCarte.Reset();
+    if(FPaysage::ApercuHistorique(Map,ReliefCarte))return;
     const FString Root=FPaths::ProjectContentDir()/TEXT("Vallees");
     TArray<FString> Atlas,Rows;
     if(Map<0 || !FFileHelper::LoadFileToStringArray(Atlas,*(Root/TEXT("Atlas.csv"))) || !Atlas.IsValidIndex(Map+1))return;
@@ -76,7 +78,7 @@ struct FListeSalon {
             Y=176+(Id%10)*48;
             N=Col==0?Nations+int(Id!=200):8;
         }
-        Y=Y+46+N*35<689?Y+46:Y-4-N*35;
+        Y=FMath::Max(26,Y+46+N*35<689?Y+46:Y-4-N*35);
     }
 };
 }
@@ -405,7 +407,7 @@ void FSeuilPortal::Draw(AHUD* Hud,UCanvas* Canvas,FVector2D Mouse,float L,float 
         }
         Text(1027,114,TEXT("Territoire"),19,Gold,true);
         Text(1027,155,TEXT("↑ ↓   Changer de carte"),15,Ivory);
-        Text(1027,186,TEXT("Aperçu central"),14,Muted);
+        Text(1027,186,Map>=7?TEXT("Atlas historique"):TEXT("Aperçu central"),14,Muted);
         Champ(97,834,234,390,Maps.IsValidIndex(Map)?Maps[Map]:FString(TEXT("Aucune carte")));
         const TCHAR* Niveaux[]={TEXT("Facile"),TEXT("Normale"),TEXT("Difficile")};
         const TCHAR* Vitesses[]={TEXT("Lente  × 0,5"),TEXT("Normale  × 1"),TEXT("Rapide  × 2")};

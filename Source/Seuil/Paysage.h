@@ -36,6 +36,8 @@ public:
     TArray<int32> Hauteur;
 
     static TArray<FString> Cartes();
+    static bool ApercuHistorique(int32 Carte,TArray<uint8>& Mini);
+    bool VerifierNav(UWorld* Monde) const;
     bool Creer(UWorld* Monde, int32 Carte, bool Siege);
     bool BasesConnectees(bool Siege=false) const;
     double AltitudeVisuelle(const FVector2D& Q) const;

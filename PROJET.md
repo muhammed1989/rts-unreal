@@ -313,3 +313,6 @@ Le portail propose des listes pour les empires, les équipes et les paramètres.
 
 ## U41 — Combat
 Portée réelle de mêlée et impacts confirmés par perte de PV dans FEmpire::OnCombatHit. Duel validé avec -EssaiRTS -Osman30 -Strategie30 -Combat41. Voir RAPPORT_AGENT1.md. Prochaine vérification avec le son intégré.
+
+## Atlas 42 — Terrains historiques
+Dix cartes en escarmouche aux indices 7 à 16, avec aperçu, climat, relief et vérification Recast. Les 20 essais isolés et les 40 traversées ont réussi après relance de Rome immense seule. Voir RAPPORT_MAPS.md et docs/Atlas42.html. Installation commune U41Nanite.
