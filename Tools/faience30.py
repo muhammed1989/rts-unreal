@@ -114,20 +114,27 @@ if(C.b>C.r*.96 && C.g<C.r*1.2)return .43+.17*detail*smoothstep(.89,.99,scuff);
 if(C.g<C.r*.352)return .90;
 return C.g>C.r*1.24 ? .49 : .83-.12*nearGround;
 '''
+facade=cypres and '-classique47' not in u.SystemLibrary.get_command_line().lower().split()
 for i,(pin,code) in enumerate([
 ('BASE_COLOR',surface),
 ('ROUGHNESS',roughness),
 ('METALLIC','return C.b>C.r*.96 && C.g<C.r*1.2 ? .24 : .0;')]):
+ if facade and pin in ('BASE_COLOR','ROUGHNESS'):continue
  inputs=[]
  for name in ('C','D','P'):
   k=u.CustomInput();k.set_editor_property('input_name',name);inputs.append(k)
  e=node('Custom',-400,i*240,inputs=inputs,code=code,output_type=getattr(u.CustomMaterialOutputType,'CMOT_FLOAT'+('3' if not i else '1')))
  for n,label in [(v,'C'),(d,'D'),(relative,'P')]:assert lib.connect_material_expressions(n,'',e,label)
  assert lib.connect_material_property(e,'',getattr(u.MaterialProperty,'MP_'+pin))
-if cypres and '-classique47' not in u.SystemLibrary.get_command_line().lower().split():
+if facade:
  import runpy
  root47=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir()))
- runpy.run_path(str(root47/'Tools/pbr47.py'))['bati'](node,relative,v)
+ runpy.run_path(str(root47/'Tools/pbr47.py'))['bati'](node,relative,v,origin,d,surface,roughness)
+ if not lib.has_material_usage(m,u.MaterialUsage.MATUSAGE_NANITE):
+  lib.set_base_material_usage(m,u.MaterialUsage.MATUSAGE_NANITE,True)
+ assert lib.has_material_usage(m,u.MaterialUsage.MATUSAGE_NANITE)
+ for pin in ('BASE_COLOR','ROUGHNESS','NORMAL','AMBIENT_OCCLUSION','SPECULAR','METALLIC'):
+  assert lib.get_material_property_input_node(m,getattr(u.MaterialProperty,'MP_'+pin)),pin
 lib.recompile_material(m)
 assert assets.save_loaded_asset(m,False)
 u.log('OS30 MATERIAL OK '+path)

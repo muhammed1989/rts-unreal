@@ -96,11 +96,72 @@ return saturate(lerp(matte47,metal47,m47)+.18*foot47);
     wire(node, 'AMBIENT_OCCLUSION', common+'return ao47;', 1480, **pins)
 
 
-def bati(node, pos, color):
-    args = dict(P47=(pos, ''), C47=(color, ''), Roof47=param(node, 'ReliefToiture', .9, -440),
+# Couleurs du modèle architectural, avant conversion en albédo.
+# Les panneaux 382f29 et le dormant 402a22 se distinguent du chêne et du crépi.
+OPENING = """
+float3 q51=P47.xyz;
+float3 dx51=ddx(q51),dy51=ddy(q51);
+float3 dir51=abs(normalize(cross(dx51,dy51)+1e-7));
+float px51=max(length(dx51),length(dy51));
+float fine51=1.-smoothstep(2.,11.,px51);
+float face51=(1.-smoothstep(.10,.36,dir51.z))*step(28.,q51.z);
+float2 rc51=C47.gb/max(.004,C47.r);
+float glass51=face51*step(.175,C47.r)*step(C47.r,.237)*
+    (1.-smoothstep(.026,.057,length(rc51-float2(.839,.732))));
+float frame51=face51*step(.20,C47.r)*step(C47.r,.276)*
+    (1.-smoothstep(.023,.055,length(rc51-float2(.656,.531))));
+float x51=dir51.x>dir51.y?q51.y:q51.x;
+float z51=q51.z;
+// Ailes du centre. Le modèle a deux baies par aile, largeur 143 cm, hauteur 220 cm.
+// Limiter le liseré extérieur à la façade des ailes. Ailleurs la couleur isole le dormant.
+float2 wing51=float2(abs(abs(x51)-417.5)-59.7025,z51-270.039);
+float plane51=abs(dir51.x>dir51.y?q51.x:q51.y);
+float2 edge51=abs(wing51)-float2(34.03,53.27);
+float sd51=max(edge51.x,edge51.y);
+float fit51=(1.-smoothstep(13.,22.,abs(plane51-318.14)))*(1.-smoothstep(10.,15.,sd51))*face51;
+float wall51=step(.51,C47.r)*step(.78,rc51.x)*step(.68,rc51.y)*step(rc51.y,.94);
+float recess51=fit51*wall51*(1.-smoothstep(0.,11.,max(sd51,0.)));
+float2 pane51=abs(wing51)-float2(27.56,45.28);
+float border51=fit51*(1.-smoothstep(0.,10.,abs(max(pane51.x,pane51.y))));
+float shade51=saturate(Depth51*(.39*frame51+.29*glass51+
+    fine51*(.43*recess51+.36*border51*(frame51+glass51))));
+float foot51=wall51*(1.-smoothstep(4.,93.,z51+9.*sin(.047*x51)));
+"""
+
+
+def bati(node, pos, color, origin, dye, surface, roughness):
+    # Le pivot monde fournit une variation stable par édifice, indépendante de la caméra.
+    channels = dict(P47=(pos, ''), C47=(color, ''), Depth51=param(node, 'ProfondeurBaie', 1., -925))
+    tint = dict(C=(color,''), P=(pos,''), D=(dye,''), Pivot51=(origin,''),
+                RoofTint51=param(node, 'NuanceToit', .085, -1110),
+                Soil51=param(node, 'PatineSocle', .25, -1290))
+    assert surface.count('return saturate(base*relief*contact);')==1
+    pigment=surface.replace('return saturate(base*relief*contact);', """
+float2 seed51=frac(floor(Pivot51.xy*.01+.5)*float2(.1031,.11369));
+float salt51=frac(37.17*dot(seed51,seed51.yx+.381)) * 2.-1.;
+float roofMask51=roof*step(96.,p.z)*(1.-flag);
+base*=1.+min(RoofTint51,.18)*roofMask51*salt51*float3(1.,.36,-.63);
+base*=1.-saturate(Soil51)*foot51*float3(.88,1.,1.14);
+// Le verre capte le ciel en partie haute. La traverse et le seuil restent sombres.
+float sky51=lerp(.5+.18*sin(z51*.058),smoothstep(-52.,48.,wing51.y),fit51);
+float3 paneColor51=lerp(float3(.024,.023,.019),float3(.088,.134,.144),sky51);
+base=lerp(base,paneColor51,glass51);
+base*=1.-.77*shade51;
+return saturate(base*relief*contact);
+""")
+    wire(node, 'BASE_COLOR', OPENING+pigment, -1500, **channels, **tint)
+    wire(node, 'ROUGHNESS', OPENING+"""
+if(glass51>.5)return clamp(Rough51+.035*fine51*sin(x51*.25),.17,.48);
+if(frame51>.5)return .71;
+"""+roughness, -660, C=(color,''), P=(pos,''),
+         Rough51=param(node, 'RugositeVitre', .265, -1470), **channels)
+    wire(node, 'SPECULAR', OPENING+"""
+return saturate(.43+.12*glass51-.17*frame51-.085*foot51);
+""", -10, **channels)
+    args = dict(**channels, Roof47=param(node, 'ReliefToiture', .9, -440),
                 Depth47=param(node, 'ProfondeurJoints', .63, -670))
     # Les bâtiments procéduraux n'ont pas tous d'UV. La projection suit leur pivot.
-    common = """
+    common = OPENING+"""
 float3 p47=P47.xyz;
 float3 dx47=ddx(p47),dy47=ddy(p47);
 float3 dir47=abs(normalize(cross(dx47,dy47)+1e-6));
@@ -123,9 +184,16 @@ float fibre47=sin(u47*1.65+sin(v47*.059)+2.*sin(u47*.68));
 float2 slope47=Depth47*.19*wall47*mortar47*sign(grid47-.5)*d47;
 slope47+=Roof47*tile47*d47*float2(.22*cos(u47*.2992),.27*course47);
 slope47+=Roof47*straw47*float2(.15*fibre47*micro47,.085*d47*sin(v47*.1848));
+// Chanfrein rentrant sur les jambages et le linteau, atténué sous le pixel.
+float2 direction51=edge51.x>edge51.y?float2(sign(wing51.x)*sign(x51)*sign(abs(x51)-417.5),0.):float2(0.,sign(wing51.y));
+float bevel51=frame51*(.36+.55*border51)+.58*recess51+.31*glass51*border51;
+slope47*=1.-glass51;
+slope47+=min(Depth51,1.4)*fine51*(fit51*direction51*bevel51+
+    frame51*float2(.105*sin(.52*x51),.049*cos(.33*z51))+
+    glass51*float2(.018*sin(.27*x51),.019*cos(.15*z51)));
 return normalize(float3(slope47,1.));
 """, 980, **args)
     wire(node, 'AMBIENT_OCCLUSION', common+"""
 float joints47=wall47*max(mortar47.x,mortar47.y)+tile47*course47;
-return saturate(1.-Depth47*.52*d47*joints47-.29*(1.-smoothstep(0.,68.,p47.z)));
+return saturate(1.-Depth47*.52*d47*joints47*(1.-glass51)-.29*(1.-smoothstep(0.,68.,p47.z))-.91*shade51-.16*foot51);
 """, 1310, **args)
