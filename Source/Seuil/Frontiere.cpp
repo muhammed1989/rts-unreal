@@ -6,6 +6,7 @@
 #include "NavigationSystem.h"
 #include "VieQuartier.h"
 #include "SiegeFX.h"
+#include "Livrees44.h"
 #include "Uniforme26.h"
 #include "DrawDebugHelpers.h"
 #include "ImageUtils.h"
@@ -784,6 +785,22 @@ void AFrontHUD::Demarrer(bool Siege)
         UE_LOG(LogTemp,Display,TEXT("BOURG37 age=%d peuple=%d"),Jeu.Age,Civ);
         Sel={1};Vitesse=0;
     }
+    if(Test && FParse::Param(FCommandLine::Get(),TEXT("Livrees44"))){
+        const auto Base44=Jeu.Pions[0].Pos;
+        for(int J=0;J<6;++J){
+            FPion P44;
+            P44.Modele=J==0||J==5?TEXT("Catapult"):TEXT("Guard");
+            P44.Role30=J==5?TEXT("Belier"):TEXT("");
+            P44.PV=P44.MaxPV=100;
+            P44.Pos=Base44+FVector2D((J-2.5)*1.12,4.7);
+            P44.CaseIndex=FMath::RoundToInt(P44.Pos.X)+Colonnes*FMath::RoundToInt(P44.Pos.Y);
+            Jeu.Pions.Add(P44);
+        }
+        Vitesse=0;
+        Centre=Position(Base44)+FVector(0,565,256);
+        const FVector Oeil44=Centre+FVector(900,3240,2010);
+        Vue->SetActorLocationAndRotation(Oeil44,(Centre-Oeil44).Rotation());
+    }
     if(Test && FParse::Param(FCommandLine::Get(),TEXT("SiegeFX"))){
         CibleFX=Jeu.Expo30(3,3);
         Centre=Position(Jeu.Pions[CibleFX].Pos); Zoom=2900; Vitesse=1;
@@ -1097,7 +1114,10 @@ void AFrontHUD::Actualiser(float Delta)
         auto* M=A->GetStaticMeshComponent();
         M->SetMobility(EComponentMobility::Movable);
         M->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-        M->SetStaticMesh(Mesh);
+        // Les habillages procéduraux ne doivent pas initialiser les matériaux Nanite du substitut.
+        const bool Remplace44=P.Batiment && Style>0 && !Jeu.Siege && FLivrees44::Genre(P.Modele)>=0;
+        if(Remplace44 || P.Planche || P.Modele=="Catapult")M->bDisallowNanite=true;
+        M->SetStaticMesh(P.Modele=="Catapult"?nullptr:Mesh);
         if(Nom=="Sipahi")M->SetMaterial(0,LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SeuilU2/M_Relief.M_Relief")));
         auto& Rig=Silhouettes.AddDefaulted_GetRef();
         if(Humain)
@@ -1118,6 +1138,7 @@ void AFrontHUD::Actualiser(float Delta)
                 B->RegisterComponent();
                 Rig.Lier(B,Asset);
                 Rig.Mousquet=Orta;
+                if(!Orta)FLivrees44().Habit(A,Style,Jeu.Teinte(P.Camp),P.Ouvrier,P.Modele!="Guard",Corps.Num());
                 if(P.Modele=="Guard"){
                     int Main=B->GetBoneIndex(TEXT("hand_r"));
                     if(B->BoneSpaceTransforms.IsValidIndex(Main)){
@@ -1150,10 +1171,10 @@ void AFrontHUD::Actualiser(float Delta)
             if(P.Modele=="Keep"){
                 FTopkapi Art;Art.Palais(Jeu.Teinte(P.Camp));Art.Fixer(A);
             }else{
-                FAtelier24 Art;
-                if(P.Modele=="Stable")Art.Ecurie(Jeu.Teinte(P.Camp));
-                else Art.Engin();
-                Art.Fixer(A);
+                FLivrees44 Art;
+                if(P.Modele=="Stable"){Art.Ecurie(Jeu.Teinte(P.Camp));Art.Fixer(A);}
+                else if(P.Role30=="Belier")Art.Belier(A,Style,Jeu.Teinte(P.Camp));
+                else Art.Machine(A,Style,Jeu.Teinte(P.Camp));
             }
         }
         if(P.Modele=="Cannon" && !P.Camp && Civ==0){
@@ -1166,7 +1187,7 @@ void AFrontHUD::Actualiser(float Delta)
             if(Taille.X>1 && Taille.Y>1)A->SetActorScale3D(FVector(612./Taille.X,612./Taille.Y,Scale));
         }
         A->SetActorRotation(FRotator(0,P.Navire?(P.Camp?180:0):P.Batiment?0:P.Camp?68:-68+(Humain?(Corps.Num()*29%41)-20:0),0));
-        if((Siege && !Civil) || Nom=="GrandeCoupole" || P.Modele=="RoyalKeep" || P.Modele=="ImperialPalace")
+        if(!Remplace44 && ((Siege && !Civil) || Nom=="GrandeCoupole" || P.Modele=="RoyalKeep" || P.Modele=="ImperialPalace"))
         {
             for(int32 Cote:{-1,1})
             {
@@ -1183,7 +1204,7 @@ void AFrontHUD::Actualiser(float Delta)
                 Aile->RegisterComponent();
             }
         }
-        if((Siege && !Civil) || Nom=="GrandeCoupole" || P.Modele=="RoyalKeep" || P.Modele=="ImperialPalace")
+        if(!Remplace44 && ((Siege && !Civil) || Nom=="GrandeCoupole" || P.Modele=="RoyalKeep" || P.Modele=="ImperialPalace"))
         {
             auto* Cour=NewObject<UStaticMeshComponent>(A);
             Cour->SetupAttachment(M);
@@ -1241,6 +1262,9 @@ void AFrontHUD::Actualiser(float Delta)
                 const auto* Lot=Livraisons39.Find(P.CaseIndex);
                 Atelier->Poser(A,Lot?Jeu.Temps()+Reste*5.-Lot->X:-1.,Lot?Lot->Y:0);
             }
+        }else if(P.Batiment && Jeu.Culture(P.Camp)>0 && !Jeu.Siege &&
+                FLivrees44::Edifice(A,Jeu.Culture(P.Camp),FLivrees44::Genre(P.Modele),Jeu.Ere(P.Camp),Jeu.Teinte(P.Camp))){
+            // Les acteurs existants conservent leur collision et leur emprise.
         }else if(P.Batiment && ((!Jeu.Siege && P.Modele=="Hall") || P.Modele=="House" || P.Modele=="Barracks")){
             const int Epoque=Jeu.Ere(P.Camp);
             static const FName Etapes[]={TEXT("Hameau22"),TEXT("Bourg22"),TEXT("Fort22"),TEXT("Empire22")};
@@ -1296,13 +1320,14 @@ void AFrontHUD::Actualiser(float Delta)
             A->SetActorLocation(But);
             continue;
         }
-        if(P.Planche)But.Z+=16;
+        const bool Habille44=P.Batiment && A->Tags.Contains(TEXT("Livree44"));
+        if(P.Planche || Habille44)But.Z+=16;
         if(P.Modele=="ChantierNaval"){
             const int D=Jeu.Cale(P.CaseIndex)-P.CaseIndex;
             A->SetActorRotation(FRotator(0,(P.Planche?180:0)+(D==3? -90:D==-3?90:D>0?0:180),0));
             But.Z-=12;
-        }else if(P.Modele=="Hall" && Identites[Jeu.Culture(P.Camp)].Centre=="Hall")But.Z-=5;
-        else if(!P.Planche && P.Batiment && P.Modele!="Bazaar") But.Z-=P.Modele=="Hall"&&Civ==2?62:33;
+        }else if(!Habille44 && P.Modele=="Hall" && Identites[Jeu.Culture(P.Camp)].Centre=="Hall")But.Z-=5;
+        else if(!Habille44 && !P.Planche && P.Batiment && P.Modele!="Bazaar") But.Z-=P.Modele=="Hall"&&Civ==2?62:33;
         if(Charge && I>=Corps.Num()-160) But.X+=105*FMath::Sin(Image*.045+I*.2f);
         if(!P.Batiment)
         {
@@ -1431,6 +1456,7 @@ void AFrontHUD::Actualiser(float Delta)
                     Anim->SetScalarParameterValue(TEXT("Choc"),Attaque);
                 }
             }
+            if(!Differer && (Rig.Peau || P.Modele=="Catapult"))FLivrees44::Animer(A,Rig.Peau,Attaque);
         }
         if(P.Modele=="Rider" && Effets.Dessiner && V.Size2D()>1 && (Image+I)%5==0 && FVector::Dist2D(Centre,But)<Zoom)
             Effets.Choc(Affiches[I],V.GetSafeNormal2D(),4,.49);
