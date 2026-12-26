@@ -25,6 +25,8 @@
 #include "HAL/IConsoleManager.h"
 #include "Scalability.h"
 #include "Engine/StaticMesh.h"
+#include "../../Tools/FoliageGrounding/HismAdapter.h"
+#include "../../Tools/FoliageGrounding/Coast.h"
 
 namespace
 {
@@ -33,7 +35,7 @@ const int32& Profondeur = FPaysage::Profondeur;
 const int32& Total = FPaysage::Surface;
 constexpr double Pas = FPaysage::Pas;
 constexpr double NiveauEau = -60.0;
-enum class EAspect { Vallee, Plateaux, Salines, Istanbul, Rome, Athenes, Paris, Historique };
+enum class EAspect { Vallee, Plateaux, Salines, Istanbul, Rome, Athenes, Paris, Historique, SeptCollines=64 };
 
 struct FEntreeAtlas
 {
@@ -194,6 +196,8 @@ double AxeSentier(double X, EAspect Aspect)
 
 float TraceSentier(const FVector2D& Q, EAspect Aspect)
 {
+    if(Aspect==EAspect::SeptCollines)
+        return 1.f-FMath::SmoothStep(.22f,1.21f,float(Atlas42::YediTepe::Chemin(Q,Largeur)));
     const double Debut = FPaysage::BaseOuest.X;
     const double Fin = FPaysage::BaseEst.X;
     if (Q.X < Debut - 1.0 || Q.X > Fin + 1.0) return 0.f;
@@ -516,6 +520,17 @@ void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitA
             Z=Relief44::Talus(Hauteur,Q,Z,Eau44,Roc44,Gue44);
             if(Relief44::Pont(Aspect))Z-=Gue44*68.;
         }
+        if(Siege && Z<NiveauEau){
+            const double Bruit=FMath::PerlinNoise2D(Q*.28);
+            double Large=0.;
+            for(int K=0;K<8;++K){
+                const double Phi=K*UE_DOUBLE_PI*.25;
+                Large+=Fondre(Rives,Q+FVector2D(FMath::Cos(Phi),FMath::Sin(Phi))*(2.+.55*Bruit));
+            }
+            const double D=NiveauEau-Z;
+            const double Fond=68.+185.*FMath::SmoothStep(.43,1.,Large*.125)+60.*Bruit;
+            Z=NiveauEau-FMath::Lerp(D,Fond,FMath::SmoothStep(0.,69.,D));
+        }
         float Piste44=0;
         const FVector2D Distorsion(FMath::PerlinNoise2D(Q * 1.37), FMath::PerlinNoise2D(Q * 1.37 + FVector2D(8.7, 3.1)));
         FLinearColor Couleur = Fondre(Couleurs, Q + Distorsion * .42);
@@ -641,6 +656,13 @@ void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitA
             if(const auto* Bio=Atlas42::Profil(Aspect)){
                 auto& Ton=Terrain.Couleurs[I];
                 Ton=FMath::Lerp(Ton,Bio->Roc*Cassure,FMath::Max(Pente,FMath::SmoothStep(640.f,1080.f,float(A.Z))));
+                if(Aspect==EAspect::SeptCollines){
+                    // Les reliefs praticables gardent de l'herbe même en hauteur.
+                    const float Flanc=FMath::SmoothStep(.006f,.020f,float(1.-Terrain.Normales[I].Z));
+                    const float BancClair=Flanc*FMath::SmoothStep(.53f,.82f,Grain)*.6f;
+                    Ton=FMath::Lerp(Ton,FLinearColor(.54f,.48f,.36f)*Cassure,BancClair);
+                    Ton*=.95f+.22f*FMath::SmoothStep(85.f,429.f,float(A.Z));
+                }
                 if(Atlas42::Id(Aspect)==6)
                     Ton=FMath::Lerp(Ton,FLinearColor(.89f,.94f,1.)*Cassure,FMath::SmoothStep(1260.f,1810.f,float(A.Z)+Grain*350));
             }
@@ -659,7 +681,7 @@ void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitA
         const int32 D = I + Colonnes;
         Terrain.Triangle(I, B, C);
         Terrain.Triangle(I, C, D);
-        if (Immersion[I] > 0.f || Immersion[B] > 0.f || Immersion[C] > 0.f || Immersion[D] > 0.f)
+        if (!Siege && (Immersion[I] > 0.f || Immersion[B] > 0.f || Immersion[C] > 0.f || Immersion[D] > 0.f))
         {
             const float PartieEst[] = {Immersion[I], Immersion[B], Immersion[C]};
             const float PartieOuest[] = {Immersion[I], Immersion[C], Immersion[D]};
@@ -1163,6 +1185,7 @@ void Planter(FGeometrie& Futaie, FGeometrie& Decor, const TArray<int32>& SolVois
 }
 
 #include "Prairie47.inl"
+#include "Cote1453.inl"
 
 void Touffes(FGeometrie& Decor, const TArray<int32>& Hauteur, int32 X, int32 Y, EAspect Aspect, bool Lisiere,
              FGeometrie& Brins48,FPrairie47& Prairie,const Relief45::FRelief& Surface47,bool PiloteActif)
@@ -1222,6 +1245,7 @@ void Touffes(FGeometrie& Decor, const TArray<int32>& Hauteur, int32 X, int32 Y, 
 }
 
 #include "ValleeCypres.inl"
+#include "Galata52.inl"
 
 void Eclairer(UWorld* Monde, TArray<TWeakObjectPtr<AActor>>& Acteurs, bool Cypres)
 {
@@ -1294,7 +1318,7 @@ void FPaysage::ChaineVisible50(bool Visible)const
 double FPaysage::AltitudeVisuelle(const FVector2D& Q) const
 {
     const double Poids = PoidsDuPavage(Urbain, Q);
-    return FMath::Max(NiveauEau - 9.0, ReliefPave(Hauteur, Q, Poids) + 2.3 * Poids);
+    return FMath::Max(NiveauEau - 9.0, ReliefPave(PentesGalata.IsEmpty()?Hauteur:PentesGalata, Q, Poids) + 2.3 * Poids);
 }
 
 TArray<FString> FPaysage::Cartes()
@@ -1314,7 +1338,7 @@ bool FPaysage::ApercuHistorique(int32 Carte,TArray<uint8>& Mini,bool Immense)
     if(K<0 || K>=int(UE_ARRAY_COUNT(Atlas42::Profils)))return false;
     TArray<int> Types,Z;
     const int W=Immense?320:224,H=Immense?240:168;
-    Atlas42::Generer(K,W,H,Types,Z,Carte);
+    Atlas42::Generer(K,W,H,Types,Z,Carte,true);
     Mini.Init(0,56*42);
     for(int Y=0;Y<42;++Y)for(int X=0;X<56;++X){
         const int I=(2*X+1)*W/112+W*((2*Y+1)*H/84);
@@ -1333,7 +1357,15 @@ bool FPaysage::VerifierNav(UWorld* Monde) const
     };
     if(!Projeter(BaseOuest+FIntPoint(5,0),A) || !Projeter(BaseEst-FIntPoint(5,0),B))return false;
     auto* Trajet=UNavigationSystemV1::FindPathToLocationSynchronously(Monde,A.Location,B.Location);
-    return Trajet && Trajet->IsValid() && !Trajet->IsPartial();
+    const bool Continu=Trajet && Trajet->IsValid() && !Trajet->IsPartial();
+    if(Rives52.IsEmpty())return Continu;
+    if(Continu)return false;
+    for(auto Base:{BaseOuest,BaseEst}){
+        if(!Projeter(Base+FIntPoint(-5,0),A) || !Projeter(Base+FIntPoint(5,0),B))return false;
+        auto* Local=UNavigationSystemV1::FindPathToLocationSynchronously(Monde,A.Location,B.Location);
+        if(!Local || !Local->IsValid() || Local->IsPartial())return false;
+    }
+    return true;
 }
 
 bool FPaysage::BasesConnectees(bool Siege) const
@@ -1349,6 +1381,26 @@ bool FPaysage::BasesConnectees(bool Siege) const
         return false;
     }
 
+    if(!Rives52.IsEmpty()){
+        if(Rives52[Depart]!=1 || Rives52[Arrivee]!=2 || Sol.Contains(Gue))return false;
+        // La même étendue navigable doit desservir les deux rives.
+        TBitArray<> Vu(false,Total);
+        for(int I=0;I<Total;++I)if(!Vu[I] && Sol[I]==Eau){
+            int Bords=0;
+            TArray<int> Mer;Mer.Add(I);Vu[I]=true;
+            for(int N=0;N<Mer.Num();++N){
+                int Q=Mer[N];
+                for(int D:{1,-1,Largeur,-Largeur}){
+                    int J=Q+D;
+                    if(!Sol.IsValidIndex(J) || FMath::Abs(J%Largeur-Q%Largeur)>1 || Vu[J])continue;
+                    if(Sol[J]==Eau){Vu[J]=true;Mer.Add(J);}
+                    else if(Sol[J]==Libre)Bords|=Rives52[J];
+                }
+            }
+            if(Bords==3)return true;
+        }
+        return false;
+    }
     TBitArray<> Visite(false, Total);
     TArray<int32> File;
     File.Reserve(Total);
@@ -1412,14 +1464,37 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
     FPaysage Donnees;
     const TArray<FEntreeAtlas> Atlas = LireAtlas();
     if(!Monde)return false;
-    const bool Detroits=!Siege && Istanbul(Carte) && !AncienDetroit;
+    const bool Detroits=!Siege && Istanbul(Carte) && VersionDetroit!=3601;
+    const bool SeptCollines=Detroits && VersionDetroit==VersionCollines;
     const int K42=Detroits?0:Carte-Atlas42::Debut;
     if(Siege && K42>=0)return false;
     if(K42>=0 && K42<int(UE_ARRAY_COUNT(Atlas42::Profils)))
-        Atlas42::Generer(K42,Largeur,Profondeur,Donnees.Sol,Donnees.Hauteur,Detroits?Carte:INDEX_NONE);
+        Atlas42::Generer(K42,Largeur,Profondeur,Donnees.Sol,Donnees.Hauteur,Detroits?Carte:INDEX_NONE,SeptCollines);
     else if(!Atlas.IsValidIndex(Carte) || !Munir(Donnees.Sol,Donnees.Hauteur,
         (!Siege && Carte>=3 ? FString(TEXT("Libre")) : FString()) + Atlas[Carte].Fichier))return false;
+    if(SeptCollines){
+        // Composantes des deux continents, même après épuisement des ressources.
+        Donnees.Rives52.Init(0,Total);
+        uint8 Rive=0;
+        for(auto Base:{BaseOuest,BaseEst}){
+            TArray<int> File;
+            int Q=Index(Base.X,Base.Y);
+            if(Donnees.Rives52[Q])return false;
+            Donnees.Rives52[Q]=++Rive;
+            File.Add(Q);
+            for(int N=0;N<File.Num();++N){
+                int I=File[N];
+                for(int D:{1,-1,Largeur,-Largeur}){
+                    int J=I+D;
+                    if(!Donnees.Sol.IsValidIndex(J) || FMath::Abs(J%Largeur-I%Largeur)>1 ||
+                       Donnees.Rives52[J] || Donnees.Sol[J]==Eau || Donnees.Sol[J]==Falaise)continue;
+                    Donnees.Rives52[J]=Rive;File.Add(J);
+                }
+            }
+        }
+    }
     if(!Siege && !Donnees.BasesConnectees(false))return false;
+    Rives52=MoveTemp(Donnees.Rives52);
 
     UMaterialInterface* Materiau = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/SeuilU2/M_Relief.M_Relief"));
     if (!Materiau)
@@ -1493,7 +1568,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
     Support->SetRootComponent(Maillage);
     Support->AddInstanceComponent(Maillage);
     // Le sol reçoit les ombres. Éviter les auto-ombres sur l'eau et les brins.
-    Maillage->SetCastShadow(false);
+    Maillage->SetCastShadow(Siege && Carte==3);
     Maillage->SetCanEverAffectNavigation(false);
     Maillage->RegisterComponent();
 
@@ -1505,7 +1580,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
     Support->AddInstanceComponent(Foret);
     Foret->RegisterComponent();
 
-    const EAspect Aspect = K42>=0?EAspect(int(EAspect::Historique)+K42):Atlas[Carte].Aspect;
+    const EAspect Aspect = SeptCollines?EAspect::SeptCollines:K42>=0?EAspect(int(EAspect::Historique)+K42):Atlas[Carte].Aspect;
     FGeometrie Terrain, Riviere, Decor, Futaie, Brins48;
     TBitArray<> Monuments = Siege ? CasesMonuments(Carte) : TBitArray<>(false,Total);
     TArray<FString> Rues;
@@ -1551,6 +1626,21 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
     // La simulation garde Hauteur. Seul le coeur des massifs inaccessibles monte.
     // Le premier anneau reste intact pour raccorder pistes, berges et bâtiments.
     TArray<int32> RocVisuel=Hauteur;
+    PentesGalata.Reset();
+    if(Siege && Carte==3){
+        // Les ruelles du CSV sont toutes à 1,5 m, même entre deux parcelles
+        // à 9 m. Raccorder leurs altitudes sans toucher aux parcelles ni au halage.
+        for(int Iter=0;Iter<10;++Iter)
+        for(int Y=17;Y<=26;++Y)for(int X=61;X<=79;++X){
+            const int Q=CaseLocale(X,Y);
+            if(Sol[Q]!=Libre || Monuments[Q] || Hauteur[Q]>200 ||
+               Plan50.Dans(Q,EZone50::Couloir))continue;
+            int Z=0;
+            for(int D:{-1,1,-Largeur,Largeur})Z+=RocVisuel[Q+D];
+            RocVisuel[Q]=FMath::Max(Hauteur[Q],(Z+2)/4);
+        }
+        PentesGalata=RocVisuel;
+    }
     for(int Y=1;Y<Profondeur-1;++Y)
     for(int X=1;X<Largeur-1;++X)
     {
@@ -1577,16 +1667,32 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
         return false;
     }
     Modeler(Sol, RocVisuel, Urbain, Aspect, Terrain, Riviere, Siege);
+    TUniquePtr<FCote1453> Rivage1453;
+    if(Siege){
+        Rivage1453=MakeUnique<FCote1453>();
+        if(!Rivage1453->Charger(Pilote,Aspect)){
+            UE_LOG(LogTemp,Error,TEXT("COTE1453 missing materials or rocks"));
+            return false;
+        }
+        Rivage1453->Zones.Structures(*this,Largeur);
+        Rivage1453->Zones.HaulRoute(Plan50.Axe);
+        Rivage1453->Preparer(Terrain,Riviere);
+    }
     Pilote.Surface=&Terrain;
     FPrairie47 Prairie;
-    Prairie.Preparer(Siege);
-    if(!Siege)Relief44::Ponts(Futaie,Sol,Aspect,Detroits);
+    Prairie.Preparer(false);
+    if(!Siege && !SeptCollines)Relief44::Ponts(Futaie,Sol,Aspect,Detroits);
     FRandomStream Alea(11939 + Carte);
     for (int32 Y = 0; Y < Profondeur; ++Y)
     for (int32 X = 0; X < Largeur; ++X)
     {
         const int32 Type = Sol[Index(X, Y)];
         if(Siege && Plan50.Dans(Index(X,Y),EZone50::Couloir))continue;
+        if(Siege && (Type==Falaise || Type==Libre) && !Monuments[Index(X,Y)] && !Urbain[Index(X,Y)]
+           && X>0 && Y>0 && X+1<Largeur && Y+1<Profondeur){
+            Rivage1453->Roches(Pilote,X,Y,Type==Falaise);
+            if(Type==Falaise)continue;
+        }
         if(V2){
             if(Type==Falaise){Pilote.Paroi(RocVisuel,Sol,X,Y);continue;}
             if(Type==Bois){Pilote.Bosquet(Futaie,RocVisuel,X,Y,Aspect);continue;}
@@ -1601,8 +1707,9 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
             if(V2)Pilote.SousBois(Futaie,Brins48,RocVisuel,X,Y,Lisiere,Aspect);
             else if(!Siege && X>0 && X+1<Largeur && Y>0 && Y+1<Profondeur)
                 Relief44::Lisieres(Futaie,Brins48,Sol,RocVisuel,X,Y,Aspect,Lisiere);
-            Touffes(Decor, Hauteur, X, Y, Aspect, Lisiere, Brins48, Prairie, Pilote, V2);
-            if(Siege && !Monuments[Index(X,Y)])Glacis(Brins48,Hauteur,X,Y);
+            if(Siege)Rivage1453->Herbe(Prairie,Pilote,X,Y,Lisiere);
+            else Touffes(Decor, Hauteur, X, Y, Aspect, Lisiere, Brins48, Prairie, Pilote, V2);
+            if(Siege && !Monuments[Index(X,Y)])Glacis(Brins48,RocVisuel,X,Y);
         }
         if (!Monuments[Index(X, Y)]) Planter(Futaie, Decor, Sol, RocVisuel, X, Y, Type, Alea, Aspect);
     }
@@ -1617,14 +1724,16 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
     if(Siege){
         FByzance{Futaie,FVector(128*Pas,69*Pas,Hauteur[CaseLocale(76,48)])}.Sophie();
         FByzance{Futaie,FVector(126*Pas,78*Pas,Hauteur[CaseLocale(74,57)])}.Course();
+        if(Carte==3)TourDeGalata({Futaie,FVector(121*Pas,44*Pas,Hauteur[CaseLocale(69,23)])});
         #include "Jardins.inl"
         #include "VieUrbaine.inl"
         #include "Fosses.inl"
         #include "Valens.inl"
     }
-    if(V2)Pilote.Installer(Support);
+    if(Siege)UE_LOG(LogTemp,Display,TEXT("COTE1453 waterVertices=%d rocks=%d grass=%d"),Riviere.Sommets.Num(),Rivage1453->Blocs,Prairie.Plants.Num());
+    if(V2||Siege)Pilote.Installer(Support);
     Prairie.Installer(Support);
-    Terrain.Envoyer(*Maillage, 0, V2 ? Pilote.SolPBR : (Terres ? Terres : Materiau), false);
+    Terrain.Envoyer(*Maillage, 0, (V2||Siege) ? Pilote.SolPBR : (Terres ? Terres : Materiau), false);
     Terrain=FGeometrie{};
     // Une surface de navigation par bloc, sans les détails des berges et du couvert végétal.
     constexpr int BlocNav=24;
@@ -1676,14 +1785,14 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
         const FVector2D Onde(FMath::PerlinNoise2D(Q * .207), FMath::PerlinNoise2D(Q * .173 + FVector2D(10.3, 9.1)));
         const FVector2D Flux(.48 * Q.X + .47 * Q.Y, .43 * Q.Y - .53 * Q.X);
         if(V2)Riviere.UV0.Add(Q*.153+Courbe*.48+Onde*.21);
-        else if(Siege)Riviere.UV0.Add(Flux*(Pas/1550.)+Courbe*1.48+Onde*.36);
+        else if(Siege)Riviere.UV0.Add(FVector2D(P)/950.);
         else {
             // Les remous à trois échelles brisent la répétition de la texture du courant.
             const FVector2D Clapot(FMath::PerlinNoise2D(Q*.52),FMath::PerlinNoise2D(Q*.64+FVector2D(13.,5.)));
             Riviere.UV0.Add(Flux*.407+Courbe*1.63+Onde*.72+Clapot*.133);
         }
     }
-    Riviere.Envoyer(*Maillage, 1, V2?Pilote.Courant:(Courant?Courant:Materiau), false);
+    Riviere.Envoyer(*Maillage, 1, (V2||Siege)?Pilote.Courant:(Courant?Courant:Materiau), false);
     Riviere=FGeometrie{};
     #include "Piste50.inl"
     Decor.Envoyer(*Maillage, 2, Materiau, false);
@@ -1701,6 +1810,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
     Futaie.Envoyer(*Foret, 0, Terres?Terres:Materiau, false);
     const bool Cypres=Carte==0 && !Siege;
     Eclairer(Monde, Acteurs, Cypres || K42>=0);
+    if(Siege && Carte==3)LumiereGalata(Monde,Acteurs);
     if(Cypres || K42>=0)AmbianceCypres(Monde,Acteurs);
     if(const auto* Climat=Atlas42::Profil(Aspect)){
         for(auto Ref:Acteurs){
@@ -1723,7 +1833,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
                     Voile->SetStartDistance(3100.f);
                     Voile->SetFogHeightFalloff(.095f);
                     Voile->SetFogDensity(Pilote.Canyon?.027f:.029f);
-                    Voile->SetFogMaxOpacity(Pilote.Canyon?.25f:.31f);
+                    Voile->SetFogMaxOpacity(SeptCollines?.135f:Pilote.Canyon?.25f:.31f);
                     Voile->SetFogInscatteringColor(Pilote.Canyon?FLinearColor(.89f,.59f,.34f):FLinearColor(.48f,.68f,.85f));
                 }
             }

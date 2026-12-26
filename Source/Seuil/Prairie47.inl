@@ -40,6 +40,7 @@ struct FPrairie47
         if(!Motte || Plants.IsEmpty())return;
         auto* Lot=NewObject<UHierarchicalInstancedStaticMeshComponent>(Support,TEXT("Prairie47"));
         Lot->SetupAttachment(Support->GetRootComponent());
+        Lot->bEnableDensityScaling=false;
         Lot->SetStaticMesh(Motte);
         Lot->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         Lot->SetCanEverAffectNavigation(false);
