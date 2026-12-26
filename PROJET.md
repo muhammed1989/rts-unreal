@@ -316,3 +316,6 @@ Portée réelle de mêlée et impacts confirmés par perte de PV dans FEmpire::O
 
 ## Atlas 42 — Terrains historiques
 Dix cartes en escarmouche aux indices 7 à 16, avec aperçu, climat, relief et vérification Recast. Les 20 essais isolés et les 40 traversées ont réussi après relance de Rome immense seule. Voir RAPPORT_MAPS.md et docs/Atlas42.html. Installation commune U41Nanite.
+
+## Relief 44 — Escarmouches
+Les reliefs, les abords des chemins et les cours d’eau utilisent des couches visuelles dérivées de la grille. Les dix territoires de l’atlas ont passé les tests standard de navigation et de départ. Comparaison locale dans [docs/Relief44.html](docs/Relief44.html) et détails dans [RAPPORT_MAPS.md](RAPPORT_MAPS.md). Prochaine vérification sur le paquet commun avec les variantes des peuples.

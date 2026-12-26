@@ -58,3 +58,20 @@ Depuis la racine du dépôt, après compilation et déploiement, exécuter les d
 ./Tools/VerifierAtlas42.ps1
 ./Tools/VerifierAtlas42.ps1 -Immense
 ```
+
+## Relief 44 — Rives, passages et falaises
+
+Les huit vues fournies servent de références pour la lisibilité des chemins, du relief et des lisières. Les formes sont générées dans le jeu. Aucun élément des captures n’est intégré aux assets.
+
+- `Source/Seuil/Paysage.cpp` raccorde le rendu des escarmouches, les masques de terrain et les UV du courant. Il libère les tableaux géométriques transitoires après copie. La grille de jeu et le maillage de navigation utilisent toujours les altitudes d’origine.
+- `Source/Seuil/Courbes44.inl` mélange les tons de prairie, terre, sol humide, éboulis et accotements, et adoucit visuellement les bords de cases. Les bifurcations sont des repères peints sans effet sur la vitesse.
+- `Source/Seuil/Rives44.inl` regroupe les traversées contiguës, construit le tablier en bois à Kyoto et en pierre à Istanbul, Rome, Venise et Carcassonne. Les corniches suivent les gradients des falaises. Galets, arbustes et herbes sont sans collision.
+- [Comparateur local](docs/Relief44.html) avec quatre paires de captures en 1 536 × 864 dans `Saved/Relief44_{Avant,Apres}_{0,7,10,14}.png`. Chaque jeu a été lancé avec `-EssaiRTS -VueGue -SansHUD -Vallee=N`, centre 108 × 63 et zoom 9 800, en rendu hors écran Unreal. Les PNG restent dans Saved, hors Git.
+
+### Contrôles de cette passe
+
+Compilation Win64 Development réussie sous Unreal 5.9. Journal local `Saved/BuildRelief44.log`. Le validateur Python retrouve 73 instances et quatre caméras. Les quatre cadrages après modification ont renvoyé `RTS_TEST 1`.
+
+`./Tools/VerifierAtlas42.ps1 -Dossier Saved/Relief44/Windows` a été exécuté en série sur le paquet d’essai. Les dix captures `Saved/Map_*.png` standard ont été renouvelées. Chaque carte a validé 24 départs sur les trois formats standard, deux arrivées et une requête Recast complète, sans alerte LogMaterial ni ressource manquante détectée. Les rives d’Istanbul et de Venise ont chacune un emplacement naval testé de chaque côté.
+
+Les résultats Immense du tableau précédent appartiennent au lot 42. La présente passe ne mesure ni les performances à 200 unités, ni les parties complètes, ni chaque point de contact entre le décor et les unités. L’installation unique sur le Bureau est gérée avec le lot artistique, séparément des essais.

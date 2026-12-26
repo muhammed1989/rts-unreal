@@ -348,7 +348,7 @@ double ReliefPave(const TArray<int32>& Hauteur, const FVector2D& Q, double Poids
 }
 
 void TriangleEau(FGeometrie& Riviere, const FVector& A, const FVector& B, const FVector& C,
-    const float (&Immersion)[3], EAspect Aspect)
+    const float (&Immersion)[3], EAspect Aspect, bool Siege)
 {
     const FVector Sommets[] = {A, B, C};
     FVector Contour[4];
@@ -384,7 +384,10 @@ void TriangleEau(FGeometrie& Riviere, const FVector& A, const FVector& B, const 
         const float Remous = FMath::PerlinNoise2D(FVector2D(Q.X * 1.04 - Q.Y * .32, Q.Y * .55 + Q.X * .41));
         const float Ecume = (1.f - FMath::SmoothStep(0.f, 16.f, Bord[I]))
             * FMath::SmoothStep(.13f, .52f, Veine + Remous * .42f);
-        const FLinearColor Fond = Aspect == EAspect::Salines ? FLinearColor(.025f, .148f, .174f) : FLinearColor(.012f, .094f, .132f);
+        const int K44=Atlas42::Id(Aspect);
+        const float Turbidite=(K44==5 || K44==9)?.218f:(K44==0?.161f:.144f);
+        const FLinearColor Fond=Siege?FLinearColor(.012f,.094f,.132f):
+            FLinearColor(.024f,Turbidite+.061f*Veine+.043f*Remous,.168f);
         const FLinearColor Lisiere = FMath::Lerp(FLinearColor(.097f, .265f, .244f),
             FLinearColor(.145f, .322f, .285f), FMath::Clamp(.48f + Veine, 0.f, 1.f));
         const FLinearColor Surface = FMath::Lerp(Lisiere, Fond, ProfondeurEau);
@@ -426,10 +429,30 @@ float PisteOuest(const FVector2D& Q)
     return float((Usure*.77+Orniere*.22)*FMath::SmoothStep(10.,11.4,D)*(1.-FMath::SmoothStep(26.,37.,D)));
 }
 
+#include "Courbes44.inl"
+
 void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitArray<>& Pavage, EAspect Aspect, FGeometrie& Terrain, FGeometrie& Riviere, bool Siege)
 {
     TArray<FLinearColor> Couleurs;
     TArray<float> Lit, Couvert, Carrieres;
+    TArray<float> Escarpe, Rives, Passages;
+    for(int I=0;I<Total;++I){
+        Escarpe.Add(Sol[I]==Falaise?1.f:0.f);
+        Rives.Add(Sol[I]==Eau?1.f:0.f);
+        Passages.Add(Sol[I]==Gue?1.f:0.f);
+    }
+    // Deux passes séparées des limites de collision pour atténuer la grille.
+    auto Filtrer=[](TArray<float>& M){
+        const TArray<float> Copie=M;
+        for(int Y=1;Y<Profondeur-1;++Y)for(int X=1;X<Largeur-1;++X){
+            const int I=Index(X,Y);
+            M[I]=(Copie[I]*4+Copie[I+1]+Copie[I-1]+Copie[I+Largeur]+Copie[I-Largeur])*.125f;
+        }
+    };
+    if(!Siege){
+        Filtrer(Rives);Filtrer(Rives);
+        Filtrer(Escarpe);Filtrer(Escarpe);
+    }
     Carrieres.Reserve(Total);
     // Sentiers de desserte vers les ressources proches des deux halles.
     TArray<TPair<FVector2D,FVector2D>> Sentes;
@@ -481,7 +504,13 @@ void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitA
     {
         const FVector2D Q(X / double(Resolution) - 5.0, Y / double(Resolution) - 5.0);
         const double Poids = PoidsDuPavage(Pavage, Q);
-        const double Z = ReliefPave(Hauteur, Q, Poids);
+        double Z = ReliefPave(Hauteur, Q, Poids);
+        const float Eau44=Fondre(Rives,Q),Roc44=Fondre(Escarpe,Q),Gue44=Fondre(Passages,Q);
+        if(!Siege){
+            Z=Relief44::Talus(Hauteur,Q,Z,Eau44,Roc44,Gue44);
+            if(Relief44::Pont(Aspect))Z-=Gue44*68.;
+        }
+        float Piste44=0;
         const FVector2D Distorsion(FMath::PerlinNoise2D(Q * 1.37), FMath::PerlinNoise2D(Q * 1.37 + FVector2D(8.7, 3.1)));
         FLinearColor Couleur = Fondre(Couleurs, Q + Distorsion * .42);
         const float Source = Fondre(Lit, Q + Distorsion * .17);
@@ -541,6 +570,7 @@ void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitA
                 const float Chemin=1.f-FMath::SmoothStep(.11f,.54f,float(Rayon));
                 Trace=FMath::Max(Trace,Chemin);
             }
+            Piste44=Trace;
             const float Passage=FMath::Max(Trace,Zone)*(1.f-Rive)*(1.f-float(Poids));
             const FLinearColor TerreNue=FMath::Lerp(FLinearColor(.44f,.314f,.181f),FLinearColor(.237f,.197f,.152f),Zone);
             Couleur=FMath::Lerp(Couleur,TerreNue*(1.f+.29f*Detail),Passage*.88f);
@@ -561,24 +591,13 @@ void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitA
             const float Usure=1.f-FMath::SmoothStep(.11f,.54f,float(Rue));
             Couleur = FMath::Lerp(Couleur, Pierre*(.81f+.45f*Usure), Poids * .97);
         }
-        if(const auto* Bio=Atlas42::Profil(Aspect)){
-            const int K=Atlas42::Id(Aspect);
-            const auto XY=Atlas42::FRepere(Largeur).Local(Q.X,Q.Y);
-            const double Axe=FMath::Abs(XY.Y-Atlas42::Route(K,XY.X)+.32*Poussiere);
-            const float Route=1.f-FMath::SmoothStep(.82f,1.87f,float(Axe));
-            const float Grain42=.90f+.44f*Poussiere+.21f*Humidite;
-            Couleur=FMath::Lerp(Couleur,Bio->Sol*Grain42,K==4?.84f:.58f);
-            FLinearColor Trace=K==9?FLinearColor(.61,.50,.31):FLinearColor(.43,.285,.151);
-            if(K==1){
-                const double Joints=FMath::Min(FMath::Abs(FMath::Sin(12*Q.X)),FMath::Abs(FMath::Sin(15*Q.Y)));
-                Trace=FLinearColor(.53,.448,.343)*(.74f+.3f*float(Joints));
+        if(!Siege){
+            if(const auto* Bio=Atlas42::Profil(Aspect)){
+                const float PoidsSol=Atlas42::Id(Aspect)==4?.84f:.58f;
+                Couleur=FMath::Lerp(Couleur,Bio->Sol*(.90f+.44f*Poussiere+.21f*Humidite),PoidsSol);
             }
-            Couleur=FMath::Lerp(Couleur,Trace*Grain42,Route*.82f);
-            if(K==9 && Z<90)
-                Couleur=FMath::Lerp(Couleur,FLinearColor(.57,.489,.305)*Grain42,.78f);
-            if(K==2 && XY.Y<-6)
-                Couleur=FMath::Lerp(Couleur,Bio->Roc*Grain42,.45f);
-            if(Source>.45f && Z>NiveauEau)Couleur=FLinearColor(.565,.424,.255)*Grain42;
+            Couleur=Relief44::Terroir(Couleur,Q,Aspect,Z,Fondre(Couvert,Q*.985+Champ*.015),
+                Eau44,Gue44,Piste44,Fondre(Carrieres,Q),Roc44);
         }
         Couleur.A = 1.f;
         Terrain.Sommets.Add(FVector(Q.X * Pas, Q.Y * Pas, Z));
@@ -619,6 +638,13 @@ void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitA
             }
             Terrain.Couleurs[I].A=1.f;
         }
+        if(!Siege){
+            // Occlusion de contact le long des parois exposées ou dans les creux.
+            const float Courbure=FMath::Clamp(float((Nord+Sud+Ouest+Est-4*A.Z)/130.),-1.f,1.f);
+            const float Ciel=FMath::Clamp(float(Terrain.Normales[I].Z),.22f,1.f);
+            Terrain.Couleurs[I]*=(.78f+.22f*Ciel-.22f*Courbure);
+            Terrain.Couleurs[I].A=1.f;
+        }
         if (X + 1 == Colonnes || Y + 1 == Lignes) continue;
         const int32 B = I + 1;
         const int32 C = I + Colonnes + 1;
@@ -629,8 +655,8 @@ void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitA
         {
             const float PartieEst[] = {Immersion[I], Immersion[B], Immersion[C]};
             const float PartieOuest[] = {Immersion[I], Immersion[C], Immersion[D]};
-            TriangleEau(Riviere, A, Terrain.Sommets[B], Terrain.Sommets[C], PartieEst, Aspect);
-            TriangleEau(Riviere, A, Terrain.Sommets[C], Terrain.Sommets[D], PartieOuest, Aspect);
+            TriangleEau(Riviere, A, Terrain.Sommets[B], Terrain.Sommets[C], PartieEst, Aspect, Siege);
+            TriangleEau(Riviere, A, Terrain.Sommets[C], Terrain.Sommets[D], PartieOuest, Aspect, Siege);
         }
     }
 }
@@ -992,6 +1018,8 @@ void CourPlantee(FGeometrie& Decor, FGeometrie& Futaie, const FVector& Position,
     }
 }
 
+#include "Rives44.inl"
+
 void Planter(FGeometrie& Futaie, FGeometrie& Decor, const TArray<int32>& SolVoisin, const TArray<int32>& Hauteur, int32 X, int32 Y, int32 Type, FRandomStream& Alea, EAspect Aspect)
 {
     if (Type == Bois)
@@ -1015,20 +1043,7 @@ void Planter(FGeometrie& Futaie, FGeometrie& Decor, const TArray<int32>& SolVois
     }
     if(Type==Gue)
     {
-        const int K=Atlas42::Id(Aspect);
-        if(K==0 || K==1 || K==3 || K==5 || K==7){
-            FByzance Pont{Futaie,FVector(X*Pas,Y*Pas,Hauteur[Index(X,Y)])};
-            const bool Dalle=K==1 || K==5;
-            const FLinearColor Base=Dalle?FLinearColor(.51,.417,.312):FLinearColor(.338,.176,.071);
-            for(int N=0;N<6;++N)
-                Pont.Blocage(-125+50*N,0,-36,48,302,43,Base*(.82f+.056f*((X+N)%5)));
-            for(int S:{-1,1})if(DansCarte(X,Y+S) && SolVoisin[Index(X,Y+S)]==Eau){
-                Pont.Blocage(0,139*S,-125,302,28,165,Base*.54f);
-                Pont.Blocage(0,139*S,51,304,22,17,Base*1.25f);
-                for(int N:{-75,75})Pont.Blocage(N,139*S,-110,27,32,193,Base*.68f);
-            }
-            return;
-        }
+        if(Relief44::Pont(Aspect))return;
         FRandomStream Galets(Index(X,Y)+197);
         for (int32 I = 0; I < 8; ++I)
         {
@@ -1050,7 +1065,10 @@ void Planter(FGeometrie& Futaie, FGeometrie& Decor, const TArray<int32>& SolVois
                                  Hauteur[Index(X,Y+1)]-Hauteur[Index(X,Y-1)]);
         const double Denivele=Gradient.Size();
         // Les strates massives ne couvrent que les ruptures, pas le sommet entier.
-        if(Atlas42::Profil(Aspect) && Denivele<600. && (X*31+Y*17)%9!=0)return;
+        if(const auto* Climat=Atlas42::Profil(Aspect)){
+            if(Denivele>255.)Relief44::Corniche(Futaie,Hauteur,X,Y,Gradient,Climat->Roc,Atlas42::Id(Aspect)==6);
+            return;
+        }
         if(Denivele>184.)
         {
             // Le grand axe de la strate suit la courbe de niveau.
@@ -1517,10 +1535,11 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
         const FVector2D Q(X,Y);
         const double Crete=1.-FMath::Abs(FMath::PerlinNoise2D(Q*.153)*1.7);
         const double Dent=FMath::PerlinNoise2D(Q*.48);
-        const double Gain=Atlas42::Profil(Aspect)?.27:Aspect==EAspect::Plateaux?1.18:.93;
+        const double Gain=Atlas42::Profil(Aspect)?.67:Aspect==EAspect::Plateaux?1.18:.93;
         RocVisuel[I]+=FMath::RoundToInt(Gain*FMath::Clamp(150.+201.*Crete+124.*Dent,75.,420.));
     }
     Modeler(Sol, RocVisuel, Urbain, Aspect, Terrain, Riviere, Siege);
+    if(!Siege)Relief44::Ponts(Futaie,Sol,Aspect);
     FRandomStream Alea(11939 + Carte);
     for (int32 Y = 0; Y < Profondeur; ++Y)
     for (int32 X = 0; X < Largeur; ++X)
@@ -1532,6 +1551,8 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
                 || (X+1 < Largeur && Sol[Index(X+1,Y)] == Bois)
                 || (Y > 0 && Sol[Index(X,Y-1)] == Bois)
                 || (Y+1 < Profondeur && Sol[Index(X,Y+1)] == Bois);
+            if(!Siege && X>0 && X+1<Largeur && Y>0 && Y+1<Profondeur)
+                Relief44::Lisieres(Futaie,Decor,Sol,RocVisuel,X,Y,Aspect,Lisiere);
             Touffes(Decor, Hauteur, X, Y, Aspect, Lisiere);
             if(Siege && !Monuments[Index(X,Y)])Glacis(Decor,Hauteur,X,Y);
         }
@@ -1554,6 +1575,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
         #include "Valens.inl"
     }
     Terrain.Envoyer(*Maillage, 0, Terres ? Terres : Materiau, false);
+    Terrain=FGeometrie{};
     // Une surface de navigation par bloc, sans les détails des berges et du couvert végétal.
     constexpr int BlocNav=24;
     for(int Y0=0;Y0<Profondeur;Y0+=BlocNav)for(int X0=0;X0<Largeur;X0+=BlocNav){
@@ -1603,10 +1625,17 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
             FMath::PerlinNoise2D(Q * .081 + FVector2D(23.2, 6.7)));
         const FVector2D Onde(FMath::PerlinNoise2D(Q * .207), FMath::PerlinNoise2D(Q * .173 + FVector2D(10.3, 9.1)));
         const FVector2D Flux(.48 * Q.X + .47 * Q.Y, .43 * Q.Y - .53 * Q.X);
-        Riviere.UV0.Add(Flux * (Pas / 1550.0) + Courbe * 1.48 + Onde * .36);
+        if(Siege)Riviere.UV0.Add(Flux*(Pas/1550.)+Courbe*1.48+Onde*.36);
+        else {
+            // Les remous à trois échelles brisent la répétition de la texture du courant.
+            const FVector2D Clapot(FMath::PerlinNoise2D(Q*.52),FMath::PerlinNoise2D(Q*.64+FVector2D(13.,5.)));
+            Riviere.UV0.Add(Flux*.407+Courbe*1.63+Onde*.72+Clapot*.133);
+        }
     }
     Riviere.Envoyer(*Maillage, 1, Courant?Courant:Materiau, false);
+    Riviere=FGeometrie{};
     Decor.Envoyer(*Maillage, 2, Materiau, false);
+    Decor=FGeometrie{};
     // Oblique projection retains grain on both the crown and vertical branches.
     Futaie.UV0.Reserve(Futaie.Sommets.Num());
     for(const FVector& V:Futaie.Sommets)

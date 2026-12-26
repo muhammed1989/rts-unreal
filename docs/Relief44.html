@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les Royaumes du Seuil · Paysages</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;width:min(94%,1350px);background:#101c20;color:#fff4d8;font:16px/1.5 system-ui,sans-serif}
+header,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{margin:2vh 0 1.5vh;justify-content:space-between}
+h1{font:normal clamp(24px,3vw,42px) Georgia,serif;margin:0}
+small{color:#d8b576;letter-spacing:.15em}
+button,a{font:inherit;color:inherit;text-decoration:none;padding:.45em .88em;border:1px solid #536566;background:#1a3033;cursor:pointer}
+button:hover,a:hover{border-color:#edc882}
+button[aria-pressed=true]{color:#10232b;background:#edc882}
+figure{margin:1em auto 0;position:relative;aspect-ratio:16/9;max-height:68vh;overflow:hidden;--split:37%;background:#16282f}
+img{position:absolute;width:100%;height:100%;display:block}
+#avant{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+figure::after{content:"";position:absolute;inset:0 auto 0 var(--split);width:2px;background:#ffe5a0;pointer-events:none}
+input{position:absolute;inset:0;margin:0;width:100%;height:100%;cursor:ew-resize;opacity:0}
+figure:focus-within{outline:2px solid #edc882}
+span{position:absolute;top:3%;left:2%;background:#0b1c22db;padding:5px 13px;pointer-events:none}
+span+span{left:auto;right:2%}
+footer{justify-content:center;margin:.9em 0;color:#d4dfdb}
+p{margin:.45em 0;text-align:center}
+</style>
+<header><div><small>LES ROYAUMES DU SEUIL</small><h1>Les paysages de l’escarmouche</h1></div><nav id="choix" aria-label="Territoires"></nav></header>
+<figure id="cadre">
+<img id="apres" alt="Après les modifications">
+<img id="avant" alt="Avant les modifications">
+<span>Avant</span><span>Après</span>
+<input type="range" min="0" max="100" value="37" aria-label="Part de la vue avant">
+</figure>
+<p id="legende"></p>
+<footer><a id="a">Ouvrir l’avant</a> Glisse la séparation ou utilise les flèches du clavier. <a id="b">Ouvrir l’après</a></footer>
+<p>Captures locales du jeu sous Unreal Engine 5.9 · 1 536 × 864 · Même caméra, interface masquée</p>
+<script>
+const el=id=>document.getElementById(id);
+const range=document.querySelector('input');
+range.oninput=()=>el('cadre').style.setProperty('--split',range.value+'%');
+for (const [id,nom,description] of [
+ [14,'Carcassonne','Les flancs rocheux de la vallée et le pont de pierre sur l’Aude.'],
+ [10,'Kyoto','Les rives sous les érables et les deux traversées en bois.'],
+ [7,'Istanbul','La chaussée entre les gisements du Bosphore.'],
+ [0,'Vallée des Cyprès','Le gué, ses hauts-fonds et les prairies de chaque rive.']
+]){
+ const button=document.createElement('button');
+ button.textContent=nom;
+ el('choix').append(button);
+ button.onclick=()=>{
+  for(const item of el('choix').children)item.setAttribute('aria-pressed',String(item===button));
+  el('avant').src=el('a').href='../Saved/Relief44_Avant_'+id+'.png';
+  el('apres').src=el('b').href='../Saved/Relief44_Apres_'+id+'.png';
+  el('legende').textContent=description;
+ };
+}
+el('choix').firstElementChild.click();
+</script>
+</html>
