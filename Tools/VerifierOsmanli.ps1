@@ -1,4 +1,4 @@
-﻿param([string]$Export="Builds/U30/Windows")
+﻿param([string]$Export="Builds/U41Nanite/Windows")
 $ErrorActionPreference='Stop'
 Push-Location (Split-Path -Parent $PSScriptRoot)
 try {
