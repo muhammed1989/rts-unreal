@@ -1,0 +1,44 @@
+{
+  "civilisations": 25,
+  "types": 185,
+  "entrees": 725,
+  "variantes": 2151,
+  "parAge": {
+    "1": 279,
+    "2": 516,
+    "3": 631,
+    "4": 725
+  },
+  "parPeuple": {
+    "ab": 80,
+    "ch": 97,
+    "de": 90,
+    "en": 88,
+    "fr": 88,
+    "hr": 88,
+    "ma": 95,
+    "mo": 61,
+    "ot": 92,
+    "ru": 82,
+    "by": 99,
+    "ja": 82,
+    "ay": 80,
+    "je": 88,
+    "od": 88,
+    "zx": 97,
+    "hl": 91,
+    "kt": 73,
+    "gol": 63,
+    "mac": 91,
+    "sen": 90,
+    "tug": 77,
+    "jin": 89,
+    "sco": 95,
+    "vik": 87
+  },
+  "triangles": [
+    181,
+    25938
+  ],
+  "controleProjet": true
+}
