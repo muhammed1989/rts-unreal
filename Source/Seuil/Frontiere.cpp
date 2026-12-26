@@ -785,6 +785,30 @@ void AFrontHUD::Demarrer(bool Siege)
         UE_LOG(LogTemp,Display,TEXT("BOURG37 age=%d peuple=%d"),Jeu.Age,Civ);
         Sel={1};Vitesse=0;
     }
+    if(Test && FParse::Value(FCommandLine::Get(),TEXT("Units46="),Vue46)){
+        Vitesse=0;
+        Premiere46=Jeu.Pions.Num();
+        const auto Point46=Jeu.Pions[0].Pos+FVector2D(0,Vue46==4?4.6:7.);
+        auto Ajouter46=[&](const TCHAR* Mode,double X,double Y,bool Tir=false,int Camp46=0){
+            FPion P46;
+            P46.Modele=Mode; P46.Ouvrier=P46.Modele=="Worker";P46.Fusil=Tir;P46.Camp=Camp46;
+            P46.PV=P46.MaxPV=100;
+            P46.Pos=Point46+FVector2D(X/300.,Y/300.);
+            P46.CaseIndex=FMath::RoundToInt(P46.Pos.X)+Colonnes*FMath::RoundToInt(P46.Pos.Y);
+            Jeu.Pions.Add(P46);
+        };
+        if(Vue46==1 || Vue46==4){
+            Ajouter46(TEXT("Guard"),-165,0);
+            Ajouter46(TEXT("Guard"),0,35,true);
+            Ajouter46(TEXT("Guard"),165,0,false,1);
+        }
+        if(Vue46==2 || Vue46==4 || Vue46==5)Ajouter46(TEXT("Rider"),Vue46==4?450:0,0);
+        if(Vue46==3){Ajouter46(TEXT("Worker"),-148,0);Ajouter46(TEXT("Worker"),140,0);}
+        Centre=Position(Point46);
+        const FVector Cible46=Centre+FVector(0,Vue46==4?-625:0,(Vue46==2 || Vue46==5)?155:108);
+        const FVector Oeil46=Cible46+(Vue46==4?FVector(610,2430,2560):(Vue46==2 || Vue46==5)?FVector(550,445,124):FVector(100,560,101));
+        Vue->SetActorLocationAndRotation(Oeil46,(Cible46-Oeil46).Rotation());
+    }
     if(Test && FParse::Param(FCommandLine::Get(),TEXT("Livrees44"))){
         const auto Base44=Jeu.Pions[0].Pos;
         for(int J=0;J<6;++J){
@@ -1045,8 +1069,10 @@ void AFrontHUD::Actualiser(float Delta)
             continue;
         }
         FVector Q=Position({double(I%Colonnes),double(I/Colonnes)});
+        if(Vue46==3 && J==0)Q=Centre+FVector(0,72,0);
         if(!Animal.Corps)Animal.Creer(GetWorld(),J,Q);
         Animal.Corps->SetActorHiddenInGame(false);
+        if(Vue46==3 && J==0)Animal.Corps->SetActorLocationAndRotation(Q,FRotator(0,40,0));
         Animal.Animer(Q,B,Delta*Vitesse,HorlogeRue,Jeu.Restant(I),Jeu);
     }
     for(auto& Paire:Ailes)Paire.Value->SetRelativeRotation(FRotator(HorlogeRue*31,0,0));
@@ -1102,7 +1128,7 @@ void AFrontHUD::Actualiser(float Delta)
         if(Nom=="Guard") Nom=StyleData.Garde;
 
         auto& Mesh=Modeles.FindOrAdd(Nom);
-        const bool Humain=!P.Guetteur && (Nom.StartsWith("Guard") || Nom=="Worker");
+        const bool Humain=Nom.StartsWith("Guard") || Nom=="Worker" || Nom=="Sipahi";
         if(!Humain && !Mesh)
         {
             const FString Mer=Nom=="Galere"?TEXT("GalereAmirale"):Nom;
@@ -1118,51 +1144,16 @@ void AFrontHUD::Actualiser(float Delta)
         const bool Remplace44=P.Batiment && Style>0 && !Jeu.Siege && FLivrees44::Genre(P.Modele)>=0;
         if(Remplace44 || P.Planche || P.Modele=="Catapult")M->bDisallowNanite=true;
         M->SetStaticMesh(P.Modele=="Catapult"?nullptr:Mesh);
-        if(Nom=="Sipahi")M->SetMaterial(0,LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SeuilU2/M_Relief.M_Relief")));
         auto& Rig=Silhouettes.AddDefaulted_GetRef();
         if(Humain)
         {
-            const bool Variante=Nom=="Worker"?(Corps.Num()%2==0):(Nom=="GuardC" || Corps.Num()%2==0);
-            const bool Jardinier=Nom=="Worker" && Corps.Num()%3==1;
-            const bool Orta=P.Fusil;
-            const FString Cle=Orta?TEXT("Orta29"):Jardinier?TEXT("Maraicher"):Nom=="Worker"?(Variante?TEXT("Tisserand"):TEXT("Batelier")):(Variante?TEXT("Sabreur"):TEXT("Sentinelle"));
-            const FString Chemin=FString::Printf(TEXT("/Game/SeuilU2/%s/%s/SkeletalMeshes/%s.%s"),Orta?TEXT("Corps29"):Jardinier?TEXT("Ateliers"):Variante?TEXT("Port"):TEXT("Mahalle"),*Cle,*Cle,*Cle);
-            if(auto* Asset=LoadObject<USkeletalMesh>(nullptr,*Chemin))
-            {
-                auto* B=NewObject<UPoseableMeshComponent>(A);
-                B->SetupAttachment(M);
-                B->SetCanEverAffectNavigation(false);
-                B->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-                B->SetSkinnedAssetAndUpdate(Asset);
-                B->SetBoundsScale(1.25f);
-                B->RegisterComponent();
-                Rig.Lier(B,Asset);
-                Rig.Mousquet=Orta;
-                if(!Orta)FLivrees44().Habit(A,Style,Jeu.Teinte(P.Camp),P.Ouvrier,P.Modele!="Guard",Corps.Num());
-                if(P.Modele=="Guard"){
-                    int Main=B->GetBoneIndex(TEXT("hand_r"));
-                    if(B->BoneSpaceTransforms.IsValidIndex(Main)){
-                        B->BoneSpaceTransforms[Main].SetScale3D(FVector(.001));
-                        FUniforme26 Arme;
-                        Arme.Forme({0,0,0},{6,6,6},{181,119,76});
-                        Arme.Bloc({0,0,8},{4,5,39},{92,48,20});
-                        Arme.Bloc({0,0,19},{7,32,5},{228,178,65});
-                        Arme.Bloc({0,0,57},{3,8,73},{202,215,223});
-                        Arme.Forme({0,0,94},{1.4,3.8,9},{225,233,238});
-                        Rig.Arme=Arme.Fixer(A);
-                    }
-                }
-                auto* Tissu=LoadObject<UMaterialInterface>(nullptr,Orta?TEXT("/Game/SeuilU2/Corps29/M_Damas.M_Damas"):TEXT("/Game/SeuilU2/Armatures/M_Habit.M_Habit"));
-                if(auto* Mat=B->CreateDynamicMaterialInstance(0,Tissu))
-                {
-
-                    const float Patine=.76f+.098f*((Corps.Num()*3)%5);
-                    Mat->SetVectorParameterValue(TEXT("Livree"),FLinearColor::FromSRGBColor(Jeu.Teinte(P.Camp))*Patine);
-                }
-            }
-            else UE_LOG(LogTemp,Error,TEXT("RTS_NO_SKIN %s"),*Chemin);
+            const FString Cle46=Nom=="Sipahi"?(Style==1||Style==2||P.RangMonte>=2?TEXT("Chevalier"):TEXT("Sipahi")):
+                P.Ouvrier?(Corps.Num()%2?TEXT("Paysan"):TEXT("Maraichere")):
+                P.Fusil?TEXT("Fusilier"):Style==0?TEXT("Orta"):TEXT("Garde");
+            if(auto* B=Unites46.FindOrAdd(Corps.Num()).Lier(A,Cle46,Jeu.Teinte(P.Camp)))
+                Rig.Lier(B,CastChecked<USkeletalMesh>(B->GetSkinnedAsset()));
         }
-        const double Scale=Nom=="KonakCivil"?1.:Nom=="Sipahi"?1.28:MaisonNeuve?.94:Humain && !P.Camp?(P.Ouvrier?1.19:1.28)*(1.+.014*((Corps.Num()%5)-2)):P.Guetteur?1.56:Humain && P.Camp?1.32:(Nom=="Galere"||Nom=="ChantierNaval")?1.:P.Navire?.76:(Nom=="Konak" || Nom=="Yali")?.94:Nom=="GrandeCoupole"?1.12:P.Modele=="RoyalKeep"?.56:P.Modele=="ImperialPalace"?1.27:Siege ? StyleData.Echelle : P.Batiment?(Nom=="Keep"?.37:Nom=="Hall"?.58:.62f):1.16;
+        const double Scale=Humain?1.12:Nom=="KonakCivil"?1.:MaisonNeuve?.94:(Nom=="Galere"||Nom=="ChantierNaval")?1.:P.Navire?.76:(Nom=="Konak" || Nom=="Yali")?.94:Nom=="GrandeCoupole"?1.12:P.Modele=="RoyalKeep"?.56:P.Modele=="ImperialPalace"?1.27:Siege ? StyleData.Echelle : P.Batiment?(Nom=="Keep"?.37:Nom=="Hall"?.58:.62f):1.16;
         A->SetActorScale3D(FVector(Scale));
         if(P.Modele=="Falconet")A->SetActorScale3D(FVector(.79));
         if(!P.Planche && (P.Modele=="Catapult"||P.Modele=="Stable"||(P.Modele=="Keep" && Style==0))){
@@ -1180,7 +1171,6 @@ void AFrontHUD::Actualiser(float Delta)
         if(P.Modele=="Cannon" && !P.Camp && Civ==0){
 #include "Sahi.inl"
         }
-        if(Nom=="Sipahi")Montures.FindOrAdd(Corps.Num()).Creer(A,P.Camp!=0,P.RangMonte,Style==0);
         if(!P.Planche && P.Modele=="Moulin"){M->SetVisibility(false,false);A->SetActorScale3D(FVector(1.));Ailes.Add(Corps.Num(),FLaine().Ailes(A));}
         if(P.Modele=="House" && Mesh){
             const auto Taille=Mesh->GetBounds().BoxExtent*2;
@@ -1253,7 +1243,9 @@ void AFrontHUD::Actualiser(float Delta)
             if(Effets.Batiment(A,I,P.PV,P.MaxPV,Position(P.Pos),P.Planche?P.Planche*10+Jeu.Ere(P.Camp):0,!Masque(P),Test))Jouer(TEXT("kalkan"),4,.9f);
             if(P.PV<=0)continue;
         }
-        if(P.PV<=0){if(!A->IsHidden()){A->SetActorHiddenInGame(true);if(Silhouettes[I].Peau)Silhouettes[I].Peau->SetComponentTickEnabled(false);}continue;}
+        if(P.PV<=0){if(!A->IsHidden()){
+            if(auto* U46=Unites46.Find(I);U46 && U46->Chute(Delta*Vitesse))continue;
+            A->SetActorHiddenInGame(true);if(Silhouettes[I].Peau)Silhouettes[I].Peau->SetComponentTickEnabled(false);}continue;}
         if(P.Planche){
             #include "Rendu30.inl"
             if(P.Modele=="Mine"){
@@ -1305,9 +1297,7 @@ void AFrontHUD::Actualiser(float Delta)
                 A->SetActorRotation(FRotator(0,D.Rotation().Yaw-90,0));
             }
             Affiches[I]=But;A->SetActorLocation(But);
-            for(auto& Mat:CastChecked<AStaticMeshActor>(A)->GetStaticMeshComponent()->GetMaterials())
-                if(auto* Anim=Cast<UMaterialInstanceDynamic>(Mat))
-                    Anim->SetScalarParameterValue(TEXT("Choc"),P.Horloge>16?1.f:0.f);
+            if(Silhouettes[I].Peau)Silhouettes[I].Animer(FVector::ZeroVector,P.Horloge>16?1.:0.,false,Delta*Vitesse);
             continue;
         }
         if(P.Navire){
@@ -1398,7 +1388,6 @@ void AFrontHUD::Actualiser(float Delta)
             C.Z=FMath::FInterpTo(C.Z,Outil?1.:0.,Delta,9.);
             const double Phase40=Jeu.Temps()-P.Feu+Reste*5.;
             const float Attaque=!P.Ouvrier && Phase40>=0 && Phase40<3. ? FMath::Clamp(Phase40<.7?Phase40/.7:(3.-Phase40)/2.3,0.,1.):0.;
-            if(auto* Monture=Montures.Find(I))Monture->Actualiser(Parcours,Delta*Vitesse,Attaque);
             if(P.Ouvrier){
                 bool Berger=Jeu.Brebis.ContainsByPredicate([I](const FBrebis& B){return B.Berger==I;});
                 const bool Porte=P.Viande && P.Charge>0 && Silhouettes[I].Peau;
@@ -1433,13 +1422,18 @@ void AFrontHUD::Actualiser(float Delta)
                 const bool AGenoux=Outil && !Bati && Jeu.Restant(P.Ressource)>0 &&
                     (Bete>=0?Jeu.Brebis[Bete].Sol:Paysage.Sol[P.Ressource]==5);
                 if(Test && I==1 && Image==85)UE_LOG(LogTemp,Display,TEXT("RTS_GESTE outil=%d bas=%d res=%d cap=%s yaw=%.1f vis=%s"),Outil,AGenoux,P.Ressource,*Cap.ToString(),A->GetActorRotation().Yaw,*Rig.Peau->GetRightVector().ToString());
-                if(Rig.Mousquet){
+                if(P.Fusil){
                     const double Duree=Jeu.Temps()-P.Feu+Reste*5.;
                     Rig.Visee=FMath::FInterpTo(Rig.Visee,(Duree<2.1 || (P.Cible>=0 && !Bouge && Duree>5.5))?1.:0.,Delta,13.);
                     Rig.Recul=FMath::Max(0.,1.-Duree/1.3);
                     if(Test && FParse::Param(FCommandLine::Get(),TEXT("Visee29")))Rig.Visee=1.;
                 }
-                if(!Differer)Rig.Animer(C,Attaque,P.Modele=="Worker",Delta*(Reduit?2:1),AGenoux);
+                if(Vue46==5 && I==Premiere46){
+                    C.X=Image*.13; C.Y=1.;
+                }
+                if(!Differer && P.Modele=="Rider")Unites46.FindChecked(I).Allure(C.X,C.Y,HorlogeRue,Attaque,false);
+                else if(!Differer)Rig.Animer(C,Attaque,P.Modele=="Worker",Delta*(Reduit?2:1),AGenoux);
+                if(P.Fusil && !Differer)Unites46.FindChecked(I).Epauler(Rig.Visee,Rig.Recul);
                 if(Rig.Arme && !Differer){
                     FVector Main=Rig.Peau->GetSocketTransform(TEXT("hand_r"),RTS_Actor).GetLocation();
                     Rig.Arme->SetRelativeLocation(Main);
@@ -1456,10 +1450,17 @@ void AFrontHUD::Actualiser(float Delta)
                     Anim->SetScalarParameterValue(TEXT("Choc"),Attaque);
                 }
             }
-            if(!Differer && (Rig.Peau || P.Modele=="Catapult"))FLivrees44::Animer(A,Rig.Peau,Attaque);
+            if(!Differer && P.Modele=="Catapult")FLivrees44::Animer(A,Rig.Peau,Attaque);
         }
         if(P.Modele=="Rider" && Effets.Dessiner && V.Size2D()>1 && (Image+I)%5==0 && FVector::Dist2D(Centre,But)<Zoom)
             Effets.Choc(Affiches[I],V.GetSafeNormal2D(),4,.49);
+        if(Vue46==5 && I==Premiere46 && (Image==45 || Image==65 || Image==85)){
+            auto* Skin46=Silhouettes[I].Peau;
+            if(Skin46)UE_LOG(LogTemp,Display,TEXT("GALOP46 frame=%d hoof=%s tail=%s"),Image,
+                *Skin46->GetSocketTransform(TEXT("hoof0"),RTS_Component).GetLocation().ToString(),
+                *Skin46->GetSocketTransform(TEXT("brush"),RTS_Component).GetLocation().ToString());
+        }
+        if(Vue46 && I>=Premiere46)A->SetActorRotation(FRotator::ZeroRotator);
         A->SetActorLocation(Affiches[I]+Effets.Secousses.FindRef(I,FVector::ZeroVector));
     }
     Effets.Fin();

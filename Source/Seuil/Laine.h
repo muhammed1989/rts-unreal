@@ -1,4 +1,5 @@
 #pragma once
+#include "Units46.h"
 #include "ProceduralMeshComponent.h"
 #include "Engine/StaticMeshActor.h"
 
@@ -117,7 +118,9 @@ struct FLaine {
 
 struct FToison {
     AStaticMeshActor* Corps=nullptr;
-    UProceduralMeshComponent *Toison=nullptr,*Depouille=nullptr,*Parts[5]={},*Tete=nullptr,*Pattes[4]={},*Ruban[8]={};
+    FPeau46 Animal;
+    UProceduralMeshComponent *Depouille=nullptr,*Parts[5]={},*Ruban[8]={};
+
     double Cycle=0;
     void Creer(UWorld* Monde,int Id,FVector But){
         Corps=Monde->SpawnActor<AStaticMeshActor>();
@@ -125,33 +128,10 @@ struct FToison {
         Racine->SetMobility(EComponentMobility::Movable);
         Racine->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         Corps->SetActorLocationAndRotation(But,FRotator(0,Id*137+34,0));
-        Corps->SetActorScale3D(FVector(1.43+.06*(Id%3)));
+        Corps->SetActorScale3D(FVector(1.12+.02*(Id%3)));
+        Animal.Lier(Corps,TEXT("Brebis"),FColor::White);
         FLaine M;
-        FColor Laine(238,226,196),Peau(76,51,39),Sabot(37,27,22);
-        M.Forme({0,-4,60},{29,54,33},Laine,{},38,.047f);
-        M.Forme({0,36,71},{23,25,31},Laine,{0,0,0},22,.04f);
-        M.Forme({0,-55,55},{7,8,16},Laine);
-        for(int I=0;I<80;++I){
-            const double A=I*2.4,Z=I/40.-1,D=FMath::Sqrt(1-Z*Z);
-            M.Forme({25*D*FMath::Cos(A),-4+49*D*FMath::Sin(A),60+29*Z},{5,7,6},I%4?Laine:FColor(219,201,170),{},8);
-        }
-        Toison=M.Fixer(Corps);
-        M.Forme({0,15,2},{13,19,14},Peau);
-        M.Forme({0,26,-6},{10,18,10},{97,68,51},{0,0,0});
-        M.Forme({0,41,-10},{9,5,6},Sabot);
-        M.Forme({0,11,12},{15,15,10},Laine,{},16,.045f);
-        for(int X:{-1,1}){
-            M.Forme({19.*X,9,7},{13,5,4},Peau,{0,0,0});
-            M.Forme({11.*X,23,4},{2.5,3,3},FColor::Black);
-            M.Forme({13.*X,24,5},{.7,.7,.7},FColor::White);
-        }
-        Tete=M.Fixer(Corps,{0,41,81});
-        for(int I=0;I<4;++I){
-            M.Forme({0,0,-12},{6,6,15},Laine);
-            M.Forme({0,0,-30},{3,3,13},Peau);
-            M.Forme({0,1,-42},{4,5,4},Sabot);
-            Pattes[I]=M.Fixer(Corps,{I%2?14.:-14.,I<2?-34.:29.,46});
-        }
+        FColor Laine(238,226,196);
         // Peau étendue, quartiers et côtes visibles au fil de la récolte.
         M.Forme({0,0,4},{36,62,6},Laine,{},26,.04f);
         for(int X:{-1,1})for(int Y:{-1,1})M.Forme({X*24.,Y*44.,3},{13,27,5},Laine,{0.,-23.*X*Y,0.});
@@ -179,7 +159,8 @@ struct FToison {
                 M.Forme({X*33.,0,1},{4,5,5},{243,188,76});
             }
             M.Forme({0,26,-11},{6,6,8},{234,166,68});
-            Ruban[I]=M.Fixer(Corps,{0,38,76});
+            Ruban[I]=M.Fixer(Corps,{0,38,69});
+            Ruban[I]->SetRelativeScale3D(FVector(.77,.39,.56));
     }
     void Animer(FVector But,const FBrebis& B,double Dt,double Heure,int Vivres,const FEmpire& Jeu){
         FVector P=Corps->GetActorLocation(),V=But-P;
@@ -188,16 +169,16 @@ struct FToison {
         if(Marche)Cycle+=(Q-P).Size2D()*.053;
         auto Rotation=Corps->GetActorRotation();
         if(Marche)Rotation.Yaw=V.Rotation().Yaw-90;
-        Toison->SetVisibility(!B.Sol);Tete->SetVisibility(!B.Sol);
-        for(auto* Patte:Pattes)Patte->SetVisibility(!B.Sol);
+        if(Animal.Peau){
+            Animal.Peau->SetVisibility(!B.Sol);
+            if(!B.Sol)Animal.Allure(Cycle,Marche?1.:0.,Heure,0.,true);
+        }
         Depouille->SetVisibility(B.Sol);
         for(int I=0;I<5;++I)Parts[I]->SetVisibility(B.Sol && Vivres*5>I*Jeu.ViandeMax());
         Corps->SetActorRotation(FMath::RInterpTo(Corps->GetActorRotation(),Rotation,Dt,7));
         if(B.Sol)Q.Z=But.Z;
         Corps->SetActorLocation(Q);
-        Tete->SetRelativeRotation(FRotator{0,0,B.Sol?0:Marche?6*FMath::Sin(Cycle*2):22+21*FMath::Sin(Heure*1.6+Cycle)});
-        for(int I=0;I<4;++I)Pattes[I]->SetRelativeRotation(FRotator{0,0,Marche?29*FMath::Sin(Cycle+((I==0||I==3)?PI:0)):0});
-        if(!B.Sol && B.Camp>=0 && B.Camp<Jeu.NbCamps && !Ruban[B.Camp])RubanDuCamp(B.Camp,Jeu.Teinte(B.Camp));
+        if(!B.Sol && B.Camp>=0 && B.Camp<Jeu.NbCamps && !Ruban[B.Camp])RubanDuCamp(B.Camp,(FLinearColor::FromSRGBColor(Jeu.Teinte(B.Camp))*.19f+FLinearColor(.025,.02,.018,0)).ToFColorSRGB());
         for(int I=0;I<8;++I)if(Ruban[I])Ruban[I]->SetVisibility(!B.Sol && I==B.Camp);
     }
 };

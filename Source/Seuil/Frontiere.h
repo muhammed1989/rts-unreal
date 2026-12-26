@@ -79,7 +79,8 @@ private:
     TMap<int32,AActor*> Fortifications;
     int Agneau=-1;
     TMap<int,FToison> Troupeau;
-    TMap<int,FGalop> Montures;
+    TMap<int,FPeau46> Unites46;
+    int Vue46=0, Premiere46=0;
     TMap<int,UProceduralMeshComponent*> Cannes,Ailes,Paniers;
     TWeakObjectPtr<AActor> Poutres;
     int DernierSite=-1,AncienneEtape=-1;
