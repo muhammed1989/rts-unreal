@@ -81,3 +81,22 @@ Centre=FVector((FPaysage::BaseOuest.X+FPaysage::BaseEst.X)*150.,300.*(FPaysage::
 Zoom=Carte==13?30900:Carte==11?18300:Carte==15?20700:25500;
 if(Carte==9 || Carte==13)Centre.Y-=2400;
 Cadrer();
+// Photographies optionnelles, uniquement dans le contrôle de carte hors partie.
+if((Carte==7 || Carte==11) && Colonnes==224){
+    if(FParse::Param(FCommandLine::Get(),TEXT("VuePilote45"))){
+        Centre=Carte==7?FVector(105*300,33*300,0):FVector(108*300,59*300,0);
+        Zoom=Carte==7?11400:11900;
+        Cadrer();
+    }
+    if(FParse::Param(FCommandLine::Get(),TEXT("Detail45"))){
+        FVector Oeil=Carte==7?FVector(104*300,29*300,1390):FVector(105*300,62*300,945);
+        FVector Vise=Carte==7?FVector(117*300,20*300,345):FVector(111*300,50*300,463);
+        FParse::Value(FCommandLine::Get(),TEXT("OeilX="),Oeil.X);
+        FParse::Value(FCommandLine::Get(),TEXT("OeilY="),Oeil.Y);
+        FParse::Value(FCommandLine::Get(),TEXT("OeilZ="),Oeil.Z);
+        FParse::Value(FCommandLine::Get(),TEXT("ViseX="),Vise.X);
+        FParse::Value(FCommandLine::Get(),TEXT("ViseY="),Vise.Y);
+        FParse::Value(FCommandLine::Get(),TEXT("ViseZ="),Vise.Z);
+        Vue->SetActorLocationAndRotation(Oeil,(Vise-Oeil).Rotation());
+    }
+}

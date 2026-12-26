@@ -319,3 +319,6 @@ Dix cartes en escarmouche aux indices 7 à 16, avec aperçu, climat, relief et v
 
 ## Relief 44 — Escarmouches
 Les reliefs, les abords des chemins et les cours d’eau utilisent des couches visuelles dérivées de la grille. Les dix territoires de l’atlas ont passé les tests standard de navigation et de départ. Comparaison locale dans [docs/Relief44.html](docs/Relief44.html) et détails dans [RAPPORT_MAPS.md](RAPPORT_MAPS.md). Prochaine vérification sur le paquet commun avec les variantes des peuples.
+
+## Relief 45 — Pilotes Istanbul et Pétra
+Les deux escarmouches historiques utilisent des roches Nanite, des textures de sol et des transitions de rive dédiées. Six essais Windows réussis sur les grilles standard et immense. Les captures et la méthode figurent dans [RAPPORT_MAPS_V2.md](RAPPORT_MAPS_V2.md). Attente de validation artistique avant extension aux huit autres cartes.

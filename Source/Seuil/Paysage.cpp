@@ -20,6 +20,8 @@
 #include "NavigationPath.h"
 #include "NavMesh/NavMeshBoundsVolume.h"
 #include "Components/BoxComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 
 namespace
 {
@@ -430,6 +432,7 @@ float PisteOuest(const FVector2D& Q)
 }
 
 #include "Courbes44.inl"
+#include "Patine45.inl"
 
 void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitArray<>& Pavage, EAspect Aspect, FGeometrie& Terrain, FGeometrie& Riviere, bool Siege)
 {
@@ -487,7 +490,7 @@ void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitA
         Carrieres.Add(Sol[I]==Or || Sol[I]==Pierre ? 1.f:0.f);
     }
 
-    constexpr int32 Resolution = 3;
+    constexpr int32 Resolution = Relief45::ResolutionSol;
     const int32 Colonnes = (Largeur+10) * Resolution + 1;
     const int32 Lignes = (Profondeur+10) * Resolution + 1;
     constexpr double Ecart = Pas / Resolution;
@@ -598,11 +601,13 @@ void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitA
             }
             Couleur=Relief44::Terroir(Couleur,Q,Aspect,Z,Fondre(Couvert,Q*.985+Champ*.015),
                 Eau44,Gue44,Piste44,Fondre(Carrieres,Q),Roc44);
+            if(Relief45::Pilote(Aspect))
+                Couleur=Relief45::Patine(Couleur,Q,Aspect,Eau44,Roc44,Fondre(Couvert,Q));
         }
         Couleur.A = 1.f;
         Terrain.Sommets.Add(FVector(Q.X * Pas, Q.Y * Pas, Z));
         Terrain.Couleurs.Add(Couleur);
-        Terrain.UV0.Add(Q * (Pas / 1150.0));
+        Terrain.UV0.Add(Q * (Pas / (Relief45::Pilote(Aspect)?698.:1150.)));
     }
 
     for (int32 Y = 0; Y < Lignes; ++Y)
@@ -1019,6 +1024,7 @@ void CourPlantee(FGeometrie& Decor, FGeometrie& Futaie, const FVector& Position,
 }
 
 #include "Rives44.inl"
+#include "Relief45.inl"
 
 void Planter(FGeometrie& Futaie, FGeometrie& Decor, const TArray<int32>& SolVoisin, const TArray<int32>& Hauteur, int32 X, int32 Y, int32 Type, FRandomStream& Alea, EAspect Aspect)
 {
@@ -1538,20 +1544,33 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
         const double Gain=Atlas42::Profil(Aspect)?.67:Aspect==EAspect::Plateaux?1.18:.93;
         RocVisuel[I]+=FMath::RoundToInt(Gain*FMath::Clamp(150.+201.*Crete+124.*Dent,75.,420.));
     }
+    Relief45::FRelief Pilote;
+    const bool V2=!Siege && Relief45::Pilote(Aspect);
+    if(V2 && !Pilote.Charger(Aspect)){
+        UE_LOG(LogTemp,Error,TEXT("PILOTE45 import incomplet, vérifier Content/SeuilU2/Relief45"));
+        return false;
+    }
     Modeler(Sol, RocVisuel, Urbain, Aspect, Terrain, Riviere, Siege);
+    if(V2)Pilote.Surface=&Terrain;
     if(!Siege)Relief44::Ponts(Futaie,Sol,Aspect);
     FRandomStream Alea(11939 + Carte);
     for (int32 Y = 0; Y < Profondeur; ++Y)
     for (int32 X = 0; X < Largeur; ++X)
     {
         const int32 Type = Sol[Index(X, Y)];
+        if(V2){
+            if(Type==Falaise){Pilote.Paroi(RocVisuel,Sol,X,Y);continue;}
+            if(Type==Bois){Pilote.Bosquet(Futaie,RocVisuel,X,Y,Aspect);continue;}
+            if(Type==Libre)Pilote.Rivage(Futaie,Sol,X,Y);
+        }
         if (Type == Libre && !Urbain[Index(X,Y)])
         {
             const bool Lisiere = (X > 0 && Sol[Index(X-1,Y)] == Bois)
                 || (X+1 < Largeur && Sol[Index(X+1,Y)] == Bois)
                 || (Y > 0 && Sol[Index(X,Y-1)] == Bois)
                 || (Y+1 < Profondeur && Sol[Index(X,Y+1)] == Bois);
-            if(!Siege && X>0 && X+1<Largeur && Y>0 && Y+1<Profondeur)
+            if(V2)Pilote.SousBois(Futaie,RocVisuel,X,Y,Lisiere,Aspect);
+            else if(!Siege && X>0 && X+1<Largeur && Y>0 && Y+1<Profondeur)
                 Relief44::Lisieres(Futaie,Decor,Sol,RocVisuel,X,Y,Aspect,Lisiere);
             Touffes(Decor, Hauteur, X, Y, Aspect, Lisiere);
             if(Siege && !Monuments[Index(X,Y)])Glacis(Decor,Hauteur,X,Y);
@@ -1574,7 +1593,8 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
         #include "Fosses.inl"
         #include "Valens.inl"
     }
-    Terrain.Envoyer(*Maillage, 0, Terres ? Terres : Materiau, false);
+    if(V2)Pilote.Installer(Support);
+    Terrain.Envoyer(*Maillage, 0, V2 ? Pilote.SolPBR : (Terres ? Terres : Materiau), false);
     Terrain=FGeometrie{};
     // Une surface de navigation par bloc, sans les détails des berges et du couvert végétal.
     constexpr int BlocNav=24;
@@ -1625,14 +1645,15 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
             FMath::PerlinNoise2D(Q * .081 + FVector2D(23.2, 6.7)));
         const FVector2D Onde(FMath::PerlinNoise2D(Q * .207), FMath::PerlinNoise2D(Q * .173 + FVector2D(10.3, 9.1)));
         const FVector2D Flux(.48 * Q.X + .47 * Q.Y, .43 * Q.Y - .53 * Q.X);
-        if(Siege)Riviere.UV0.Add(Flux*(Pas/1550.)+Courbe*1.48+Onde*.36);
+        if(V2)Riviere.UV0.Add(Q*.153+Courbe*.48+Onde*.21);
+        else if(Siege)Riviere.UV0.Add(Flux*(Pas/1550.)+Courbe*1.48+Onde*.36);
         else {
             // Les remous à trois échelles brisent la répétition de la texture du courant.
             const FVector2D Clapot(FMath::PerlinNoise2D(Q*.52),FMath::PerlinNoise2D(Q*.64+FVector2D(13.,5.)));
             Riviere.UV0.Add(Flux*.407+Courbe*1.63+Onde*.72+Clapot*.133);
         }
     }
-    Riviere.Envoyer(*Maillage, 1, Courant?Courant:Materiau, false);
+    Riviere.Envoyer(*Maillage, 1, V2?Pilote.Courant:(Courant?Courant:Materiau), false);
     Riviere=FGeometrie{};
     Decor.Envoyer(*Maillage, 2, Materiau, false);
     Decor=FGeometrie{};
@@ -1649,12 +1670,25 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
             if(auto* Soleil=Cast<ADirectionalLight>(Ref.Get())){
                 auto* Lampe=Soleil->FindComponentByClass<UDirectionalLightComponent>();
                 Lampe->SetLightColor(Lampe->CastShadows?Climat->Soleil:Climat->Ciel);
+                if(V2 && Lampe->CastShadows){
+                    Lampe->SetWorldRotation(Pilote.Canyon?FRotator(-26.,-34.,0.):FRotator(-22.,-28.,0.));
+                    Lampe->SetIntensity(Pilote.Canyon?7.15f:7.8f);
+                    Lampe->SetDynamicShadowDistanceMovableLight(44000);
+                }
             }
             if(auto* Ciel=Cast<ASkyLight>(Ref.Get()))Ciel->GetLightComponent()->SetLightColor(Climat->Ciel);
             if(auto* Brume=Cast<AExponentialHeightFog>(Ref.Get())){
                 Brume->GetComponent()->SetFogDensity(Climat->Brume);
                 Brume->GetComponent()->SetFogInscatteringColor(Climat->Ciel);
                 Brume->GetComponent()->SetFogMaxOpacity(.055f+Climat->Brume*5);
+                if(V2){
+                    auto* Voile=Brume->GetComponent();
+                    Voile->SetStartDistance(3100.f);
+                    Voile->SetFogHeightFalloff(.095f);
+                    Voile->SetFogDensity(Pilote.Canyon?.027f:.029f);
+                    Voile->SetFogMaxOpacity(Pilote.Canyon?.25f:.31f);
+                    Voile->SetFogInscatteringColor(Pilote.Canyon?FLinearColor(.89,.59,.34):FLinearColor(.48,.68,.85));
+                }
             }
         }
     }
