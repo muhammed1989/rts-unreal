@@ -23,7 +23,7 @@ if(Disponible){
             auto* Mat30=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SeuilU2/Batiments30/M_Faience.M_Faience"));
             if(auto* Instance=Bloc30->CreateDynamicMaterialInstance(0,Mat30))
                 Instance->SetVectorParameterValue(TEXT("Livree"),FLinearColor::FromSRGBColor(Jeu.Teinte(P.Camp)));
-            const double Facteur=N==1?1.67:N==2?.91:1.12;
+            const double Facteur=N==1?1.67:N==2?.91:N==13?.77:1.12;
             A->SetActorScale3D(FVector(Facteur));
             A->Tags.Add(Etiquette);
             if(Test)UE_LOG(LogTemp,Display,TEXT("OS30 rendu %s"),*Cle30);

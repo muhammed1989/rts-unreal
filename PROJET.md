@@ -299,3 +299,9 @@ Menu Un joueur, Escarmouche, Métropoles, salon. F5 enregistre une escarmouche e
 Partie libre, terrain Immense. Les sept cartes admettent un chemin terrestre entre les deux bases sur leur grille élargie. La vallée a été lancée avec huit camps sur 320 × 240 cases et la reprise a retrouvé 76 pions au pas 210. Le siège reste sur sa grille initiale. Les essais utilisent -EssaiRTS -Huit36 -Grande38, puis -EssaiRTS -Reprise36. La sauvegarde des essais reste séparée.
 
 Le portail propose des listes pour les empires, les équipes et les paramètres. En partie les ressources sont cliquables en bas à gauche. Les équipes sont visibles à droite. Les attaques sont signalées par une alerte cliquable et un anneau sur la minicarte. F10 ouvre les options.
+
+## U39 — Camp minier et repérage en escarmouche
+
+- Le camp passe de 1,12 à 0,77 en échelle visuelle. Son emprise reste identique. Pas39 observe les livraisons sans modifier la simulation. Convoyeur39.inl anime les lattes, le tambour et la charge pendant 25 ticks après dépôt.
+- En escarmouche, les environs des halles adverses de départ sont visibles par défaut sur 10 cases. F10 > Villages adverses rétablit le brouillard. Les drapeaux de départ restent sur la minicarte. Cliquer sur un rival dans Joueurs centre la caméra sur son départ. H revient chez soi.
+- Export Windows séparé dans Builds/U39. Sur la Vallée des Cyprès, duel Ottomans contre Français, essais -Duel39 en normal et immense, 6 travailleurs français visibles et 22 dépôts dans chaque essai. Essai -Mine39 avec dépôt d’or et 61 images du convoyeur. Prochains contrôles manuels sur la pierre et le basculement F10.

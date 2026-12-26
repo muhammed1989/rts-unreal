@@ -166,6 +166,7 @@ void AFrontHUD::Groupe(int32 Id,bool Creer){
     Numero=Creer?-1:Id;Rappel=Maintenant;
 }
 #include "Sauvegarde36.inl"
+#include "Convoyeur39.inl"
 
 void AFrontHUD::Demarrer(bool Siege)
 {
@@ -187,6 +188,9 @@ void AFrontHUD::Demarrer(bool Siege)
     Jeu.Paturages();
     Fondation=!Siege && !Charge && FParse::Param(FCommandLine::Get(),TEXT("Fondation"));
     Exploration=FExploration{};
+    Convoyeurs39.Reset();Livraisons39.Reset();
+    for(auto& Base:Bases39)Base=-1;
+    for(const auto& P:Jeu.Pions)if(P.Batiment && P.Modele=="Hall" && P.Camp>=0 && P.Camp<8 && Bases39[P.Camp]<0)Bases39[P.Camp]=P.CaseIndex;
     if(!Reprise.IsEmpty()){
         FMemoryReader Ar(Reprise);
         Ar<<Vitesse<<Zoom<<Centre;
@@ -879,6 +883,36 @@ void AFrontHUD::Demarrer(bool Siege)
         if(FParse::Param(Options,TEXT("Lisiere"))){Centre=FVector(22*300,57*300,0);Zoom=3900;Cadrer();}
     }
     if(Test && FParse::Param(FCommandLine::Get(),TEXT("SansCarte"))) MiniVisible=false;
+    if(Test && FParse::Param(FCommandLine::Get(),TEXT("Duel39"))){
+        int Depots=0,Actifs=0,Visibles=0;
+        for(int T=0;T<155;++T){
+            TArray<int> Charges;
+            for(int I=0;I<Jeu.Pions.Num();++I){
+                const auto& P=Jeu.Pions[I];
+                if(P.Camp==1 && P.Ouvrier && P.Retour && P.Charge>0)Charges.Add(I);
+            }
+            Pas39(false);
+            for(int I:Charges)if(Jeu.Pions[I].Charge==0 && !Jeu.Pions[I].Retour)++Depots;
+        }
+        for(const auto& P:Jeu.Pions)if(P.Camp==1 && P.Ouvrier && P.PV>0){
+            Actifs+=P.Ressource>=0 || P.Retour;
+            Visibles+=!Masque(P);
+        }
+        Action(821);
+        UE_LOG(LogTemp,Display,TEXT("DUEL39 civ=%d base=%d actifs=%d depots=%d visibles=%d"),Jeu.Culture(1),Bases39[1],Actifs,Depots,Visibles);
+    }
+    if(Test && FParse::Param(FCommandLine::Get(),TEXT("Mine39"))){
+        const int Base=Jeu.Pions[0].CaseIndex;
+        const int Filon=Base-4+6*Colonnes;
+        int Mine=Base-7+6*Colonnes;
+        bool Construit=Jeu.Commander(27,Mine,{1});
+        for(int T=0;T<240 && Jeu.FileActive(0).Num();++T)Pas39(false);
+        Construit=Construit && Jeu.Pions.ContainsByPredicate([&](const FPion& B){return B.Modele=="Mine" && B.CaseIndex==Mine;});
+        Jeu.Ordre({1},Filon);
+        for(int T=0;T<360 && !Livraisons39.Contains(Mine);++T)Pas39(false);
+        Centre=Position({double(Mine%Colonnes+1),double(Mine/Colonnes+1)});Zoom=2690;Cadrer();Vitesse=.6;
+        UE_LOG(LogTemp,Display,TEXT("MINE39 construction=%d cible=%d depot=%d type=%d"),Construit,Mine,Livraisons39.Contains(Mine),Livraisons39.FindRef(Mine).Y);
+    }
 }
 FVector AFrontHUD::Position(const FVector2D& P) const
 {
@@ -1179,6 +1213,12 @@ void AFrontHUD::Actualiser(float Delta)
         if(P.PV<=0){if(!A->IsHidden()){A->SetActorHiddenInGame(true);if(Silhouettes[I].Peau)Silhouettes[I].Peau->SetComponentTickEnabled(false);}continue;}
         if(P.Planche){
             #include "Rendu30.inl"
+            if(P.Modele=="Mine"){
+                auto& Atelier=Convoyeurs39.FindOrAdd(I);
+                if(!Atelier)Atelier=MakeShared<FConvoyeur39>();
+                const auto* Lot=Livraisons39.Find(P.CaseIndex);
+                Atelier->Poser(A,Lot?Jeu.Temps()+Reste*5.-Lot->X:-1.,Lot?Lot->Y:0);
+            }
         }else if(P.Batiment && ((!Jeu.Siege && P.Modele=="Hall") || P.Modele=="House" || P.Modele=="Barracks")){
             const int Epoque=Jeu.Ere(P.Camp);
             static const FName Etapes[]={TEXT("Hameau22"),TEXT("Bourg22"),TEXT("Fort22"),TEXT("Empire22")};
@@ -1441,6 +1481,19 @@ void AFrontHUD::ValiderChantier()
 void AFrontHUD::Action(int32 Id)
 {
     if(Id==999)return;
+    if(Id==828){Villages39=!Villages39;return;}
+    if(Id>=820 && Id<828){
+        const int Camp=Id-820,Base=Bases39[Camp];
+        if(Camp==0){Action(113);return;}
+        if(!Jeu.Siege && Camp<Jeu.NbCamps && Paysage.Sol.IsValidIndex(Base)){
+            VueSiege=false;Zoom=7350;
+            Centre=Position({double(Base%Colonnes),double(Base/Colonnes)})+FVector(0,480,0);
+            Centre.Z=0;Cadrer();
+            if(!Villages39 && Jeu.Equipe(Camp)!=Jeu.Equipe(0) && !Exploration.Visible(Base))
+                Jeu.Alerte=TEXT("Brouillard de guerre   ·   F10 pour afficher les villages");
+        }
+        return;
+    }
     if(Id==805){Classement38=!Classement38;return;}
     if(Id==806){AvisActifs38=!AvisActifs38;return;}
     if(Id==807){Silence=!Silence;return;}
@@ -1887,7 +1940,7 @@ void AFrontHUD::Tick(float Delta)
                 PositionsAvantPas.Reset(Jeu.Pions.Num());
                 for(const auto& P:Jeu.Pions)PositionsAvantPas.Add(P.Pos);
                 const int Avant=Jeu.Pions.Num(),AncienAge=Jeu.Age,Vie=Jeu.Pions[0].PV;
-                Jeu.Pas(Test && !Jeu.Siege);Reste-=.2;
+                Pas39(Test && !Jeu.Siege && !FParse::Param(FCommandLine::Get(),TEXT("Duel39")));Reste-=.2;
                 SonsDuTour(Avant,AncienAge,Vie);
                 for(const auto& U:Jeu.Pions)if(U.Fusil && U.Feu==Jeu.Temps() && U.Impact>=0){
                     FVector Debut=Position(U.Pos)+FVector(0,0,146);
@@ -2302,14 +2355,18 @@ void AFrontHUD::DrawHUD()
         if(Lieu38>=0)Bouton(808,U+245,126,145,36,TEXT("Voir sur la carte"));
     }
     if(!Jeu.Siege && !Aide && !Pause){
-        Bouton(805,L-236,132,224,31,Classement38?TEXT("Joueurs    −"):TEXT("Joueurs    +"));
+        Bouton(805,L-236,132,224,31,Classement38?TEXT("Joueurs    ·    Voir les cités   −"):TEXT("Joueurs    +"));
         if(Classement38){
             for(int C=0;C<Jeu.NbCamps;++C){
                 const float V=166+27*C;
                 const int Culture=Jeu.Culture(C);
                 if(!Identites.IsValidIndex(Culture))continue;
                 const auto Couleur=FLinearColor::FromSRGBColor(Jeu.Teinte(C));
-                Rect(L-236,V,224,25,FLinearColor(.003f,.011f,.023f,.86f));
+                const FBox2D LigneCamp(FVector2D(L-236,V),FVector2D(L-12,V+25));
+                Boutons.Emplace(LigneCamp,820+C);
+                const bool SurCamp=LigneCamp.IsInsideOrOn(Souris);
+                Rect(L-236,V,224,25,SurCamp?FLinearColor(.02f,.135f,.14f):FLinearColor(.003f,.011f,.023f,.86f));
+                if(SurCamp)Txt(L-384,V+2,TEXT("Voir le village  ›"),OrFin,.88f,140);
                 Rect(L-236,V,4,25,Couleur);
                 Txt(L-225,V+3,FString::Printf(TEXT("%d"),Jeu.Solo.Equipes[C]),Couleur,.92f);
                 Txt(L-204,V+3,Identites[Culture].Nom,Ivoire,.91f,104);
@@ -2347,6 +2404,14 @@ void AFrontHUD::DrawHUD()
             float DX=300*Jeu.Solo.MargeX()/UniteMini,DY=300*Jeu.Solo.MargeY()/UniteMini;
             Rect(L-276,H-210,256,DY,Nuit);Rect(L-276,H-18-DY,256,DY,Nuit);
             Rect(L-276,H-210,DX,192,Nuit);Rect(L-20-DX,H-210,DX,192,Nuit);
+        }
+        // Les positions de départ restent repérables même en brouillard strict.
+        if(!Jeu.Siege)for(int C=0;C<Jeu.NbCamps;++C){
+            const int Q=Bases39[C];if(Q<0)continue;
+            const float U=L-276+(300*(Q%Colonnes)+150)/UniteMini;
+            const float V=H-210+(300*(Q/Colonnes)+150)/UniteMini;
+            Rond(U,V,8,Nuit);Rond(U,V,6.6,FLinearColor::FromSRGBColor(Jeu.Teinte(C)));
+            Rect(U-4,V-4,2,9,Blanc);Rect(U-2,V-4,5,4,Blanc);
         }
         const double X=L-276+(Centre.X+150)/UniteMini,Y=H-210+(Centre.Y+150)/UniteMini;
         double X1=FMath::Max(L-276.,X-Zoom*.009*64./Colonnes),X2=FMath::Min(L-20.,X+Zoom*.009*64./Colonnes);
@@ -2774,7 +2839,10 @@ void AFrontHUD::DrawHUD()
             Bouton(806,X+235,Y+160,221,42,AvisActifs38?TEXT("Alertes   ·   oui"):TEXT("Alertes   ·   non"));
             Bouton(809,X,Y+213,221,42,Bords38?TEXT("Défilement aux bords   ·   oui"):TEXT("Défilement aux bords   ·   non"));
             Bouton(105,X+235,Y+213,221,42,FString::Printf(TEXT("Vitesse   × %g"),Vitesse));
-            if(!Jeu.Siege)Bouton(814,X,Y+266,456,42,TEXT("Sauvegarder et reprendre   [F5]"));
+            if(!Jeu.Siege){
+                Bouton(828,X,Y+266,456,36,Villages39?TEXT("Villages adverses   ·   visibles"):TEXT("Villages adverses   ·   brouillard de guerre"));
+                Bouton(814,X,Y+307,456,36,TEXT("Sauvegarder et reprendre   [F5]"));
+            }
             Bouton(103,X,Y+347,456,48,TEXT("Retour à l’accueil"));
             Bouton(107,X,Y+409,456,48,TEXT("Quitter le jeu"));
             return;

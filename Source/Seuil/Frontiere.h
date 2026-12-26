@@ -113,9 +113,21 @@ private:
     FString Rapport,Photo;
     TArray<TPair<FBox2D,int32>> Boutons;
     bool Fondation=false;
+    bool Villages39=true;
+    int32 Bases39[8]={};
+    TMap<int32,TSharedPtr<struct FConvoyeur39>> Convoyeurs39;
+    TMap<int32,FIntPoint> Livraisons39;
+    void Pas39(bool Auto);
+    bool Village39(const FPion& P) const {
+        if(!Villages39 || Jeu.Siege || P.Camp<=0 || P.Camp>=Jeu.NbCamps)return false;
+        const int Base=Bases39[P.Camp];
+        const int DX=P.CaseIndex%FPaysage::Largeur-Base%FPaysage::Largeur;
+        const int DY=P.CaseIndex/FPaysage::Largeur-Base/FPaysage::Largeur;
+        return Base>=0 && DX*DX+DY*DY<=100;
+    }
     FExploration Exploration;
     bool Masque(const FPion& P) const {
-        return P.Abri30>=0 || (Fondation && P.Batiment) || (!Jeu.Siege && P.Camp && !P.Allie && !Exploration.Visible(P.CaseIndex));
+        return P.Abri30>=0 || (Fondation && P.Batiment) || (!Jeu.Siege && P.Camp && !P.Allie && !Village39(P) && !Exploration.Visible(P.CaseIndex));
     }
     void Demarrer(bool Siege=false);
     void Actualiser(float Delta);
