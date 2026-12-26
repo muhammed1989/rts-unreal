@@ -25,27 +25,33 @@ FRAMES, WARMUP = 360, 120
 
 
 def metrics(path):
+    # CsvProfiler ajoute les nouveaux compteurs à droite, parfois après la chauffe.
     # Les événements UE peuvent dépasser 128 Kio et contenir des guillemets libres.
-    # Les compteurs sont à droite du champ EVENTS. Ne pas traiter les métadonnées comme une image.
     fields = ("FrameTime", "GPUTime", "GameThreadTime", "RenderThreadTime")
     with path.open(encoding="utf-8-sig") as src:
-        header = next(src).strip().split(",")
-        if header[0] != "EVENTS" or "FrameTime" not in header:
+        first = next(src, "").strip().split(",")
+        if first[0] != "EVENTS":
             raise ValueError(f"{path} : en-tête CsvProfiler invalide")
-        positions = {x: header.index(x)-len(header) for x in fields if x in header}
-        data = []
+        header = first
+        lines = []
         for line in src:
-            if not line.strip() or line.startswith("["):
-                continue
-            row = line.rstrip("\r\n").rsplit(",", len(header)-1)
-            if row == header:
-                continue
-            if len(row) != len(header):
-                raise ValueError(f"{path} : image incomplète")
-            data.append({name: float(row[index]) for name, index in positions.items()})
-    if len(data) != FRAMES:
-        raise ValueError(f"{path} : {len(data)} images, attendu {FRAMES}")
-    kept = data[WARMUP:]
+            if line.startswith("EVENTS,"):
+                header = line.rstrip("\r\n").split(",")
+                if header[:len(first)] != first:
+                    raise ValueError(f"{path} : colonnes réordonnées pendant la capture")
+            elif line.strip() and not line.startswith("[HasHeaderRowAtEnd]"):
+                lines.append(line)
+    if len(lines) != FRAMES:
+        raise ValueError(f"{path} : {len(lines)} images, attendu {FRAMES}")
+    if "FrameTime" not in header:
+        raise ValueError(f"{path} : FrameTime absent")
+    positions = {x: header.index(x) for x in fields if x in header}
+    kept = []
+    for frame, line in enumerate(lines[WARMUP:], WARMUP+1):
+        row = line.rstrip("\r\n").rsplit(",", len(header)-1)
+        if len(row) < len(first) or len(row) <= positions["FrameTime"]:
+            raise ValueError(f"{path} : image {frame} incomplète")
+        kept.append({name: float(row[index]) for name, index in positions.items() if index < len(row)})
     result = {"frames": len(kept), "warmup": WARMUP}
     for key in fields:
         values = sorted(frame.get(key, 0) for frame in kept)
