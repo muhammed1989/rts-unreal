@@ -1166,6 +1166,16 @@ void FEmpire::Ordre(const TArray<int32>& Selection, int32 CaseIndex)
     }
 }
 
+void FEmpire::Blesser41(int32& PV,int32 Degats,const TCHAR* Type,FVector2D Lieu)
+{
+    if(PV<=0 || Degats<=0)return;
+    const int32 Avant=PV;
+    PV=FMath::Max(0,PV-Degats);
+    if(!Type)return; // Ouverture technique d'une breche.
+    OnCombatHit.Add(FImpact41{Type,Lieu,Avant,PV,Tour});
+    UE_LOG(LogTemp,Verbose,TEXT("OnCombatHit(%s, %.2f %.2f) tour=%d PV=%d->%d"),Type,Lieu.X,Lieu.Y,Tour,Avant,PV);
+}
+
 void FEmpire::Agir(int32 Index)
 {
     FPion& Pion = Pions[Index];
@@ -1188,7 +1198,7 @@ void FEmpire::Agir(int32 Index)
         if(But>=0){
             auto& A=Pions[But];
             Pion.Cible=But; Pion.Impact=A.CaseIndex; Pion.Feu=Tour; Pion.Horloge=19;
-            A.PV=FMath::Max(0,A.PV-Pion.Force);
+            Blesser41(A.PV,Pion.Force,TEXT("Fleche"),A.Pos);
         }else Pion.Cible=-1;
         return;
     }
@@ -1216,6 +1226,8 @@ void FEmpire::Agir(int32 Index)
 
     const bool Reconnaitre=Pion.Eclaireur && Pion.Cible<0 && Pion.Chemin.IsValidIndex(Pion.Prochain);
     auto Ecart40=[&](const FPion& A){
+        // CaseIndex reste la case de depart pendant un pas. Verifier aussi la distance reelle.
+        if(Portee==1 && !A.Batiment && (A.Pos-Pion.Pos).SizeSquared()>1.000001)return 2;
         if(A.Modele=="Hall" && Portee==1)return FMath::Max(1,EcartCentre(Pion.CaseIndex,A.CaseIndex)-2);
         return Distance(Pion.CaseIndex,A.CaseIndex);
     };
@@ -1268,8 +1280,11 @@ void FEmpire::Agir(int32 Index)
                         if(!Etat.Peuple.Ordre)for(const auto& Ami:Pions)if(Ami.PV>0 && Ami.Camp==Pion.Camp && Ami.Role30=="Imam" && Distance(Ami.CaseIndex,Pion.CaseIndex)<=Ami.Rayon){Moral=Ami.Gain30;break;}
                         int Dmg=FMath::Max(1,Pion.Force*(100+Mod+Moral-Resist)/100)+(Etat.Acier?5:0);
                         if(Contre)Dmg+=Dmg*Pion.Contre/100;
-                        Adversaire.PV=FMath::Max(0,Adversaire.PV-Dmg);
-                        if(Pion.Zone)for(auto& E:Pions)if(&E!=&Adversaire && E.PV>0 && Equipe(E.Camp)!=Equipe(Pion.Camp) && Distance(E.CaseIndex,Adversaire.CaseIndex)<=Pion.Zone)E.PV=FMath::Max(0,E.PV-Dmg/2);
+                        const TCHAR* Type41=Pion.Fusil?TEXT("Fusil"):Portee>1?TEXT("Fleche"):
+                            Pion.Modele=="Rider"?TEXT("Cavalerie"):TEXT("Melee");
+                        Blesser41(Adversaire.PV,Dmg,Type41,Adversaire.Pos);
+                        if(Pion.Zone)for(auto& E:Pions)if(&E!=&Adversaire && E.PV>0 && E.Abri30<0 && Equipe(E.Camp)!=Equipe(Pion.Camp) && Distance(E.CaseIndex,Adversaire.CaseIndex)<=Pion.Zone)
+                            Blesser41(E.PV,Dmg/2,TEXT("Zone"),E.Pos);
                     }
                     Pion.Horloge = Centre40?Osman.FindChecked(TEXT("Defense40")).Temps:Pion.Zone?22:Pion.Modele=="Catapult"?14:Pion.PorteeMur()>1?11:Pion.Fusil?8:6;
                 }
@@ -1659,15 +1674,17 @@ void FEmpire::MajInterface()
 
 void FEmpire::Pas(bool AutoJoueur)
 {
+    OnCombatHit.Reset();
     if (Fin >= 0 || !Pions.IsValidIndex(Camps[1].Centre)) return;
     ++Tour;
     Transhumance();
     for(int32 I=Boulets.Num()-1;I>=0;--I){
         const auto& B=Boulets[I];
         if(Tour-B.Depart==Vol){
-            if(B.Mur>=0)Percer(B.Mur,B.Degats);
+            const TCHAR* Type41=B.Pierre?TEXT("Pierre"):TEXT("Canon");
+            if(B.Mur>=0)Percer(B.Mur,B.Degats,Type41);
             else if(Pions.IsValidIndex(B.Cible)){
-                auto& P=Pions[B.Cible]; if(P.Abri30<0)P.PV=FMath::Max(0,P.PV-B.Degats);
+                auto& P=Pions[B.Cible]; if(P.Abri30<0)Blesser41(P.PV,B.Degats,Type41,P.Pos);
             }
         }
         if(Tour-B.Depart>=Vol+2)Boulets.RemoveAtSwap(I);
@@ -1991,6 +2008,7 @@ bool FEmpire::ArsenalTest()
     return Duel.Boulets.Num() && Duel.Boulets.Last().Pierre;
 }
 
+#include "Combat41.inl"
 #include "Osmanli30.inl"
 
 #include "EtatSolo36.inl"

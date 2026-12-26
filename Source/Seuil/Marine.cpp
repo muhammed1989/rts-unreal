@@ -232,14 +232,14 @@ void FEmpire::Frapper(FPion& P,int32 Cible)
         return;
     }
     P.Impact=Cible;
-    Percer(Cible,P.Fusil?2:P.Force);
+    Percer(Cible,P.Fusil?2:P.Force,P.Navire?TEXT("Navire"):P.Fusil?TEXT("Fusil"):P.Modele=="Rider"?TEXT("Cavalerie"):TEXT("Melee"));
 }
 
-void FEmpire::Percer(int32 Cible,int32 Degats)
+void FEmpire::Percer(int32 Cible,int32 Degats,const TCHAR* Type)
 {
     auto* Mur=Murs.Find(Cible);
     if(!Mur || Mur->PV<=0)return;
-    Mur->PV=FMath::Max(0,Mur->PV-Degats);
+    Blesser41(Mur->PV,Degats,Type,XYMer(Cible));
     if(!Mur->PV){
         Sol[Cible]=0;
         if(Exterieurs.Contains(Cible)){
@@ -276,7 +276,7 @@ void FEmpire::Naviguer(int32 Index)
         if(EcartMer(B.CaseIndex,A.CaseIndex)<=B.PorteeMer){
             if(B.Horloge==0){
                 B.Horloge=B.Cadence;B.Feu=Tour;B.Impact=A.CaseIndex;
-                A.PV=FMath::Max(0,A.PV-B.Force);
+                Blesser41(A.PV,B.Force,TEXT("Navire"),A.Pos);
                 if(!A.PV && A.Navire){
                     Camps[B.Camp].Stock[2]+=55;
                     Alerte=B.Camp?TEXT("Un de vos navires a sombré"):TEXT("Prise navale · +55 or");

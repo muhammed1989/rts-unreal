@@ -310,3 +310,6 @@ Le portail propose des listes pour les empires, les équipes et les paramètres.
 - Clic droit avec les villageois sur le centre pour abriter jusqu’à dix personnes. Chaque occupant ajoute une flèche. Sélectionner la halle pour les faire sortir. Le cavalier attaque depuis la couronne extérieure à trois cases. Le survol du corps adverse prime sur l’entrée en garnison.
 - Le janissaire ottoman de la caserne porte à cinq cases. Les pièces terrestres ne tirent plus si une troupe ennemie terrestre est à moins de deux cases. Reculer avec un ordre de déplacement. Le cor est limité à une alerte toutes les huit secondes. F9 active ou coupe le son.
 - Export privé Builds/U40/Windows. Essais -Osman30 -Strategie30, -Raid40, -Raid40 -Lances40 et -Campagne -Percee -Boulet. Les tests de son emploient -TestSon21 sans benchmark. Captures dans Saved/RaidU40.png, DuelU40.png et TirU40.png.
+
+## U41 — Combat
+Portée réelle de mêlée et impacts confirmés par perte de PV dans FEmpire::OnCombatHit. Duel validé avec -EssaiRTS -Osman30 -Strategie30 -Combat41. Voir RAPPORT_AGENT1.md. Prochaine vérification avec le son intégré.

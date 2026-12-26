@@ -80,6 +80,7 @@ int FEmpire::Expo30(int Numero,int Epoque){
     return 0;
 }
 bool FEmpire::Test30(){
+    if(FParse::Param(FCommandLine::Get(),TEXT("Combat41")) && !Duel41())return false;
     FEmpire S;TArray<int> T;T.Init(0,NombreCases);
     if(!S.Init(0,T,T))return false;
     {

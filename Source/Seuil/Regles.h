@@ -101,9 +101,18 @@ struct FPartieSolo
     int32 MargeX() const { return Taille==3?0:Taille*16; }
     int32 MargeY() const { return Taille==3?0:Taille*12; }
 };
+struct FImpact41
+{
+    FString Type;
+    FVector2D Location;
+    int32 Avant, Apres, Tour;
+};
+
 class FEmpire
 {
 public:
+    // Impacts confirmes du dernier pas, en coordonnees grille. Hors sauvegarde.
+    TArray<FImpact41> OnCombatHit;
     FPartieSolo Solo;
     int32 NbCamps=2;
     int32 Equipe(int32 C) const { for(int I=0;I<C;++I)if(Solo.Equipes[I]==Solo.Equipes[C])return I;
@@ -216,7 +225,9 @@ private:
     TSet<int32> Pontons;
     bool Navigable(int32 I) const;
     bool Cap(FPion& B,int32 But,int32 Rayon);
-    void Percer(int32 Cible,int32 Degats);
+    void Percer(int32 Cible,int32 Degats,const TCHAR* Type=nullptr);
+    void Blesser41(int32& PV,int32 Degats,const TCHAR* Type,FVector2D Lieu);
+    static bool Duel41();
     void Frapper(FPion& P,int32 Cible);
     void Naviguer(int32 Index);
 
