@@ -44,8 +44,8 @@ public:
 private:
     friend class ACommandantSeuil;
     TMap<FString,int32> Canaux;
-    TWeakObjectPtr<class UAudioComponent> Lecteurs[9];
-    double FinSon[9]={},ProchainSon[9]={},FinGroupe=0;
+    TWeakObjectPtr<class UAudioComponent> Lecteurs[10];
+    double FinSon[10]={},ProchainSon[10]={},FinGroupe=0;
     int32 Alternance=0,ProchainRaid=0;
     bool Silence=false;
     bool Classement38=true, AvisActifs38=true, Bords38=true;
@@ -58,6 +58,8 @@ private:
     FString RetourGroupe;
     TArray<int32> DerniereSelection;
     void InitialiserSons();
+    TMap<FString,TArray<uint8>> ImpactsAudio41;
+    void EcouterImpacts41(const TArray<FImpact41>& Impacts);
     void Jouer(const FString& Cle,int Piste,float Volume);
     void Ecouter();
     void Reponse(int OrdreSon);
