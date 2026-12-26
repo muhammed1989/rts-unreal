@@ -1,6 +1,6 @@
 # Atlas des quatre âges · Atelier du Seuil
 
-[Lire les 25 fiches sur GitHub](Fiches.md) · [Ouvrir l’atlas sur disque](Atlas.html) · [Générique](Generique.csv) · [Bâtiments](Batiments.csv) · [Unités](Unites.csv)
+[Galerie des bâtiments](../Architecture/Galerie.html) · [Lire les 25 fiches sur GitHub](Fiches.md) · [Ouvrir l’atlas sur disque](Atlas.html) · [Générique](Generique.csv) · [Bâtiments](Batiments.csv) · [Unités](Unites.csv)
 
 ## Lire l’atlas
 
@@ -16,7 +16,7 @@ Cliquer sur une vignette, puis sur **Tourner en 3D**. Glisser pour tourner, util
 
 Les quatre tenues de chaque compagnie sont des propositions originales pour le Seuil, indépendantes du relevé documentaire. [GLB](GLB) contient ces 100 silhouettes. [Atelier](Atelier) regroupe les autres études de rôle, leurs déclinaisons et les montures. Plusieurs lignes partagent leur modèle si la silhouette et l’équipement sont proches. Les uniformes, couvre-chefs, armes et couleurs sont des interprétations de travail. Les figures des lignes de commandement sont des représentants de la troupe. Le Seuil conserve ses propres règles et son identité visuelle.
 
-Les figurines sont statiques et sans squelette. Les engins et navires sont représentés par leur personnel, les contingents par un représentant. Les chevaux servent de montures provisoires pour les cavaliers sur d’autres espèces. Les troupes à éléphant disposent d’un accompagnateur à pied. Le bovin malien, le bovin des Highlands et l’éléphant de trait restent des entrées documentaires. Les bâtiments du répertoire sont décrits sans nouvelle modélisation. Aucune déclaration de jouabilité, d’animation ou d’intégration moteur n’est induite par ces vues.
+Les figurines sont statiques et sans squelette. Les engins et navires sont représentés par leur personnel, les contingents par un représentant. Les chevaux servent de montures provisoires pour les cavaliers sur d’autres espèces. Les troupes à éléphant disposent d’un accompagnateur à pied. Le bovin malien, le bovin des Highlands et l’éléphant de trait restent des entrées documentaires. Les 725 constructions physiques sont dans le [dossier Architecture](../Architecture/README.md). Conserver les dossiers Atlas et Architecture côte à côte pour activer les liens de maquette. Aucune déclaration de jouabilité, d’animation ou d’intégration moteur n’est induite par ces vues.
 
 ## Sources et arbitrages
 

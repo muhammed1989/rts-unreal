@@ -26,6 +26,10 @@ function add(r,c){
 }
 function row(x,c){
  let thumb='',status='';
+ if(x.type==='Bâtiment'&&x.famille!=='Mécanique'&&P[c]){
+  const href='../Architecture/Galerie.html?c='+c+'&a='+(age||x.age)+'&id='+x.id;
+  thumb='<a class="mini" aria-label="Maquette 3D '+escapeHTML(x.nom)+'" href="'+href+'">'+svg('Bâtiment')+'<span>3D ↗</span></a>'
+ }
  if(x.modèle){
   const [i,key]=add(x,c);
   thumb='<button class="mini" aria-label="Étude 3D '+escapeHTML(x.nom)+'" onclick="openArt('+i+')">'+imageTag(key,'')+'<span>3D ↗</span></button>'
@@ -99,7 +103,7 @@ function render(){
  const flat=base&&!shift;
  const heading=flat?'Tronc commun':d?d.nom:what==='Galerie 3D'?'Galerie du Seuil':'Les 25 civilisations';
  let desc=flat?'Repères génériques d’AoE IV. Les remplacements et les accès anticipés figurent dans chaque fiche.':d?d.note:'Chaque fiche tient compte des variantes locales. Affinez la sélection avec le champ de recherche.';
- if(what==='Galerie 3D')desc='Une figurine par équipement et tenue visibles. Cliquez pour changer de rang, faire tourner le modèle et accéder au GLB. Les équipages et servants représentent les véhicules.';
+ if(what==='Galerie 3D')desc='Une figurine par équipement et tenue visibles. Pour les constructions, ouvrir la galerie des bâtiments en haut de page. Cliquez pour changer de rang, faire tourner le modèle et accéder au GLB. Les équipages et servants représentent les véhicules.';
  let html='<div class="intro"><div class="label">Aide de lecture · '+title+'</div><div class="bar"><h2>'+heading+'</h2>'+(age?'<a target="_blank" rel="noopener" href="'+D.sources[age-1]+'">Fiche '+R[age]+' ↗</a>':'')+'</div><p>'+desc+'</p>'+(age&&$('cumul').checked?'<p><strong>Cumul</strong> · Les choix alternatifs sont conservés.</p>':'')+'</div>';
  if(d)html+=enter('base','← Revenir au tronc commun')+action('Comparer les 25 peuples',"choose('all',age,true)"); 
  if(c!=='all'&&q)html+=action('Chercher dans les 25 peuples et les 4 âges',"choose('all',0,true)");

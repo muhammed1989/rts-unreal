@@ -12,7 +12,7 @@ def line(s=''):F.append(s)
 def names(t):return ' · '.join(x['nom'] for x in t) or '—'
 line('# Atlas des quatre âges')
 line()
-line('[Ouvrir l’atlas après téléchargement](Atlas.html) · [Données génériques](Generique.csv) · [Unités](Unites.csv) · [Bâtiments](Batiments.csv)')
+line('[Architecture 3D des 25 peuples](../Architecture/README.md) · [Ouvrir l’atlas après téléchargement](Atlas.html) · [Données génériques](Generique.csv) · [Unités](Unites.csv) · [Bâtiments](Batiments.csv)')
 line()
 line('## Tronc commun')
 line()

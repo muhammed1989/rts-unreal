@@ -16,7 +16,7 @@ files+=['EA.png','EB.png','.gitattributes','Manifest.json','Catalogue.js','Batim
 files+=[str(f.relative_to(src)) for f in (src/'Tools').iterdir() if f.suffix in ('.js','.py')]
 if '--maillages' not in sys.argv:
     files+=['README.md','Galerie.html','galerie.js']
-    for f in ('Atlas.html','Tools/atlas.js','Tools/page.html','README.md','Fiches.md'):copy('Atlas',f)
+    for f in ('Atlas.html','Tools/atlas.js','Tools/page.html','Tools/fiches.py','README.md','Fiches.md'):copy('Atlas',f)
 for f in files:copy('Architecture',f)
 print(len(files),'fichiers du lot architectural',flush=True)
 if '--zip' in sys.argv:

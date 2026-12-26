@@ -1,6 +1,6 @@
 # Atlas des quatre âges
 
-[Ouvrir l’atlas après téléchargement](Atlas.html) · [Données génériques](Generique.csv) · [Unités](Unites.csv) · [Bâtiments](Batiments.csv)
+[Architecture 3D des 25 peuples](../Architecture/README.md) · [Ouvrir l’atlas après téléchargement](Atlas.html) · [Données génériques](Generique.csv) · [Unités](Unites.csv) · [Bâtiments](Batiments.csv)
 
 ## Tronc commun
 
