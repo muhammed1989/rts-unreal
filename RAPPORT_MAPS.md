@@ -1,5 +1,35 @@
 # Atlas historique — Les Royaumes du Seuil
 
+## Istanbul · détroits et péninsule (51)
+
+Dans **Un joueur → Escarmouche**, sélectionner **Istanbul** (3) ou **Istanbul · Le Bosphore** (7). Le salon privilégie Immense (320 × 240) à la sélection. Le joueur peut ensuite réduire le terrain. Les deux halles principales sont espacées de 183 cases en Immense, contre 87 sur la grille standard. L’aperçu reprend la grille de la partie. Les marges des deux formats réduits ne sont pas représentées.
+
+La carte d’origine de la capture était la 3. Le prolongement de son CSV déformait le détroit et laissait un long gué dans l’axe de l’estuaire. Désormais, les deux variantes utilisent une même échelle horizontale et verticale pour les côtes. L’Atlas décale le chenal et prolonge la péninsule. Deux ponts de bois maintiennent la circulation terrestre. Ils constituent un choix de jeu, sans prétention de reconstitution de 1453.
+
+Les proportions s’inspirent de [l’étude géotechnique sur la Corne d’Or](https://www.issmge.org/uploads/publications/1/30/2001_04_0002.pdf#page=2) (7,5 km, jusqu’à 700 m à l’embouchure) et de [The Sea of Marmara](https://www.marmara.gov.tr/uploads/old-site/2022/06/The-Sea-of-Marmara-TUDAV-2016.pdf#page=316) (environ 2,5 km à la sortie sud du Bosphore). Les sinuosités et les reliefs sont dessinés pour une escarmouche à échelle réduite. Les coordonnées ne sont pas géoréférencées.
+
+### Mesures et contrôles
+
+Le test lit le terrain jouable. Il mesure le Bosphore sur une ligne au sud du pont central, la Corne d’Or et la terre jusqu’à Marmara sur une colonne à l’ouest du confluent. Les valeurs sont des coupes locales en cases, pas des moyennes.
+
+| Carte et capture | Grille | Bosphore | Corne d’Or | Péninsule | Départs validés |
+|---|---:|---:|---:|---:|---:|
+| [Istanbul](Saved/Detroit51-Istanbul.png) | 224 × 168 | 27 | 5 | 42 | 24 |
+| [Istanbul immense](Saved/Detroit51-IstanbulXL.png) | 320 × 240 | 42 | 10 | 62 | 8 |
+| [Bosphore](Saved/Detroit51-Bosphore.png) | 224 × 168 | 27 | 5 | 46 | 24 |
+| [Bosphore immense](Saved/Detroit51-BosphoreXL.png) | 320 × 240 | 42 | 10 | 69 | 8 |
+
+[Ancienne carte](Saved/Detroit51-Avant.png) · [Vue de contrôle élargie](Saved/Detroit51-VueEnsemble.png) · [Salon](Saved/Detroit51-Salon.png). Cette dernière capture utilise le format imposé par la ligne de commande. Le panorama élargi est réservé aux essais.
+
+Sous Unreal 5.9 Win64 Development, les quatre essais valident les deux traversées simulées (éclaireur et canon), une liaison Recast, deux rives aménageables, des pentes praticables plafonnées à 65 cm par case et les ressources des huit départs. Le total de 24 correspond à huit départs sur chacune des trois tailles utilisant la grille standard. Aucun avertissement LogMaterial dans ces quatre journaux. Les tests ne couvrent pas chaque trajet possible.
+
+Pour reproduire dans le paquet Windows, utiliser `-EssaiRTS -Atlas42 -Vallee=3 -SansHUD -benchmark -fps=30 -benchmarkseconds=3.6 -windowed -ResX=1600 -ResY=900 -nosound`. Remplacer 3 par 7 pour la variante Atlas. Ajouter `-Grande38` pour Immense, `-Panorama51` pour la vue élargie et `-PhotoRTS="C:/Jeux/RTS-Unreal/Saved/IstanbulControle.png"` pour une capture. Rechercher `DETROIT51` avec `ok=1`, `grille=1`, `arrivees=2` et `Recast=1`.
+
+La campagne utilise toujours Istanbul.csv. Le test `-EssaiRTS -Campagne -TestHalage50` valide les 12 navires et la brèche. Les 74 avertissements de matériaux déjà suivis dans [la QA Galata](docs/qa_galata1453.md) persistent sur ce mode.
+
+Les anciennes sauvegardes 3601 conservent leurs terrains, y compris le CSV LibreIstanbul et l’ancienne génération de la carte 7. Le marqueur 3602 est réservé aux nouvelles escarmouches de ces deux cartes. L’ancien exécutable ne peut pas les relire. Test sur Istanbul immense à huit joueurs, reprise d’une partie de chaque version au tour 210, 76 pions pour 3601 et 77 pour 3602. Les essais utilisent Controle36.sav dans le paquet temporaire, hors des sauvegardes du joueur.
+
+
 ## Accès et périmètre
 
 Dans **Un joueur → Escarmouche**, ouvrir la liste **Territoire**. Les sept cartes existantes (0–6) sont conservées. Les dix nouveaux territoires occupent les indices 7–16. Istanbul et Rome ont ainsi chacun deux variantes. La campagne utilise toujours la carte 3.

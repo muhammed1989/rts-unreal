@@ -183,6 +183,7 @@ void AFrontHUD::Demarrer(bool Siege)
 {
     for(auto& G:Groupes)G.Reset();
     Dernier=Numero=-1;
+    if(Reprise.IsEmpty())Paysage.AncienDetroit=false;
     FPaysage::Format(!Siege && Portail.Solo.Taille==3);
     UniteMini=300.*Colonnes/256.;
     Partie=Paysage.Creer(GetWorld(),Carte,Siege) && Paysage.BasesConnectees(Siege) && Jeu.Init(Civ,Paysage.Sol,Paysage.Hauteur,Siege,Portail.Solo) && Jeu.OuvrirPort(Paysage);

@@ -40,9 +40,50 @@ double Route(int K,double X)
     default:return 1.8*FMath::Sin(.17*X);
     }
 }
-void Generer(int K,int W,int H,TArray<int32>& Types,TArray<int32>& Z)
+// Une seule échelle pour les deux axes. Les centres des camps restent ceux de
+// FPaysage. Les distances côtières ne dépendent pas de la taille des clairières.
+struct FDetroit
+{
+    bool Mer, Passage;
+    double Altitude;
+};
+
+FDetroit Bosphore(FVector2D P,bool Atlas,double Grain)
+{
+    const double X=P.X,Y=P.Y;
+    // Le chenal s'élargit vers Haydarpasa et se resserre au nord de la pointe.
+    // Les deux rives ont des caps distincts. Dans ces unités 25 cases environ
+    // représentent la sortie sud, et 7 l'embouchure de la Corne d'Or.
+    const double Sud=FMath::SmoothStep(-36.,8.,Y);
+    const double Axe=1.2+5.4*FMath::Sin(.102*Y+.32)+2.*FMath::Sin(.19*Y)
+                     + (Atlas ? -2. : 1.) + .65*Grain;
+    const double Rayon=7.6+5.1*Sud+.65*FMath::Sin(.23*Y)+.44*Grain;
+    const double Ouest=Axe-Rayon-3.4*FMath::SmoothStep(4.,17.,Y);
+    const double Est=Axe+Rayon+1.6*FMath::Sin(.31*Y+.8);
+    const bool Canal=X>=Ouest && X<=Est;
+
+    // Eyüp, les deux coudes de l'estuaire, Galata et la pointe du Sérail.
+    const double T=FMath::Clamp((-X-10.)/62.,0.,1.);
+    const double Chenal=-12.-31.*T-9.*FMath::Sin(3.14159*T)+2.6*FMath::Sin(6.28*T)-1.4*FMath::Sin(12.56*T)
+                         +.65*Grain+(Atlas?3.*T:0.);
+    const double Demi=(3.55-1.85*T+.32*FMath::Sin(18.*T))*
+                      FMath::Sqrt(FMath::Clamp((X+73.)*.18,0.,1.));
+    const bool Corne=X<0 && FMath::Abs(Y-Chenal)<Demi;
+    // Une presqu'île profonde et deux baies distinctes, sans découpe au droit des halls.
+    const double Cote=18.+24.*FMath::SmoothStep(10.,55.,FMath::Abs(X))
+        +4.6*FMath::Sin(X*.105)+1.4*FMath::Sin(X*.29)+2.4*Grain
+        +(X>0?7.:0.)+(Atlas?6.:0.);
+    const bool Marmara=Y>Cote;
+    const double Galata=FMath::Max(0.,1.-FVector2D(X+20.,Y+23.).Size()/13.);
+    const double Scutari=FMath::Max(0.,1.-FVector2D(X-31.,Y+30.).Size()/18.);
+    return {Canal||Corne||Marmara,Canal&&!Marmara,535.*Galata+625.*Scutari};
+}
+
+void Generer(int K,int W,int H,TArray<int32>& Types,TArray<int32>& Z,int Carte=INDEX_NONE)
 {
     const FRepere R(W);
+    const bool Detroit=K==0 && Carte!=INDEX_NONE;
+    const double Echelle=W==320?1.55:1.;
     Types.Init(Libre,W*H);
     Z.Init(0,W*H);
     for(int J=0;J<H;++J)for(int I=0;I<W;++I){
@@ -56,12 +97,22 @@ void Generer(int K,int W,int H,TArray<int32>& Types,TArray<int32>& Z)
         const double Ravin=FMath::Abs(X+3.1*FMath::Sin(.33*Y)+1.4*Dent);
         const double Bord=FMath::Max(U-72.,V-39.)+5*Bruit;
         double Alt=95.+61*Bruit;
-        bool Mer=false,Roc=false;
+        bool Mer=false,Roc=false,Passage=false;
         auto Colline=[&](double A,double B,double Rayon){
             return 1.-FMath::SmoothStep(0.,Rayon,FVector2D(X-A,Y-B).Size());
         };
         switch(K){
-        case 0: // Bosphore et estuaire de la Corne d'Or, trois traversées
+        case 0:
+            if(Detroit){
+                const FVector2D Local((I-R.OX)/Echelle,(J-R.OY)/Echelle);
+                const auto Cote=Bosphore(Local,Carte==Debut,Bruit+.35*Dent);
+                Mer=Cote.Mer;
+                Passage=Cote.Passage;
+                Alt+=Cote.Altitude+270.*Colline(-18,10,14);
+                Roc=(Y<-48+4*Bruit && U>19 && U<47) || (U>69+8*Bruit && Y<17);
+                break;
+            }
+            // Anciennes sauvegardes de la variante Atlas.
             Mer=FMath::Abs(X-6.*FMath::Sin(Y*.091))<8.+2.*Bruit ||
                 (X<0 && X>-36 && FMath::Abs(Y+11.-.51*X)<4.+.08*X+Bruit) || Y>48+6*Bruit;
             Alt+=360*(Colline(-18,17,14)+Colline(18,-15,14));
@@ -116,13 +167,21 @@ void Generer(int K,int W,int H,TArray<int32>& Types,TArray<int32>& Z)
         // Les accès des deux côtés ont le même gabarit, même sur les cartes réduites.
         const double Base=FMath::Max(FMath::Abs(U-43.5)/R.SX,V/R.SY);
         const double Plat=FMath::Max(FMath::Max((43.5-U)/R.SX-13.,(U-43.5)/R.SX-27.),V/R.SY-24.);
-        const bool Axe=L<=2.65 || (Flanc<2.7 && K!=4 && K!=8);
-        if(Plat<.6+1.6*Bruit){Mer=false;Roc=false;}
+        const int Ligne=J-int(R.OY);
+        const bool Axe=Detroit ? (FMath::Abs(Ligne)<=3 || FMath::Abs(Ligne+FMath::RoundToInt(33.*Echelle))<=3) :
+            L<=2.65 || (Flanc<2.7 && K!=4 && K!=8);
+        if(Plat<.6+1.6*Bruit){
+            if(!Detroit)Mer=false;
+            Roc=false;
+        }
         if(Axe && U<44)Roc=false;
-        if((D<8.7 && K!=4 && K!=0 && K!=1) || (U>=3.3 && U<=7.6 && V>=3 && V<=6.5)){Mer=false;Roc=false;}
+        if(!Detroit && ((D<8.7 && K!=4 && K!=0 && K!=1) || (U>=3.3 && U<=7.6 && V>=3 && V<=6.5))){Mer=false;Roc=false;}
         Alt=FMath::Lerp(96.,FMath::Max(20.,Alt),FMath::SmoothStep(0.,7.,Plat));
         if(Mer){
-            const bool Pont=(Axe && U<44 && K!=4) || (K==2 && (Ravin<3.1 || FMath::Abs(Ravin-16)<3.4));
+            // Ne jamais transformer l'axe de la Corne d'Or en gué longitudinal.
+            const bool Pont=Detroit ? (Passage && (FMath::Abs(Ligne)<=1 ||
+                FMath::Abs(Ligne+FMath::RoundToInt(33.*Echelle))<=1)) :
+                (Axe && U<44 && K!=4) || (K==2 && (Ravin<3.1 || FMath::Abs(Ravin-16)<3.4));
             Types[Q]=Pont?Gue:Eau;
             Z[Q]=Pont?-32:-185;
         }else if(Roc){
@@ -131,7 +190,8 @@ void Generer(int K,int W,int H,TArray<int32>& Types,TArray<int32>& Z)
             Z[Q]=FMath::RoundToInt(Alt+Pic*(.86+.56*Bruit+.23*Dent));
         }else{
             const float Masse=FMath::PerlinNoise2D(P*.177+FVector2D(38.,K*9.));
-            if(!Axe && Base>21 && Plat>1 && D>10 && U>4 && Masse>.43-Profils[K].Arbres*.0013)
+            if(!Axe && (!Detroit || V>8 || U>26) && Base>21 && Plat>1 && D>10 && U>4 &&
+               Masse>(Detroit?.398:.43)-Profils[K].Arbres*.0013)
                 Types[Q]=Bois;
             Z[Q]=FMath::RoundToInt(Alt);
         }
@@ -178,7 +238,8 @@ void Generer(int K,int W,int H,TArray<int32>& Types,TArray<int32>& Z)
         }
         // Deux gisements contestés de chaque côté du chemin haut.
         for(int DY:{-1,1})for(int X=4;X<=6;++X)for(int Y=4;Y<=5;++Y){
-            const int Q=int(R.OX+S*.5)+S*X+(int(R.OY)+Y*DY)*W;
+            const int Ecart=Detroit?FMath::RoundToInt(22.*Echelle):0;
+            const int Q=int(R.OX+S*.5)+S*(X+Ecart)+(int(R.OY)+Y*DY)*W;
             if(Types[Q]==Libre)Types[Q]=DY<0?Or:Pierre;
         }
     }

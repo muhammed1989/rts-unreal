@@ -1,4 +1,9 @@
 # Les Royaumes du Seuil
+
+## U51 · Istanbul en escarmouche
+
+Les variantes 3 et 7 utilisent les côtes d’Atlas42.inl et les ponts de Rives44.inl. Le salon propose Immense à la sélection. Les anciennes sauvegardes et la campagne gardent leurs cartes. Voir [le rapport des cartes](RAPPORT_MAPS.md) pour les mesures, les limites et le contrôle de navigation.
+
 ## U26 · Cavalerie et uniformes
 Branche u26/cavalerie. Windows dans Builds/U26/Windows. Les rangs II, III et IV de l’écurie ont des coûts, vitesses et statistiques distincts. La garde du Saray se recrute à l’écurie, le janissaire au Saray. Le chevalier royal français et l’éclaireur gardent leurs propres règles. Galop.h génère les montures articulées et les triangles des vignettes. Uniforme26.h contient les portraits, le manteau et les accessoires du janissaire. Références visuelles fournies par le joueur, géométrie locale.
 Contrôle avec -EssaiRTS -Arsenal24 -Focus24=Stable et -Peuple=0, 1 ou 2. Vérifier RTS_CAV26 et RTS_LOT24. -Campagne -Revue26 place les unités en ligne pour les captures. Ces placements ne changent pas les départs normaux.

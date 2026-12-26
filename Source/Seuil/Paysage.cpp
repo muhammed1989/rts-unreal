@@ -1308,15 +1308,16 @@ TArray<FString> FPaysage::Cartes()
     return Noms;
 }
 
-bool FPaysage::ApercuHistorique(int32 Carte,TArray<uint8>& Mini)
+bool FPaysage::ApercuHistorique(int32 Carte,TArray<uint8>& Mini,bool Immense)
 {
-    const int K=Carte-Atlas42::Debut;
+    const int K=Istanbul(Carte)?0:Carte-Atlas42::Debut;
     if(K<0 || K>=int(UE_ARRAY_COUNT(Atlas42::Profils)))return false;
     TArray<int> Types,Z;
-    Atlas42::Generer(K,224,168,Types,Z);
+    const int W=Immense?320:224,H=Immense?240:168;
+    Atlas42::Generer(K,W,H,Types,Z,Carte);
     Mini.Init(0,56*42);
     for(int Y=0;Y<42;++Y)for(int X=0;X<56;++X){
-        const int I=4*X+2+224*(4*Y+2);
+        const int I=(2*X+1)*W/112+W*((2*Y+1)*H/84);
         Mini[X+56*Y]=Types[I]==Eau?1:Types[I]==Falaise?2:Types[I]==Bois?4:Z[I]>370?3:0;
     }
     return true;
@@ -1411,10 +1412,11 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
     FPaysage Donnees;
     const TArray<FEntreeAtlas> Atlas = LireAtlas();
     if(!Monde)return false;
-    const int K42=Carte-Atlas42::Debut;
+    const bool Detroits=!Siege && Istanbul(Carte) && !AncienDetroit;
+    const int K42=Detroits?0:Carte-Atlas42::Debut;
     if(Siege && K42>=0)return false;
     if(K42>=0 && K42<int(UE_ARRAY_COUNT(Atlas42::Profils)))
-        Atlas42::Generer(K42,Largeur,Profondeur,Donnees.Sol,Donnees.Hauteur);
+        Atlas42::Generer(K42,Largeur,Profondeur,Donnees.Sol,Donnees.Hauteur,Detroits?Carte:INDEX_NONE);
     else if(!Atlas.IsValidIndex(Carte) || !Munir(Donnees.Sol,Donnees.Hauteur,
         (!Siege && Carte>=3 ? FString(TEXT("Libre")) : FString()) + Atlas[Carte].Fichier))return false;
     if(!Siege && !Donnees.BasesConnectees(false))return false;
@@ -1578,7 +1580,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
     Pilote.Surface=&Terrain;
     FPrairie47 Prairie;
     Prairie.Preparer(Siege);
-    if(!Siege)Relief44::Ponts(Futaie,Sol,Aspect);
+    if(!Siege)Relief44::Ponts(Futaie,Sol,Aspect,Detroits);
     FRandomStream Alea(11939 + Carte);
     for (int32 Y = 0; Y < Profondeur; ++Y)
     for (int32 X = 0; X < Largeur; ++X)

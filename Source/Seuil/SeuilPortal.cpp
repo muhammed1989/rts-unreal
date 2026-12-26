@@ -41,7 +41,7 @@ bool FSeuilPortal::Opposition() const{
 void FSeuilPortal::LireCarte(int32 Map){
     Apercu=Map;
     ReliefCarte.Reset();
-    if(FPaysage::ApercuHistorique(Map,ReliefCarte))return;
+    if(FPaysage::ApercuHistorique(Map,ReliefCarte,FPaysage::Istanbul(Map) && Solo.Taille==3))return;
     const FString Root=FPaths::ProjectContentDir()/TEXT("Vallees");
     TArray<FString> Atlas,Rows;
     if(Map<0 || !FFileHelper::LoadFileToStringArray(Atlas,*(Root/TEXT("Atlas.csv"))) || !Atlas.IsValidIndex(Map+1))return;
@@ -98,8 +98,11 @@ int FSeuilPortal::Valeur(int Id,int Civ,int Map) const{
 }
 void FSeuilPortal::Appliquer(int Id,int ValeurChoisie,int& Civ,int& Map){
     if(Id==93)Solo.Joueurs=ValeurChoisie+2;
-    else if(Id==97)Map=ValeurChoisie;
-    else if(Id==100)Solo.Taille=ValeurChoisie;
+    else if(Id==97){
+        if(Map!=ValeurChoisie && FPaysage::Istanbul(ValeurChoisie))Solo.Taille=3;
+        Map=ValeurChoisie;
+    }
+    else if(Id==100){Solo.Taille=ValeurChoisie;Apercu=-1;}
     else if(Id==101)Solo.Plafond=50*(1+ValeurChoisie);
     else if(Id==102)Solo.Difficulte=ValeurChoisie;
     else if(Id==103)Solo.Vitesse=ValeurChoisie;
@@ -188,7 +191,7 @@ int32 FSeuilPortal::Input(APlayerController* PC,FVector2D Mouse,float L,float H,
         return 0;
     }
     if(Screen==Page::Setup && Maps){
-        Map=(Map+Maps+V)%Maps;
+        if(V)Appliquer(97,(Map+Maps+V)%Maps,Civ,Map);
         Solo.Joueurs=FMath::Clamp(Solo.Joueurs+U,2,8);
         if(Key(EKeys::T))Id=104;
     }
@@ -412,7 +415,7 @@ void FSeuilPortal::Draw(AHUD* Hud,UCanvas* Canvas,FVector2D Mouse,float L,float 
         }
         Text(1027,114,TEXT("Territoire"),19,Gold,true);
         Text(1027,155,TEXT("↑ ↓   Changer de carte"),15,Ivory);
-        Text(1027,186,Map>=7?TEXT("Atlas historique"):TEXT("Aperçu central"),14,Muted);
+        Text(1027,186,FPaysage::Istanbul(Map)?TEXT("Bosphore et Corne d’or"):Map>=7?TEXT("Atlas historique"):TEXT("Aperçu central"),14,Muted);
         Champ(97,834,234,390,Maps.IsValidIndex(Map)?Maps[Map]:FString(TEXT("Aucune carte")));
         const TCHAR* Niveaux[]={TEXT("Facile"),TEXT("Normale"),TEXT("Difficile")};
         const TCHAR* Vitesses[]={TEXT("Lente  × 0,5"),TEXT("Normale  × 1"),TEXT("Rapide  × 2")};

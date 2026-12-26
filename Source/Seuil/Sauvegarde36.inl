@@ -12,9 +12,11 @@ bool AFrontHUD::FichierSolo(bool Lire)
         FMemoryReader Ar(Octets);
         uint32 Version=0,Controle=0;
         Ar<<Version<<Controle;
-        if(Version!=3601 || Controle!=FCrc::MemCrc32(Octets.GetData()+8,Octets.Num()-8))return false;
+        if((Version!=3601 && Version!=3602) || Controle!=FCrc::MemCrc32(Octets.GetData()+8,Octets.Num()-8))return false;
         Entete(Ar);
         if(!Peuples.IsValidIndex(Civ) || !Cartes.IsValidIndex(Carte))return false;
+        if(Version==3602 && !FPaysage::Istanbul(Carte))return false;
+        Paysage.AncienDetroit=Version==3601 && FPaysage::Istanbul(Carte);
         Reprise.Append(Octets.GetData()+Ar.Tell(),Octets.Num()-int(Ar.Tell()));
         Demarrer();
         Reprise.Reset();
@@ -22,7 +24,7 @@ bool AFrontHUD::FichierSolo(bool Lire)
     }
     if(!Partie || Jeu.Siege || Fondation || Jeu.Fin>=0)return false;
     FMemoryWriter Ar(Octets);
-    uint32 Version=3601,Controle=0;
+    uint32 Version=FPaysage::Istanbul(Carte) && !Paysage.AncienDetroit?3602:3601,Controle=0;
     Ar<<Version<<Controle;
     Entete(Ar);
     Ar<<Vitesse<<Zoom<<Centre;

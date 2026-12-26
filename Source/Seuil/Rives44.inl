@@ -1,7 +1,7 @@
 namespace Relief44
 {
 // Regrouper les gués contigus en rubans, avec un tablier d'un seul tenant et deux parapets.
-void Ponts(FGeometrie& G,const TArray<int>& Types,EAspect Aspect)
+void Ponts(FGeometrie& G,const TArray<int>& Types,EAspect Aspect,bool Detroit)
 {
     if(!Pont(Aspect))return;
     const int K=Atlas42::Id(Aspect);
@@ -46,6 +46,38 @@ void Ponts(FGeometrie& G,const TArray<int>& Types,EAspect Aspect)
             return FVector((X+Deb)*Pas,FMath::Lerp(Y0,Y1,T)*Pas,-28.+H);
         };
         FRandomStream Teinte(7022+Q);
+        if(Detroit){
+            // Le tablier suit les trois rangées navigables. Les flotteurs et les
+            // bittes débordent uniquement sur l'eau, sans collision ajoutée.
+            const FLinearColor BoisSec(.34f,.19f,.084f),Chene(.13f,.069f,.034f),Fer(.054f,.068f,.069f);
+            for(int I=0;I<W*6;++I){
+                const double X=I/6.-.5,FinPlanche=X+1./6.;
+                const float Nuance=Teinte.FRandRange(.76f,1.15f);
+                for(int J=0;J<3;++J){
+                    const double T=J/3.,V=(J+1)/3.;
+                    Ouvrage.Face(Point(X,T,0),Point(FinPlanche,T,0),Point(FinPlanche,V,0),Point(X,V,0),
+                        BoisSec*Nuance*(J==1?1.18f:.86f));
+                }
+                for(int S:{-1,1}){
+                    const double T=S<0?0.:1.;
+                    const FVector A=Point(X,T,0),B=Point(FinPlanche,T,0);
+                    const FVector M=(A+B)*.5;
+                    const double Angle=FMath::Atan2(B.Y-A.Y,B.X-A.X);
+                    Ouvrage.Blocage(M.X,M.Y,-66,(A-B).Size()+1,40,58,Chene,Angle);
+                    Ouvrage.Blocage(M.X,M.Y,18,(A-B).Size()+1,22,17,BoisSec,Angle);
+                    if(I%5==2){
+                        Ouvrage.Blocage(M.X,M.Y,-80,39,39,142,Chene,Angle);
+                        Ouvrage.Blocage(M.X,M.Y,62,43,43,10,Fer,Angle);
+                    }
+                    if(I%10==5 && I>7 && I<W*6-7){
+                        Ouvrage.Blocage(M.X,M.Y+S*54,-81,122,136,54,Chene);
+                        Ouvrage.Blocage(M.X,M.Y+S*54,-27,87,116,7,BoisSec);
+                        Ouvrage.Blocage(M.X,M.Y+S*105,-23,102,12,8,Fer);
+                    }
+                }
+            }
+            continue;
+        }
         for(int I=0;I<W*5;++I){
             const double X=I*.2-.5;
             const int Dalles=PierreLocale?13:3;

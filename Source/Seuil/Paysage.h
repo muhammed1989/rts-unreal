@@ -40,7 +40,9 @@ public:
     TArray<int32> Hauteur;
 
     static TArray<FString> Cartes();
-    static bool ApercuHistorique(int32 Carte,TArray<uint8>& Mini);
+    static bool Istanbul(int32 Carte){return Carte==3 || Carte==7;}
+    static bool ApercuHistorique(int32 Carte,TArray<uint8>& Mini,bool Immense);
+    bool AncienDetroit=false; // sauvegardes 3601, géométrie d'origine
     bool VerifierNav(UWorld* Monde) const;
     bool Creer(UWorld* Monde, int32 Carte, bool Siege);
     bool BasesConnectees(bool Siege=false) const;

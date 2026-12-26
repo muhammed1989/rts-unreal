@@ -33,7 +33,7 @@ for(int Taille42:{0,1,2,3}){
 int Trajets42=0;
 int Arrivees42=0;
 int Ports42=0;
-if(Carte==7 || Carte==12){
+if(FPaysage::Istanbul(Carte) || Carte==12){
     for(int Rive:{-1,1}){
         bool Place=false;
         for(int Q=0;Q<Paysage.Sol.Num() && !Place;++Q)
@@ -79,8 +79,36 @@ Grille42=Grille42 && Arrivees42==2 && Pente42<=65 && Bases42==(Colonnes==320?8:2
 UE_LOG(LogTemp,Display,TEXT("ATLAS42 carte=%d grille=%d bases=%d pente=%d trajets=%d"),Carte,Grille42,Bases42,Pente42,Trajets42);
 Centre=FVector((FPaysage::BaseOuest.X+FPaysage::BaseEst.X)*150.,300.*(FPaysage::BaseEst.Y-4),0);
 Zoom=Carte==13?30900:Carte==11?18300:Carte==15?20700:25500;
+if(FPaysage::Istanbul(Carte) && !Paysage.AncienDetroit){
+    const double Echelle=Colonnes==320?1.55:1.;
+    const int X0=(FPaysage::BaseEst.X+FPaysage::BaseOuest.X)/2,Y0=FPaysage::BaseOuest.Y;
+    auto Eau51=[&](int X,int Y){return Paysage.Sol[X+Y*Colonnes]==1;};
+    // Coupes réelles de la grille, entre les ponts et à l'ouest du confluent.
+    int O=X0,E=X0;
+    const int Sud=Y0+FMath::RoundToInt(8*Echelle);
+    while(O>0 && Eau51(O,Sud))--O;
+    while(E+1<Colonnes && Eau51(E,Sud))++E;
+    const int XCorne=X0-FMath::RoundToInt(24*Echelle);
+    int A=Y0,B=Y0,C=Y0;
+    while(A>0 && !Eau51(XCorne,A))--A;
+    B=A;
+    while(B>0 && Eau51(XCorne,B))--B;
+    while(C+1<LignesCarte && !Eau51(XCorne,C))++C;
+    const bool Proportions=A>B && C+1<LignesCarte && E-O-1>=3*(A-B) && C-A-1>=32*Echelle;
+    Grille42&=Proportions;
+    UE_LOG(LogTemp,Display,TEXT("DETROIT51 carte=%d largeur=%d bosphore=%d corne=%d presquile=%d ok=%d"),Carte,Colonnes,E-O-1,A-B,C-A-1,Proportions);
+    Centre.X-=3600*Echelle;
+    Zoom=Colonnes==320?34500:26500;
+}
 if(Carte==9 || Carte==13)Centre.Y-=2400;
 Cadrer();
+if(FPaysage::Istanbul(Carte) && FParse::Param(FCommandLine::Get(),TEXT("Panorama51"))){
+    // Montrer tout l'estuaire et les deux départs dans le même plan de contrôle.
+    const double Distance=Colonnes==320?63600.:42800.;
+    const FVector PointVue((Colonnes*.5-10)*300.,(FPaysage::BaseEst.Y-8)*300.,0.);
+    const FRotator Angle(-68.,-90.,0.);
+    Vue->SetActorLocationAndRotation(PointVue-Angle.Vector()*Distance,Angle);
+}
 // Photographies optionnelles, uniquement dans le contrôle de carte hors partie.
 if((Carte==7 || Carte==11) && Colonnes==224){
     if(FParse::Param(FCommandLine::Get(),TEXT("VuePilote45"))){
