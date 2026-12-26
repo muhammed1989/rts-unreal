@@ -82,21 +82,21 @@ public:
     }
     // Input is the map owner's sampled polyline in world XY, including both ends.
     template<class Points>
-    bool HaulRoute(const Points& samples){
+    bool HaulRoute(const Points& samples,double halfWidth=540.){
         XY start{},prev{};
         bool first=true,valid=false;
         for(const auto& point:samples){
             const XY p{double(point.X),double(point.Y)};
             if(first){start=p;first=false;}
             else if(p.x!=prev.x || p.y!=prev.y){
-                Segment(Zone::Haul,prev,p,540.);
+                Segment(Zone::Haul,prev,p,halfWidth);
                 valid=true;
             }
             prev=p;
         }
         if(valid){
-            Segment(Zone::Landing,start,start,660.);
-            Segment(Zone::Landing,prev,prev,660.);
+            Segment(Zone::Landing,start,start,halfWidth+120.);
+            Segment(Zone::Landing,prev,prev,halfWidth+120.);
         }
         return valid;
     }

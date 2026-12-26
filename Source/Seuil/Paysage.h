@@ -12,7 +12,9 @@ class FPaysage
 public:
     // One active match per game process. Set before building terrain and simulation.
     inline static int32 Largeur=224, Profondeur=168, Surface=224*168;
-    static void Format(bool Immense){
+    static void Format(bool Immense,bool Siege=false){
+        if(Siege){Largeur=FPlan50::Largeur; Profondeur=FPlan50::HauteurGrille; Surface=Largeur*Profondeur;
+            BaseOuest=FIntPoint(64,63); BaseEst=FIntPoint(151,63); return;}
         Largeur=Immense?320:224;
         Profondeur=Immense?240:168;
         Surface=Largeur*Profondeur;

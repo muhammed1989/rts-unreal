@@ -32,7 +32,7 @@ struct FCote1453
         // A single water sheet. Opaque land clips it at the actual waterline.
         for(const auto& P:{FVector2D(-5,-5),FVector2D(Largeur+5,-5),
                            FVector2D(Largeur+5,Profondeur+5),FVector2D(-5,Profondeur+5)})
-            Mer.Ajouter(FVector(P*Pas,NiveauEau+.35),FVector::UpVector,FLinearColor::White);
+            Mer.Ajouter(FVector(P*Pas,NiveauEau),FVector::UpVector,FLinearColor::White);
         Mer.Triangle(0,1,2);
         Mer.Triangle(0,2,3);
     }
@@ -46,7 +46,7 @@ struct FCote1453
         // Derive both tide bands from the corridor, not hardcoded map coordinates.
         for(int I=0;I<2;++I){
             int J=I?P.Axe.Num()-1:0;
-            while(P.Axe.IsValidIndex(J) && P.Axe[J].Z<-22.)J+=I?-1:1;
+            while(P.Axe.IsValidIndex(J) && P.Axe[J].Z<38.)J+=I?-1:1;
             const auto& Bord=P.Axe[FMath::Clamp(J,0,P.Axe.Num()-1)];
             Eau53->SetVectorParameterValue(I?TEXT("Sortie"):TEXT("Entree"),FLinearColor(float(Bord.X),float(Bord.Y),0.,1.));
         }

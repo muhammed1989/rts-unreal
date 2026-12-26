@@ -14,8 +14,10 @@ struct FRelief
     // et sa diagonale exacte pour éviter les pierres flottantes au niveau de la rive.
     double SolVisuel(FVector2D P)const
     {
-        const int W=(Largeur+10)*ResolutionSol+1;
-        const double X=(P.X+5.)*ResolutionSol,Y=(P.Y+5.)*ResolutionSol;
+        const bool Campagne54=Largeur==FPlan50::Largeur && Profondeur==FPlan50::HauteurGrille;
+        const int W=Campagne54?ResolutionSiege54:(Largeur+10)*ResolutionSol+1;
+        const double X=(P.X+5.)*((W-1)/double(Largeur+10));
+        const double Y=(P.Y+5.)*(Campagne54?(W-1)/double(Profondeur+10):double(ResolutionSol));
         const int I=int(Y)*W+int(X);
         const double DX=X-int(X),DY=Y-int(Y);
         const auto& T=Surface->Sommets;

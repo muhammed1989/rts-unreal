@@ -10,22 +10,22 @@ Pour saper les murailles maritimes, détruire une section de la façade nord de 
 
 ## Repères
 
-Grille 224 × 168. Une case vaut 300 cm. Ajouter (52, 21) aux couples locaux du tableau pour obtenir la grille globale. L’axe Y croît vers le sud. La mer est à −60 cm. La sélection des eaux repose sur les cases réellement navigables de la carte de campagne. Les masques de `FPlan50::Zones` sont combinables avec `Dans(I, EZone50::...)`.
+Grille 500 × 375 (1 500 × 1 125 m). Une case vaut 300 cm. Ajouter (52, 21) aux couples locaux du tableau pour obtenir la grille globale. L’axe Y croît vers le sud. La mer est à 0 cm. La surface continue couvre le fond visuel jusqu’à −14 m. La grille de simulation conserve les hauteurs côtières pour le calcul des rampes. Le terrain procédural utilise 1 009 × 1 009 sommets, marge visuelle de cinq cases incluse. La résolution est définie par FPlan50::Echantillons. Le paramètre -Relief2017 sélectionne 2 017 × 2 017 sur le même composant de terrain. Cette option demande un nouveau contrôle de mémoire et de temps de construction. La sélection des eaux repose sur les cases réellement navigables de la carte de campagne. Les masques de `FPlan50::Zones` sont combinables avec `Dans(I, EZone50::...)`.
 
 | Zone | Définition locale sur la carte de jeu |
 |---|---|
 | Bosphore | Eaux orientales du détroit et de son entrée jusqu’au raccord méridional |
-| Corne d’Or | Eau intérieure à l’ouest de x 80, 0 ≤ y < 37 |
+| Corne d’Or | Eau intérieure du côté négatif de CoteChaine hors barrage, x < 85, −16 ≤ y < 37 |
 | Marmara | Eaux au sud du détroit et baie du camp occidental |
-| Galata | Terre entre x 50 et 86, y 9 à 30. Tour à (69,23) |
-| Couloir | Rayon de 540 cm autour de l’axe, de (91,17) à (59,30) |
+| Galata | Terre entre x 50 et 86, y −7 à 14. Tour à (69,7) |
+| Couloir | Rayon de 900 cm autour de l’axe, de (91,1) à (59,14) |
 | Théodose | Indices de la double enceinte dans `FPaysage::Theodose`, distincts de la ligne maritime |
 
-Le barrage relie (80,29) à (80,37). Les six cases d’eau x 80, y 31 à 36 sont fermées dans `Navigable` tant que le verrou est actif. Le point sud reprend les PV et les impacts de la courtine existante. Les sections de la sape sont les vrais remparts de y 37, x 43 à 79. Le terrain n’est pas transformé en eau pour simuler le contournement.
+Le barrage relie (85,10) à (54,37) sur 123,3 m. Les cases touchées par le segment, même en coin, sont fermées dans `Navigable` tant que le verrou est actif. Le point sud reprend les PV et les impacts de la courtine existante. Les sections de la sape sont les vrais remparts de y 37, x 43 à 79. Le terrain n’est pas transformé en eau pour simuler le contournement.
 
 ## Mouvement et rendu
 
-Les neuf points locaux sont (91,17), (85,17), (78,15), (70,14), (62,15), (56,19), (56,24), (58,28), (59,30). La spline de Catmull-Rom uniforme est échantillonnée en 192 segments. `Plan50.Axe` contient les positions monde en cm après raccord au relief et `Abscisses` les distances 3D cumulées. Pour le masque des berges, utiliser XY en cm et réserver 720 cm autour de l’axe. Les rondins et les maillons sont procéduraux. Le composant `Chaine50` utilise le matériau existant `M_Relief`. Les coques sont les acteurs existants de GalereAmirale et Felouque.
+Les neuf points locaux sont (91,1), (85,1), (78,-3), (70,-5), (62,-3), (56,3), (56,8), (58,12), (59,14). La spline de Catmull-Rom uniforme est échantillonnée en 192 segments. `Plan50.Axe` contient les positions monde en cm après raccord au relief et `Abscisses` les distances 3D cumulées. Pour le masque des berges, utiliser XY en cm et réserver 1 080 cm autour de l’axe. Deux passes bornent la pente longitudinale à 0,305 (16,96°). Les rondins suivent le profil à pas de 78 cm, les maillons suivent la diagonale. Les seuils de début du fondu restent 5 000, 6 100 et 7 800 cm. Rejouer Tools/FoliageGrounding/TestCoast.cpp depuis la racine pour contrôler les trois budgets et la marge de 180 cm au-delà de la piste. Le composant `Chaine50` utilise le matériau existant `M_Relief`. Les coques sont les acteurs existants de GalereAmirale et Felouque.
 
 | État | Déclencheur et sortie |
 |---|---|
@@ -42,8 +42,8 @@ Aucun dessin HUD ajouté dans cette intervention. Lire les données de `FEmpire:
 | Élément | Source et comportement attendu |
 |---|---|
 | Compteur | Afficher `Passes.Num() / Objectif` après chaque changement, cocher à douze. |
-| Icône de chaîne | `Fermee` choisit cadenas fermé ou ouvert. Position sur `FPlan50::Case(80,34)`. PV de `Murs[Plan.Ancre]` pour le tir sur le point d’amarrage. |
-| Ping | À chaque changement de `Revision`, récupérer `Ping` (index de case global). Convertir en (I % 224, I / 224). La première indication vise le départ, les suivantes la sortie ou la courtine. |
+| Icône de chaîne | `Fermee` choisit cadenas fermé ou ouvert. Position sur `FPlan50::Case(70,23)`. PV de `Murs[Plan.Ancre]` pour le tir sur le point d’amarrage. |
+| Ping | À chaque changement de `Revision`, récupérer `Ping` (index de case global). Convertir en (I % FPlan50::Largeur, I / FPlan50::Largeur). La première indication vise le départ, les suivantes la sortie ou la courtine. |
 | Sape et secteur | Cocher la seconde ligne sur `Breche`, annoncer la libération au front montant de `SecteurLibre`. |
 | Tracé et mouvement | Projeter `Plan.Axe` sur la mini-carte. Pour un navire en transit, lire `Convoi[Id].Etat` et son avancement `S / Plan.Abscisses.Last()`. |
 

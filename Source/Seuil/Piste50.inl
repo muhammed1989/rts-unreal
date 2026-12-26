@@ -8,23 +8,24 @@ if(Siege){
         const FVector C=P50.Point(S)-FVector(0,0,19.);
         const FVector Axe=(P50.Point(S+90.)-P50.Point(S-90.)).GetSafeNormal();
         const FVector Cote=FVector::CrossProduct(Axe,FVector::UpVector).GetSafeNormal();
-        if(C.Z>-62.){
+        if(C.Z>-19.){
             Rameau(Decor,C-Cote*P50.DemiRondin,C+Cote*P50.DemiRondin,18.,18.,Bois50);
             if(S>0.)for(double K:{-165.,165.})Rameau(Decor,C+Cote*K-FVector(0,0,16.),Precedent50+Cote*K-FVector(0,0,16.),14.,14.,Bois50);
         }
         Precedent50=C;
     }
-    const FVector A(132*Pas,50*Pas,AltitudeVisuelle(FVector2D(132,50))+142.);
-    const FVector B(132*Pas,58*Pas,AltitudeVisuelle(FVector2D(132,58))+184.);
+    const FVector A(137*Pas,31*Pas,AltitudeVisuelle(FVector2D(137,31))+142.);
+    const FVector B(106*Pas,58*Pas,AltitudeVisuelle(FVector2D(106,58))+184.);
     Rameau(Decor,A-FVector(0,0,210),A+FVector(0,0,44),82.,68.,Bois50);
     Rameau(Decor,A-FVector(0,0,18),A+FVector(0,0,20),78.,78.,Fer50);
     auto Lien50=[&](double U){
         const double T=U*2.-1.;
-        return FVector(A.X+101.*(1.-T*T),FMath::Lerp(A.Y,B.Y,U),
-            -33.+(T<0?A.Z+33.:B.Z+33.)*T*T*T*T);
+        return FVector(FMath::Lerp(A.X,B.X,U),FMath::Lerp(A.Y,B.Y,U),
+            40.+(T<0?A.Z-40.:B.Z-40.)*T*T*T*T);
     };
-    for(int J=0;J<40;++J){
-        const FVector D=Lien50(J/40.),F=Lien50((J+1)/40.);
+    const int Anneaux54=FMath::CeilToInt(FVector::Dist2D(A,B)/60.);
+    for(int J=0;J<Anneaux54;++J){
+        const FVector D=Lien50(double(J)/Anneaux54),F=Lien50(double(J+1)/Anneaux54);
         const FVector L=(F-D).GetSafeNormal();
         const FVector V=J%2?FVector(1,0,0):FVector::CrossProduct(L,FVector(1,0,0)).GetSafeNormal();
         auto Bord=[&](double T){return (D+F)*.5+(F-D)*(.72*FMath::Cos(T))+V*(19.*FMath::Sin(T));};

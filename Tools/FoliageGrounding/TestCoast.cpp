@@ -16,19 +16,19 @@ static double Cubic(double a,double b,double c,double d,double t){
 }
 int main(){
     // Contract fixture only. In game, pass sampled mission points to HaulRoute.
-    constexpr P controls[]={{91,17},{85,17},{78,15},{70,14},{62,15},{56,19},{56,24},{58,28},{59,30}};
+    constexpr P controls[]={{91,17},{85,17},{78,13},{70,11},{62,13},{56,19},{56,24},{58,28},{59,30}};
     std::vector<P> route;
     for(int i=0;i<8;i++){
         auto a=controls[std::max(i-1,0)],b=controls[i],c=controls[i+1],d=controls[std::min(i+2,8)];
         for(int j=0;j<24;++j){
             double t=j/24.;
-            route.push_back({300*(52+Cubic(a.X,b.X,c.X,d.X,t)),300*(21+Cubic(a.Y,b.Y,c.Y,d.Y,t))});
+            route.push_back({300*(52+Cubic(a.X,b.X,c.X,d.X,t)),300*(5+Cubic(a.Y,b.Y,c.Y,d.Y,t))});
         }
     }
-    route.push_back({111*300.,51*300.});
-    Mask mask(224,168);
+    route.push_back({111*300.,35*300.});
+    Mask mask(500,375);
     assert(!mask.HaulRoute(std::vector<P>{}));
-    assert(mask.HaulRoute(route));
+    assert(mask.HaulRoute(route,900.));
     auto clear=[&](XY p,double radius=0.){
         auto w=mask.At(p,radius,100.);
         assert(w.grass==0. && w.stone==0.);
@@ -36,7 +36,7 @@ int main(){
     for(size_t i=1;i<route.size();++i){
         auto a=route[i-1],b=route[i];
         double dx=b.X-a.X,dy=b.Y-a.Y,len=std::hypot(dx,dy);
-        for(double r:{-719.99,0.,719.99})clear({(a.X+b.X)*.5+r*dy/len,(a.Y+b.Y)*.5-r*dx/len});
+        for(double r:{-1079.99,0.,1079.99})clear({(a.X+b.X)*.5+r*dy/len,(a.Y+b.Y)*.5-r*dx/len});
     }
     Mask isolated(224,168);
     isolated.Segment(Zone::Haul,{2400,6000},{8400,6000},540.);
@@ -78,8 +78,8 @@ int main(){
         terrain.Ilots.push_back({x,y,s,name});
     }
     assert(docks>0 && walls>0);
-    terrain.Theodose.push_back({20*224+20});
-    mask.Structures(terrain,224);
+    terrain.Theodose.push_back({20*500+20});
+    mask.Structures(terrain,500);
     for(const auto& q:terrain.Ilots){
         clear({q.X*300.,q.Y*300.});
         clear({(q.X+q.Taille-.5)*300.+44.,q.Y*300.});

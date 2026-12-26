@@ -25,6 +25,8 @@
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "HAL/IConsoleManager.h"
 #include "Scalability.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "Engine/StaticMesh.h"
 #include "../../Tools/FoliageGrounding/HismAdapter.h"
 #include "../../Tools/FoliageGrounding/Coast.h"
@@ -35,7 +37,8 @@ const int32& Largeur = FPaysage::Largeur;
 const int32& Profondeur = FPaysage::Profondeur;
 const int32& Total = FPaysage::Surface;
 constexpr double Pas = FPaysage::Pas;
-constexpr double NiveauEau = -60.0;
+double NiveauEau = -60.0;
+int32 ResolutionSiege54=FPlan50::Echantillons;
 enum class EAspect { Vallee, Plateaux, Salines, Istanbul, Rome, Athenes, Paris, Historique, SeptCollines=64 };
 
 struct FEntreeAtlas
@@ -97,7 +100,7 @@ int32 Index(int32 X, int32 Y)
     return X + Y * Largeur;
 }
 
-bool Munir(TArray<int32>& Sol, TArray<int32>& Hauteur, const FString& Fichier)
+bool Munir(TArray<int32>& Sol, TArray<int32>& Hauteur, const FString& Fichier,bool Siege)
 {
     TArray<FString> Lignes;
     if (!FFileHelper::LoadFileToStringArray(Lignes, *(FPaths::ProjectContentDir() / TEXT("Vallees") / Fichier))
@@ -129,7 +132,7 @@ bool Munir(TArray<int32>& Sol, TArray<int32>& Hauteur, const FString& Fichier)
     for(int32 Y=0;Y<Profondeur;++Y)for(int32 X=0;X<Largeur;++X){
         // Keep both starting clearings intact. Insert 96 columns between the villages.
         const int XLocal=X-52;
-        const int32 U=Largeur==224?XLocal:XLocal<=24?XLocal:XLocal>=184?XLocal-96:
+        const int32 U=(Siege || Largeur==224)?XLocal:XLocal<=24?XLocal:XLocal>=184?XLocal-96:
             24+FMath::RoundToInt((XLocal-24)*.4);
         const int32 V=Y-FPaysage::BaseOuest.Y+42,I=X+Y*Largeur;
         const int32 D=FMath::Max(FMath::Max(-U,U-111),FMath::Max(-V,V-83));
@@ -197,7 +200,7 @@ double AxeSentier(double X, EAspect Aspect)
 
 float TraceSentier(const FVector2D& Q, EAspect Aspect,double EcartHalage=10000.)
 {
-    if(EcartHalage<700.)return float(1.-FMath::SmoothStep(470.,700.,EcartHalage));
+    if(EcartHalage<1080.)return float(1.-FMath::SmoothStep(820.,1080.,EcartHalage));
     if(Aspect==EAspect::SeptCollines)
         return 1.f-FMath::SmoothStep(.22f,1.21f,float(Atlas42::YediTepe::Chemin(Q,Largeur)));
     const double Debut = FPaysage::BaseOuest.X;
@@ -230,7 +233,7 @@ TBitArray<> CasesMonuments(int32 Carte)
         for (int32 J = -1; J <= 1; ++J)
         for (int32 K = -1; K <= 1; ++K)
         {
-            Resultat[Index(X + K+52, Y + J+21)] = true;
+            Resultat[Index(X + K+52, Y + J+21-(Champs[3]==TEXT("Galata")?FPlan50::Nord:0))] = true;
         }
     }
     return Resultat;
@@ -500,9 +503,10 @@ void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitA
     }
 
     constexpr int32 Resolution = Relief45::ResolutionSol;
-    const int32 Colonnes = (Largeur+10) * Resolution + 1;
-    const int32 Lignes = (Profondeur+10) * Resolution + 1;
-    constexpr double Ecart = Pas / Resolution;
+    const int32 Colonnes = Siege?ResolutionSiege54:(Largeur+10) * Resolution + 1;
+    const int32 Lignes = Siege?ResolutionSiege54:(Profondeur+10) * Resolution + 1;
+    const double Rx=(Colonnes-1)/double(Largeur+10);
+    const double Ry=(Lignes-1)/double(Profondeur+10);
     TArray<float> Immersion;
     Immersion.Reserve(Colonnes * Lignes);
     Terrain.Sommets.Reserve(Colonnes * Lignes);
@@ -514,7 +518,7 @@ void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitA
     for (int32 Y = 0; Y < Lignes; ++Y)
     for (int32 X = 0; X < Colonnes; ++X)
     {
-        const FVector2D Q(X / double(Resolution) - 5.0, Y / double(Resolution) - 5.0);
+        const FVector2D Q(X / Rx - 5.0, Y / Ry - 5.0);
         const double Poids = PoidsDuPavage(Pavage, Q);
         double Z = ReliefPave(Hauteur, Q, Poids);
         double EcartHalage=10000.;
@@ -529,10 +533,10 @@ void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitA
             double Large=0.;
             for(int K=0;K<8;++K){
                 const double Phi=K*UE_DOUBLE_PI*.25;
-                Large+=Fondre(Rives,Q+FVector2D(FMath::Cos(Phi),FMath::Sin(Phi))*(2.+.55*Bruit));
+                Large+=Fondre(Rives,Q+FVector2D(FMath::Cos(Phi),FMath::Sin(Phi))*(4.+.55*Bruit));
             }
             const double D=NiveauEau-Z;
-            const double Fond=68.+185.*FMath::SmoothStep(.43,1.,Large*.125)+60.*Bruit;
+            const double Fond=FMath::Lerp(85.+30.*Bruit,1400.,FMath::SmoothStep(.53,1.,Large*.125));
             Z=NiveauEau-FMath::Lerp(D,Fond,FMath::SmoothStep(0.,69.,D));
         }
         float Piste44=0;
@@ -641,7 +645,7 @@ void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitA
         const double Est = Terrain.Sommets[X + 1 < Colonnes ? I + 1 : I].Z;
         const double Nord = Terrain.Sommets[Y > 0 ? I - Colonnes : I].Z;
         const double Sud = Terrain.Sommets[Y + 1 < Lignes ? I + Colonnes : I].Z;
-        Terrain.Normales[I] = FVector(Ouest - Est, Nord - Sud, 2 * Ecart).GetSafeNormal();
+        Terrain.Normales[I] = FVector((Ouest - Est)*Rx, (Nord - Sud)*Ry, 2 * Pas).GetSafeNormal();
         if (A.Z > NiveauEau + 160.0)
         {
             const float RocAffleurant = FMath::SmoothStep(.12, .43, 1.0 - Terrain.Normales[I].Z);
@@ -1467,6 +1471,9 @@ AActor* FPaysage::Echafaudage(UWorld* Monde,int I,int Phase) const{
 
 bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
 {
+    NiveauEau=Siege?0.:-60.;
+    ResolutionSiege54=Siege && FParse::Param(FCommandLine::Get(),TEXT("Relief2017"))?2017:FPlan50::Echantillons;
+    if(Siege){UE_LOG(LogTemp,Display,TEXT("RELIEF54 terrain=%dx%d"),ResolutionSiege54,ResolutionSiege54);}
     FPaysage Donnees;
     const TArray<FEntreeAtlas> Atlas = LireAtlas();
     if(!Monde)return false;
@@ -1477,7 +1484,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
     if(K42>=0 && K42<int(UE_ARRAY_COUNT(Atlas42::Profils)))
         Atlas42::Generer(K42,Largeur,Profondeur,Donnees.Sol,Donnees.Hauteur,Detroits?Carte:INDEX_NONE,SeptCollines);
     else if(!Atlas.IsValidIndex(Carte) || !Munir(Donnees.Sol,Donnees.Hauteur,
-        (!Siege && Carte>=3 ? FString(TEXT("Libre")) : FString()) + Atlas[Carte].Fichier))return false;
+        (!Siege && Carte>=3 ? FString(TEXT("Libre")) : FString()) + Atlas[Carte].Fichier,Siege))return false;
     if(SeptCollines){
         // Composantes des deux continents, même après épuisement des ressources.
         Donnees.Rives52.Init(0,Total);
@@ -1543,6 +1550,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
 
     TArray<FIlot> Asie;
     if(Siege){
+        #include "Corne54.inl"
         #include "Asie.inl"
         // A navigable bay south of the Ottoman camp, opening onto Marmara.
         for(int X=0;X<150;++X){
@@ -1600,6 +1608,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
         Rues[I].ParseIntoArray(C,TEXT(","),false);
         if(C.Num()!=6 || FCString::Atoi(*C[0])!=Carte) continue;
         FIlot Bloc{52+FCString::Atoi(*C[1]),21+FCString::Atoi(*C[2]),FCString::Atoi(*C[3]),FCString::Atoi(*C[5]),C[4]};
+        if(Bloc.Y<21+37 && Bloc.X>=52+60)Bloc.Y-=FPlan50::Nord;
         if(Bloc.Taille<1 || Bloc.Taille>Largeur || Bloc.X<0 || Bloc.Y<0 || Bloc.X>Largeur-Bloc.Taille || Bloc.Y>Profondeur-Bloc.Taille)return false;
         if (Bloc.Nom == TEXT("Jardin"))
         {
@@ -1626,6 +1635,15 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
             for(int X=Lot.X;X<Lot.X+Lot.Taille;++X){Monuments[Index(X,Y)]=true;Urbain[Index(X,Y)]=true;}
         #include "Theodose.inl"
         #include "Quartiers.inl"
+        for(const auto& Lot:Ilots){
+            const bool Quai54=Lot.Nom=="Quai" || Lot.Nom=="Ponton";
+            if(!Quai54 && (Lot.Y>=58 || Lot.X<112))continue;
+            int Z54=0;
+            for(int Y=Lot.Y;Y<Lot.Y+Lot.Taille;++Y)for(int X=Lot.X;X<Lot.X+Lot.Taille;++X)
+                Z54+=Hauteur[Index(X,Y)];
+            for(int Y=Lot.Y;Y<Lot.Y+Lot.Taille;++Y)for(int X=Lot.X;X<Lot.X+Lot.Taille;++X)
+                if(Sol[Index(X,Y)]!=Eau)Hauteur[Index(X,Y)]=Quai54?245:Z54/(Lot.Taille*Lot.Taille);
+        }
         TracerHalage50();
         UE_LOG(LogTemp,Display,TEXT("RTS_ASIE maisons=%d"),Asie.Num());
     }
@@ -1637,7 +1655,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
         // Les ruelles du CSV sont toutes à 1,5 m, même entre deux parcelles
         // à 9 m. Raccorder leurs altitudes sans toucher aux parcelles ni au halage.
         for(int Iter=0;Iter<10;++Iter)
-        for(int Y=17;Y<=26;++Y)for(int X=61;X<=79;++X){
+        for(int Y=17-FPlan50::Nord;Y<=26-FPlan50::Nord;++Y)for(int X=61;X<=79;++X){
             const int Q=CaseLocale(X,Y);
             if(Sol[Q]!=Libre || Monuments[Q] || Hauteur[Q]>200 ||
                Plan50.Dans(Q,EZone50::Couloir))continue;
@@ -1681,7 +1699,7 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
             return false;
         }
         Rivage1453->Zones.Structures(*this,Largeur);
-        Rivage1453->Zones.HaulRoute(Plan50.Axe);
+        Rivage1453->Zones.HaulRoute(Plan50.Axe,FPlan50::Rayon);
         Rivage1453->Preparer(Terrain,Riviere);
     }
     Pilote.Surface=&Terrain;
@@ -1694,6 +1712,9 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
     for (int32 X = 0; X < Largeur; ++X)
     {
         const int32 Type = Sol[Index(X, Y)];
+        // Thin only the remote hinterland. Keep coast and built plots at full density.
+        if(Siege && X>240 && Type==Libre && Hauteur[Index(X,Y)]>450 && !Urbain[Index(X,Y)]
+           && ((uint32(X)*73856093u ^ uint32(Y)*19349663u)%7u)!=0)continue;
         if(Siege && Plan50.Dans(Index(X,Y),EZone50::Couloir))continue;
         // Trunk jitter up to 108 cm plus crown. Guard legacy tufts and rubble too.
         if(Siege && (Type==Bois || Type==Libre || Type==Falaise) &&
@@ -1734,7 +1755,8 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
     if(Siege){
         FByzance{Futaie,FVector(128*Pas,69*Pas,Hauteur[CaseLocale(76,48)])}.Sophie();
         FByzance{Futaie,FVector(126*Pas,78*Pas,Hauteur[CaseLocale(74,57)])}.Course();
-        if(Carte==3)TourDeGalata({Futaie,FVector(121*Pas,44*Pas,Hauteur[CaseLocale(69,23)])});
+        #include "Assises54.inl"
+        if(Carte==3)TourDeGalata({Futaie,FVector(121*Pas,(44-FPlan50::Nord)*Pas,Hauteur[CaseLocale(69,23-FPlan50::Nord)])});
         #include "Jardins.inl"
         #include "VieUrbaine.inl"
         #include "Fosses.inl"
