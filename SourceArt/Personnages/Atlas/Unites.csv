@@ -1,0 +1,756 @@
+﻿Civilisation;Âge de référence;Catégorie;Nom;Statut;Conditions;Production possible selon progression;Rangs techniques;Clé;Source de l’entrée;Étude 3D du Seuil
+Dynastie abbasside;1;Économie;Villageois;Générique;;Forum;1;villager;AoE4 World;AB_civ_faucille_paysan_A1
+Dynastie abbasside;1;Éclaireurs;Éclaireur;Générique;;Forum · Écurie;1;scout;AoE4 World;AB_cav_lame_pisteur_A1
+Dynastie abbasside;1;Infanterie;Lancier;Générique;;Caserne;1 / 2 / 3 / 4;spearman;AoE4 World;AB_inf_pique_leger_A1
+Dynastie abbasside;1;Siège;Bélier;Anticipé;Assemblage par les troupes dès le I.;Sur le terrain / atelier de siège;1;battering-ram;AoE4 World;AB_siege_maillet_artisan_A1
+Dynastie abbasside;1;Siège;Tour de siège;Anticipé;Construction sur le terrain. Fiche de l’âge I.;;;siege-tower;Fiche I;AB_siege_maillet_artisan_A1
+Dynastie abbasside;1;Marine;Bateau de pêche;Générique;;Port;2;fishing-boat;AoE4 World;AB_mer_harpon_marin_A1
+Dynastie abbasside;1;Marine;Navire de transport;Générique;Les fiches I et II le mentionnent. Classé en I selon la fiche sombre. Vérifier la version.;Port;2;transport-ship;AoE4 World;AB_mer_rame_marin_A1
+Dynastie abbasside;2;Économie;Caravane marchande;Variante;;Marché;2;trade-caravan;AoE4 World;AB_civ_livre_marchand_A2
+Dynastie abbasside;2;Tireurs;Archer;Générique;;Camp de tir à l’arc;2 / 3 / 4;archer;AoE4 World;AB_tir_arc_archer_A2
+Dynastie abbasside;2;Cavalerie;Archer sur chameau;Spécifique;;Camp de tir à l’arc;2 / 3 / 4;camel-archer;AoE4 World;AB_cav_arc_archer_A2
+Dynastie abbasside;2;Cavalerie;Cavalier;Générique;;Écurie;2 / 3 / 4;horseman;AoE4 World;AB_cav_pique_garde_A2
+Dynastie abbasside;2;Marine;Baghlah;Variante;;Port;2;baghlah;AoE4 World;AB_mer_arc_marin_A2
+Dynastie abbasside;2;Marine;Boutre;Variante;;Port;2;dhow;AoE4 World;AB_mer_arc_marin_A2
+Dynastie abbasside;2;Marine;Boutre explosif;Variante;;Port;2;explosive-dhow;AoE4 World;AB_mer_torche_marin_A2
+Dynastie abbasside;2;Marine;Navire de commerce;Générique;;Port;2;trade-ship;AoE4 World;AB_mer_corde_marin_A2
+Dynastie abbasside;3;Infanterie;Ghulam;Spécifique;;Caserne;3 / 4;ghulam;AoE4 World;AB_inf_masse_lourd_A3
+Dynastie abbasside;3;Tireurs;Arbalétrier;Générique;;Camp de tir à l’arc;3 / 4;crossbowman;AoE4 World;AB_tir_arbalete_pavois_A3
+Dynastie abbasside;3;Cavalerie;Chamelier;Spécifique;;Écurie;3 / 4;camel-rider;AoE4 World;AB_cav_sabre_lourd_A3
+Dynastie abbasside;3;Cavalerie;Lancier de cavalerie;Générique;;Écurie;3 / 4;lancer;AoE4 World;AB_cav_pique_garde_A3
+Dynastie abbasside;3;Siège;Espringale;Générique;;Atelier de siège;3;springald;AoE4 World;AB_siege_treuil_artisan_A3
+Dynastie abbasside;3;Siège;Mangonneau;Générique;;Atelier de siège;3;mangonel;AoE4 World;AB_siege_treuil_artisan_A3
+Dynastie abbasside;3;Siège;Trébuchet à contrepoids;Générique;;Atelier de siège;3;counterweight-trebuchet;AoE4 World;AB_siege_treuil_artisan_A3
+Dynastie abbasside;3;Culte;Imam;Générique;;Mosquée;3;imam;AoE4 World;AB_foi_livre_religieux_A3
+Dynastie abbasside;4;Tireurs;Escopettier;Générique;;Camp de tir à l’arc;4;handcannoneer;AoE4 World;AB_tir_fusil_fusilier_A4
+Dynastie abbasside;4;Siège;Couleuvrine;Spécifique;;Atelier de siège;4;culverin;AoE4 World;AB_siege_ecouvillon_artisan_A4
+Dynastie abbasside;4;Marine;Xebec;Variante;;Port;4;xebec;AoE4 World;AB_mer_longuevue_marin_A4
+Chinois;1;Économie;Officier impérial;Spécifique;;Forum · Académie impériale;1;imperial-official;AoE4 World;CH_civ_livre_marchand_A1
+Chinois;1;Économie;Villageois;Générique;;Forum;1;villager;AoE4 World;CH_civ_faucille_paysan_A1
+Chinois;1;Éclaireurs;Éclaireur;Générique;;Forum · Écurie;1;scout;AoE4 World;CH_cav_lame_pisteur_A1
+Chinois;1;Infanterie;Lancier;Générique;;Caserne;1 / 2 / 3 / 4;spearman;AoE4 World;CH_inf_pique_leger_A1
+Chinois;1;Marine;Bateau de pêche;Générique;;Port;2;fishing-boat;AoE4 World;CH_mer_harpon_marin_A1
+Chinois;1;Marine;Navire de transport;Générique;Les fiches I et II le mentionnent. Classé en I selon la fiche sombre. Vérifier la version.;Port;2;transport-ship;AoE4 World;CH_mer_rame_marin_A1
+Chinois;2;Économie;Marchand;Générique;;Marché;2;trader;AoE4 World;CH_civ_livre_marchand_A2
+Chinois;2;Tireurs;Archer;Générique;;Camp de tir à l’arc;2 / 3 / 4;archer;AoE4 World;CH_tir_arc_archer_A2
+Chinois;2;Tireurs;Chu ko nu;Spécifique;Dynastie Song.;Camp de tir à l’arc;2 / 3 / 4;zhuge-nu;AoE4 World;CH_tir_arbalete_pavois_A2
+Chinois;2;Cavalerie;Cavalier;Générique;;Écurie;2 / 3 / 4;horseman;AoE4 World;CH_cav_pique_garde_A2
+Chinois;2;Siège;Bélier;Générique;Construction de campagne après Ingénierie de siège. Atelier possible plus tard.;Sur le terrain / atelier de siège;2;battering-ram;AoE4 World;CH_siege_maillet_artisan_A2
+Chinois;2;Siège;Tour de siège;Générique;Construction de campagne après Ingénierie de siège.;Troupes sur le terrain;2;siege-tower;AoE4 World;CH_siege_maillet_artisan_A2
+Chinois;2;Marine;Jonque;Variante;;Port;2;junk;AoE4 World;CH_mer_arc_marin_A2
+Chinois;2;Marine;Jonque de guerre;Variante;Classée avec les navires à espringale de la fiche II. Rang III dans les données.;Port;3;war-junk;AoE4 World;CH_mer_arc_marin_A2
+Chinois;2;Marine;Jonque explosive;Variante;;Port;2;explosive-junk;AoE4 World;CH_mer_torche_marin_A2
+Chinois;2;Marine;Navire de commerce;Générique;;Port;2;trade-ship;AoE4 World;CH_mer_corde_marin_A2
+Chinois;3;Infanterie;Garde du palais;Spécifique;;Caserne;3 / 4;palace-guard;AoE4 World;CH_inf_sabre_garde_A3
+Chinois;3;Tireurs;Arbalétrier;Générique;;Camp de tir à l’arc;3 / 4;crossbowman;AoE4 World;CH_tir_arbalete_pavois_A3
+Chinois;3;Cavalerie;Lancier de cavalerie;Générique;;Écurie;3 / 4;lancer;AoE4 World;CH_cav_pique_garde_A3
+Chinois;3;Cavalerie;Lancier de feu;Spécifique;Dynastie Yuan.;Écurie;3 / 4;fire-lancer;AoE4 World;CH_cav_pique_garde_A3
+Chinois;3;Siège;Bélier de l’horloge;Spécifique;;Horloge astronomique;3;clocktower-battering-ram;AoE4 World;CH_siege_maillet_artisan_A3
+Chinois;3;Siège;Espringale;Générique;;Atelier de siège;3;springald;AoE4 World;CH_siege_treuil_artisan_A3
+Chinois;3;Siège;Espringale de l’horloge;Spécifique;;Horloge astronomique;3;clocktower-springald;AoE4 World;CH_siege_maillet_artisan_A3
+Chinois;3;Siège;Nid d’abeilles;Spécifique;;Atelier de siège;3;nest-of-bees;AoE4 World;CH_siege_ecouvillon_artisan_A3
+Chinois;3;Siège;Nid d’abeilles de l’horloge;Spécifique;;Horloge astronomique;3;clocktower-nest-of-bees;AoE4 World;CH_siege_maillet_artisan_A3
+Chinois;3;Siège;Trébuchet à contrepoids;Générique;;Atelier de siège;3;counterweight-trebuchet;AoE4 World;CH_siege_treuil_artisan_A3
+Chinois;3;Siège;Trébuchet à contrepoids de l’horloge;Spécifique;;Horloge astronomique;3;clocktower-counterweight-trebuchet;AoE4 World;CH_siege_maillet_artisan_A3
+Chinois;3;Culte;Moine;Générique;;Monastère;3;monk;AoE4 World;CH_foi_crosse_religieux_A3
+Chinois;4;Tireurs;Escopettier;Générique;;Camp de tir à l’arc;4;handcannoneer;AoE4 World;CH_tir_fusil_fusilier_A4
+Chinois;4;Tireurs;Grenadier;Spécifique;Dynastie Ming.;Camp de tir à l’arc;4;grenadier;AoE4 World;CH_tir_bombe_garde_A4
+Chinois;4;Siège;Bombarde;Générique;;Atelier de siège;4;bombard;AoE4 World;CH_siege_boulet_artisan_A4
+Chinois;4;Siège;Bombarde de l’horloge;Spécifique;;Horloge astronomique;4;clocktower-bombard;AoE4 World;CH_siege_maillet_artisan_A4
+Chinois;4;Marine;Baochuan;Variante;;Port;4;baochuan;AoE4 World;CH_mer_longuevue_marin_A4
+Sultanat de Delhi;1;Économie;Villageois;Générique;;Forum · Donjon;1;villager;AoE4 World;DE_civ_faucille_paysan_A1
+Sultanat de Delhi;1;Éclaireurs;Éclaireur;Générique;;Forum · Donjon · Écurie;1;scout;AoE4 World;DE_cav_lame_pisteur_A1
+Sultanat de Delhi;1;Infanterie;Lancier;Générique;;Caserne;1 / 2 / 3 / 4;spearman;AoE4 World;DE_inf_pique_leger_A1
+Sultanat de Delhi;1;Marine;Bateau de pêche;Variante;;Port;2;fishing-boat;AoE4 World;DE_mer_harpon_marin_A1
+Sultanat de Delhi;1;Marine;Navire de transport;Générique;Les fiches I et II le mentionnent. Classé en I selon la fiche sombre. Vérifier la version.;Port;2;transport-ship;AoE4 World;DE_mer_rame_marin_A1
+Sultanat de Delhi;1;Culte;Érudit;Spécifique;;Dôme de la foi · Mosquée;2;scholar;AoE4 World;DE_foi_livre_religieux_A1
+Sultanat de Delhi;2;Économie;Marchand;Générique;;Marché;2;trader;AoE4 World;DE_civ_livre_marchand_A2
+Sultanat de Delhi;2;Tireurs;Archer;Générique;;Camp de tir à l’arc;2 / 3 / 4;archer;AoE4 World;DE_tir_arc_archer_A2
+Sultanat de Delhi;2;Cavalerie;Pilleur Ghazi;Spécifique;;Écurie;2 / 3 / 4;ghazi-raider;AoE4 World;DE_cav_arc_archer_A2
+Sultanat de Delhi;2;Siège;Bélier;Générique;Construction de campagne après Ingénierie de siège. Atelier possible plus tard.;Sur le terrain / atelier de siège;2;battering-ram;AoE4 World;DE_siege_maillet_artisan_A2
+Sultanat de Delhi;2;Siège;Tour de siège;Générique;Construction de campagne après Ingénierie de siège.;Troupes sur le terrain;2;siege-tower;AoE4 World;DE_siege_maillet_artisan_A2
+Sultanat de Delhi;2;Marine;Baghlah;Variante;;Port;2;baghlah;AoE4 World;DE_mer_arc_marin_A2
+Sultanat de Delhi;2;Marine;Boutre;Variante;;Port;2;dhow;AoE4 World;DE_mer_arc_marin_A2
+Sultanat de Delhi;2;Marine;Boutre explosif;Variante;;Port;2;explosive-dhow;AoE4 World;DE_mer_torche_marin_A2
+Sultanat de Delhi;2;Marine;Navire de commerce;Générique;;Port;2;trade-ship;AoE4 World;DE_mer_corde_marin_A2
+Sultanat de Delhi;3;Infanterie;Homme d’armes;Générique;;Caserne;3 / 4;man-at-arms;AoE4 World;DE_inf_masse_lourd_A3
+Sultanat de Delhi;3;Tireurs;Arbalétrier;Générique;;Camp de tir à l’arc;3 / 4;crossbowman;AoE4 World;DE_tir_arbalete_pavois_A3
+Sultanat de Delhi;3;Cavalerie;Lancier de cavalerie;Générique;;Écurie;3 / 4;lancer;AoE4 World;DE_cav_pique_garde_A3
+Sultanat de Delhi;3;Éléphants;Éléphant avec tour;Spécifique;;Camp de tir à l’arc;3;tower-elephant;AoE4 World;DE_inf_harpon_garde_A3
+Sultanat de Delhi;3;Éléphants;Éléphant de guerre;Spécifique;;Écurie;3;war-elephant;AoE4 World;DE_inf_harpon_garde_A3
+Sultanat de Delhi;3;Siège;Espringale;Générique;;Atelier de siège;3;springald;AoE4 World;DE_siege_treuil_artisan_A3
+Sultanat de Delhi;3;Siège;Mangonneau;Générique;;Atelier de siège;3;mangonel;AoE4 World;DE_siege_treuil_artisan_A3
+Sultanat de Delhi;3;Siège;Trébuchet à contrepoids;Générique;;Atelier de siège;3;counterweight-trebuchet;AoE4 World;DE_siege_treuil_artisan_A3
+Sultanat de Delhi;4;Tireurs;Escopettier;Générique;;Camp de tir à l’arc;4;handcannoneer;AoE4 World;DE_tir_fusil_fusilier_A4
+Sultanat de Delhi;4;Éléphants;Éléphant avec tour d’élite du sultan;Spécifique;Palais du sultan.;Palais du sultan;3;sultans-elite-tower-elephant;AoE4 World;DE_inf_harpon_garde_A4
+Sultanat de Delhi;4;Siège;Bombarde;Générique;;Atelier de siège;4;bombard;AoE4 World;DE_siege_boulet_artisan_A4
+Sultanat de Delhi;4;Marine;Xebec;Variante;;Port;4;xebec;AoE4 World;DE_mer_longuevue_marin_A4
+Anglais;1;Économie;Villageois;Générique;;Forum · Palais du roi;1;villager;AoE4 World;EN_civ_faucille_paysan_A1
+Anglais;1;Éclaireurs;Éclaireur;Générique;;Forum · Palais du roi · Écurie;1;scout;AoE4 World;EN_cav_lame_pisteur_A1
+Anglais;1;Infanterie;Homme d’armes;Anticipé;;Caserne · Palais du Berkshire · Donjon · La tour blanche;1 / 2 / 3 / 4;man-at-arms;AoE4 World;EN_inf_masse_lourd_A1
+Anglais;1;Marine;Bateau de pêche;Générique;;Port;2;fishing-boat;AoE4 World;EN_mer_harpon_marin_A1
+Anglais;1;Marine;Navire de transport;Générique;Les fiches I et II le mentionnent. Classé en I selon la fiche sombre. Vérifier la version.;Port;2;transport-ship;AoE4 World;EN_mer_rame_marin_A1
+Anglais;2;Économie;Marchand;Générique;;Marché;2;trader;AoE4 World;EN_civ_livre_marchand_A2
+Anglais;2;Infanterie;Lancier;Décalé;;Caserne · Palais du Berkshire · Donjon · La tour blanche;2 / 3 / 4;spearman;AoE4 World;EN_inf_pique_leger_A2
+Anglais;2;Tireurs;Fantassin à arc long;Spécifique;;Camp de tir à l’arc · Palais du Berkshire · Salle de conseil · Donjon · La tour blanche;2 / 3 / 4;longbowman;AoE4 World;EN_tir_long_archer_A2
+Anglais;2;Cavalerie;Cavalier;Générique;;Palais du Berkshire · Donjon · Écurie · La tour blanche;2 / 3 / 4;horseman;AoE4 World;EN_cav_pique_garde_A2
+Anglais;2;Siège;Bélier;Générique;Construction de campagne après Ingénierie de siège. Atelier possible plus tard.;Sur le terrain / atelier de siège;2;battering-ram;AoE4 World;EN_siege_maillet_artisan_A2
+Anglais;2;Siège;Tour de siège;Générique;Construction de campagne après Ingénierie de siège.;Troupes sur le terrain;2;siege-tower;AoE4 World;EN_siege_maillet_artisan_A2
+Anglais;2;Marine;Galère;Générique;;Port;2;galley;AoE4 World;EN_mer_arc_marin_A2
+Anglais;2;Marine;Navire de commerce;Générique;;Port;2;trade-ship;AoE4 World;EN_mer_corde_marin_A2
+Anglais;2;Marine;Navire de démolition;Générique;;Port;2;demolition-ship;AoE4 World;EN_mer_torche_marin_A2
+Anglais;2;Marine;Ponton;Générique;;Port;2;hulk;AoE4 World;EN_mer_arc_marin_A2
+Anglais;2;Commandement;Roi;Spécifique;Abbaye des rois.;Abbaye des rois;2;king;AoE4 World;EN_cav_banniere_chef_A2
+Anglais;3;Tireurs;Arbalétrier;Générique;;Camp de tir à l’arc · Palais du Berkshire · Salle de conseil · Donjon · La tour blanche;3 / 4;crossbowman;AoE4 World;EN_tir_arbalete_pavois_A3
+Anglais;3;Cavalerie;Chevalier;Générique;;Palais du Berkshire · Donjon · Écurie · La tour blanche;3 / 4;knight;AoE4 World;EN_cav_lance_noble_A3
+Anglais;3;Siège;Espringale;Générique;;Palais du Berkshire · Donjon · Atelier de siège · La tour blanche;3;springald;AoE4 World;EN_siege_treuil_artisan_A3
+Anglais;3;Siège;Mangonneau;Générique;;Palais du Berkshire · Donjon · Atelier de siège · La tour blanche;3;mangonel;AoE4 World;EN_siege_treuil_artisan_A3
+Anglais;3;Siège;Trébuchet à contrepoids;Générique;;Palais du Berkshire · Donjon · Atelier de siège · La tour blanche;3;counterweight-trebuchet;AoE4 World;EN_siege_treuil_artisan_A3
+Anglais;3;Culte;Moine;Générique;;Monastère;3;monk;AoE4 World;EN_foi_crosse_religieux_A3
+Anglais;4;Infanterie;Fantassin de Wynguard;Spécifique;;;4;wynguard-footman;AoE4 World;EN_inf_epee_lourd_A4
+Anglais;4;Tireurs;Escopettier;Générique;;Camp de tir à l’arc · Palais du Berkshire · Salle de conseil · Donjon · La tour blanche;4;handcannoneer;AoE4 World;EN_tir_fusil_fusilier_A4
+Anglais;4;Tireurs;Garde de Wynguard;Spécifique;;;4;wynguard-ranger;AoE4 World;EN_tir_arc_archer_A4
+Anglais;4;Siège;Bombarde;Générique;;Palais du Berkshire · Donjon · Atelier de siège · La tour blanche;4;bombard;AoE4 World;EN_siege_boulet_artisan_A4
+Anglais;4;Siège;Ribaudequin;Spécifique;;Palais du Berkshire · Donjon · Atelier de siège · La tour blanche;4;ribauldequin;AoE4 World;EN_siege_ecouvillon_artisan_A4
+Anglais;4;Marine;Caraque;Variante;;Port;4;carrack;AoE4 World;EN_mer_longuevue_marin_A4
+Anglais;4;Contingents;Armée de Wynguard;Spécifique;;Palais de Wynguard;4;wynguard-army;AoE4 World;EN_inf_banniere_garde_A4
+Anglais;4;Contingents;Fantassins de Wynguard;Spécifique;;Palais de Wynguard;4;wynguard-footmen;AoE4 World;EN_inf_banniere_garde_A4
+Anglais;4;Contingents;Gardes de Wynguard;Spécifique;;Palais de Wynguard;4;wynguard-rangers;AoE4 World;EN_inf_banniere_garde_A4
+Anglais;4;Contingents;Pilleurs de Wynguard;Spécifique;;Palais de Wynguard;4;wynguard-raiders;AoE4 World;EN_inf_banniere_garde_A4
+Français;1;Économie;Villageois;Générique;;Forum;1;villager;AoE4 World;FR_civ_faucille_paysan_A1
+Français;1;Éclaireurs;Éclaireur;Générique;;Forum · École de cavalerie · Écurie;1;scout;AoE4 World;FR_cav_lame_pisteur_A1
+Français;1;Infanterie;Lancier;Générique;;Caserne;1 / 2 / 3 / 4;spearman;AoE4 World;FR_inf_pique_leger_A1
+Français;1;Marine;Bateau de pêche;Générique;;Port;2;fishing-boat;AoE4 World;FR_mer_harpon_marin_A1
+Français;1;Marine;Navire de transport;Générique;Les fiches I et II le mentionnent. Classé en I selon la fiche sombre. Vérifier la version.;Port;2;transport-ship;AoE4 World;FR_mer_rame_marin_A1
+Français;2;Économie;Marchand;Générique;;Chambre de commerce · Marché;2;trader;AoE4 World;FR_civ_livre_marchand_A2
+Français;2;Tireurs;Archer;Générique;;Camp de tir à l’arc;2 / 3 / 4;archer;AoE4 World;FR_tir_arc_archer_A2
+Français;2;Cavalerie;Cavalier;Générique;;École de cavalerie · Écurie;2 / 3 / 4;horseman;AoE4 World;FR_cav_pique_garde_A2
+Français;2;Cavalerie;Chevalier royal;Spécifique;;École de cavalerie · Écurie;2 / 3 / 4;royal-knight;AoE4 World;FR_cav_lance_noble_A2
+Français;2;Siège;Bélier;Générique;Construction de campagne après Ingénierie de siège. Atelier possible plus tard.;Sur le terrain / atelier de siège;2;battering-ram;AoE4 World;FR_siege_maillet_artisan_A2
+Français;2;Siège;Tour de siège;Générique;Construction de campagne après Ingénierie de siège.;Troupes sur le terrain;2;siege-tower;AoE4 World;FR_siege_maillet_artisan_A2
+Français;2;Marine;Cogue de guerre;Variante;;Port;2;war-cog;AoE4 World;FR_mer_arc_marin_A2
+Français;2;Marine;Galère;Générique;;Port;2;galley;AoE4 World;FR_mer_arc_marin_A2
+Français;2;Marine;Navire de commerce;Générique;;Port;2;trade-ship;AoE4 World;FR_mer_corde_marin_A2
+Français;2;Marine;Navire de démolition;Générique;;Port;2;demolition-ship;AoE4 World;FR_mer_torche_marin_A2
+Français;3;Infanterie;Homme d’armes;Générique;;Caserne;3 / 4;man-at-arms;AoE4 World;FR_inf_masse_lourd_A3
+Français;3;Tireurs;Arbalétrier français;Spécifique;;Camp de tir à l’arc;3 / 4;arbaletrier;AoE4 World;FR_tir_arbalete_pavois_A3
+Français;3;Siège;Espringale;Générique;;Atelier de siège;3;springald;AoE4 World;FR_siege_treuil_artisan_A3
+Français;3;Siège;Mangonneau;Générique;;Atelier de siège;3;mangonel;AoE4 World;FR_siege_treuil_artisan_A3
+Français;3;Siège;Trébuchet à contrepoids;Générique;;Atelier de siège;3;counterweight-trebuchet;AoE4 World;FR_siege_treuil_artisan_A3
+Français;3;Marine;Galéasse;Spécifique;;Port;3;galleass;AoE4 World;FR_mer_longuevue_marin_A3
+Français;3;Culte;Moine;Générique;;Monastère;3;monk;AoE4 World;FR_foi_crosse_religieux_A3
+Français;4;Tireurs;Escopettier;Générique;;Camp de tir à l’arc;4;handcannoneer;AoE4 World;FR_tir_fusil_fusilier_A4
+Français;4;Siège;Canon;Spécifique;;Atelier de siège;4;cannon;AoE4 World;FR_siege_ecouvillon_artisan_A4
+Français;4;Siège;Canon royal;Spécifique;École d’artillerie.;École d’artillerie;3;royal-cannon;AoE4 World;FR_siege_ecouvillon_artisan_A4
+Français;4;Siège;Couleuvrine royale;Spécifique;École d’artillerie selon la fiche IV. Présence à contrôler selon la version.;;;royal-culverin;Fiche IV;FR_siege_ecouvillon_artisan_A4
+Français;4;Siège;Ribaudequin;Spécifique;;Atelier de siège;4;ribauldequin;AoE4 World;FR_siege_ecouvillon_artisan_A4
+Français;4;Siège;Ribaudequin royal;Spécifique;École d’artillerie.;École d’artillerie;3;royal-ribauldequin;AoE4 World;FR_siege_ecouvillon_artisan_A4
+Français;4;Marine;Caraque;Variante;;Port;4;carrack;AoE4 World;FR_mer_longuevue_marin_A4
+Saint-Empire romain germanique;1;Économie;Villageois;Générique;;Forum · Palais de Souabe;1;villager;AoE4 World;HR_civ_faucille_paysan_A1
+Saint-Empire romain germanique;1;Éclaireurs;Éclaireur;Générique;;Forum · Palais de Souabe · Écurie;1;scout;AoE4 World;HR_cav_lame_pisteur_A1
+Saint-Empire romain germanique;1;Infanterie;Lancier;Générique;;Caserne · Palais du Burgrave;1 / 2 / 3 / 4;spearman;AoE4 World;HR_inf_pique_leger_A1
+Saint-Empire romain germanique;1;Marine;Bateau de pêche;Générique;;Port;2;fishing-boat;AoE4 World;HR_mer_harpon_marin_A1
+Saint-Empire romain germanique;1;Marine;Navire de transport;Générique;Les fiches I et II le mentionnent. Classé en I selon la fiche sombre. Vérifier la version.;Port;2;transport-ship;AoE4 World;HR_mer_rame_marin_A1
+Saint-Empire romain germanique;1;Culte;Prélat;Spécifique;;Forum · Monastère · Palais de Souabe · Cathédrale de Regnitz;1;prelate;AoE4 World;HR_foi_crosse_prelat_A1
+Saint-Empire romain germanique;2;Économie;Marchand;Générique;;Marché;2;trader;AoE4 World;HR_civ_livre_marchand_A2
+Saint-Empire romain germanique;2;Infanterie;Homme d’armes;Anticipé;;Caserne · Palais du Burgrave;2 / 3 / 4;man-at-arms;AoE4 World;HR_inf_masse_lourd_A2
+Saint-Empire romain germanique;2;Tireurs;Archer;Générique;;Camp de tir à l’arc;2 / 3 / 4;archer;AoE4 World;HR_tir_arc_archer_A2
+Saint-Empire romain germanique;2;Cavalerie;Cavalier;Générique;;Écurie;2 / 3 / 4;horseman;AoE4 World;HR_cav_pique_garde_A2
+Saint-Empire romain germanique;2;Siège;Bélier;Générique;Construction de campagne après Ingénierie de siège. Atelier possible plus tard.;Sur le terrain / atelier de siège;2;battering-ram;AoE4 World;HR_siege_maillet_artisan_A2
+Saint-Empire romain germanique;2;Siège;Tour de siège;Générique;Construction de campagne après Ingénierie de siège.;Troupes sur le terrain;2;siege-tower;AoE4 World;HR_siege_maillet_artisan_A2
+Saint-Empire romain germanique;2;Marine;Galère;Générique;;Port;2;galley;AoE4 World;HR_mer_arc_marin_A2
+Saint-Empire romain germanique;2;Marine;Navire de commerce;Générique;;Port;2;trade-ship;AoE4 World;HR_mer_corde_marin_A2
+Saint-Empire romain germanique;2;Marine;Navire de démolition;Générique;;Port;2;demolition-ship;AoE4 World;HR_mer_torche_marin_A2
+Saint-Empire romain germanique;2;Marine;Ponton;Générique;;Port;2;hulk;AoE4 World;HR_mer_arc_marin_A2
+Saint-Empire romain germanique;3;Infanterie;Lansquenet;Spécifique;;Caserne · Palais du Burgrave;3 / 4;landsknecht;AoE4 World;HR_inf_espadon_plume_A3
+Saint-Empire romain germanique;3;Tireurs;Arbalétrier;Générique;;Camp de tir à l’arc;3 / 4;crossbowman;AoE4 World;HR_tir_arbalete_pavois_A3
+Saint-Empire romain germanique;3;Cavalerie;Chevalier;Générique;;Écurie;3 / 4;knight;AoE4 World;HR_cav_lance_noble_A3
+Saint-Empire romain germanique;3;Siège;Espringale;Générique;;Atelier de siège;3;springald;AoE4 World;HR_siege_treuil_artisan_A3
+Saint-Empire romain germanique;3;Siège;Mangonneau;Générique;;Atelier de siège;3;mangonel;AoE4 World;HR_siege_treuil_artisan_A3
+Saint-Empire romain germanique;3;Siège;Trébuchet à contrepoids;Générique;;Atelier de siège;3;counterweight-trebuchet;AoE4 World;HR_siege_treuil_artisan_A3
+Saint-Empire romain germanique;4;Tireurs;Escopettier;Générique;;Camp de tir à l’arc;4;handcannoneer;AoE4 World;HR_tir_fusil_fusilier_A4
+Saint-Empire romain germanique;4;Cavalerie;Cavalier noir;Spécifique;Ajout du registre technique.;Camp de tir à l’arc;4;black-rider;AoE4 World;HR_cav_fusil_lourd_A4
+Saint-Empire romain germanique;4;Siège;Couleuvrine;Spécifique;;Atelier de siège;4;culverin;AoE4 World;HR_siege_ecouvillon_artisan_A4
+Saint-Empire romain germanique;4;Marine;Caraque;Variante;;Port;4;carrack;AoE4 World;HR_mer_longuevue_marin_A4
+Maliens;1;Économie;Bovin;Spécifique;Élevage malien. Le ranch apparaît à l’âge II.;;;cattle;Fiche I;
+Maliens;1;Économie;Villageois;Générique;;Forum;1;villager;AoE4 World;MA_civ_faucille_paysan_A1
+Maliens;1;Éclaireurs;Éclaireur d’avant-garde;Spécifique;Forme initiale de l’éclaireur malien selon la fiche I.;;;vanguard-scout;Fiche I;MA_cav_lame_pisteur_A1
+Maliens;1;Infanterie;Donso;Spécifique;;Caserne;1 / 2 / 3 / 4;donso;AoE4 World;MA_inf_pique_leger_A1
+Maliens;1;Marine;Bateau de pêche;Générique;;Port;2;fishing-boat;AoE4 World;MA_mer_harpon_marin_A1
+Maliens;1;Marine;Navire de transport;Générique;Les fiches I et II le mentionnent. Classé en I selon la fiche sombre. Vérifier la version.;Port;2;transport-ship;AoE4 World;MA_mer_rame_marin_A1
+Maliens;2;Économie;Marchand;Générique;;Marché;2;trader;AoE4 World;MA_civ_livre_marchand_A2
+Maliens;2;Éclaireurs;Éclaireur guerrier;Spécifique;Évolution de l’éclaireur malien.;Forum · Écurie;2 / 3 / 4;warrior-scout;AoE4 World;MA_cav_lame_pisteur_A2
+Maliens;2;Infanterie;Guerrière musofadi;Spécifique;;Caserne;2 / 3 / 4;musofadi-warrior;AoE4 World;MA_inf_epee_garde_dame_A2
+Maliens;2;Tireurs;Archer;Générique;;Camp de tir à l’arc;2 / 3 / 4;archer;AoE4 World;MA_tir_arc_archer_A2
+Maliens;2;Tireurs;Lanceur de javelot;Spécifique;;Camp de tir à l’arc;2 / 3 / 4;javelin-thrower;AoE4 World;MA_tir_pique_leger_A2
+Maliens;2;Cavalerie;Sofa;Spécifique;;Écurie;2 / 3 / 4;sofa;AoE4 World;MA_cav_sabre_leger_A2
+Maliens;2;Siège;Bélier;Générique;Construction de campagne après Ingénierie de siège. Atelier possible plus tard.;Sur le terrain / atelier de siège;2;battering-ram;AoE4 World;MA_siege_maillet_artisan_A2
+Maliens;2;Siège;Tour de siège;Générique;Construction de campagne après Ingénierie de siège.;Troupes sur le terrain;2;siege-tower;AoE4 World;MA_siege_maillet_artisan_A2
+Maliens;2;Marine;Canoë de chasse;Variante;;Port;2;hunting-canoe;AoE4 World;MA_mer_arc_marin_A2
+Maliens;2;Marine;Canoë de guerre;Variante;;Port;2;war-canoe;AoE4 World;MA_mer_arc_marin_A2
+Maliens;2;Marine;Navire de commerce;Générique;;Port;2;trade-ship;AoE4 World;MA_mer_corde_marin_A2
+Maliens;2;Marine;Navire de démolition;Générique;;Port;2;demolition-ship;AoE4 World;MA_mer_torche_marin_A2
+Maliens;3;Infanterie;Guerrier musofadi mansa;Spécifique;Garnison de Farimba et choix d’amélioration.;Caserne · Garnison de Farimba;2 / 3 / 4;mansa-musofadi-warrior;AoE4 World;MA_inf_epee_lourd_dame_A3
+Maliens;3;Infanterie;Guerrier né libre;Spécifique;;Caserne · Garnison de Farimba;3 / 4;freeborn-warrior;AoE4 World;MA_inf_hache_lourd_A3
+Maliens;3;Tireurs;Peltaste mansa;Spécifique;Garnison de Farimba et choix d’amélioration.;Camp de tir à l’arc · Garnison de Farimba;2 / 3 / 4;mansa-javelineer;AoE4 World;MA_tir_pique_leger_A3
+Maliens;3;Siège;Espringale;Générique;;Atelier de siège;3;springald;AoE4 World;MA_siege_treuil_artisan_A3
+Maliens;3;Siège;Mangonneau;Générique;;Atelier de siège;3;mangonel;AoE4 World;MA_siege_treuil_artisan_A3
+Maliens;3;Siège;Trébuchet à contrepoids;Générique;;Atelier de siège;3;counterweight-trebuchet;AoE4 World;MA_siege_treuil_artisan_A3
+Maliens;3;Culte;Imam;Générique;;Mosquée;3;imam;AoE4 World;MA_foi_livre_religieux_A3
+Maliens;4;Tireurs;Artilleuse musofadi;Spécifique;;Camp de tir à l’arc;4;musofadi-gunner;AoE4 World;MA_tir_fusil_fusilier_dame_A4
+Maliens;4;Siège;Bombarde;Générique;;Atelier de siège;4;bombard;AoE4 World;MA_siege_boulet_artisan_A4
+Mongols;1;Économie;Villageois;Générique;;Forum;1;villager;AoE4 World;MO_civ_faucille_paysan_A1
+Mongols;1;Éclaireurs;Éclaireur;Générique;;Forum · Écurie;1;scout;AoE4 World;MO_cav_lame_pisteur_A1
+Mongols;1;Infanterie;Lancier;Générique;;Caserne;1 / 2 / 3 / 4;spearman;AoE4 World;MO_inf_pique_leger_A1
+Mongols;1;Cavalerie;Cavalier;Anticipé;;Écurie;1 / 2 / 3 / 4;horseman;AoE4 World;MO_cav_pique_garde_A1
+Mongols;1;Marine;Bateau de pêche;Générique;;Port;2;fishing-boat;AoE4 World;MO_mer_harpon_marin_A1
+Mongols;1;Marine;Navire de transport;Générique;Les fiches I et II le mentionnent. Classé en I selon la fiche sombre. Vérifier la version.;Port;2;transport-ship;AoE4 World;MO_mer_rame_marin_A1
+Mongols;1;Commandement;Khan;Spécifique;Chef de départ.;;1 / 2 / 3 / 4;khan;AoE4 World;MO_cav_banniere_chef_A1
+Mongols;2;Économie;Marchand;Générique;;Marché · L’arbre d’argent;1;trader;AoE4 World;MO_civ_livre_marchand_A2
+Mongols;2;Tireurs;Archer;Générique;;Camp de tir à l’arc;2 / 3 / 4;archer;AoE4 World;MO_tir_arc_archer_A2
+Mongols;2;Cavalerie;Chasseur de Khan;Spécifique;Accès lié à la progression mongole.;Camp de tir à l’arc;2 / 3 / 4;khans-hunter;AoE4 World;MO_cav_arc_archer_A2
+Mongols;2;Cavalerie;Kheshig;Spécifique;;Palais du khaganat · Écurie;2 / 3 / 4;keshik;AoE4 World;MO_cav_sabre_leger_A2
+Mongols;2;Cavalerie;Mangudaï;Spécifique;;Camp de tir à l’arc;2 / 3 / 4;mangudai;AoE4 World;MO_cav_arc_archer_A2
+Mongols;2;Siège;Bélier;Générique;Construction de campagne après Ingénierie de siège. Atelier possible plus tard.;Sur le terrain / atelier de siège;2;battering-ram;AoE4 World;MO_siege_maillet_artisan_A2
+Mongols;2;Siège;Tour de siège;Générique;Construction de campagne après Ingénierie de siège.;Troupes sur le terrain;2;siege-tower;AoE4 World;MO_siege_maillet_artisan_A2
+Mongols;2;Marine;Jonque de guerre;Variante;Classée avec les navires à espringale de la fiche II. Rang III dans les données.;Port;3;war-junk;AoE4 World;MO_mer_arc_marin_A2
+Mongols;2;Marine;Jonque explosive;Variante;;Port;2;explosive-junk;AoE4 World;MO_mer_torche_marin_A2
+Mongols;2;Marine;Jonque légère;Variante;;Port;2;light-junk;AoE4 World;MO_mer_arc_marin_A2
+Mongols;2;Marine;Navire de commerce;Générique;;Port;2;trade-ship;AoE4 World;MO_mer_corde_marin_A2
+Mongols;3;Infanterie;Homme d’armes;Générique;;Caserne;3 / 4;man-at-arms;AoE4 World;MO_inf_masse_lourd_A3
+Mongols;3;Tireurs;Arbalétrier;Générique;;Camp de tir à l’arc;3 / 4;crossbowman;AoE4 World;MO_tir_arbalete_pavois_A3
+Mongols;3;Siège;Espringale;Générique;;Atelier de siège;3;springald;AoE4 World;MO_siege_treuil_artisan_A3
+Mongols;3;Siège;Mangonneau;Générique;;Atelier de siège;3;mangonel;AoE4 World;MO_siege_treuil_artisan_A3
+Mongols;3;Siège;Trébuchet à traction;Spécifique;;Atelier de siège;3;traction-trebuchet;AoE4 World;MO_siege_treuil_artisan_A3
+Mongols;3;Culte;Chaman;Générique;;Tente de prière;3;shaman;AoE4 World;MO_foi_crosse_religieux_A3
+Mongols;4;Infanterie;Garde du palais d’élite du khaganat;Spécifique;;Palais du khaganat;4;khaganate-palace-guard;AoE4 World;MO_inf_sabre_garde_A4
+Mongols;4;Tireurs;Escopettier;Générique;;Camp de tir à l’arc;4;handcannoneer;AoE4 World;MO_tir_fusil_fusilier_A4
+Mongols;4;Cavalerie;Archer de cavalerie d’élite du khaganat;Spécifique;;Palais du khaganat;4;khaganate-horse-archer;AoE4 World;MO_cav_arc_archer_A4
+Mongols;4;Cavalerie;Chevalier d’élite du khaganat;Spécifique;;Palais du khaganat;4;khaganate-knight;AoE4 World;MO_cav_lance_noble_A4
+Mongols;4;Cavalerie;Mangudaï d’élite du khaganat;Spécifique;;Palais du khaganat;4;khaganate-mangudai;AoE4 World;MO_cav_arc_archer_A4
+Mongols;4;Siège;Bombarde;Générique;;Atelier de siège;4;bombard;AoE4 World;MO_siege_boulet_artisan_A4
+Mongols;4;Siège;Huihui pao;Spécifique;;Palais du khaganat;4;huihui-pao;AoE4 World;MO_siege_ecouvillon_artisan_A4
+Mongols;4;Siège;Nid d’abeilles du khaganat;Spécifique;;Palais du khaganat;4;khaganate-nest-of-bees;AoE4 World;MO_siege_ecouvillon_artisan_A4
+Mongols;4;Marine;Baochuan;Variante;;Port;4;baochuan;AoE4 World;MO_mer_longuevue_marin_A4
+Mongols;4;Culte;Moine-guerrier du khaganat;Spécifique;;Palais du khaganat;4;khaganate-warrior-monk;AoE4 World;MO_cav_crosse_garde_A4
+Ottomans;1;Économie;Villageois;Générique;;Forum;1;villager;AoE4 World;OT_civ_faucille_paysan_A1
+Ottomans;1;Éclaireurs;Éclaireur;Générique;;Forum · Écurie;1;scout;AoE4 World;OT_cav_lame_pisteur_A1
+Ottomans;1;Infanterie;Lancier;Générique;;Caserne · École militaire;1 / 2 / 3 / 4;spearman;AoE4 World;OT_inf_pique_leger_A1
+Ottomans;1;Marine;Bateau de pêche;Générique;;Port;2;fishing-boat;AoE4 World;OT_mer_harpon_marin_A1
+Ottomans;1;Marine;Navire de transport;Générique;Les fiches I et II le mentionnent. Classé en I selon la fiche sombre. Vérifier la version.;Port;2;transport-ship;AoE4 World;OT_mer_rame_marin_A1
+Ottomans;2;Économie;Marchand;Générique;;Marché · Réseau commercial Sultanhani;2;trader;AoE4 World;OT_civ_livre_marchand_A2
+Ottomans;2;Tireurs;Archer;Générique;;Camp de tir à l’arc · École militaire;2 / 3 / 4;archer;AoE4 World;OT_tir_arc_archer_A2
+Ottomans;2;Cavalerie;Akindji;Spécifique;Débloquer le système Akindji.;Camp de tir à l’arc · École militaire;2 / 3 / 4;akinji;AoE4 World;OT_cav_arc_archer_A2
+Ottomans;2;Cavalerie;Mehter;Spécifique;;École militaire · Écurie;2;mehter;AoE4 World;OT_cav_tambour_musicien_A2
+Ottomans;2;Cavalerie;Sipahi;Spécifique;;École militaire · Écurie;2 / 3 / 4;sipahi;AoE4 World;OT_cav_sabre_leger_A2
+Ottomans;2;Siège;Bélier;Générique;Construction de campagne après Ingénierie de siège. Atelier possible plus tard.;Sur le terrain / atelier de siège;2;battering-ram;AoE4 World;OT_siege_maillet_artisan_A2
+Ottomans;2;Siège;Tour de siège;Générique;Construction de campagne après Ingénierie de siège.;Troupes sur le terrain;2;siege-tower;AoE4 World;OT_siege_maillet_artisan_A2
+Ottomans;2;Marine;Boutre;Variante;;Port;2;dhow;AoE4 World;OT_mer_arc_marin_A2
+Ottomans;2;Marine;Navire de commerce;Générique;;Port;2;trade-ship;AoE4 World;OT_mer_corde_marin_A2
+Ottomans;2;Marine;Navire de démolition;Générique;;Port;2;demolition-ship;AoE4 World;OT_mer_torche_marin_A2
+Ottomans;2;Marine;Ponton;Générique;;Port;2;hulk;AoE4 World;OT_mer_arc_marin_A2
+Ottomans;3;Infanterie;Homme d’armes;Générique;;Caserne · École militaire;3 / 4;man-at-arms;AoE4 World;OT_inf_masse_lourd_A3
+Ottomans;3;Tireurs;Arbalétrier;Générique;;Camp de tir à l’arc · École militaire;3 / 4;crossbowman;AoE4 World;OT_tir_arbalete_pavois_A3
+Ottomans;3;Tireurs;Janissaire;Spécifique;;Camp de tir à l’arc · École militaire;3 / 4;janissary;AoE4 World;OT_tir_fusil_janissaire_A3
+Ottomans;3;Cavalerie;Lancier de cavalerie;Générique;;École militaire · Écurie;3 / 4;lancer;AoE4 World;OT_cav_pique_garde_A3
+Ottomans;3;Siège;Espringale;Générique;;Armurerie impériale de Mehmed · Atelier de siège;3;springald;AoE4 World;OT_siege_treuil_artisan_A3
+Ottomans;3;Siège;Mangonneau;Générique;;Armurerie impériale de Mehmed · Atelier de siège;3;mangonel;AoE4 World;OT_siege_treuil_artisan_A3
+Ottomans;3;Siège;Trébuchet à contrepoids;Générique;;Armurerie impériale de Mehmed · Atelier de siège;3;counterweight-trebuchet;AoE4 World;OT_siege_treuil_artisan_A3
+Ottomans;3;Marine;Grande galère;Spécifique;;Port;3;grand-galley;AoE4 World;OT_mer_longuevue_marin_A3
+Ottomans;3;Culte;Imam;Générique;;Mosquée;3;imam;AoE4 World;OT_foi_livre_religieux_A3
+Ottomans;4;Siège;Grande bombarde;Spécifique;;Armurerie impériale de Mehmed · Atelier de siège;4;great-bombard;AoE4 World;OT_siege_boulet_artisan_A4
+Ottomans;4;Siège;Ribaudequin;Spécifique;;Armurerie impériale de Mehmed · Atelier de siège;4;ribauldequin;AoE4 World;OT_siege_ecouvillon_artisan_A4
+Ottomans;4;Marine;Caraque;Variante;;Port;4;carrack;AoE4 World;OT_mer_longuevue_marin_A4
+Rus’;1;Économie;Villageois;Générique;;Forum;1;villager;AoE4 World;RU_civ_faucille_paysan_A1
+Rus’;1;Éclaireurs;Éclaireur;Générique;;Forum · Cabane de chasse · Écurie;1;scout;AoE4 World;RU_cav_lame_pisteur_A1
+Rus’;1;Infanterie;Lancier;Générique;;Caserne;1 / 2 / 3 / 4;spearman;AoE4 World;RU_inf_pique_leger_A1
+Rus’;1;Marine;Bateau de pêche lodya;Spécifique;;Port;2;lodya-fishing-boat;AoE4 World;RU_mer_harpon_marin_A1
+Rus’;1;Marine;Navire de transport lodya;Spécifique;;Port;2;lodya-transport-ship;AoE4 World;RU_mer_rame_marin_A1
+Rus’;2;Économie;Marchand;Générique;;Marché;2;trader;AoE4 World;RU_civ_livre_marchand_A2
+Rus’;2;Infanterie;Hallebardier de milice;Spécifique;Mobilisation de milice.;;2;militia-halberdier;AoE4 World;RU_inf_hallebarde_garde_A2
+Rus’;2;Tireurs;Archer;Générique;;Camp de tir à l’arc;2 / 3 / 4;archer;AoE4 World;RU_tir_arc_archer_A2
+Rus’;2;Cavalerie;Cavalier;Générique;;Écurie;2 / 3 / 4;horseman;AoE4 World;RU_cav_pique_garde_A2
+Rus’;2;Cavalerie;Chevalier;Anticipé;;Écurie;2 / 3 / 4;knight;AoE4 World;RU_cav_lance_noble_A2
+Rus’;2;Siège;Bélier;Générique;Construction de campagne après Ingénierie de siège. Atelier possible plus tard.;Sur le terrain / atelier de siège;2;battering-ram;AoE4 World;RU_siege_maillet_artisan_A2
+Rus’;2;Siège;Tour de siège;Générique;Construction de campagne après Ingénierie de siège.;Troupes sur le terrain;2;siege-tower;AoE4 World;RU_siege_maillet_artisan_A2
+Rus’;2;Marine;Galère Lodya;Variante;;Port;2;lodya-galley;AoE4 World;RU_mer_arc_marin_A2
+Rus’;2;Marine;Navire d’attaque lodya;Variante;;Port;2;lodya-attack-ship;AoE4 World;RU_mer_arc_marin_A2
+Rus’;2;Marine;Navire de commerce lodya;Spécifique;;Port;2;lodya-trade-ship;AoE4 World;RU_mer_corde_marin_A2
+Rus’;2;Marine;Navire de démolition lodya;Variante;;Port;2;lodya-demolition-ship;AoE4 World;RU_mer_torche_marin_A2
+Rus’;3;Infanterie;Homme d’armes;Générique;;Caserne;3 / 4;man-at-arms;AoE4 World;RU_inf_masse_lourd_A3
+Rus’;3;Tireurs;Arbalétrier;Générique;;Camp de tir à l’arc;3 / 4;crossbowman;AoE4 World;RU_tir_arbalete_pavois_A3
+Rus’;3;Cavalerie;Archer de cavalerie;Spécifique;;Camp de tir à l’arc;3 / 4;horse-archer;AoE4 World;RU_cav_arc_archer_A3
+Rus’;3;Siège;Espringale;Générique;;Atelier de siège;3;springald;AoE4 World;RU_siege_treuil_artisan_A3
+Rus’;3;Siège;Mangonneau;Générique;;Atelier de siège;3;mangonel;AoE4 World;RU_siege_treuil_artisan_A3
+Rus’;3;Siège;Trébuchet à contrepoids;Générique;;Atelier de siège;3;counterweight-trebuchet;AoE4 World;RU_siege_treuil_artisan_A3
+Rus’;3;Culte;Moine-guerrier;Spécifique;;Abbaye de la Trinité · Monastère;3;warrior-monk;AoE4 World;RU_cav_crosse_garde_A3
+Rus’;4;Tireurs;Streltsy;Spécifique;;Camp de tir à l’arc;4;streltsy;AoE4 World;RU_tir_fusil_fusilier_A4
+Rus’;4;Siège;Bombarde;Générique;;Atelier de siège;4;bombard;AoE4 World;RU_siege_boulet_artisan_A4
+Byzantins;1;Économie;Villageois;Générique;;Forum;1;villager;AoE4 World;BY_civ_faucille_paysan_A1
+Byzantins;1;Éclaireurs;Éclaireur;Générique;;Forum · Hippodrome impérial · Écurie;1;scout;AoE4 World;BY_cav_lame_pisteur_A1
+Byzantins;1;Infanterie;Limitanei;Spécifique;;Caserne · École palatine;1 / 2 / 3 / 4;limitanei;AoE4 World;BY_inf_pique_leger_A1
+Byzantins;1;Marine;Bateau de pêche;Générique;;Port;2;fishing-boat;AoE4 World;BY_mer_harpon_marin_A1
+Byzantins;1;Marine;Navire de transport;Générique;Les fiches I et II le mentionnent. Classé en I selon la fiche sombre. Vérifier la version.;Port;2;transport-ship;AoE4 World;BY_mer_rame_marin_A1
+Byzantins;2;Économie;Marchand;Générique;;Marché;2;trader;AoE4 World;BY_civ_livre_marchand_A2
+Byzantins;2;Infanterie;Guerrière musofadi;Mercenaire;Mercenaire selon le contrat ou les échanges disponibles.;Tour de la Corne d’Or · Maison des mercenaires;2 / 3 / 4;musofadi-warrior;AoE4 World;BY_inf_epee_garde_dame_A2
+Byzantins;2;Tireurs;Archer;Générique;;Camp de tir à l’arc;2 / 3 / 4;archer;AoE4 World;BY_tir_arc_archer_A2
+Byzantins;2;Tireurs;Chu ko nu;Mercenaire;Mercenaire selon le contrat ou les échanges disponibles.;Tour de la Corne d’Or · Maison des mercenaires;2 / 3 / 4;zhuge-nu;AoE4 World;BY_tir_arbalete_pavois_A2
+Byzantins;2;Tireurs;Fantassin à arc long;Mercenaire;Mercenaire selon le contrat ou les échanges disponibles.;Tour de la Corne d’Or · Maison des mercenaires;2 / 3 / 4;longbowman;AoE4 World;BY_tir_long_archer_A2
+Byzantins;2;Tireurs;Lanceur de javelot;Mercenaire;Mercenaire selon le contrat ou les échanges disponibles.;Tour de la Corne d’Or · Maison des mercenaires;2 / 3 / 4;javelin-thrower;AoE4 World;BY_tir_pique_leger_A2
+Byzantins;2;Cavalerie;Archer sur chameau;Mercenaire;Mercenaire selon le contrat ou les échanges disponibles.;Tour de la Corne d’Or · Maison des mercenaires;2 / 3 / 4;camel-archer;AoE4 World;BY_cav_arc_archer_A2
+Byzantins;2;Cavalerie;Cavalier;Générique;;Hippodrome impérial · Écurie;2 / 3 / 4;horseman;AoE4 World;BY_cav_pique_garde_A2
+Byzantins;2;Cavalerie;Chevalier royal;Mercenaire;Mercenaire selon le contrat ou les échanges disponibles.;Tour de la Corne d’Or · Maison des mercenaires;2 / 3 / 4;royal-knight;AoE4 World;BY_cav_lance_noble_A2
+Byzantins;2;Cavalerie;Kheshig;Mercenaire;Mercenaire selon le contrat ou les échanges disponibles.;Tour de la Corne d’Or · Maison des mercenaires;2 / 3 / 4;keshik;AoE4 World;BY_cav_sabre_leger_A2
+Byzantins;2;Cavalerie;Mangudaï;Mercenaire;Mercenaire selon le contrat ou les échanges disponibles.;Tour de la Corne d’Or · Maison des mercenaires;2 / 3 / 4;mangudai;AoE4 World;BY_cav_arc_archer_A2
+Byzantins;2;Cavalerie;Pilleur du désert;Mercenaire;Mercenaire selon le contrat ou les échanges disponibles.;Tour de la Corne d’Or · Maison des mercenaires;2 / 3 / 4;desert-raider;AoE4 World;BY_cav_arc_archer_A2
+Byzantins;2;Cavalerie;Sipahi;Mercenaire;Mercenaire selon le contrat ou les échanges disponibles.;Tour de la Corne d’Or · Maison des mercenaires;2 / 3 / 4;sipahi;AoE4 World;BY_cav_sabre_leger_A2
+Byzantins;2;Siège;Cheirosiphon;Spécifique;Sur le terrain dès II selon la fiche féodale pour les Byzantins.;Sur le terrain / atelier de siège;3;cheirosiphon;AoE4 World;BY_siege_ecouvillon_artisan_A2
+Byzantins;2;Siège;Tour de siège;Générique;Construction de campagne après Ingénierie de siège.;Troupes sur le terrain;2;siege-tower;AoE4 World;BY_siege_maillet_artisan_A2
+Byzantins;2;Marine;Dromon;Spécifique;;Port;2;dromon;AoE4 World;BY_mer_arc_marin_A2
+Byzantins;2;Marine;Galère;Générique;;Port;2;galley;AoE4 World;BY_mer_arc_marin_A2
+Byzantins;2;Marine;Navire de commerce;Générique;;Port;2;trade-ship;AoE4 World;BY_mer_corde_marin_A2
+Byzantins;2;Marine;Navire de démolition;Générique;;Port;2;demolition-ship;AoE4 World;BY_mer_torche_marin_A2
+Byzantins;3;Infanterie;Garde varègue;Spécifique;;Caserne · École palatine;3 / 4;varangian-guard;AoE4 World;BY_inf_hache_lourd_A3
+Byzantins;3;Infanterie;Ghulam;Mercenaire;Mercenaire selon le contrat ou les échanges disponibles.;Tour de la Corne d’Or · Maison des mercenaires;3 / 4;ghulam;AoE4 World;BY_inf_masse_lourd_A3
+Byzantins;3;Infanterie;Lansquenet;Mercenaire;Mercenaire selon le contrat ou les échanges disponibles.;Tour de la Corne d’Or · Maison des mercenaires;3 / 4;landsknecht;AoE4 World;BY_inf_espadon_plume_A3
+Byzantins;3;Tireurs;Arbalétrier;Générique;;Camp de tir à l’arc;3 / 4;crossbowman;AoE4 World;BY_tir_arbalete_pavois_A3
+Byzantins;3;Tireurs;Arbalétrier français;Mercenaire;Mercenaire selon le contrat ou les échanges disponibles.;Tour de la Corne d’Or · Maison des mercenaires;3 / 4;arbaletrier;AoE4 World;BY_tir_arbalete_pavois_A3
+Byzantins;3;Cavalerie;Archer de cavalerie;Mercenaire;Mercenaire selon le contrat ou les échanges disponibles.;Tour de la Corne d’Or · Maison des mercenaires;3 / 4;horse-archer;AoE4 World;BY_cav_arc_archer_A3
+Byzantins;3;Cavalerie;Cataphractaire;Spécifique;;Hippodrome impérial · École palatine · Écurie;3 / 4;cataphract;AoE4 World;BY_cav_lance_noble_A3
+Byzantins;3;Cavalerie;Chamelier;Mercenaire;Mercenaire selon le contrat ou les échanges disponibles.;Tour de la Corne d’Or · Maison des mercenaires;3 / 4;camel-rider;AoE4 World;BY_cav_sabre_lourd_A3
+Byzantins;3;Éléphants;Éléphant de guerre;Mercenaire;Mercenaire selon le contrat ou les échanges disponibles.;Tour de la Corne d’Or · Maison des mercenaires;3;war-elephant;AoE4 World;BY_inf_harpon_garde_A3
+Byzantins;3;Siège;Espringale;Générique;;Atelier de siège;3;springald;AoE4 World;BY_siege_treuil_artisan_A3
+Byzantins;3;Siège;Mangonneau;Générique;;Atelier de siège;3;mangonel;AoE4 World;BY_siege_treuil_artisan_A3
+Byzantins;3;Siège;Trébuchet à contrepoids;Générique;;Atelier de siège;3;counterweight-trebuchet;AoE4 World;BY_siege_treuil_artisan_A3
+Byzantins;3;Culte;Moine;Générique;;Grand vignoble · Monastère;3;monk;AoE4 World;BY_foi_crosse_religieux_A3
+Byzantins;4;Tireurs;Escopettier;Générique;;Camp de tir à l’arc;4;handcannoneer;AoE4 World;BY_tir_fusil_fusilier_A4
+Byzantins;4;Tireurs;Grenadier;Mercenaire;Mercenaire selon le contrat ou les échanges disponibles.;Tour de la Corne d’Or · Maison des mercenaires;4;grenadier;AoE4 World;BY_tir_bombe_garde_A4
+Byzantins;4;Tireurs;Streltsy;Mercenaire;Mercenaire selon le contrat ou les échanges disponibles.;Tour de la Corne d’Or · Maison des mercenaires;4;streltsy;AoE4 World;BY_tir_fusil_fusilier_A4
+Byzantins;4;Éléphants;Éléphant avec tour;Mercenaire;Mercenaire selon le contrat ou les échanges disponibles.;Tour de la Corne d’Or · Maison des mercenaires;4;tower-elephant;AoE4 World;BY_inf_harpon_garde_A4
+Byzantins;4;Siège;Bombarde;Générique;;Atelier de siège;4;bombard;AoE4 World;BY_siege_boulet_artisan_A4
+Byzantins;4;Siège;Canon;Mercenaire;Recrutement par la Société d’ingénierie étrangère.;Société d’ingénierie étrangère;4;cannon;AoE4 World;BY_siege_ecouvillon_artisan_A4
+Byzantins;4;Siège;Huihui pao;Mercenaire;Recrutement par la Société d’ingénierie étrangère.;Société d’ingénierie étrangère;4;huihui-pao;AoE4 World;BY_siege_ecouvillon_artisan_A4
+Byzantins;4;Siège;Nid d’abeilles;Mercenaire;Recrutement par la Société d’ingénierie étrangère.;Société d’ingénierie étrangère;3;nest-of-bees;AoE4 World;BY_siege_ecouvillon_artisan_A4
+Byzantins;4;Marine;Caraque;Variante;;Port;4;carrack;AoE4 World;BY_mer_longuevue_marin_A4
+Japonais;1;Économie;Villageois;Générique;;Forum;1;villager;AoE4 World;JA_civ_faucille_paysan_A1
+Japonais;1;Éclaireurs;Éclaireur;Générique;;Forum · Écurie;1;scout;AoE4 World;JA_cav_lame_pisteur_A1
+Japonais;1;Infanterie;Lancier;Générique;;Caserne;1 / 2 / 3 / 4;spearman;AoE4 World;JA_inf_pique_leger_A1
+Japonais;1;Infanterie;Porte-bannière à katana;Spécifique;Rang du forum requis. Accès précoce selon la fiche I.;Caserne;2;katana-bannerman;AoE4 World;JA_inf_banniere_chef_A1
+Japonais;1;Infanterie;Samouraï;Spécifique;;Caserne;1 / 2 / 3 / 4;samurai;AoE4 World;JA_inf_sabre_garde_A1
+Japonais;1;Marine;Bateau de pêche;Générique;;Port;2;fishing-boat;AoE4 World;JA_mer_harpon_marin_A1
+Japonais;1;Marine;Navire de transport;Générique;Les fiches I et II le mentionnent. Classé en I selon la fiche sombre. Vérifier la version.;Port;2;transport-ship;AoE4 World;JA_mer_rame_marin_A1
+Japonais;2;Économie;Marchand;Générique;;Marché;2;trader;AoE4 World;JA_civ_livre_marchand_A2
+Japonais;2;Infanterie;Onna-Bugeisha;Spécifique;;Caserne;2 / 3 / 4;onna-bugeisha;AoE4 World;JA_inf_hallebarde_garde_dame_A2
+Japonais;2;Infanterie;Shinobi;Spécifique;Commune de Kôka.;Commune de Kôka;2;shinobi;AoE4 World;JA_inf_sabre_garde_A2
+Japonais;2;Tireurs;Ashigaru à yumi;Spécifique;;Camp de tir à l’arc;2 / 3 / 4;yumi-ashigaru;AoE4 World;JA_tir_long_archer_A2
+Japonais;2;Tireurs;Porte-bannière à yumi;Spécifique;Rang du forum requis.;Camp de tir à l’arc;2;yumi-bannerman;AoE4 World;JA_inf_banniere_chef_A2
+Japonais;2;Cavalerie;Cavalier;Générique;;Écurie;2 / 3 / 4;horseman;AoE4 World;JA_cav_pique_garde_A2
+Japonais;2;Cavalerie;Porte-bannière à uma;Spécifique;Rang du forum requis.;Écurie;2;uma-bannerman;AoE4 World;JA_cav_banniere_chef_A2
+Japonais;2;Siège;Bélier;Générique;Construction de campagne après Ingénierie de siège. Atelier possible plus tard.;Sur le terrain / atelier de siège;2;battering-ram;AoE4 World;JA_siege_maillet_artisan_A2
+Japonais;2;Siège;Tour de siège;Générique;Construction de campagne après Ingénierie de siège.;Troupes sur le terrain;2;siege-tower;AoE4 World;JA_siege_maillet_artisan_A2
+Japonais;2;Marine;Jonque;Variante;;Port;2;junk;AoE4 World;JA_mer_arc_marin_A2
+Japonais;2;Marine;Jonque de guerre;Variante;Classée avec les navires à espringale de la fiche II. Rang III dans les données.;Port;3;war-junk;AoE4 World;JA_mer_arc_marin_A2
+Japonais;2;Marine;Jonque explosive;Variante;;Port;2;explosive-junk;AoE4 World;JA_mer_torche_marin_A2
+Japonais;2;Marine;Navire de commerce;Générique;;Port;2;trade-ship;AoE4 World;JA_mer_corde_marin_A2
+Japonais;3;Cavalerie;Onna-musha;Spécifique;;Camp de tir à l’arc;3 / 4;onna-musha;AoE4 World;JA_cav_arc_archer_dame_A3
+Japonais;3;Cavalerie;Samouraï monté;Spécifique;;Écurie;3 / 4;mounted-samurai;AoE4 World;JA_cav_sabre_lourd_A3
+Japonais;3;Siège;Espringale;Générique;;Atelier de siège;3;springald;AoE4 World;JA_siege_treuil_artisan_A3
+Japonais;3;Siège;Mangonneau;Générique;;Atelier de siège;3;mangonel;AoE4 World;JA_siege_treuil_artisan_A3
+Japonais;3;Siège;Trébuchet à contrepoids;Générique;;Atelier de siège;3;counterweight-trebuchet;AoE4 World;JA_siege_treuil_artisan_A3
+Japonais;3;Culte;Moine bouddhiste;Spécifique;Voie bouddhiste.;Temple bouddhiste · Temple de l’Égalité;3;buddhist-monk;AoE4 World;JA_foi_livre_religieux_A3
+Japonais;3;Culte;Prêtre shinto;Spécifique;Voie shinto.;Sanctuaire shinto;3;shinto-priest;AoE4 World;JA_foi_crosse_religieux_A3
+Japonais;4;Tireurs;Ashigaru à couleuvrine;Spécifique;;Camp de tir à l’arc · Forgeron d’armes de Tanegashima;4;handcannon-ashigaru;AoE4 World;JA_tir_fusil_fusilier_A4
+Japonais;4;Tireurs;Ozutsu;Spécifique;Forgeron d’armes de Tanegashima.;Forgeron d’armes de Tanegashima;4;ozutsu;AoE4 World;JA_tir_fusil_fusilier_A4
+Japonais;4;Siège;Bombarde;Générique;;Atelier de siège · Forgeron d’armes de Tanegashima;4;bombard;AoE4 World;JA_siege_boulet_artisan_A4
+Japonais;4;Siège;Ribaudequin;Spécifique;Forgeron d’armes de Tanegashima.;Forgeron d’armes de Tanegashima;4;ribauldequin;AoE4 World;JA_siege_ecouvillon_artisan_A4
+Japonais;4;Marine;Atakebune;Variante;;Port;4;atakebune;AoE4 World;JA_mer_longuevue_marin_A4
+Ayyoubides;1;Économie;Villageois;Générique;;Forum;1;villager;AoE4 World;AY_civ_faucille_paysan_A1
+Ayyoubides;1;Éclaireurs;Éclaireur;Générique;;Forum · Écurie;1;scout;AoE4 World;AY_cav_lame_pisteur_A1
+Ayyoubides;1;Infanterie;Lancier;Générique;;Caserne;1 / 2 / 3 / 4;spearman;AoE4 World;AY_inf_pique_leger_A1
+Ayyoubides;1;Siège;Bélier;Anticipé;Assemblage par les troupes dès le I.;Sur le terrain / atelier de siège;2;battering-ram;AoE4 World;AY_siege_maillet_artisan_A1
+Ayyoubides;1;Siège;Tour de siège;Anticipé;Construction sur le terrain. Fiche de l’âge I.;;;siege-tower;Fiche I;AY_siege_maillet_artisan_A1
+Ayyoubides;1;Marine;Bateau de pêche;Générique;;Port;2;fishing-boat;AoE4 World;AY_mer_harpon_marin_A1
+Ayyoubides;1;Marine;Navire de transport;Générique;Les fiches I et II le mentionnent. Classé en I selon la fiche sombre. Vérifier la version.;Port;2;transport-ship;AoE4 World;AY_mer_rame_marin_A1
+Ayyoubides;2;Économie;Atabeg;Spécifique;Voie de la Maison de la sagesse.;Maison de la sagesse;1;atabeg;AoE4 World;AY_civ_livre_marchand_A2
+Ayyoubides;2;Économie;Caravane marchande;Variante;;Marché;2;trade-caravan;AoE4 World;AY_civ_livre_marchand_A2
+Ayyoubides;2;Infanterie;Fantassin bédouin;Spécifique;Offre du bazar des Ayyoubides.;;1;bedouin-swordsman;AoE4 World;AY_inf_epee_garde_A2
+Ayyoubides;2;Tireurs;Archer;Générique;;Camp de tir à l’arc;2 / 3 / 4;archer;AoE4 World;AY_tir_arc_archer_A2
+Ayyoubides;2;Tireurs;Escarmoucheur bédouin;Spécifique;Offre du bazar des Ayyoubides.;;2;bedouin-skirmisher;AoE4 World;AY_tir_pique_leger_A2
+Ayyoubides;2;Cavalerie;Cavalier;Générique;;Écurie;2 / 3 / 4;horseman;AoE4 World;AY_cav_pique_garde_A2
+Ayyoubides;2;Cavalerie;Pilleur du désert;Spécifique;;Camp de tir à l’arc · Écurie;2 / 3 / 4;desert-raider;AoE4 World;AY_cav_arc_archer_A2
+Ayyoubides;2;Marine;Baghlah;Variante;;Port;2;baghlah;AoE4 World;AY_mer_arc_marin_A2
+Ayyoubides;2;Marine;Boutre;Variante;;Port;2;dhow;AoE4 World;AY_mer_arc_marin_A2
+Ayyoubides;2;Marine;Boutre explosif;Variante;;Port;2;explosive-dhow;AoE4 World;AY_mer_torche_marin_A2
+Ayyoubides;2;Marine;Navire de commerce;Générique;;Port;2;trade-ship;AoE4 World;AY_mer_corde_marin_A2
+Ayyoubides;3;Infanterie;Ghulam;Spécifique;;Caserne;3 / 4;ghulam;AoE4 World;AY_inf_masse_lourd_A3
+Ayyoubides;3;Tireurs;Arbalétrier;Générique;;Camp de tir à l’arc;3 / 4;crossbowman;AoE4 World;AY_tir_arbalete_pavois_A3
+Ayyoubides;3;Cavalerie;Lancier chamelier;Spécifique;;Écurie;3 / 4;camel-lancer;AoE4 World;AY_cav_pique_garde_A3
+Ayyoubides;3;Siège;Espringale;Générique;;Atelier de siège;3;springald;AoE4 World;AY_siege_treuil_artisan_A3
+Ayyoubides;3;Siège;Manjaniq;Spécifique;;Atelier de siège;3;manjaniq;AoE4 World;AY_siege_treuil_artisan_A3
+Ayyoubides;3;Siège;Tour du Sultan;Spécifique;;Troupes sur le terrain;3;tower-of-the-sultan;AoE4 World;AY_siege_maillet_artisan_A3
+Ayyoubides;3;Siège;Trébuchet à contrepoids;Générique;;Atelier de siège;3;counterweight-trebuchet;AoE4 World;AY_siege_treuil_artisan_A3
+Ayyoubides;3;Culte;Derviche;Spécifique;Accès normal à la mosquée à l’âge III. Arrivée anticipée possible par aile.;Mosquée;2;dervish;AoE4 World;AY_foi_livre_religieux_A3
+Ayyoubides;4;Tireurs;Escopettier;Générique;;Camp de tir à l’arc;4;handcannoneer;AoE4 World;AY_tir_fusil_fusilier_A4
+Ayyoubides;4;Siège;Couleuvrine;Spécifique;;Atelier de siège;4;culverin;AoE4 World;AY_siege_ecouvillon_artisan_A4
+Ayyoubides;4;Marine;Xebec;Variante;;Port;4;xebec;AoE4 World;AY_mer_longuevue_marin_A4
+Jeanne d’Arc;1;Économie;Villageois;Générique;;Forum;1;villager;AoE4 World;JE_civ_faucille_paysan_A1
+Jeanne d’Arc;1;Éclaireurs;Éclaireur;Générique;;Forum · École de cavalerie · Écurie;1;scout;AoE4 World;JE_cav_lame_pisteur_A1
+Jeanne d’Arc;1;Infanterie;Lancier;Générique;;Caserne;1 / 2 / 3 / 4;spearman;AoE4 World;JE_inf_pique_leger_A1
+Jeanne d’Arc;1;Marine;Bateau de pêche;Générique;;Port;2;fishing-boat;AoE4 World;JE_mer_harpon_marin_A1
+Jeanne d’Arc;1;Marine;Navire de transport;Générique;Les fiches I et II le mentionnent. Classé en I selon la fiche sombre. Vérifier la version.;Port;2;transport-ship;AoE4 World;JE_mer_rame_marin_A1
+Jeanne d’Arc;1;Commandement;Jeanne d’Arc - Paysanne;Expérience;Niveau 1 du personnage, lié à l’expérience.;;1;jeanne-darc-peasant;AoE4 World;JE_civ_panier_femme_A1
+Jeanne d’Arc;2;Économie;Marchand;Générique;;Chambre de commerce · Marché;2;trader;AoE4 World;JE_civ_livre_marchand_A2
+Jeanne d’Arc;2;Tireurs;Archer;Générique;;Camp de tir à l’arc;2 / 3 / 4;archer;AoE4 World;JE_tir_arc_archer_A2
+Jeanne d’Arc;2;Cavalerie;Cavalier;Générique;;École de cavalerie · Écurie;2 / 3 / 4;horseman;AoE4 World;JE_cav_pique_garde_A2
+Jeanne d’Arc;2;Cavalerie;Chevalier royal;Spécifique;;École de cavalerie · Écurie;2 / 3 / 4;royal-knight;AoE4 World;JE_cav_lance_noble_A2
+Jeanne d’Arc;2;Siège;Bélier;Générique;Construction de campagne après Ingénierie de siège. Atelier possible plus tard.;Sur le terrain / atelier de siège;2;battering-ram;AoE4 World;JE_siege_maillet_artisan_A2
+Jeanne d’Arc;2;Siège;Tour de siège;Générique;Construction de campagne après Ingénierie de siège.;Troupes sur le terrain;2;siege-tower;AoE4 World;JE_siege_maillet_artisan_A2
+Jeanne d’Arc;2;Marine;Galère;Générique;;Port;2;galley;AoE4 World;JE_mer_arc_marin_A2
+Jeanne d’Arc;2;Marine;Navire de commerce;Générique;;Port;2;trade-ship;AoE4 World;JE_mer_corde_marin_A2
+Jeanne d’Arc;2;Marine;Navire de démolition;Générique;;Port;2;demolition-ship;AoE4 World;JE_mer_torche_marin_A2
+Jeanne d’Arc;2;Marine;Ponton;Générique;;Port;2;hulk;AoE4 World;JE_mer_arc_marin_A2
+Jeanne d’Arc;2;Commandement;Jeanne d’Arc - Chasseuse;Expérience;Niveau 2 du personnage, lié à l’expérience.;;2;jeanne-darc-hunter;AoE4 World;JE_tir_arc_archer_dame_A2
+Jeanne d’Arc;2;Commandement;Jeanne d’Arc - Femme d’armes;Expérience;Niveau 2 du personnage, lié à l’expérience.;;2;jeanne-darc-woman-at-arms;AoE4 World;JE_inf_epee_garde_dame_A2
+Jeanne d’Arc;3;Infanterie;Champion de Jeanne;Spécifique;;Caserne;3 / 4;jeannes-champion;AoE4 World;JE_inf_epee_lourd_A3
+Jeanne d’Arc;3;Infanterie;Homme d’armes;Générique;;Caserne;3 / 4;man-at-arms;AoE4 World;JE_inf_masse_lourd_A3
+Jeanne d’Arc;3;Tireurs;Arbalétrier français;Spécifique;;Camp de tir à l’arc;3 / 4;arbaletrier;AoE4 World;JE_tir_arbalete_pavois_A3
+Jeanne d’Arc;3;Cavalerie;Cavalier de Jeanne;Spécifique;;École de cavalerie · Écurie;3 / 4;jeannes-rider;AoE4 World;JE_cav_sabre_lourd_A3
+Jeanne d’Arc;3;Siège;Espringale;Générique;;Atelier de siège;3;springald;AoE4 World;JE_siege_treuil_artisan_A3
+Jeanne d’Arc;3;Siège;Mangonneau;Générique;;Atelier de siège;3;mangonel;AoE4 World;JE_siege_treuil_artisan_A3
+Jeanne d’Arc;3;Siège;Trébuchet à contrepoids;Générique;;Atelier de siège;3;counterweight-trebuchet;AoE4 World;JE_siege_treuil_artisan_A3
+Jeanne d’Arc;3;Marine;Galéasse;Spécifique;;Port;3;galleass;AoE4 World;JE_mer_longuevue_marin_A3
+Jeanne d’Arc;3;Culte;Moine;Générique;;Monastère;3;monk;AoE4 World;JE_foi_crosse_religieux_A3
+Jeanne d’Arc;3;Commandement;Jeanne d’Arc - Archer monté;Expérience;Niveau 3 du personnage, lié à l’expérience.;;3;jeanne-darc-mounted-archer;AoE4 World;JE_cav_arc_archer_dame_A3
+Jeanne d’Arc;3;Commandement;Jeanne d’Arc - Chevalier;Expérience;Niveau 3 du personnage, lié à l’expérience.;;3;jeanne-darc-knight;AoE4 World;JE_cav_lance_noble_dame_A3
+Jeanne d’Arc;4;Tireurs;Escopettier;Générique;;Camp de tir à l’arc;4;handcannoneer;AoE4 World;JE_tir_fusil_fusilier_A4
+Jeanne d’Arc;4;Siège;Canon;Spécifique;;Atelier de siège;4;cannon;AoE4 World;JE_siege_ecouvillon_artisan_A4
+Jeanne d’Arc;4;Siège;Canon royal;Spécifique;École d’artillerie.;École d’artillerie;3;royal-cannon;AoE4 World;JE_siege_ecouvillon_artisan_A4
+Jeanne d’Arc;4;Siège;Couleuvrine royale;Spécifique;École d’artillerie selon la fiche IV. Présence à contrôler selon la version.;;;royal-culverin;Fiche IV;JE_siege_ecouvillon_artisan_A4
+Jeanne d’Arc;4;Siège;Ribaudequin;Spécifique;;Atelier de siège;4;ribauldequin;AoE4 World;JE_siege_ecouvillon_artisan_A4
+Jeanne d’Arc;4;Siège;Ribaudequin royal;Spécifique;École d’artillerie.;École d’artillerie;3;royal-ribauldequin;AoE4 World;JE_siege_ecouvillon_artisan_A4
+Jeanne d’Arc;4;Marine;Caraque;Variante;;Port;4;carrack;AoE4 World;JE_mer_longuevue_marin_A4
+Jeanne d’Arc;4;Commandement;Jeanne d’Arc - Canon explosif;Expérience;Niveau 4 du personnage, lié à l’expérience.;;4;jeanne-darc-blast-cannon;AoE4 World;JE_tir_fusil_fusilier_dame_A4
+Jeanne d’Arc;4;Commandement;Jeanne d’Arc - Tireuse d’élite;Expérience;Niveau 4 du personnage, lié à l’expérience.;;4;jeanne-darc-markswoman;AoE4 World;JE_cav_fusil_lourd_dame_A4
+Ordre du Dragon;1;Économie;Villageois doré;Spécifique;;Forum · Palais de Souabe;1;gilded-villager;AoE4 World;OD_civ_faucille_paysan_A1
+Ordre du Dragon;1;Éclaireurs;Éclaireur;Générique;;Forum · Palais de Souabe · Écurie;1;scout;AoE4 World;OD_cav_lame_pisteur_A1
+Ordre du Dragon;1;Infanterie;Lancier doré;Spécifique;;Caserne · Palais du Burgrave;1 / 2 / 3 / 4;gilded-spearman;AoE4 World;OD_inf_pique_leger_A1
+Ordre du Dragon;1;Marine;Bateau de pêche;Générique;;Port;2;fishing-boat;AoE4 World;OD_mer_harpon_marin_A1
+Ordre du Dragon;1;Marine;Navire de transport;Générique;Les fiches I et II le mentionnent. Classé en I selon la fiche sombre. Vérifier la version.;Port;2;transport-ship;AoE4 World;OD_mer_rame_marin_A1
+Ordre du Dragon;2;Économie;Marchand;Générique;;Marché;2;trader;AoE4 World;OD_civ_livre_marchand_A2
+Ordre du Dragon;2;Infanterie;Homme d’armes doré;Spécifique;;Caserne · Palais du Burgrave;2 / 3 / 4;gilded-man-at-arms;AoE4 World;OD_inf_masse_lourd_A2
+Ordre du Dragon;2;Tireurs;Archer doré;Spécifique;;Camp de tir à l’arc;2 / 3 / 4;gilded-archer;AoE4 World;OD_tir_arc_archer_A2
+Ordre du Dragon;2;Cavalerie;Cavalier doré;Spécifique;;Écurie;2 / 3 / 4;gilded-horseman;AoE4 World;OD_cav_pique_garde_A2
+Ordre du Dragon;2;Siège;Bélier;Générique;Construction de campagne après Ingénierie de siège. Atelier possible plus tard.;Sur le terrain / atelier de siège;2;battering-ram;AoE4 World;OD_siege_maillet_artisan_A2
+Ordre du Dragon;2;Siège;Tour de siège;Générique;Construction de campagne après Ingénierie de siège.;Troupes sur le terrain;2;siege-tower;AoE4 World;OD_siege_maillet_artisan_A2
+Ordre du Dragon;2;Marine;Galère;Générique;;Port;2;galley;AoE4 World;OD_mer_arc_marin_A2
+Ordre du Dragon;2;Marine;Navire de commerce;Générique;;Port;2;trade-ship;AoE4 World;OD_mer_corde_marin_A2
+Ordre du Dragon;2;Marine;Navire de démolition;Générique;;Port;2;demolition-ship;AoE4 World;OD_mer_torche_marin_A2
+Ordre du Dragon;2;Marine;Ponton;Générique;;Port;2;hulk;AoE4 World;OD_mer_arc_marin_A2
+Ordre du Dragon;3;Infanterie;Lansquenet doré;Spécifique;;Caserne · Palais du Burgrave;3 / 4;gilded-landsknecht;AoE4 World;OD_inf_espadon_plume_A3
+Ordre du Dragon;3;Tireurs;Arbalétrier doré;Spécifique;;Camp de tir à l’arc;3 / 4;gilded-crossbowman;AoE4 World;OD_tir_arbalete_pavois_A3
+Ordre du Dragon;3;Cavalerie;Chevalier doré;Spécifique;;Écurie;3 / 4;gilded-knight;AoE4 World;OD_cav_lance_noble_A3
+Ordre du Dragon;3;Siège;Espringale;Générique;;Atelier de siège;3;springald;AoE4 World;OD_siege_treuil_artisan_A3
+Ordre du Dragon;3;Siège;Mangonneau;Générique;;Atelier de siège;3;mangonel;AoE4 World;OD_siege_treuil_artisan_A3
+Ordre du Dragon;3;Siège;Trébuchet à contrepoids;Générique;;Atelier de siège;3;counterweight-trebuchet;AoE4 World;OD_siege_treuil_artisan_A3
+Ordre du Dragon;3;Culte;Prélat;Spécifique;;Monastère · Palais de Souabe · Cathédrale de Regnitz;3;prelate;AoE4 World;OD_foi_crosse_prelat_A3
+Ordre du Dragon;4;Tireurs;Escopettier doré;Spécifique;;Camp de tir à l’arc;4;gilded-handcannoneer;AoE4 World;OD_tir_fusil_fusilier_A4
+Ordre du Dragon;4;Siège;Couleuvrine;Spécifique;;Atelier de siège;4;culverin;AoE4 World;OD_siege_ecouvillon_artisan_A4
+Ordre du Dragon;4;Marine;Caraque;Variante;;Port;4;carrack;AoE4 World;OD_mer_longuevue_marin_A4
+Héritage de Zhu Xi;1;Économie;Officier impérial;Spécifique;;Forum;1;imperial-official;AoE4 World;ZX_civ_livre_marchand_A1
+Héritage de Zhu Xi;1;Économie;Villageois;Générique;;Forum;1;villager;AoE4 World;ZX_civ_faucille_paysan_A1
+Héritage de Zhu Xi;1;Éclaireurs;Éclaireur;Générique;;Forum · Écurie;1;scout;AoE4 World;ZX_cav_lame_pisteur_A1
+Héritage de Zhu Xi;1;Infanterie;Lancier;Générique;;Caserne;1 / 2 / 3 / 4;spearman;AoE4 World;ZX_inf_pique_leger_A1
+Héritage de Zhu Xi;1;Marine;Bateau de pêche;Générique;;Port;2;fishing-boat;AoE4 World;ZX_mer_harpon_marin_A1
+Héritage de Zhu Xi;1;Marine;Navire de transport;Générique;Les fiches I et II le mentionnent. Classé en I selon la fiche sombre. Vérifier la version.;Port;2;transport-ship;AoE4 World;ZX_mer_rame_marin_A1
+Héritage de Zhu Xi;2;Économie;Marchand;Générique;;Marché;2;trader;AoE4 World;ZX_civ_livre_marchand_A2
+Héritage de Zhu Xi;2;Infanterie;Garde du palais;Spécifique;;Caserne;2 / 3 / 4;palace-guard;AoE4 World;ZX_inf_sabre_garde_A2
+Héritage de Zhu Xi;2;Tireurs;Chu ko nu;Spécifique;;Camp de tir à l’arc;2 / 3 / 4;zhuge-nu;AoE4 World;ZX_tir_arbalete_pavois_A2
+Héritage de Zhu Xi;2;Cavalerie;Cavalier;Générique;;Écurie;2 / 3 / 4;horseman;AoE4 World;ZX_cav_pique_garde_A2
+Héritage de Zhu Xi;2;Siège;Bélier;Générique;Construction de campagne après Ingénierie de siège. Atelier possible plus tard.;Sur le terrain / atelier de siège;2;battering-ram;AoE4 World;ZX_siege_maillet_artisan_A2
+Héritage de Zhu Xi;2;Siège;Tour de siège;Générique;Construction de campagne après Ingénierie de siège.;Troupes sur le terrain;2;siege-tower;AoE4 World;ZX_siege_maillet_artisan_A2
+Héritage de Zhu Xi;2;Marine;Jonque;Variante;;Port;2;junk;AoE4 World;ZX_mer_arc_marin_A2
+Héritage de Zhu Xi;2;Marine;Jonque de guerre;Variante;Classée avec les navires à espringale de la fiche II. Rang III dans les données.;Port;3;war-junk;AoE4 World;ZX_mer_arc_marin_A2
+Héritage de Zhu Xi;2;Marine;Jonque explosive;Variante;;Port;2;explosive-junk;AoE4 World;ZX_mer_torche_marin_A2
+Héritage de Zhu Xi;2;Marine;Navire de commerce;Générique;;Port;2;trade-ship;AoE4 World;ZX_mer_corde_marin_A2
+Héritage de Zhu Xi;2;Contingents;Garde municipal;Spécifique;;Tour du Jiangnan;2;city-guard;AoE4 World;ZX_inf_banniere_garde_A2
+Héritage de Zhu Xi;2;Contingents;Levée en masse provinciale;Spécifique;;Tour du Jiangnan;2;provincial-levy;AoE4 World;ZX_inf_epee_garde_A2
+Héritage de Zhu Xi;3;Tireurs;Arbalétrier;Générique;;Camp de tir à l’arc;3 / 4;crossbowman;AoE4 World;ZX_tir_arbalete_pavois_A3
+Héritage de Zhu Xi;3;Tireurs;Grenadier;Spécifique;;Camp de tir à l’arc;3 / 4;grenadier;AoE4 World;ZX_tir_bombe_garde_A3
+Héritage de Zhu Xi;3;Cavalerie;Lancier de cavalerie;Générique;;Écurie;3 / 4;lancer;AoE4 World;ZX_cav_pique_garde_A3
+Héritage de Zhu Xi;3;Siège;Espringale;Générique;;Atelier de siège;3;springald;AoE4 World;ZX_siege_treuil_artisan_A3
+Héritage de Zhu Xi;3;Siège;Nid d’abeilles;Spécifique;;Atelier de siège;3;nest-of-bees;AoE4 World;ZX_siege_ecouvillon_artisan_A3
+Héritage de Zhu Xi;3;Siège;Trébuchet à contrepoids;Générique;;Atelier de siège;3;counterweight-trebuchet;AoE4 World;ZX_siege_treuil_artisan_A3
+Héritage de Zhu Xi;3;Culte;Moine;Générique;;Monastère;3;monk;AoE4 World;ZX_foi_crosse_religieux_A3
+Héritage de Zhu Xi;3;Culte;Moine Shaolin;Spécifique;Monastère Shaolin.;Pagode · Monastère Shaolin;3;shaolin-monk;AoE4 World;ZX_foi_livre_religieux_A3
+Héritage de Zhu Xi;3;Contingents;Spécialistes à distance;Spécifique;;Tour du Jiangnan;3;ranged-specialists;AoE4 World;ZX_inf_banniere_garde_A3
+Héritage de Zhu Xi;4;Cavalerie;Garde impérial;Spécifique;Protecteurs dynastiques à la bibliothèque de Zhu Xi.;Écurie;4;imperial-guard;AoE4 World;ZX_cav_lance_noble_A4
+Héritage de Zhu Xi;4;Cavalerie;Pilleur yuan;Spécifique;Protecteurs dynastiques à la bibliothèque de Zhu Xi.;Écurie;4;yuan-raider;AoE4 World;ZX_cav_arc_archer_A4
+Héritage de Zhu Xi;4;Siège;Bombarde;Générique;;Atelier de siège;4;bombard;AoE4 World;ZX_siege_boulet_artisan_A4
+Héritage de Zhu Xi;4;Marine;Baochuan;Variante;;Port;4;baochuan;AoE4 World;ZX_mer_longuevue_marin_A4
+Héritage de Zhu Xi;4;Contingents;Suite impériale;Spécifique;;Tour du Jiangnan;4;imperial-retinue;AoE4 World;ZX_inf_banniere_garde_A4
+Maison de Lancastre;1;Économie;Villageois;Générique;;Forum;1;villager;AoE4 World;HL_civ_faucille_paysan_A1
+Maison de Lancastre;1;Éclaireurs;Éclaireur;Générique;;Forum · Écurie;1;scout;AoE4 World;HL_cav_lame_pisteur_A1
+Maison de Lancastre;1;Infanterie;Lancier;Générique;;Caserne;1 / 2 / 3 / 4;spearman;AoE4 World;HL_inf_pique_leger_A1
+Maison de Lancastre;1;Marine;Bateau de pêche;Générique;;Port;1;fishing-boat;AoE4 World;HL_mer_harpon_marin_A1
+Maison de Lancastre;1;Marine;Navire de transport;Générique;Les fiches I et II le mentionnent. Classé en I selon la fiche sombre. Vérifier la version.;Port;1;transport-ship;AoE4 World;HL_mer_rame_marin_A1
+Maison de Lancastre;2;Économie;Marchand;Générique;;Marché;2;trader;AoE4 World;HL_civ_livre_marchand_A2
+Maison de Lancastre;2;Tireurs;Yeoman;Spécifique;;Camp de tir à l’arc;2 / 3 / 4;yeoman;AoE4 World;HL_tir_arc_archer_A2
+Maison de Lancastre;2;Cavalerie;Hobelar;Spécifique;;Écurie;2 / 3 / 4;hobelar;AoE4 World;HL_cav_sabre_leger_A2
+Maison de Lancastre;2;Siège;Bélier;Générique;Construction de campagne après Ingénierie de siège. Atelier possible plus tard.;Sur le terrain / atelier de siège;2;battering-ram;AoE4 World;HL_siege_maillet_artisan_A2
+Maison de Lancastre;2;Siège;Tour de siège;Générique;Construction de campagne après Ingénierie de siège.;Troupes sur le terrain;2;siege-tower;AoE4 World;HL_siege_maillet_artisan_A2
+Maison de Lancastre;2;Marine;Galère;Générique;;Port;2;galley;AoE4 World;HL_mer_arc_marin_A2
+Maison de Lancastre;2;Marine;Navire de commerce;Générique;;Port;2;trade-ship;AoE4 World;HL_mer_corde_marin_A2
+Maison de Lancastre;2;Marine;Navire de démolition;Générique;;Port;2;demolition-ship;AoE4 World;HL_mer_torche_marin_A2
+Maison de Lancastre;2;Marine;Ponton;Générique;;Port;2;hulk;AoE4 World;HL_mer_arc_marin_A2
+Maison de Lancastre;2;Commandement;Seigneur de Lancastre;Spécifique;;Abbaye des rois;2;lord-of-lancaster;AoE4 World;HL_cav_banniere_chef_A2
+Maison de Lancastre;3;Infanterie;Garde du Comte;Spécifique;Recrutement en caserne. Les garnisons suivent une règle distincte.;Caserne;1 / 3 / 4;earls-guard;AoE4 World;HL_inf_hallebarde_garde_A3
+Maison de Lancastre;3;Tireurs;Arbalétrier;Générique;;Camp de tir à l’arc;3 / 4;crossbowman;AoE4 World;HL_tir_arbalete_pavois_A3
+Maison de Lancastre;3;Tireurs;Escopettier;Anticipé;Importations bourguignonnes au King’s College pour l’accès au III.;Camp de tir à l’arc;3 / 4;handcannoneer;AoE4 World;HL_tir_fusil_fusilier_A3
+Maison de Lancastre;3;Cavalerie;Chevalier;Générique;;Écurie;3 / 4;knight;AoE4 World;HL_cav_lance_noble_A3
+Maison de Lancastre;3;Cavalerie;Demi-lancier;Spécifique;;;3 / 4;demilancer;AoE4 World;HL_cav_pique_garde_A3
+Maison de Lancastre;3;Siège;Espringale;Générique;;Atelier de siège;3;springald;AoE4 World;HL_siege_treuil_artisan_A3
+Maison de Lancastre;3;Siège;Mangonneau;Générique;;Atelier de siège;3;mangonel;AoE4 World;HL_siege_treuil_artisan_A3
+Maison de Lancastre;3;Siège;Trébuchet à contrepoids;Générique;;Atelier de siège;3;counterweight-trebuchet;AoE4 World;HL_siege_treuil_artisan_A3
+Maison de Lancastre;3;Culte;Moine;Générique;;Monastère;3;monk;AoE4 World;HL_foi_crosse_religieux_A3
+Maison de Lancastre;4;Siège;Couleuvrine;Spécifique;;Atelier de siège;4;culverin;AoE4 World;HL_siege_ecouvillon_artisan_A4
+Maison de Lancastre;4;Siège;Ribaudequin;Spécifique;;;4;ribauldequin;AoE4 World;HL_siege_ecouvillon_artisan_A4
+Maison de Lancastre;4;Marine;Caraque;Variante;;Port;4;carrack;AoE4 World;HL_mer_longuevue_marin_A4
+Maison de Lancastre;4;Contingents;Armée de Wynguard;Spécifique;;Palais de Wynguard;4;wynguard-army;AoE4 World;HL_inf_banniere_garde_A4
+Maison de Lancastre;4;Contingents;Commandement de garnison;Spécifique;;Palais de Wynguard;4;garrison-command;AoE4 World;HL_inf_banniere_garde_A4
+Maison de Lancastre;4;Contingents;Contingent de poudre à canon;Spécifique;;Palais de Wynguard;4;gunpowder-contingent;AoE4 World;HL_inf_banniere_garde_A4
+Maison de Lancastre;4;Contingents;Cortège du Comte;Spécifique;;Palais de Wynguard;4;earls-retinue;AoE4 World;HL_inf_banniere_garde_A4
+Templiers;1;Économie;Villageois;Générique;;Forum;1;villager;AoE4 World;KT_civ_faucille_paysan_A1
+Templiers;1;Éclaireurs;Éclaireur;Générique;;Forum · Écurie;1;scout;AoE4 World;KT_cav_lame_pisteur_A1
+Templiers;1;Infanterie;Lancier;Générique;;Caserne;1 / 2 / 3 / 4;spearman;AoE4 World;KT_inf_pique_leger_A1
+Templiers;1;Marine;Bateau de pêche;Générique;;Capitainerie;2;fishing-boat;AoE4 World;KT_mer_harpon_marin_A1
+Templiers;1;Marine;Navire de transport;Générique;Les fiches I et II le mentionnent. Classé en I selon la fiche sombre. Vérifier la version.;Capitainerie;2;transport-ship;AoE4 World;KT_mer_rame_marin_A1
+Templiers;2;Économie;Pèlerin;Spécifique;Escorte après la recherche de passage sûr au forum. Guide officiel des Templiers.;;;pilgrim;Guide officiel;KT_civ_livre_marchand_A2
+Templiers;2;Infanterie;Chevalier hospitalier;Spécifique;Choix de commanderie requis.;Caserne;2 / 3 / 4;hospitaller-knight;AoE4 World;KT_inf_epee_garde_A2
+Templiers;2;Infanterie;Sergent;Spécifique;Choix de commanderie requis.;Caserne;2 / 3 / 4;serjeant;AoE4 World;KT_inf_epee_garde_A2
+Templiers;2;Tireurs;Archer;Générique;;Camp de tir à l’arc;2 / 3 / 4;archer;AoE4 World;KT_tir_arc_archer_A2
+Templiers;2;Cavalerie;Cavalier;Générique;;Écurie;2 / 3 / 4;horseman;AoE4 World;KT_cav_pique_garde_A2
+Templiers;2;Cavalerie;Chevalier compagnon;Spécifique;Choix de commanderie requis.;Écurie;2 / 3 / 4;chevalier-confrere;AoE4 World;KT_cav_lance_noble_A2
+Templiers;2;Siège;Bélier;Générique;Construction de campagne après Ingénierie de siège. Atelier possible plus tard.;Sur le terrain / atelier de siège;2;battering-ram;AoE4 World;KT_siege_maillet_artisan_A2
+Templiers;2;Siège;Tour de siège;Générique;Construction de campagne après Ingénierie de siège.;Troupes sur le terrain;2;siege-tower;AoE4 World;KT_siege_maillet_artisan_A2
+Templiers;2;Marine;Galère;Générique;;Capitainerie;2;galley;AoE4 World;KT_mer_arc_marin_A2
+Templiers;2;Marine;Navire de démolition;Générique;;Capitainerie;2;demolition-ship;AoE4 World;KT_mer_torche_marin_A2
+Templiers;2;Marine;Ponton;Générique;;Capitainerie;2;hulk;AoE4 World;KT_mer_arc_marin_A2
+Templiers;3;Infanterie;Homme d’armes;Générique;;Caserne;3 / 4;man-at-arms;AoE4 World;KT_inf_masse_lourd_A3
+Templiers;3;Infanterie;Lancier lourd;Spécifique;;Caserne;3 / 4;heavy-spearman;AoE4 World;KT_inf_pique_lourd_A3
+Templiers;3;Tireurs;Arbalétrier;Générique;;Camp de tir à l’arc;3 / 4;crossbowman;AoE4 World;KT_tir_arbalete_pavois_A3
+Templiers;3;Tireurs;Arbalétrier génois;Spécifique;Choix de commanderie requis.;Camp de tir à l’arc;3 / 4;genoese-crossbowman;AoE4 World;KT_tir_arbalete_pavois_A3
+Templiers;3;Cavalerie;Frère Templier;Spécifique;;Écurie;3 / 4;templar-brother;AoE4 World;KT_cav_lance_noble_A3
+Templiers;3;Cavalerie;Jinete;Spécifique;Choix de commanderie requis.;Camp de tir à l’arc;3 / 4;genitour;AoE4 World;KT_cav_arc_archer_A3
+Templiers;3;Siège;Espringale;Générique;;Atelier de siège;3;springald;AoE4 World;KT_siege_treuil_artisan_A3
+Templiers;3;Siège;Mangonneau;Générique;;Atelier de siège;3;mangonel;AoE4 World;KT_siege_treuil_artisan_A3
+Templiers;3;Siège;Trébuchet à contrepoids;Générique;;Atelier de siège;3;counterweight-trebuchet;AoE4 World;KT_siege_treuil_artisan_A3
+Templiers;3;Culte;Moine;Générique;;Monastère;3;monk;AoE4 World;KT_foi_crosse_religieux_A3
+Templiers;4;Économie;Marchand vénitien;Spécifique;Voie vénitienne.;Marché;4;venetian-trader;AoE4 World;KT_civ_livre_marchand_A4
+Templiers;4;Infanterie;Chevalier teutonique;Spécifique;Choix de commanderie requis.;Caserne;4;teutonic-knight;AoE4 World;KT_inf_epee_lourd_A4
+Templiers;4;Infanterie;Condottière;Spécifique;Choix de commanderie requis.;Caserne;4;condottiero;AoE4 World;KT_inf_epee_lourd_A4
+Templiers;4;Cavalerie;Cavalerie Szlachta;Spécifique;Choix de commanderie requis.;Écurie;4;szlachta-cavalry;AoE4 World;KT_cav_sabre_lourd_A4
+Templiers;4;Marine;Galère vénitienne;Spécifique;Voie vénitienne.;Capitainerie;4;venetian-galley;AoE4 World;KT_mer_longuevue_marin_A4
+Horde d’or;1;Économie;Villageois;Générique;;Forum;1;villager;AoE4 World;GOL_civ_faucille_paysan_A1
+Horde d’or;1;Éclaireurs;Éclaireur;Générique;;Forum · Écurie;1;scout;AoE4 World;GOL_cav_lame_pisteur_A1
+Horde d’or;1;Infanterie;Kharash;Spécifique;Accès conditionnel de la Horde selon la fiche I. Rang II dans les données.;Camp de tir à l’arc · Tente dorée · Atelier de siège;2;kharash;AoE4 World;GOL_inf_pique_leger_A1
+Horde d’or;1;Infanterie;Lancier;Générique;;Caserne;1 / 2 / 3 / 4;spearman;AoE4 World;GOL_inf_pique_leger_A1
+Horde d’or;1;Cavalerie;Cavalier;Anticipé;;Écurie;1 / 2 / 3 / 4;horseman;AoE4 World;GOL_cav_pique_garde_A1
+Horde d’or;1;Marine;Bateau de pêche;Générique;;Port;2;fishing-boat;AoE4 World;GOL_mer_harpon_marin_A1
+Horde d’or;1;Marine;Navire de transport;Générique;Les fiches I et II le mentionnent. Classé en I selon la fiche sombre. Vérifier la version.;Port;2;transport-ship;AoE4 World;GOL_mer_rame_marin_A1
+Horde d’or;2;Économie;Marchand;Générique;;Marché;2;trader;AoE4 World;GOL_civ_livre_marchand_A2
+Horde d’or;2;Tireurs;Archer;Générique;;Camp de tir à l’arc;2 / 3 / 4;archer;AoE4 World;GOL_tir_arc_archer_A2
+Horde d’or;2;Cavalerie;Kheshig;Spécifique;;Tente dorée;2 / 3 / 4;keshik;AoE4 World;GOL_cav_sabre_leger_A2
+Horde d’or;2;Cavalerie;Torguud;Spécifique;Escorte du khan.;Tente dorée;2 / 3 / 4;torguud;AoE4 World;GOL_cav_lance_noble_A2
+Horde d’or;2;Siège;Bélier;Générique;Construction de campagne après Ingénierie de siège. Atelier possible plus tard.;Sur le terrain / atelier de siège;2;battering-ram;AoE4 World;GOL_siege_maillet_artisan_A2
+Horde d’or;2;Siège;Tour de siège;Générique;Construction de campagne après Ingénierie de siège.;Troupes sur le terrain;2;siege-tower;AoE4 World;GOL_siege_maillet_artisan_A2
+Horde d’or;2;Marine;Jonque de guerre;Variante;Classée avec les navires à espringale de la fiche II. Rang III dans les données.;Port;3;war-junk;AoE4 World;GOL_mer_arc_marin_A2
+Horde d’or;2;Marine;Jonque explosive;Variante;;Port;2;explosive-junk;AoE4 World;GOL_mer_torche_marin_A2
+Horde d’or;2;Marine;Jonque légère;Variante;;Port;2;light-junk;AoE4 World;GOL_mer_arc_marin_A2
+Horde d’or;2;Marine;Navire de commerce;Générique;;Port;2;trade-ship;AoE4 World;GOL_mer_corde_marin_A2
+Horde d’or;2;Commandement;Batu Khan;Spécifique;;Tente dorée;2 / 3 / 4;batu-khan;AoE4 World;GOL_cav_banniere_chef_A2
+Horde d’or;3;Infanterie;Homme d’armes;Générique;;Caserne;3 / 4;man-at-arms;AoE4 World;GOL_inf_masse_lourd_A3
+Horde d’or;3;Infanterie;Tribut rus’;Spécifique;;Tente dorée;3 / 4;rus-tribute;AoE4 World;GOL_inf_epee_lourd_A3
+Horde d’or;3;Tireurs;Arbalétrier;Générique;;Camp de tir à l’arc;3 / 4;crossbowman;AoE4 World;GOL_tir_arbalete_pavois_A3
+Horde d’or;3;Cavalerie;Archer kipchak;Spécifique;;Camp de tir à l’arc;3 / 4;kipchak-archer;AoE4 World;GOL_cav_arc_archer_A3
+Horde d’or;3;Siège;Espringale;Générique;;Atelier de siège;3;springald;AoE4 World;GOL_siege_treuil_artisan_A3
+Horde d’or;3;Siège;Mangonneau;Générique;;Atelier de siège;3;mangonel;AoE4 World;GOL_siege_treuil_artisan_A3
+Horde d’or;3;Siège;Trébuchet à traction;Spécifique;;Atelier de siège;3;traction-trebuchet;AoE4 World;GOL_siege_treuil_artisan_A3
+Horde d’or;3;Culte;Chaman;Générique;;Tente de prière;3;shaman;AoE4 World;GOL_foi_crosse_religieux_A3
+Horde d’or;4;Tireurs;Escopettier;Générique;;Camp de tir à l’arc;4;handcannoneer;AoE4 World;GOL_tir_fusil_fusilier_A4
+Horde d’or;4;Siège;Bombarde;Générique;;Atelier de siège;4;bombard;AoE4 World;GOL_siege_boulet_artisan_A4
+Horde d’or;4;Marine;Baochuan;Variante;;Port;4;baochuan;AoE4 World;GOL_mer_longuevue_marin_A4
+Dynastie macédonienne;1;Économie;Villageois;Générique;;Forum;1;villager;AoE4 World;MAC_civ_faucille_paysan_A1
+Dynastie macédonienne;1;Éclaireurs;Éclaireur;Générique;;Forum · Hippodrome impérial · Écurie;1;scout;AoE4 World;MAC_cav_lame_pisteur_A1
+Dynastie macédonienne;1;Infanterie;Atgeirmaðr;Spécifique;;Citadelle varègue · Camp de guerre varègue;1 / 2 / 3 / 4;atgeirmadr;AoE4 World;MAC_inf_hallebarde_garde_A1
+Dynastie macédonienne;1;Marine;Bateau de pêche;Générique;;Port;2;fishing-boat;AoE4 World;MAC_mer_harpon_marin_A1
+Dynastie macédonienne;1;Marine;Navire de transport;Générique;Les fiches I et II le mentionnent. Classé en I selon la fiche sombre. Vérifier la version.;Port;2;transport-ship;AoE4 World;MAC_mer_rame_marin_A1
+Dynastie macédonienne;2;Économie;Marchand;Générique;;Marché;2;trader;AoE4 World;MAC_civ_livre_marchand_A2
+Dynastie macédonienne;2;Éclaireurs;Éclaireur de l’Hippodrome;Spécifique;;Hippodrome impérial;1;hippodrome-scout;AoE4 World;MAC_cav_lame_pisteur_A2
+Dynastie macédonienne;2;Infanterie;Garde varègue;Spécifique;;Citadelle varègue · Camp de guerre varègue;2 / 3 / 4;varangian-guard;AoE4 World;MAC_inf_hache_leger_A2
+Dynastie macédonienne;2;Tireurs;Bogmaðr;Spécifique;;Camp de tir à l’arc · Citadelle varègue · Camp de guerre varègue;2 / 3 / 4;bogmadr;AoE4 World;MAC_tir_arc_archer_A2
+Dynastie macédonienne;2;Cavalerie;Cavalier;Générique;;Hippodrome impérial · Écurie;2 / 3 / 4;horseman;AoE4 World;MAC_cav_pique_garde_A2
+Dynastie macédonienne;2;Cavalerie;Cavalier de l’Hippodrome;Spécifique;;Hippodrome impérial;1;hippodrome-horseman;AoE4 World;MAC_cav_pique_garde_A2
+Dynastie macédonienne;2;Cavalerie;Riddari de l’Hippodrome;Spécifique;;Hippodrome impérial;1;hippodrome-riddari;AoE4 World;MAC_cav_sabre_leger_A2
+Dynastie macédonienne;2;Siège;Tour de siège;Générique;Construction de campagne après Ingénierie de siège.;Troupes sur le terrain;2;siege-tower;AoE4 World;MAC_siege_maillet_artisan_A2
+Dynastie macédonienne;2;Marine;Dromon;Spécifique;;Port;2;dromon;AoE4 World;MAC_mer_arc_marin_A2
+Dynastie macédonienne;2;Marine;Galère;Générique;;Port;2;galley;AoE4 World;MAC_mer_arc_marin_A2
+Dynastie macédonienne;2;Marine;Navire d’attaque;Variante;;Camp de guerre varègue;2;attack-ship;AoE4 World;MAC_mer_arc_marin_A2
+Dynastie macédonienne;2;Marine;Navire de commerce;Générique;;Port;2;trade-ship;AoE4 World;MAC_mer_corde_marin_A2
+Dynastie macédonienne;2;Marine;Navire de démolition;Générique;;Port;2;demolition-ship;AoE4 World;MAC_mer_torche_marin_A2
+Dynastie macédonienne;3;Tireurs;Arbalétrier;Générique;;Camp de tir à l’arc · Tour de la Corne d’Or;3 / 4;crossbowman;AoE4 World;MAC_tir_arbalete_pavois_A3
+Dynastie macédonienne;3;Cavalerie;Riddari;Spécifique;;Hippodrome impérial · Écurie · Citadelle varègue · Camp de guerre varègue;3 / 4;riddari;AoE4 World;MAC_cav_sabre_lourd_A3
+Dynastie macédonienne;3;Siège;Cheirosiphon;Spécifique;Rang de l’atelier. Accès de campagne à vérifier.;Atelier de siège;3;cheirosiphon;AoE4 World;MAC_siege_ecouvillon_artisan_A3
+Dynastie macédonienne;3;Siège;Espringale;Générique;;Atelier de siège;3;springald;AoE4 World;MAC_siege_treuil_artisan_A3
+Dynastie macédonienne;3;Siège;Mangonneau;Générique;;Atelier de siège;3;mangonel;AoE4 World;MAC_siege_treuil_artisan_A3
+Dynastie macédonienne;3;Siège;Trébuchet à contrepoids;Générique;;Atelier de siège;3;counterweight-trebuchet;AoE4 World;MAC_siege_treuil_artisan_A3
+Dynastie macédonienne;3;Culte;Moine;Générique;;Grand vignoble · Monastère;3;monk;AoE4 World;MAC_foi_crosse_religieux_A3
+Dynastie macédonienne;4;Tireurs;Escopettier;Générique;;Camp de tir à l’arc;4;handcannoneer;AoE4 World;MAC_tir_fusil_fusilier_A4
+Dynastie macédonienne;4;Cavalerie;Cataphractaire;Spécifique;;École palatine;4;cataphract;AoE4 World;MAC_cav_lance_noble_A4
+Dynastie macédonienne;4;Siège;Bombarde;Générique;;Atelier de siège;4;bombard;AoE4 World;MAC_siege_boulet_artisan_A4
+Dynastie macédonienne;4;Siège;Canon;Mercenaire;Recrutement par la Société d’ingénierie étrangère.;Société d’ingénierie étrangère;4;cannon;AoE4 World;MAC_siege_ecouvillon_artisan_A4
+Dynastie macédonienne;4;Siège;Huihui pao;Mercenaire;Recrutement par la Société d’ingénierie étrangère.;Société d’ingénierie étrangère;4;huihui-pao;AoE4 World;MAC_siege_ecouvillon_artisan_A4
+Dynastie macédonienne;4;Siège;Nid d’abeilles;Mercenaire;Recrutement par la Société d’ingénierie étrangère.;Société d’ingénierie étrangère;3;nest-of-bees;AoE4 World;MAC_siege_ecouvillon_artisan_A4
+Dynastie macédonienne;4;Marine;Navire de guerre;Générique;;Port;4;warship;AoE4 World;MAC_mer_longuevue_marin_A4
+Daimyo de l’époque Sengoku;1;Économie;Marchand;Anticipé;;Matsuri;1;trader;AoE4 World;SEN_civ_livre_marchand_A1
+Daimyo de l’époque Sengoku;1;Économie;Villageois;Générique;;Forum;1;villager;AoE4 World;SEN_civ_faucille_paysan_A1
+Daimyo de l’époque Sengoku;1;Économie;Yatai;Spécifique;;Matsuri;1;yatai;AoE4 World;SEN_civ_livre_marchand_A1
+Daimyo de l’époque Sengoku;1;Éclaireurs;Éclaireur;Générique;;Forum · Écurie;1;scout;AoE4 World;SEN_cav_lame_pisteur_A1
+Daimyo de l’époque Sengoku;1;Infanterie;Lancier;Générique;;Caserne;1 / 2 / 3 / 4;spearman;AoE4 World;SEN_inf_pique_leger_A1
+Daimyo de l’époque Sengoku;1;Infanterie;Samouraï à naginata;Spécifique;;Caserne;1 / 2 / 3 / 4;naginata-samurai;AoE4 World;SEN_inf_hallebarde_garde_A1
+Daimyo de l’époque Sengoku;1;Marine;Bateau de pêche;Générique;;Port;2;fishing-boat;AoE4 World;SEN_mer_harpon_marin_A1
+Daimyo de l’époque Sengoku;1;Marine;Navire de transport;Générique;Les fiches I et II le mentionnent. Classé en I selon la fiche sombre. Vérifier la version.;Port;2;transport-ship;AoE4 World;SEN_mer_rame_marin_A1
+Daimyo de l’époque Sengoku;2;Infanterie;Samouraï à kanabo;Spécifique;;Caserne;2 / 3 / 4;kanabo-samurai;AoE4 World;SEN_inf_masse_lourd_A2
+Daimyo de l’époque Sengoku;2;Tireurs;Ashigaru à yumi;Spécifique;;Camp de tir à l’arc;2 / 3 / 4;yumi-ashigaru;AoE4 World;SEN_tir_long_archer_A2
+Daimyo de l’époque Sengoku;2;Cavalerie;Unité de cavalerie à yari;Spécifique;;Écurie;2 / 3 / 4;yari-cavalry;AoE4 World;SEN_cav_pique_garde_A2
+Daimyo de l’époque Sengoku;2;Siège;Bélier;Générique;Construction de campagne après Ingénierie de siège. Atelier possible plus tard.;Sur le terrain / atelier de siège;2;battering-ram;AoE4 World;SEN_siege_maillet_artisan_A2
+Daimyo de l’époque Sengoku;2;Siège;Tour de siège;Générique;Construction de campagne après Ingénierie de siège.;Troupes sur le terrain;2;siege-tower;AoE4 World;SEN_siege_maillet_artisan_A2
+Daimyo de l’époque Sengoku;2;Marine;Jonque;Variante;;Port;2;junk;AoE4 World;SEN_mer_arc_marin_A2
+Daimyo de l’époque Sengoku;2;Marine;Jonque de guerre;Variante;Classée avec les navires à espringale de la fiche II. Rang III dans les données.;Port;3;war-junk;AoE4 World;SEN_mer_arc_marin_A2
+Daimyo de l’époque Sengoku;2;Marine;Jonque explosive;Variante;;Port;2;explosive-junk;AoE4 World;SEN_mer_torche_marin_A2
+Daimyo de l’époque Sengoku;2;Marine;Navire de commerce;Générique;;Port;2;trade-ship;AoE4 World;SEN_mer_corde_marin_A2
+Daimyo de l’époque Sengoku;2;Commandement;Daimyo;Spécifique;Domaine de clan requis.;Domaine de daimyo du clan Hojo · Domaine de daimyo du clan Oda · Domaine de daimyo du clan Takeda;2;daimyo;AoE4 World;SEN_inf_banniere_chef_A2
+Daimyo de l’époque Sengoku;2;Contingents;Levée en masse d’Ashigaru à yumi;Spécifique;Domaine de clan requis.;Domaine de daimyo du clan Oda;1;yumi-ashigaru-levy;AoE4 World;SEN_tir_long_archer_A2
+Daimyo de l’époque Sengoku;2;Contingents;Levée en masse de lanciers;Spécifique;Domaine de clan requis.;Domaine de daimyo du clan Hojo;1;spearman-levy;AoE4 World;SEN_inf_pique_leger_A2
+Daimyo de l’époque Sengoku;2;Contingents;Levée en masse de samouraïs à naginata;Spécifique;Domaine de clan requis.;Domaine de daimyo du clan Hojo;1;naginata-samurai-levy;AoE4 World;SEN_inf_hallebarde_garde_A2
+Daimyo de l’époque Sengoku;2;Contingents;Levée en masse d’unités de cavalerie à yari;Spécifique;Domaine de clan requis.;Domaine de daimyo du clan Takeda;1;yari-cavalry-levy;AoE4 World;SEN_cav_pique_garde_A2
+Daimyo de l’époque Sengoku;3;Tireurs;Ashigaru à tanegashima;Spécifique;;Camp de tir à l’arc;3 / 4;tanegashima-ashigaru;AoE4 World;SEN_tir_fusil_fusilier_A3
+Daimyo de l’époque Sengoku;3;Tireurs;Ozutsu;Spécifique;Recherche au domaine Oda. Dépend du soutien du clan.;Camp de tir à l’arc;3 / 4;ozutsu;AoE4 World;SEN_tir_fusil_fusilier_A3
+Daimyo de l’époque Sengoku;3;Cavalerie;Samouraï monté;Spécifique;;Écurie;3 / 4;mounted-samurai;AoE4 World;SEN_cav_sabre_lourd_A3
+Daimyo de l’époque Sengoku;3;Siège;Espringale;Générique;;Atelier de siège;3;springald;AoE4 World;SEN_siege_treuil_artisan_A3
+Daimyo de l’époque Sengoku;3;Siège;Mangonneau;Générique;;Atelier de siège;3;mangonel;AoE4 World;SEN_siege_treuil_artisan_A3
+Daimyo de l’époque Sengoku;3;Siège;Trébuchet à contrepoids;Générique;;Atelier de siège;3;counterweight-trebuchet;AoE4 World;SEN_siege_treuil_artisan_A3
+Daimyo de l’époque Sengoku;3;Culte;Moine Ikko-ikki;Spécifique;;Temple bouddhiste · Temple de l’Égalité;3;ikko-ikki-monk;AoE4 World;SEN_foi_livre_religieux_A3
+Daimyo de l’époque Sengoku;3;Contingents;Levée en masse d’Ashigaru à tanegashima;Spécifique;Domaine de clan requis.;Domaine de daimyo du clan Oda;3;tanegashima-ashigaru-levy;AoE4 World;SEN_tir_fusil_fusilier_A3
+Daimyo de l’époque Sengoku;3;Contingents;Levée en masse de samouraïs montés;Spécifique;Domaine de clan requis.;Domaine de daimyo du clan Takeda;3;mounted-samurai-levy;AoE4 World;SEN_cav_sabre_lourd_A3
+Daimyo de l’époque Sengoku;4;Siège;Bombarde;Générique;;Atelier de siège;4;bombard;AoE4 World;SEN_siege_boulet_artisan_A4
+Daimyo de l’époque Sengoku;4;Marine;Atakebune;Variante;;Port;4;atakebune;AoE4 World;SEN_mer_longuevue_marin_A4
+Dynastie des Tughlûq;1;Économie;Éléphant de trait;Spécifique;;Forum · Fort de Tughlaqabad;1;worker-elephant;AoE4 World;
+Dynastie des Tughlûq;1;Économie;Villageois;Générique;;Forum;1;villager;AoE4 World;TUG_civ_faucille_paysan_A1
+Dynastie des Tughlûq;1;Éclaireurs;Éclaireur;Générique;;Forum · Écurie;1;scout;AoE4 World;TUG_cav_lame_pisteur_A1
+Dynastie des Tughlûq;1;Infanterie;Lancier;Générique;;Caserne;1 / 2 / 3 / 4;spearman;AoE4 World;TUG_inf_pique_leger_A1
+Dynastie des Tughlûq;1;Marine;Bateau de pêche;Variante;;Port;2;fishing-boat;AoE4 World;TUG_mer_harpon_marin_A1
+Dynastie des Tughlûq;1;Marine;Navire de transport;Générique;Les fiches I et II le mentionnent. Classé en I selon la fiche sombre. Vérifier la version.;Port;2;transport-ship;AoE4 World;TUG_mer_rame_marin_A1
+Dynastie des Tughlûq;2;Économie;Marchand;Générique;;Marché;2;trader;AoE4 World;TUG_civ_livre_marchand_A2
+Dynastie des Tughlûq;2;Infanterie;Guerrier émir;Spécifique;Gouverneur du fort de Tughlaqabad.;Palais du sultan · Fort de Tughlaqabad;1;amir-warrior;AoE4 World;TUG_inf_masse_lourd_A2
+Dynastie des Tughlûq;2;Tireurs;Archer;Générique;;Camp de tir à l’arc;2 / 3 / 4;archer;AoE4 World;TUG_tir_arc_archer_A2
+Dynastie des Tughlûq;2;Éléphants;Éléphant de combat;Spécifique;;Écurie;2 / 3 / 4;raider-elephant;AoE4 World;TUG_inf_harpon_garde_A2
+Dynastie des Tughlûq;2;Éléphants;Éléphant soigneur;Spécifique;Voie du Dôme de la foi au II. Mosquée au III.;Dôme de la foi · Mosquée;2 / 4;healer-elephant;AoE4 World;TUG_inf_harpon_garde_A2
+Dynastie des Tughlûq;2;Siège;Bélier;Générique;Construction de campagne après Ingénierie de siège. Atelier possible plus tard.;Sur le terrain / atelier de siège;2;battering-ram;AoE4 World;TUG_siege_maillet_artisan_A2
+Dynastie des Tughlûq;2;Siège;Tour de siège;Générique;Construction de campagne après Ingénierie de siège.;Troupes sur le terrain;2;siege-tower;AoE4 World;TUG_siege_maillet_artisan_A2
+Dynastie des Tughlûq;2;Marine;Baghlah;Variante;;Port;2;baghlah;AoE4 World;TUG_mer_arc_marin_A2
+Dynastie des Tughlûq;2;Marine;Boutre;Variante;;Port;2;dhow;AoE4 World;TUG_mer_arc_marin_A2
+Dynastie des Tughlûq;2;Marine;Boutre explosif;Variante;;Port;2;explosive-dhow;AoE4 World;TUG_mer_torche_marin_A2
+Dynastie des Tughlûq;2;Marine;Navire de commerce;Générique;;Port;2;trade-ship;AoE4 World;TUG_mer_corde_marin_A2
+Dynastie des Tughlûq;2;Culte;Imam;Anticipé;Voie du Dôme de la foi au II. Mosquée au III.;Dôme de la foi · Mosquée;2;imam;AoE4 World;TUG_foi_livre_religieux_A2
+Dynastie des Tughlûq;3;Infanterie;Homme d’armes;Générique;;Caserne;3 / 4;man-at-arms;AoE4 World;TUG_inf_masse_lourd_A3
+Dynastie des Tughlûq;3;Tireurs;Arbalétrier;Générique;;Camp de tir à l’arc;3 / 4;crossbowman;AoE4 World;TUG_tir_arbalete_pavois_A3
+Dynastie des Tughlûq;3;Cavalerie;Lancier de cavalerie;Générique;;Écurie;3 / 4;lancer;AoE4 World;TUG_cav_pique_garde_A3
+Dynastie des Tughlûq;3;Éléphants;Éléphant à baliste;Spécifique;;Atelier de siège;3 / 4;ballista-elephant;AoE4 World;TUG_inf_harpon_garde_A3
+Dynastie des Tughlûq;3;Éléphants;Éléphant de guerre;Spécifique;;Écurie;3;war-elephant;AoE4 World;TUG_inf_harpon_garde_A3
+Dynastie des Tughlûq;3;Siège;Mangonneau;Générique;;Atelier de siège;3;mangonel;AoE4 World;TUG_siege_treuil_artisan_A3
+Dynastie des Tughlûq;3;Siège;Trébuchet à contrepoids;Générique;;Atelier de siège;3;counterweight-trebuchet;AoE4 World;TUG_siege_treuil_artisan_A3
+Dynastie des Tughlûq;4;Tireurs;Escopettier;Générique;;Camp de tir à l’arc;4;handcannoneer;AoE4 World;TUG_tir_fusil_fusilier_A4
+Dynastie des Tughlûq;4;Siège;Bombarde;Générique;;Atelier de siège;4;bombard;AoE4 World;TUG_siege_boulet_artisan_A4
+Dynastie des Tughlûq;4;Marine;Xebec;Variante;;Port;4;xebec;AoE4 World;TUG_mer_longuevue_marin_A4
+Dynastie Jin;1;Économie;Villageois;Générique;;Forum;1;villager;AoE4 World;JIN_civ_faucille_paysan_A1
+Dynastie Jin;1;Économie;Villageois à cheval;Spécifique;;Forum;1;mounted-villager;AoE4 World;JIN_cav_sabre_leger_A1
+Dynastie Jin;1;Éclaireurs;Éclaireur;Générique;;Forum · Grande pâture · Écurie de guerre;1;scout;AoE4 World;JIN_cav_lame_pisteur_A1
+Dynastie Jin;1;Infanterie;Lancier;Générique;;Caserne;1 / 2 / 3 / 4;spearman;AoE4 World;JIN_inf_pique_leger_A1
+Dynastie Jin;1;Marine;Bateau de pêche;Générique;;Port;1;fishing-boat;AoE4 World;JIN_mer_harpon_marin_A1
+Dynastie Jin;1;Marine;Navire de transport;Générique;Les fiches I et II le mentionnent. Classé en I selon la fiche sombre. Vérifier la version.;Port;2;transport-ship;AoE4 World;JIN_mer_rame_marin_A1
+Dynastie Jin;2;Économie;Marchand;Générique;;Grande pâture · Écurie de guerre;2;trader;AoE4 World;JIN_civ_livre_marchand_A2
+Dynastie Jin;2;Économie;Marchand à rennes;Spécifique;;Marché;2;reindeer-trader;AoE4 World;JIN_civ_livre_marchand_A2
+Dynastie Jin;2;Cavalerie;Cavalier;Générique;;Grande pâture · Écurie de guerre;2 / 3 / 4;horseman;AoE4 World;JIN_cav_pique_garde_A2
+Dynastie Jin;2;Cavalerie;Membre de la tribu Mohe;Spécifique;;Grande pâture · Écurie de guerre;2 / 3 / 4;mohe-tribesman;AoE4 World;JIN_cav_arc_archer_A2
+Dynastie Jin;2;Cavalerie;Pagode de fer;Spécifique;;Grande pâture · Écurie de guerre;2 / 3 / 4;iron-pagoda;AoE4 World;JIN_cav_lance_noble_A2
+Dynastie Jin;2;Siège;Arbalète à support;Spécifique;;Atelier de machines;2 / 3 / 4;bed-crossbow;AoE4 World;JIN_siege_treuil_artisan_A2
+Dynastie Jin;2;Siège;Bélier;Générique;Construction de campagne après Ingénierie de siège. Atelier possible plus tard.;Sur le terrain / atelier de siège;2;battering-ram;AoE4 World;JIN_siege_maillet_artisan_A2
+Dynastie Jin;2;Siège;Tour de siège;Générique;Construction de campagne après Ingénierie de siège.;Troupes sur le terrain;2;siege-tower;AoE4 World;JIN_siege_maillet_artisan_A2
+Dynastie Jin;2;Marine;Jonque;Variante;;Port;2;junk;AoE4 World;JIN_mer_arc_marin_A2
+Dynastie Jin;2;Marine;Jonque de guerre;Variante;Classée avec les navires à espringale de la fiche II. Rang III dans les données.;Port;3;war-junk;AoE4 World;JIN_mer_arc_marin_A2
+Dynastie Jin;2;Marine;Jonque explosive;Variante;;Port;2;explosive-junk;AoE4 World;JIN_mer_torche_marin_A2
+Dynastie Jin;2;Marine;Navire de commerce;Générique;;Port;2;trade-ship;AoE4 World;JIN_mer_corde_marin_A2
+Dynastie Jin;3;Économie;Émissaire;Spécifique;;Forum · Pavillon du Dragon;3;emissary;AoE4 World;JIN_civ_livre_marchand_A3
+Dynastie Jin;3;Infanterie;Homme d’armes;Générique;;Caserne;3 / 4;man-at-arms;AoE4 World;JIN_inf_masse_lourd_A3
+Dynastie Jin;3;Tireurs;Arbalétrier;Générique;;Atelier de machines;3 / 4;crossbowman;AoE4 World;JIN_tir_arbalete_pavois_A3
+Dynastie Jin;3;Siège;Nid d’abeilles;Spécifique;;Atelier de machines;3;nest-of-bees;AoE4 World;JIN_siege_ecouvillon_artisan_A3
+Dynastie Jin;3;Siège;Trébuchet à traction;Spécifique;;Atelier de machines;3;traction-trebuchet;AoE4 World;JIN_siege_treuil_artisan_A3
+Dynastie Jin;3;Culte;Moine;Générique;;Monastère · Hall de la montagne;3;monk;AoE4 World;JIN_foi_crosse_religieux_A3
+Dynastie Jin;4;Infanterie;Fantassin à zhanma;Spécifique;;Caserne;4;zhanma-swordsman;AoE4 World;JIN_inf_espadon_plume_A4
+Dynastie Jin;4;Tireurs;Érupteur;Spécifique;;Atelier de machines;4;eruptor;AoE4 World;JIN_tir_fusil_fusilier_A4
+Dynastie Jin;4;Siège;Bombarde;Générique;;Atelier de machines;4;bombard;AoE4 World;JIN_siege_boulet_artisan_A4
+Dynastie Jin;4;Marine;Baochuan;Variante;;Port;4;baochuan;AoE4 World;JIN_mer_longuevue_marin_A4
+Écossais;1;Économie;Bovin Highland;Spécifique;;Maison-tour · Tour de Skye;1;highland-cattle;AoE4 World;
+Écossais;1;Économie;Villageois;Générique;;Forum;1;villager;AoE4 World;SCO_civ_faucille_paysan_A1
+Écossais;1;Éclaireurs;Éclaireur;Variante;;Forum · Écurie · Maison-tour · Tour de Skye;1;scout;AoE4 World;SCO_cav_lame_pisteur_A1
+Écossais;1;Infanterie;Piquier;Spécifique;;Caserne · Hall de rassemblement;1 / 2 / 3 / 4;pikeman;AoE4 World;SCO_inf_pique_leger_A1
+Écossais;1;Marine;Bateau de pêche;Générique;;Port;2;fishing-boat;AoE4 World;SCO_mer_harpon_marin_A1
+Écossais;1;Marine;Navire de transport;Générique;Les fiches I et II le mentionnent. Classé en I selon la fiche sombre. Vérifier la version.;Port;2;transport-ship;AoE4 World;SCO_mer_rame_marin_A1
+Écossais;2;Économie;Marchand;Générique;;Marché;2;trader;AoE4 World;SCO_civ_livre_marchand_A2
+Écossais;2;Infanterie;Cateran;Spécifique;;Caserne · Hall de rassemblement;2 / 3 / 4;cateran;AoE4 World;SCO_inf_hache_leger_A2
+Écossais;2;Infanterie;Homme d’armes;Anticipé;;Caserne;2 / 3 / 4;man-at-arms;AoE4 World;SCO_inf_masse_lourd_A2
+Écossais;2;Tireurs;Archer des Highlands;Spécifique;;Camp de tir à l’arc · Hall de rassemblement;2 / 3 / 4;highland-archer;AoE4 World;SCO_tir_arc_archer_A2
+Écossais;2;Cavalerie;Cavalier;Générique;;Écurie;2 / 3 / 4;horseman;AoE4 World;SCO_cav_pique_garde_A2
+Écossais;2;Siège;Bélier;Générique;Construction de campagne après Ingénierie de siège. Atelier possible plus tard.;Sur le terrain / atelier de siège;2;battering-ram;AoE4 World;SCO_siege_maillet_artisan_A2
+Écossais;2;Siège;Tour de siège;Générique;Construction de campagne après Ingénierie de siège.;Troupes sur le terrain;2;siege-tower;AoE4 World;SCO_siege_maillet_artisan_A2
+Écossais;2;Marine;Galère;Générique;;Port · Le belvédère des Trois Lochs;2;galley;AoE4 World;SCO_mer_arc_marin_A2
+Écossais;2;Marine;Navire de commerce;Générique;;Port;2;trade-ship;AoE4 World;SCO_mer_corde_marin_A2
+Écossais;2;Marine;Navire de démolition;Générique;;Port;2;demolition-ship;AoE4 World;SCO_mer_torche_marin_A2
+Écossais;2;Marine;Ponton;Générique;;Port · Le belvédère des Trois Lochs;2;hulk;AoE4 World;SCO_mer_arc_marin_A2
+Écossais;2;Culte;Kirkman;Spécifique;;Monastère · Hall de rassemblement · Pierre du destin;2;kirkman;AoE4 World;SCO_foi_livre_religieux_A2
+Écossais;3;Infanterie;Gallowglass;Spécifique;;Caserne · Hall de rassemblement;3 / 4;gallowglass;AoE4 World;SCO_inf_hache_lourd_A3
+Écossais;3;Tireurs;Arbalétrier;Générique;;Camp de tir à l’arc;3 / 4;crossbowman;AoE4 World;SCO_tir_arbalete_pavois_A3
+Écossais;3;Cavalerie;Chevalier;Générique;;Écurie;3 / 4;knight;AoE4 World;SCO_cav_lance_noble_A3
+Écossais;3;Siège;Espringale;Générique;;Atelier de siège;3;springald;AoE4 World;SCO_siege_treuil_artisan_A3
+Écossais;3;Siège;Mangonneau;Générique;;Hall de rassemblement · Atelier de siège;3;mangonel;AoE4 World;SCO_siege_treuil_artisan_A3
+Écossais;3;Siège;Trébuchet à contrepoids;Générique;;Atelier de siège;3;counterweight-trebuchet;AoE4 World;SCO_siege_treuil_artisan_A3
+Écossais;4;Tireurs;Tacksman;Spécifique;;Camp de tir à l’arc · Hall de rassemblement;4;tacksman;AoE4 World;SCO_tir_fusil_fusilier_A4
+Écossais;4;Cavalerie;Border Reiver;Spécifique;;Camp de tir à l’arc · Hall de rassemblement;4;border-reiver;AoE4 World;SCO_cav_sabre_lourd_A4
+Écossais;4;Siège;Couleuvrine;Spécifique;;Dhùn Èideann · Atelier de siège;4;culverin;AoE4 World;SCO_siege_ecouvillon_artisan_A4
+Écossais;4;Siège;Ribaudequin;Spécifique;;Dhùn Èideann · Atelier de siège;4;ribauldequin;AoE4 World;SCO_siege_ecouvillon_artisan_A4
+Écossais;4;Marine;Caraque;Variante;;Port · Le belvédère des Trois Lochs;4;carrack;AoE4 World;SCO_mer_longuevue_marin_A4
+Vikings;1;Économie;Villageois;Générique;;Forum;1;villager;AoE4 World;VIK_civ_faucille_paysan_A1
+Vikings;1;Éclaireurs;Éclaireur;Générique;;Forum · Écurie;1;scout;AoE4 World;VIK_cav_lame_pisteur_A1
+Vikings;1;Infanterie;Berserk;Spécifique;;Caserne · Baugr Fort · Temple de Gullinn · Verger sacré;1 / 2 / 3 / 4;berserker;AoE4 World;VIK_inf_hache_leger_A1
+Vikings;1;Infanterie;Bondi;Spécifique;;Caserne · Baugr Fort · Maison longue;1 / 2 / 3 / 4;bondi;AoE4 World;VIK_inf_pique_leger_A1
+Vikings;1;Marine;Knarr de pêche;Spécifique;;Port;2;fishing-knarr;AoE4 World;VIK_mer_harpon_marin_A1
+Vikings;2;Économie;Marchand;Générique;;Marché;2;trader;AoE4 World;VIK_civ_livre_marchand_A2
+Vikings;2;Infanterie;Hirdman;Spécifique;;Caserne · Baugr Fort;2 / 3 / 4;hirdman;AoE4 World;VIK_inf_epee_garde_A2
+Vikings;2;Tireurs;Archer;Générique;;Camp de tir à l’arc;2 / 3 / 4;archer;AoE4 World;VIK_tir_arc_archer_A2
+Vikings;2;Tireurs;Skjaldmö;Spécifique;Lance de jet. Accès par la grande halle Konungr.;Grande halle Konungr;2;shield-maiden;AoE4 World;VIK_tir_pique_leger_dame_A2
+Vikings;2;Cavalerie;Cavalier;Générique;;Écurie;2 / 3 / 4;horseman;AoE4 World;VIK_cav_pique_garde_A2
+Vikings;2;Siège;Bélier;Générique;Construction de campagne après Ingénierie de siège. Atelier possible plus tard.;Sur le terrain / atelier de siège;2;battering-ram;AoE4 World;VIK_siege_maillet_artisan_A2
+Vikings;2;Marine;Bateau long;Variante;Navire archer qui sert aussi au transport.;Port;2;longship;AoE4 World;VIK_mer_arc_marin_A2
+Vikings;2;Marine;Drakkar;Spécifique;;Port;2;drakkar;AoE4 World;VIK_mer_arc_marin_A2
+Vikings;2;Marine;Navire de commerce;Générique;;Port;2;trade-ship;AoE4 World;VIK_mer_corde_marin_A2
+Vikings;2;Marine;Navire de démolition;Générique;;Port;2;demolition-ship;AoE4 World;VIK_mer_torche_marin_A2
+Vikings;2;Culte;Völur;Spécifique;;Forum;2;volur;AoE4 World;VIK_foi_crosse_religieux_dame_A2
+Vikings;3;Tireurs;Arbalétriers de Skåne;Spécifique;Recrutement au camp de tir.;Camp de tir à l’arc;1 / 3 / 4;sk-ne-crossbowmen;AoE4 World;VIK_tir_arbalete_pavois_A3
+Vikings;3;Cavalerie;Chevalier du Jutland;Spécifique;;Écurie;3 / 4;jylland-knight;AoE4 World;VIK_cav_lance_noble_A3
+Vikings;3;Siège;Espringale;Générique;;Atelier de siège;3;springald;AoE4 World;VIK_siege_treuil_artisan_A3
+Vikings;3;Siège;Mangonneau;Générique;;Atelier de siège;3;mangonel;AoE4 World;VIK_siege_treuil_artisan_A3
+Vikings;3;Siège;Trébuchet à contrepoids;Générique;;Atelier de siège;3;counterweight-trebuchet;AoE4 World;VIK_siege_treuil_artisan_A3
+Vikings;3;Culte;Moine;Générique;;Cathédrale de Kongens Dør · Monastère;3;monk;AoE4 World;VIK_foi_crosse_religieux_A3
+Vikings;4;Tireurs;Escopettier;Générique;;Camp de tir à l’arc;4;handcannoneer;AoE4 World;VIK_tir_fusil_fusilier_A4
+Vikings;4;Siège;Bombarde;Générique;;Atelier de siège;4;bombard;AoE4 World;VIK_siege_boulet_artisan_A4
+Vikings;4;Marine;Navire de guerre;Générique;;Port;4;warship;AoE4 World;VIK_mer_longuevue_marin_A4
