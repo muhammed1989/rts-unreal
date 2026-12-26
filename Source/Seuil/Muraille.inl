@@ -1,3 +1,4 @@
+#include "Misc/PackageName.h"
 // Un acteur par section destructible, axes locaux X vers la ville, Y le long du mur.
 AActor* FPaysage::ConstruireMur(UWorld* Monde,int32 I) const
 {
@@ -104,6 +105,21 @@ AActor* FPaysage::ConstruireMur(UWorld* Monde,int32 I) const
     Composant->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Composant->RegisterComponent();
     Acteur->SetActorLocation(FVector(X*Pas,Y*Pas,AltitudeVisuelle({double(X),double(Y)})));
-    G.Envoyer(*Composant,0,LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SeuilU2/Atelier/M_Prairie.M_Prairie")),false);
+    // Le sommet du merlon est à H + 79 cm au-dessus du pivot du tronçon.
+    if(!FParse::Param(FCommandLine::Get(),TEXT("SansHauteurs54"))){
+        const double Cible54=T?(A?1800.:2120.):(A?1000.:1340.);
+        Acteur->SetActorScale3D(FVector(1.,1.,Cible54/(H+79.)));
+        if(FParse::Param(FCommandLine::Get(),TEXT("EssaiRTS")))
+            UE_LOG(LogTemp,Display,TEXT("HAUTEUR54 terre avant=%d tour=%d sommet=%.1f"),int(A),int(T),(H+79.)*Acteur->GetActorScale3D().Z);
+    }
+    UMaterialInterface* Pierre54=nullptr;
+    if(!FParse::Param(FCommandLine::Get(),TEXT("SansFacades54"))){
+        const TCHAR* Chemin54=TEXT("/Game/SeuilU2/Facades54/M_Enceinte.M_Enceinte");
+        Pierre54=FindObject<UMaterialInterface>(nullptr,Chemin54);
+        if(!Pierre54 && FPackageName::DoesPackageExist(TEXT("/Game/SeuilU2/Facades54/M_Enceinte")))
+            Pierre54=LoadObject<UMaterialInterface>(nullptr,Chemin54);
+    }
+    if(!Pierre54)Pierre54=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SeuilU2/Atelier/M_Prairie.M_Prairie"));
+    G.Envoyer(*Composant,0,Pierre54,false);
     return Acteur;
 }
