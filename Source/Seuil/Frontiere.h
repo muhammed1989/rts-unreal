@@ -44,8 +44,8 @@ public:
 private:
     friend class ACommandantSeuil;
     TMap<FString,int32> Canaux;
-    TWeakObjectPtr<class UAudioComponent> Lecteurs[6];
-    double FinSon[6]={},ProchainSon[6]={},FinGroupe=0;
+    TWeakObjectPtr<class UAudioComponent> Lecteurs[9];
+    double FinSon[9]={},ProchainSon[9]={},FinGroupe=0;
     int32 Alternance=0,ProchainRaid=0;
     bool Silence=false;
     bool Classement38=true, AvisActifs38=true, Bords38=true;

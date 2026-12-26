@@ -2,7 +2,7 @@ Name,Nom,Modele,Genre,Age,Vivres,Bois,Or,Pierre,Temps,Requis,PV,Force,Descriptio
 Age2,Fondation,,Recherche,1,400,0,200,0,120,Hall,0,0,Passer à l’âge suivant,0,0,0,0,0,,0
 Age3,Essor,,Recherche,2,1200,0,600,0,180,Hall,0,0,Passer à l’âge suivant,0,0,0,0,0,,0
 Age4,Empire,,Recherche,3,2400,0,1200,0,240,Hall,0,0,Passer à l’âge suivant,0,0,0,0,0,,0
-30,Centre,Hall,Batiment,2,0,400,0,300,133,,2500,0,"Tous dépôts, villageois et passage d’âge",1,10,0,0,10,,0
+30,Centre,Hall,Batiment,2,0,400,0,300,133,,2500,0,"Abri pour 10 villageois, flèches par occupant, tous dépôts et passage d’âge",1,10,0,0,10,,0
 4,Maison,House,Batiment,1,0,50,0,0,63,,400,0,Loge dix habitants,2,0,0,0,10,,0
 5,Caserne,Barracks,Batiment,1,0,150,0,0,90,,1200,0,Infanterie de ligne et janissaires,3,0,0,0,0,,0
 22,Archerie,Archery,Batiment,2,0,150,0,0,90,,1200,0,Tireurs et arbalétriers,4,0,0,0,0,,0
@@ -21,7 +21,7 @@ Age4,Empire,,Recherche,3,2400,0,1200,0,240,Hall,0,0,Passer à l’âge suivant,0
 29,Tour à canon,BombardTower,Batiment,4,0,0,150,350,123,,2200,94,Boulet explosif contre les groupes,17,0,11,2,0,,60
 1,Villageois,Worker,Unite,1,40,0,0,0,45,Hall,70,4,Villageois,0,0,1,0,0,Travail,0
 2,Yaya,Guard,Unite,1,50,20,0,0,45,Barracks,120,14,Yaya,0,0,1,0,0,Melee,0
-8,Janissaire,GuardB,Unite,3,65,0,40,0,65,Barracks,165,23,Janissaire,0,0,1,0,0,Melee,0
+8,Janissaire,GuardB,Unite,3,65,0,40,0,65,Barracks,165,23,Janissaire au fusil,0,0,5,0,0,Fusil,0
 9,Akıncı,Rider,Unite,2,55,0,20,0,55,Stable,135,17,Akıncı,0,0,1,0,0,Cheval,45
 10,Şahi,Cannon,Unite,4,0,110,150,0,75,Arsenal,230,75,Şahi,0,0,9,0,0,Canon,0
 14,Galère,Galere,Navire,2,0,105,45,0,55,ChantierNaval,480,64,Galère,0,0,8,0,0,Mer,0
@@ -71,3 +71,4 @@ Age4,Empire,,Recherche,3,2400,0,1200,0,240,Hall,0,0,Passer à l’âge suivant,0
 69,Étaiement,,Recherche,2,0,0,80,0,45,Mine,0,0,Étaiement +15,0,0,0,0,15,Puits,0
 Scierie,Scierie,Lumber,Batiment,2,0,50,0,0,70,,600,0,Reçoit le bois et améliore les outils,12,0,0,0,0,,0
 Troupeau,Mouton,Sheep,Ressource,1,200,0,0,0,0,,0,0,Viande à récolter,0,0,6,0,0,,0
+Defense40,Défense du centre,,Parametre,1,0,0,0,0,6,,0,10,Flèches par occupant,0,10,8,0,0,,0

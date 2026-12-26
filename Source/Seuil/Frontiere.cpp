@@ -774,6 +774,24 @@ void AFrontHUD::Demarrer(bool Siege)
         UE_LOG(LogTemp,Display,TEXT("BOURG37 age=%d peuple=%d"),Jeu.Age,Civ);
         Sel={1};Vitesse=0;
     }
+    if(Test && FParse::Param(FCommandLine::Get(),TEXT("Raid40"))){
+        const int R=Jeu.Pions.IndexOfByPredicate([](const FPion& P){return P.Camp==1 && P.Modele=="Rider";});
+        if(R>=0){
+            auto& Cavalier=Jeu.Pions[R];
+            const bool Duel=FParse::Param(FCommandLine::Get(),TEXT("Lances40"));
+            Cavalier.CaseIndex=Jeu.Pions[0].CaseIndex+4*Colonnes;
+            Cavalier.Pos=Jeu.Pions[0].Pos+FVector2D(0,4);
+            Cavalier.Cible=0;Cavalier.Chemin.Reset();
+            if(Duel){
+                auto& Ami=Jeu.Pions[5];Ami.Pos=Cavalier.Pos+FVector2D(1,0);Ami.CaseIndex=Cavalier.CaseIndex+1;
+                Cavalier.Cible=5;Ami.Cible=R;
+            }else{
+                Cavalier.CaseIndex-=Colonnes;Cavalier.Pos.Y-=1;
+                Jeu.Abriter30({1,2,3,4},0);Sel={0};
+            }
+            Centre=Position(Cavalier.Pos);Centre.Y-=Duel?0:510;Zoom=Duel?1900:3600;Vitesse=Duel?.54:.64;Cadrer();
+        }
+    }
     if(Test && FParse::Param(FCommandLine::Get(),TEXT("Berger37"))){
         const int M=Jeu.Moutons[0];
         Jeu.Ordre({1,2,3,4},M);
@@ -1339,6 +1357,7 @@ void AFrontHUD::Actualiser(float Delta)
                 if(J>=0 && Troupeau.Contains(J) && Troupeau[J].Corps)Cap=Troupeau[J].Corps->GetActorLocation()-But;
                 Cap.Z=0;
             }
+            if(Jeu.Pions.IsValidIndex(P.Face40))Cap=Position(Jeu.Pions[P.Face40].Pos)-But;
             if(Cap.Size2D()>Delta*12.) A->SetActorRotation(FMath::RInterpTo(A->GetActorRotation(),FRotator(0,Cap.Rotation().Yaw-90,0),Delta,11));
             auto& C=Cycles[I];
             const double Parcours=(Affiches[I]-Avant).Size2D();
@@ -1348,7 +1367,8 @@ void AFrontHUD::Actualiser(float Delta)
             C.X+=Parcours*(P.Modele=="Rider"?.018:P.Ouvrier?.031:.032)+Delta*Vitesse*(Bouge?0:Outil?5.4:2.1);
             C.Y=FMath::FInterpTo(C.Y,Bouge?1.:0.,Delta,14.);
             C.Z=FMath::FInterpTo(C.Z,Outil?1.:0.,Delta,9.);
-            const float Attaque=!P.Ouvrier && P.Horloge>0 ? FMath::Clamp((P.Horloge-3)*.33f,0.f,1.f):0.f;
+            const double Phase40=Jeu.Temps()-P.Feu+Reste*5.;
+            const float Attaque=!P.Ouvrier && Phase40>=0 && Phase40<3. ? FMath::Clamp(Phase40<.7?Phase40/.7:(3.-Phase40)/2.3,0.,1.):0.;
             if(auto* Monture=Montures.Find(I))Monture->Actualiser(Parcours,Delta*Vitesse,Attaque);
             if(P.Ouvrier){
                 bool Berger=Jeu.Brebis.ContainsByPredicate([I](const FBrebis& B){return B.Berger==I;});
@@ -1592,7 +1612,7 @@ void AFrontHUD::Action(int32 Id)
         Sel.Reset();
         for(int i=0;i<Jeu.Pions.Num();++i){
             const auto& P=Jeu.Pions[i];
-            if(P.PV>0&&!P.Camp&&P.Ouvrier&&P.Ressource<0&&!P.Retour&&!P.Chemin.IsValidIndex(P.Prochain))Sel.Add(i);
+            if(P.PV>0&&!P.Camp&&P.Ouvrier&&P.Abri30<0&&P.Refuge<0&&P.Ressource<0&&!P.Retour&&!P.Chemin.IsValidIndex(P.Prochain))Sel.Add(i);
         }
         if(Sel.Num()){Centre=Affiches[Sel[0]];Centre.Z=0;Cadrer();}
         return;
@@ -1773,16 +1793,18 @@ void AFrontHUD::Entree(float Delta)
             }
         }
     }
+    bool ViseHostile40=false;
     if(!Mini && !Barre && Sel.Num()){
         double Score=1.;
         for(int32 J=0;J<Jeu.Pions.Num();++J){
             const auto& P=Jeu.Pions[J];
-            if(!P.Camp || P.Allie || P.PV<=0 || Masque(P))continue;
+            if(!P.Camp || P.Allie || P.PV<=0 || P.Abri30>=0 || Masque(P) || !Affiches.IsValidIndex(J))continue;
             FVector2D E;
             if(!PC->ProjectWorldLocationToScreen(Affiches[J]+FVector(0,0,P.Navire?245:P.Batiment?325:105),E))continue;
             double Rayon=FMath::Clamp((P.Navire || P.Batiment?280000.:95000.)/Zoom,12.,P.Batiment?110.:58.);
             double Dist=(E/K-Souris).Size()/Rayon;
-            if(Dist<Score){Survol=P.CaseIndex;Score=Dist;}
+            if(P.Modele=="Rider")Dist=FMath::Min(Dist,DistanceCorps(PC,Souris,K,Affiches[J],Affiches[J]+FVector(0,0,254),153));
+            if(Dist<Score){Survol=P.CaseIndex;Score=Dist;ViseHostile40=true;}
         }
     }
     if(Sel.Num())Agneau=-1;
@@ -1800,9 +1822,9 @@ void AFrontHUD::Entree(float Delta)
     }
     if(Touche(EKeys::RightMouseButton))
     {
-        if(Civ==0 && Pose<0 && Survol>=0 && Sel.ContainsByPredicate([&](int32 I){
+        if(!ViseHostile40 && Pose<0 && Survol>=0 && Sel.ContainsByPredicate([&](int32 I){
             const auto& P=Jeu.Pions[I];
-            return !P.Batiment && !P.Ouvrier && !P.Navire && P.Abri30<0;
+            return !P.Batiment && !P.Navire && P.Abri30<0;
         })){
             int32 Abri=INDEX_NONE;
             double Meilleur=1.;
@@ -1814,13 +1836,14 @@ void AFrontHUD::Entree(float Delta)
                     const auto* Plan=Jeu.Fiche(Id);
                     if(Plan && Plan->Modele==P.Modele && Plan->Genre=="Batiment")Type=Plan->Planche;
                 }
-                if(Type!=1 && Type!=15 && Type!=16 && Type!=17)continue;
+                if(!P.Places && Type!=1)continue;
+                if(Type==1 && !Sel.ContainsByPredicate([&](int U){return Jeu.Pions[U].Ouvrier;}))continue;
                 const double Score=P.CaseIndex==Survol?0.:Mini?2.:DistanceCorps(PC,Souris,K,Affiches[I],
-                    Affiches[I]+FVector(0,0,Type==15?880:440),Type==15?169:285);
+                    Affiches[I]+FVector(0,0,Type==15?880:440),Type==15?169:Type==1?570:285);
                 if(Score<Meilleur){Abri=I;Meilleur=Score;}
             }
             if(Abri>=0){
-                Jeu.Abriter30(Sel,Abri);
+                Jeu.Abriter30(Sel,Abri);Jeu.Alerte=TEXT("Mise à l’abri dans la garnison");
                 Catalogue=false;
                 return;
             }
@@ -1940,7 +1963,7 @@ void AFrontHUD::Tick(float Delta)
                 PositionsAvantPas.Reset(Jeu.Pions.Num());
                 for(const auto& P:Jeu.Pions)PositionsAvantPas.Add(P.Pos);
                 const int Avant=Jeu.Pions.Num(),AncienAge=Jeu.Age,Vie=Jeu.Pions[0].PV;
-                Pas39(Test && !Jeu.Siege && !FParse::Param(FCommandLine::Get(),TEXT("Duel39")));Reste-=.2;
+                Pas39(Test && !Jeu.Siege && !FParse::Param(FCommandLine::Get(),TEXT("Raid40")) && !FParse::Param(FCommandLine::Get(),TEXT("Duel39")));Reste-=.2;
                 SonsDuTour(Avant,AncienAge,Vie);
                 for(const auto& U:Jeu.Pions)if(U.Fusil && U.Feu==Jeu.Temps() && U.Impact>=0){
                     FVector Debut=Position(U.Pos)+FVector(0,0,146);
@@ -1954,10 +1977,13 @@ void AFrontHUD::Tick(float Delta)
                     int T=Jeu.Temps()-Tir.Depart;
                     if((T!=0 && T!=FEmpire::Vol)||(Tir.Pierre && !T))continue;
                     const FVector Debut=Position(Tir.Origine)+FVector(0,0,131);
-                    const FVector But=Position(Tir.But)+FVector(0,0,Tir.Mur>=0?362:73);
+                    const FVector But=Position(Tir.Mur>=0?Tir.But:Jeu.Pions[Tir.Cible].Pos)+FVector(0,0,Tir.Mur>=0?390:110);
                     FVector Dir=(But-Debut).GetSafeNormal();
                     FVector Lieu=T==0?Debut+Dir*221:But-Dir*(Tir.Mur>=0?145:0);
-                    if(FVector::Dist2D(Centre,Lieu)<Zoom*1.75)FImpactSiege::Nuage(GetWorld(),Lieu,T==0);
+                    if(FVector::Dist2D(Centre,Lieu)<Zoom*1.75){
+                        FImpactSiege::Nuage(GetWorld(),Lieu,T==0);
+                        if(T)Jouer(TEXT("kalkan"),4,.79f);
+                    }
                 }
                 if(!Jeu.Siege) Exploration.Voir(Jeu.Pions);
             }
@@ -1984,6 +2010,7 @@ void AFrontHUD::Tick(float Delta)
         FVector But=Affiches[1]+FVector(0,0,119),Oeil=But+Corps[1]->GetActorRightVector()*545-Corps[1]->GetActorForwardVector()*285+FVector(0,0,226);
         Vue->SetActorLocationAndRotation(Oeil,(But-Oeil).Rotation());
     }
+    if(Test && Image==85 && FParse::Param(FCommandLine::Get(),TEXT("Raid40"))){for(const auto& P:Jeu.Pions)if(P.Modele=="Hall"||P.Modele=="Rider")UE_LOG(LogTemp,Display,TEXT("DEFENSE40 %s pv=%d face=%d tour=%d feu=%d"),*P.Modele,P.PV,P.Face40,Jeu.Temps(),P.Feu);}
     if(Test && Image==145 && FParse::Param(FCommandLine::Get(),TEXT("TestSon21")))FPlatformMisc::RequestExit(false);
     if(Test && FParse::Param(FCommandLine::Get(),TEXT("Baies21"))){
         FVector But=Affiches[1]+FVector(0,0,85),Oeil=But+FVector(531,833,474);
@@ -2199,14 +2226,41 @@ void AFrontHUD::DrawHUD()
     }
     for(int32 I=0;I<Jeu.Pions.Num();++I){
         const auto& P=Jeu.Pions[I];
-        if(P.Impact<0 || Jeu.Temps()-P.Feu>=3)continue;
+        if(P.Impact<0 || Jeu.Temps()-P.Feu>=3 || P.PorteeMur()>1)continue;
+        if(!P.Guetteur && !P.Fusil && !P.Navire && !P.Batiment && P.Rayon<=1 && P.Modele!="GuardB"){
+            const double U=(Jeu.Temps()-P.Feu+Reste*5.)/2.;
+            if(U<1.){
+                const FVector D=Position({double(P.Impact%Colonnes),double(P.Impact/Colonnes)})-Affiches[I];
+                FVector2D E;
+                if(PC->ProjectWorldLocationToScreen(Affiches[I]+D.GetSafeNormal2D()*FMath::Min(D.Size2D()*.5,P.Modele=="Rider"?176.:96.)+FVector(0,0,P.Modele=="Rider"?175:110),E)){
+                    E/=K;
+                    for(int N=0;N<6;++N){
+                        const auto V=FVector2D(FMath::Cos(N*2.4),FMath::Sin(N*2.4));
+                        const auto A=E+V*(13*U),B=A+V*(8*(1.-U));
+                        Trait(A.X,A.Y,B.X,B.Y,FLinearColor(1,.75,.32,1.-U),2);
+                    }
+                }
+            }
+            continue;
+        }
         const double T=FMath::Clamp((Jeu.Temps()-P.Feu+Reste*5.)/2.,0.,1.);
-        const FVector A=Affiches[I]+FVector(0,0,126);
+        const FVector A=Affiches[I]+FVector(0,0,P.Modele=="Hall"?720:126);
         const FVector B=Position({double(P.Impact%Colonnes),double(P.Impact/Colonnes)})+FVector(0,0,136);
         FVector2D E,F;
         if(PC->ProjectWorldLocationToScreen(A,E) && PC->ProjectWorldLocationToScreen(B,F)){
             E/=K;F/=K;
             FVector2D Point=E+(F-E)*T-FVector2D(0,160*T*(1.-T));
+            if(P.Modele=="Hall"){
+                const auto D=(F-E).GetSafeNormal();
+                for(int N=0;N<P.Salve40;++N){
+                    auto Q=Point+FVector2D(-D.Y,D.X)*((N-(P.Salve40-1)*.5)*8*(1.-.75*T));
+                    auto Lame=Q-D*23;
+                    Trait(Lame.X,Lame.Y,Q.X,Q.Y,Nuit,3);
+                    Trait(Lame.X,Lame.Y,Q.X,Q.Y,OrFin,1.4);
+                    Rond(Q.X,Q.Y,2,Blanc);
+                }
+                continue;
+            }
             if(P.Guetteur){const auto D=(F-E).GetSafeNormal();Trait(Point.X,Point.Y,Point.X-D.X*24,Point.Y-D.Y*24,Rouge,3);}
             Rond(Point.X,Point.Y,6,P.Guetteur?Rouge:OrFin);Rond(Point.X,Point.Y,3,Blanc);
             if(T>.92)for(int J=0;J<9;J++)Trait(F.X,F.Y,F.X+19*FMath::Cos(J*2.4),F.Y+19*FMath::Sin(J*2.4),OrFin,2);
@@ -2222,13 +2276,27 @@ void AFrontHUD::DrawHUD()
         for(int J=0;J<=12;++J){
             const double U=FMath::Max(0.,T-(12-J)*.023);
             FVector2D E;
-            if(!PC->ProjectWorldLocationToScreen(A+(B-A)*U+FVector(0,0,1450*U*(1.-U)),E)){Visible=false;continue;}
+            if(!PC->ProjectWorldLocationToScreen(A+(B-A)*U+FVector(0,0,(Tir.Pierre?3600:1450)*U*(1.-U)),E)){Visible=false;continue;}
             E/=K;
-            if(Visible)Trait(Precedent.X,Precedent.Y,E.X,E.Y,FLinearColor(1,.66f,.23f,.055*J),3);
+            if(Visible && T<1){
+                const float Opacite=.035f*J;
+                Trait(Precedent.X,Precedent.Y,E.X,E.Y,FLinearColor(.24,.18,.13,Opacite),6);
+                Trait(Precedent.X,Precedent.Y,E.X,E.Y,FLinearColor(1,.58,.22,Opacite),2);
+            }
             Precedent=E;Visible=true;
-            if(J<12)Rond(E.X,E.Y,8-J*.46,FLinearColor(.71f,.66f,.58f,.18f));
+            if(J<12){
+                if(T<1 && U>0)Rond(E.X+FMath::Sin(U*32)*2,E.Y-(12-J)*.9,10-J*.57,FLinearColor(.71f,.66f,.58f,.13f));
+            }
             else if(T<1){Rond(E.X,E.Y,8,OrFin);Rond(E.X,E.Y,6,Nuit);Rond(E.X-2,E.Y-2,2,Blanc);}
-            else for(int N=0;N<15;++N)Trait(E.X,E.Y,E.X+35*FMath::Cos(N*2.4),E.Y+35*FMath::Sin(N*2.4),OrFin,3);
+            else{
+                const double Choc=FMath::Clamp((Jeu.Temps()-Tir.Depart+Reste*5.-FEmpire::Vol)*.5,0.,1.);
+                for(int N=0;N<15;++N){
+                    FVector2D V(FMath::Cos(N*2.4),FMath::Sin(N*2.4));
+                    auto Bout=E+V*((14+Choc*44)*(.65+.2*(N%4)))+FVector2D(0,Choc*Choc*15);
+                    auto Base=Bout-V*(14*(1.-Choc));
+                    Trait(Base.X,Base.Y,Bout.X,Bout.Y,FLinearColor(1,.52,.11,1.-Choc),2);
+                }
+            }
         }
     }
     auto Sujet=[&](float x,float y,FLinearColor c){
@@ -2296,6 +2364,7 @@ void AFrontHUD::DrawHUD()
     auto Genre=[&](int I){if(I<0)return -1;if(Jeu.Moutons.Contains(I))return 0;int T=Paysage.Sol.IsValidIndex(I)?Paysage.Sol[I]:0;return T==4?1:T==5?0:T==6?2:T==7?3:-1;};
     for(const auto& P:Jeu.Pions)if(!P.Camp && P.PV>0 && P.Ouvrier)
     {
+        if(P.Abri30>=0 || P.Refuge>=0)continue;
         int R=Genre(P.Ressource);
         if(R>=0)++Recolte[R];else if(!P.Chemin.IsValidIndex(P.Prochain)&&!P.Retour && !(Jeu.FileActive(0).Num() && Jeu.FileActive(0)[0].SurPlace && &P==&Jeu.Pions[Jeu.FileActive(0)[0].Ouvrier]))++Inactifs;
     }
@@ -2344,7 +2413,7 @@ void AFrontHUD::DrawHUD()
         const auto& P=Jeu.Pions[I];
         if(I<Avant && Vie38[I]>P.PV && P.CaseIndex>=0 && (!P.Camp || P.Allie) && Maintenant>=ProchaineAlerte38){
             Signaler(P.Allie?TEXT("Allié attaqué"):P.Batiment?TEXT("Votre cité est attaquée"):TEXT("Troupes attaquées"),P.CaseIndex,Rouge);
-            ProchaineAlerte38=Maintenant+5.;
+            Jouer(TEXT("boru"),6,.62f);ProchaineAlerte38=Maintenant+8.;
         }
         Vie38[I]=P.PV;
     }
@@ -2524,7 +2593,7 @@ void AFrontHUD::DrawHUD()
     }
     if((!Selection && RessourceVue<0) || Edifice30 || Catalogue)
         Txt(206,Quai+92,Jeu.FileInfo,Blanc,.91f,284);
-    if(Edifice30 && !Aide && !Pause && Pose<0){
+    if((Edifice30 || (Sel.Num()==1 && Jeu.Pions[Sel[0]].Modele=="Hall")) && !Aide && !Pause && Pose<0){
         Bouton(123,204,Quai+144,163,40,Depart30>=0?TEXT("Annuler [Échap]"):TEXT("Ralliement"));
         int32 Nombre=0;
         for(const auto& Pion:Jeu.Pions)if(Pion.Abri30==Sel[0] && Pion.PV>0)++Nombre;

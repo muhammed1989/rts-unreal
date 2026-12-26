@@ -54,7 +54,7 @@ void AFrontHUD::Jouer(const FString& Cle,int Piste,float Volume){
 void AFrontHUD::Ecouter(){
     if(Canaux.IsEmpty())return;
     const double T=FPlatformTime::Seconds();
-    for(int I=0;I<6;I++)if(Lecteurs[I].IsValid() && (Silence || T>=FinSon[I] || (!Partie && I>0))){
+    for(int I=0;I<9;I++)if(Lecteurs[I].IsValid() && (Silence || T>=FinSon[I] || (!Partie && I>0))){
         Lecteurs[I]->Stop();Lecteurs[I].Reset();
     }
     if(!Silence && !Lecteurs[0].IsValid() && T>=ProchainSon[0])Jouer(TEXT("village"),0,.178f);
@@ -98,8 +98,10 @@ void AFrontHUD::SonsDuTour(int Avant,int AncienAge,int Vie){
         Jouer(P.Batiment?TEXT("cloche"):TEXT("isci"),2,.48f);
     }
     for(const auto& P:Jeu.Pions)if(P.Feu==Jeu.Temps() && (P.Pos-FVector2D(Centre.X/300.,Centre.Y/300.)).SizeSquared()<400.){
-        if(P.Fusil)Jouer(TEXT("top"),3,.12f);
+        if(P.Modele=="Hall" || P.Role30=="Arc")Jouer(TEXT("ok"),4,.48f);
+        else if(P.Fusil)Jouer(TEXT("top"),3,.12f);
         else if(P.Modele=="Cannon"||P.Modele=="Falconet"||P.Navire)Jouer(TEXT("top"),3,.38f);
         else if(P.Guetteur)Jouer(TEXT("ok"),4,.18f);
+        else if(!P.Batiment)Jouer(P.Choc40?TEXT("kalkan"):P.Camp?TEXT("celik"):TEXT("savur"),P.Camp?7:8,.68f);
     }
 }

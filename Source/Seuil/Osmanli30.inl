@@ -21,12 +21,13 @@ void FEmpire::Rallier30(int32 I,int32 Q){
 void FEmpire::Abriter30(const TArray<int32>& Selection,int32 Index){
     if(!Pions.IsValidIndex(Index))return;
     auto& B=Pions[Index];
+    if(B.Modele=="Hall")B.Places=Osman.FindChecked(TEXT("Defense40")).Places;
     if(!B.Places || B.Camp || B.PV<=0)return;
     for(int I:Selection)if(Pions.IsValidIndex(I)){
         auto& P=Pions[I];
-        if(P.Camp || P.Navire || P.Batiment || P.PV<=0 || (B.Planche==1&&!P.Ouvrier) || (B.Planche==15&&(P.Modele=="Rider"||P.PorteeMur()>1)))continue;
-        P.Refuge=Index;P.Cible=P.Ressource=-1;P.Retour=false;
-        Bouger(P,TrouverPlace(B.CaseIndex,3));
+        if(P.Camp || P.Navire || P.Batiment || P.PV<=0 || P.Abri30>=0 || (B.Modele=="Hall"&&!P.Ouvrier) || (B.Planche==15&&(P.Modele=="Rider"||P.PorteeMur()>1)))continue;
+        P.Mur=-1;P.Refuge=Index;P.Cible=P.Ressource=-1;P.Retour=false;
+        Bouger(P,B.Modele=="Hall"?B.CaseIndex:TrouverPlace(B.CaseIndex,3));
     }
 }
 void FEmpire::Sortir30(int32 Index){
@@ -43,7 +44,7 @@ void FEmpire::Activite30(int I){
         if(Abri.PV<=0){if(Abri.Navire)P.PV=0;P.Abri30=-1;}
         else if(Abri.Navire){P.Pos=Abri.Pos;P.CaseIndex=Abri.CaseIndex;}
     }
-    if(P.Refuge>=0 && Distance(P.CaseIndex,Pions[P.Refuge].CaseIndex)<=3){
+    if(P.Refuge>=0 && EcartCentre(P.CaseIndex,Pions[P.Refuge].CaseIndex)<=3){
         if(Pions[P.Refuge].PV>0 && Algo::CountIf(Pions,[&](const FPion& U){return U.PV>0 && U.Abri30==P.Refuge;})<Pions[P.Refuge].Places){
             P.Abri30=P.Refuge;P.Chemin.Reset();
         }
@@ -81,6 +82,36 @@ int FEmpire::Expo30(int Numero,int Epoque){
 bool FEmpire::Test30(){
     FEmpire S;TArray<int> T;T.Init(0,NombreCases);
     if(!S.Init(0,T,T))return false;
+    {
+        FEmpire Raid;if(!Raid.Init(0,T,T))return false;
+        const int Base=Raid.Pions[0].CaseIndex;
+        const int Att=Raid.Creer(1,*Raid.Fiche(9),Base+7*Largeur);
+        auto& Cavalier=Raid.Pions[Att];Cavalier.Cible=0;
+        Raid.Bouger(Cavalier,Base);
+        if(!Cavalier.Chemin.Num() || EcartCentre(Cavalier.Chemin.Last(),Base)!=3)return false;
+        Raid.Abriter30({1,2,3,4},0);
+        for(int I=1;I<=4;++I){Raid.Agir(I);if(Raid.Pions[I].Abri30!=0)return false;}
+        for(int I=0;I<55 && Cavalier.PV;++I){
+            Raid.Agir(Att);Raid.Agir(0);
+            if(EcartCentre(Cavalier.CaseIndex,Base)<3)return false;
+        }
+        if(Cavalier.PV || Raid.Pions[0].PV==Raid.Pions[0].MaxPV)return false;
+        Raid.Sortir30(0);Raid.Agir(0);
+        if(Raid.Pions[0].Force || Raid.Pions[1].Abri30>=0)return false;
+        const int Canon=Raid.Creer(1,*Raid.Fiche(10),Base+11);
+        const int Garde=Raid.Creer(0,*Raid.Fiche(2),Base+12);
+        Raid.Pions[Canon].Cible=Garde;
+        Raid.Agir(Canon);if(Raid.Boulets.Num())return false;
+        Raid.Pions[Garde].CaseIndex=Base+15;Raid.Pions[Garde].Pos=Position(Base+15);
+        Raid.Agir(Canon);if(Raid.Boulets.Num()!=1)return false;
+        Raid.Pions[Att].PV=100;Raid.Pions[Att].CaseIndex=Base+Largeur;
+        Raid.Pions[Att].Pos=Position(Base+Largeur);
+        const int Fusil=Raid.Creer(0,*Raid.Fiche(8),Base+5*Largeur);
+        Raid.Ordre({Fusil},Base+Largeur);
+        Raid.Agir(Fusil);
+        if(Raid.Pions[Fusil].Cible!=Att || !Raid.Pions[Fusil].Fusil || Raid.Pions[Att].PV>=100)return false;
+        UE_LOG(LogTemp,Display,TEXT("RAID40 garnison=4 cavalier=0 cour=libre tir_proche=0 tir_loin=1 cible_cour=1"));
+    }
     auto& C=S.Camps[0];C.Stock.Init(99999,4);
     int Nb=0,U=0;
     for(int E=1;E<=4;++E){

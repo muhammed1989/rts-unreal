@@ -154,7 +154,7 @@ bool FEmpire::Init(int32 Civ, const TArray<int32>& InSol, const TArray<int32>& I
     auto* OT=NewObject<UDataTable>();OT->RowStruct=FRegleEmpire::StaticStruct();
     for(const FString& Msg:OT->CreateTableFromCSVString(Csv)){UE_LOG(LogTemp,Error,TEXT("OS30 %s"),*Msg);return false;}
     OT->ForeachRow<FRegleEmpire>(TEXT("Osmanli"),[this](FName Key,const FRegleEmpire& R){Osman.Add(Key,R);});
-    if(!Osman.Contains(TEXT("Troupeau")) || !Osman.Contains(TEXT("Scierie")) || !Osman.Contains(TEXT("30")))return false;
+    if(!Osman.Contains(TEXT("Defense40")) || !Osman.Contains(TEXT("Troupeau")) || !Osman.Contains(TEXT("Scierie")) || !Osman.Contains(TEXT("30")))return false;
     const TArray<FPeupleEmpire> ListePeuples = ChargerPeuples();
     if (ListePeuples.Num() < 2 || !ListePeuples.IsValidIndex(Civ))
     {
@@ -559,6 +559,7 @@ int32 FEmpire::Creer(int32 Camp, const FRegleEmpire& Donnee, int32 CaseIndex)
     Pion.Ouvrier = Donnee.Modele == TEXT("Worker") && Donnee.Effet!="Imam";
     if(!Donnee.Effet.IsEmpty())Pion.Fusil=Donnee.Effet=="Fusil";
     Pion.Force = Donnee.Force;
+    if(Pion.Modele=="Hall")Pion.Places=Osman.FindChecked(TEXT("Defense40")).Places;
     return Pions.Add(MoveTemp(Pion));
 }
 
@@ -998,7 +999,9 @@ void FEmpire::Produire(int32 Camp)
 void FEmpire::Bouger(FPion& Pion, int32 Destination)
 {
     const int CentreDepot=DepotVivres(Pion);
-    const bool ToutAutour=Pion.Ouvrier && Pion.Retour && Destination==CentreDepot;
+    TArray<int,TInlineAllocator<8>> Cours;
+    for(const auto& B:Pions)if(B.PV>0 && B.Modele=="Hall" && (Equipe(B.Camp)!=Equipe(Pion.Camp) || B.CaseIndex==Destination))Cours.Add(B.CaseIndex);
+    const bool ToutAutour=(Pion.Ouvrier && Pion.Retour && Destination==CentreDepot) || Cours.Contains(Destination);
     Pion.Destination = Destination;
     Pion.Chemin.Reset();
     Pion.Prochain = 0;
@@ -1059,6 +1062,7 @@ void FEmpire::Bouger(FPion& Pion, int32 Destination)
         for (const int32 Voisin : Voisins)
         {
             if (!Valide(Voisin) || Distance(Case, Voisin) != 1 || Bloquee(Voisin)) continue;
+            if(Cours.ContainsByPredicate([&](int Q){return EcartCentre(Voisin,Q)<3 && EcartCentre(Case,Q)>=3;}))continue;
             const int32 Difficulte = 10 + FMath::Abs(Hauteur[Voisin] - Hauteur[Case]) / 30;
             const bool SousToit=Pion.Ouvrier && Pion.Metier>=0 && !Pion.Camp &&
                 FMath::Abs(Voisin%Largeur-CentreDepot%Largeur)<=2 &&
@@ -1082,6 +1086,13 @@ void FEmpire::Bouger(FPion& Pion, int32 Destination)
     }
 }
 
+bool FEmpire::AuContact40(const FPion& Pion) const
+{
+    return Pions.ContainsByPredicate([&](const FPion& E){
+        return E.PV>0 && !E.Batiment && !E.Navire && !E.Guetteur && E.Abri30<0 && Equipe(E.Camp)!=Equipe(Pion.Camp) && (Pion.Pos-E.Pos).SizeSquared()<4.;
+    });
+}
+
 void FEmpire::Ordre(const TArray<int32>& Selection, int32 CaseIndex)
 {
     if(MurIntact(CaseIndex) && Exterieurs.Contains(CaseIndex-5) && MurIntact(CaseIndex-5)){
@@ -1093,7 +1104,7 @@ void FEmpire::Ordre(const TArray<int32>& Selection, int32 CaseIndex)
     for (int32 Index = 0; Index < Pions.Num(); ++Index)
     {
         const FPion& Pion = Pions[Index];
-        if (Pion.PV > 0 && Equipe(Pion.Camp)!=0 && Pion.CaseIndex == CaseIndex)
+        if (Pion.PV > 0 && Pion.Abri30<0 && Equipe(Pion.Camp)!=0 && Pion.CaseIndex == CaseIndex)
         {
             Cible = Index;
             break;
@@ -1141,10 +1152,11 @@ void FEmpire::Ordre(const TArray<int32>& Selection, int32 CaseIndex)
             continue;
         }
         Pion.Mur=(!Pion.Ouvrier && Pion.Force>0 && MurIntact(CaseIndex))?CaseIndex:-1;
-        Pion.Cible = Pion.Mur>=0?-1:Cible;
+        Pion.Refuge=-1;Pion.Cible = Pion.Mur>=0?-1:Cible;
         Pion.Ressource = Pion.Ouvrier && Reserve[CaseIndex] > 0 ? CaseIndex : INDEX_NONE;
         Pion.Metier=Pion.Ressource>=0?Ressource(Sol[CaseIndex]):-1;
         Pion.Retour = false;
+        if(Pion.PorteeMur()>1 && Cible>=0 && AuContact40(Pion))Alerte=TEXT("Artillerie au contact · reculez pour tirer");
         if (Pion.Ouvrier && Pion.Charge > 0 && Cible == INDEX_NONE && Pion.Ressource != INDEX_NONE)
         {
             Pion.Retour = true;
@@ -1169,7 +1181,7 @@ void FEmpire::Agir(int32 Index)
         int32 D=Exterieurs.Contains(Pion.CaseIndex)?7:Pion.Force==2?7:13,But=-1;
         for(int32 J=0;J<Pions.Num();++J){
             const auto& A=Pions[J];
-            if(A.Camp || A.PV<=0 || A.Batiment)continue;
+            if(A.Camp || A.PV<=0 || A.Batiment || A.Abri30>=0)continue;
             const int32 E=Distance(Pion.CaseIndex,A.CaseIndex);
             if(E<D){D=E;But=J;}
         }
@@ -1180,8 +1192,22 @@ void FEmpire::Agir(int32 Index)
         }else Pion.Cible=-1;
         return;
     }
+    Pion.Face40=-1;
+    const bool Centre40=Pion.Modele=="Hall";
+    if(Centre40){
+        const auto& R=Osman.FindChecked(TEXT("Defense40"));
+        Pion.Places=R.Places;Pion.Rayon=R.Portee;
+        Pion.Salve40=Algo::CountIf(Pions,[&](const FPion& U){return U.PV>0 && U.Abri30==Index && U.Ouvrier;});
+        Pion.Force=R.Force*Pion.Salve40;
+    }
+    const bool Piece40=Pion.PorteeMur()>1;
+    const bool Verrou40=Piece40 && AuContact40(Pion);
+    if(Verrou40 && (Pion.Cible>=0 || Pion.Mur>=0 || !Pion.Chemin.IsValidIndex(Pion.Prochain))){
+        Pion.Chemin.Reset();return;
+    }
     if(Pion.Mur>=0){
         if(!MurIntact(Pion.Mur)){Pion.Mur=-1;Pion.Chemin.Reset();}
+        else if(Piece40 && (Pion.Pos-Position(Pion.Mur)).SizeSquared()<4.)return;
         else if(Distance(Pion.CaseIndex,Pion.Mur)<=Pion.PorteeMur()){
             Pion.Chemin.Reset(); Frapper(Pion,Pion.Mur);return;
         }
@@ -1189,21 +1215,26 @@ void FEmpire::Agir(int32 Index)
     const int32 Portee = PorteeCombat(Pion);
 
     const bool Reconnaitre=Pion.Eclaireur && Pion.Cible<0 && Pion.Chemin.IsValidIndex(Pion.Prochain);
-    if (!Reconnaitre && Pion.Force > 0 && (!Pion.Ouvrier || Pion.Cible != INDEX_NONE))
+    auto Ecart40=[&](const FPion& A){
+        if(A.Modele=="Hall" && Portee==1)return FMath::Max(1,EcartCentre(Pion.CaseIndex,A.CaseIndex)-2);
+        return Distance(Pion.CaseIndex,A.CaseIndex);
+    };
+    if (!Verrou40 && !Reconnaitre && Pion.Force > 0 && (!Pion.Ouvrier || Pion.Cible != INDEX_NONE))
     {
         int32 Cible = Pion.Cible;
-        if (!Pions.IsValidIndex(Cible) || Pions[Cible].PV <= 0)
+        if (!Pions.IsValidIndex(Cible) || Pions[Cible].PV <= 0 || Pions[Cible].Abri30>=0)
         {
             Cible = INDEX_NONE;
             Pion.Cible = INDEX_NONE;
         }
-        int32 Proximite = Cible != INDEX_NONE && Distance(Pion.CaseIndex, Pions[Cible].CaseIndex) <= Portee
+        int32 Proximite = Cible != INDEX_NONE && Ecart40(Pions[Cible]) <= Portee
             ? 0 : Portee + 1;
         for (int32 Ennemi = 0; Ennemi < Pions.Num(); ++Ennemi)
         {
             const FPion& Adversaire = Pions[Ennemi];
             if (Adversaire.PV <= 0 || Adversaire.Abri30>=0 || Adversaire.Guetteur || Equipe(Adversaire.Camp)==Equipe(Pion.Camp) || (Adversaire.Navire && Portee==1)) continue;
-            const int32 Ecart = Distance(Pion.CaseIndex, Adversaire.CaseIndex);
+            if(Centre40 && Adversaire.Batiment)continue;
+            const int32 Ecart = Ecart40(Adversaire);
             if (Ecart < Proximite)
             {
                 Proximite = Ecart;
@@ -1213,15 +1244,17 @@ void FEmpire::Agir(int32 Index)
         if (Cible != INDEX_NONE)
         {
             FPion& Adversaire = Pions[Cible];
-            if (Distance(Pion.CaseIndex, Adversaire.CaseIndex) <= Portee)
+            if (Ecart40(Adversaire) <= Portee)
             {
+                Pion.Face40=Cible;
+                if(Piece40 && (Adversaire.Pos-Pion.Pos).SizeSquared()<4.)return;
                 if (Pion.Horloge == 0)
                 {
                     if(Pion.PorteeMur()>1){
                         Pion.Feu=Tour;
                         Boulets.Add(FBoulet{Pion.Pos,Adversaire.Pos,Cible,-1,Pion.Force*2*(100+Etat.Bonus.FindRef("Poudre")+Etat.Bonus.FindRef("Fonte"))/300+(Etat.Acier?5:0),Tour,Pion.Modele=="Catapult"});
                     }else {
-                        if(Pion.Fusil){Pion.Feu=Tour;Pion.Impact=Adversaire.CaseIndex;}
+                        Pion.Feu=Tour;Pion.Impact=Adversaire.CaseIndex;Pion.Choc40=Adversaire.Batiment;
                         const int Mod=Etat.Bonus.FindRef(Portee>1?"Trait":"Lame");
                         const auto& Def=Camps[Adversaire.Camp].Bonus;
                         const int Resist=Def.FindRef(Adversaire.Modele=="Keep"?"Rempart":"Armure")+(Adversaire.Modele.StartsWith("Guard")?Def.FindRef("Cotte"):0);
@@ -1238,7 +1271,7 @@ void FEmpire::Agir(int32 Index)
                         Adversaire.PV=FMath::Max(0,Adversaire.PV-Dmg);
                         if(Pion.Zone)for(auto& E:Pions)if(&E!=&Adversaire && E.PV>0 && Equipe(E.Camp)!=Equipe(Pion.Camp) && Distance(E.CaseIndex,Adversaire.CaseIndex)<=Pion.Zone)E.PV=FMath::Max(0,E.PV-Dmg/2);
                     }
-                    Pion.Horloge = Pion.Zone?22:Pion.Modele=="Catapult"?14:Pion.PorteeMur()>1?11:Pion.Fusil?8:6;
+                    Pion.Horloge = Centre40?Osman.FindChecked(TEXT("Defense40")).Temps:Pion.Zone?22:Pion.Modele=="Catapult"?14:Pion.PorteeMur()>1?11:Pion.Fusil?8:6;
                 }
                 return;
             }
@@ -1509,6 +1542,7 @@ void FEmpire::IA(int32 Camp)
     {
         FPion& Pion = Pions[Index];
         if (Pion.Camp != Camp || Pion.PV <= 0 || Pion.Ouvrier || Pion.Batiment || Pion.Navire || Pion.Mur>=0) continue;
+        if(Pions.IsValidIndex(Pion.Face40) && Pions[Pion.Face40].PV>0 && Pions[Pion.Face40].Abri30<0)continue;
         if (Menace != INDEX_NONE || Offensive)
         {
             const int32 Cible = Menace != INDEX_NONE ? Menace : Ennemi(Camp);
@@ -1633,7 +1667,7 @@ void FEmpire::Pas(bool AutoJoueur)
         if(Tour-B.Depart==Vol){
             if(B.Mur>=0)Percer(B.Mur,B.Degats);
             else if(Pions.IsValidIndex(B.Cible)){
-                auto& P=Pions[B.Cible]; P.PV=FMath::Max(0,P.PV-B.Degats);
+                auto& P=Pions[B.Cible]; if(P.Abri30<0)P.PV=FMath::Max(0,P.PV-B.Degats);
             }
         }
         if(Tour-B.Depart>=Vol+2)Boulets.RemoveAtSwap(I);
@@ -1651,7 +1685,7 @@ void FEmpire::Pas(bool AutoJoueur)
             G.Cible=INDEX_NONE;
             for(int32 J=0;J<Pions.Num();++J){
                 const auto& A=Pions[J];
-                if(A.Camp||A.PV<=0||A.Navire)continue;
+                if(A.Camp||A.PV<=0||A.Navire||A.Abri30>=0)continue;
                 const int32 E=Distance(G.CaseIndex,A.CaseIndex);
                 if(E<D){D=E;G.Cible=J;}
             }
@@ -1875,7 +1909,14 @@ bool FEmpire::Tester()
         const int32 Perdant = 1 - Gagnant;
         const int32 Centre = Partie.Camps[Perdant].Centre;
         Partie.Pions[Centre].PV = 1;
-        const int32 Place = Partie.TrouverPlace(Partie.Pions[Centre].CaseIndex, 1);
+        // Position de batterie dégagée, hors de la cour et de la zone de contact.
+        int Place=INDEX_NONE;
+        for(int D=4;D<=7 && Place<0;++D)for(int Axe:{1,-1,Largeur,-Largeur}){
+            const int Q=Partie.Pions[Centre].CaseIndex+D*Axe;
+            if(!Partie.Bloquee(Q) && !Partie.Pions.ContainsByPredicate([&](const FPion& U){
+                return U.PV>0 && U.Camp==Perdant && (U.Pos-Position(Q)).SizeSquared()<4.;
+            })){Place=Q;break;}
+        }
         if (Place == INDEX_NONE) return false;
         const int32 Canon = Partie.Creer(Gagnant, Partie.Regles.FindChecked(TEXT("Cannon")), Place);
         Partie.Pions[Canon].Cible = Centre;

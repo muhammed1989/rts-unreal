@@ -292,14 +292,14 @@ struct FGalop
         const FQuat Cou(V::XAxisVector,Angle+.025*FMath::Sin(Temps*2)-.14*Course+.08*Ondulation*Course);
         const V Pivot(0,49,139),Nuque=CorpsVers(Pivot)-Cou.RotateVector(Pivot);
         if(Tete.Peau)Tete.Peau->SetRelativeLocationAndRotation(Nuque,Cou);
-        const FQuat Dos(V::XAxisVector,-Course*.18-.05*Estoc);
+        const FQuat Dos(V::XAxisVector,-Course*.18-.35*Estoc);
         const V Selle(0,-10,162),Bassin=CorpsVers(Selle)-Dos.RotateVector(Selle)+V(0,0,Course*(4+4*Ondulation));
         if(Soldat.Peau)Soldat.Peau->SetRelativeLocationAndRotation(Bassin,Dos);
         const V Main=Bassin+Dos.RotateVector({16,31,192});
-        const V Lance=V(.25,.33+Estoc*1.25,1.-Estoc*.9).GetSafeNormal();
-        Membres.Trait(Main-Lance*99,Main+Lance*107,1.8,Cuir);
-        Membres.Trait(Main+Lance*102,Main+Lance*126,4,Clair,.05);
-        Membres.Trait(Main+Lance*96,Main+Lance*103,2.4,Bronze);
+        const V Lance=V(.22-.23*Estoc,.33+Estoc*1.25,1.-Estoc*1.28).GetSafeNormal();
+        Membres.Trait(Main-Lance*99,Main+Lance*134,1.8,Cuir);
+        Membres.Trait(Main+Lance*132,Main+Lance*164,5,Clair,.05);
+        Membres.Trait(Main+Lance*126,Main+Lance*133,2.4,Bronze);
         for(double K:{-1.,1.})
         {
             const V Bride=Nuque+Cou.RotateVector({K*11,130,155});

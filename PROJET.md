@@ -305,3 +305,8 @@ Le portail propose des listes pour les empires, les équipes et les paramètres.
 - Le camp passe de 1,12 à 0,77 en échelle visuelle. Son emprise reste identique. Pas39 observe les livraisons sans modifier la simulation. Convoyeur39.inl anime les lattes, le tambour et la charge pendant 25 ticks après dépôt.
 - En escarmouche, les environs des halles adverses de départ sont visibles par défaut sur 10 cases. F10 > Villages adverses rétablit le brouillard. Les drapeaux de départ restent sur la minicarte. Cliquer sur un rival dans Joueurs centre la caméra sur son départ. H revient chez soi.
 - Export Windows séparé dans Builds/U39. Sur la Vallée des Cyprès, duel Ottomans contre Français, essais -Duel39 en normal et immense, 6 travailleurs français visibles et 22 dépôts dans chaque essai. Essai -Mine39 avec dépôt d’or et 61 images du convoyeur. Prochains contrôles manuels sur la pierre et le basculement F10.
+
+## U40 — Défense de la halle et combat au contact
+- Clic droit avec les villageois sur le centre pour abriter jusqu’à dix personnes. Chaque occupant ajoute une flèche. Sélectionner la halle pour les faire sortir. Le cavalier attaque depuis la couronne extérieure à trois cases. Le survol du corps adverse prime sur l’entrée en garnison.
+- Le janissaire ottoman de la caserne porte à cinq cases. Les pièces terrestres ne tirent plus si une troupe ennemie terrestre est à moins de deux cases. Reculer avec un ordre de déplacement. Le cor est limité à une alerte toutes les huit secondes. F9 active ou coupe le son.
+- Export privé Builds/U40/Windows. Essais -Osman30 -Strategie30, -Raid40, -Raid40 -Lances40 et -Campagne -Percee -Boulet. Les tests de son emploient -TestSon21 sans benchmark. Captures dans Saved/RaidU40.png, DuelU40.png et TirU40.png.
