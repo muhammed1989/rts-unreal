@@ -2,7 +2,7 @@
 
 ## Jouer la mission
 
-Depuis la campagne, sélectionner une galère ou une felouque du joueur et faire un clic droit sur le chemin de rondins ou sur l’eau intérieure de la Corne d’Or tant que la chaîne est tendue. L’approche depuis la mer de Marmara reste soumise au trajet naval. Utiliser le chantier naval pour compléter la flotte. Une coque doit atteindre la sortie vivante. La flotte d’essai de douze navires est réservée au diagnostic.
+Depuis la campagne, sélectionner une galère ou une felouque du joueur et faire un clic droit sur le chemin de rondins ou sur l’eau intérieure de la Corne d’Or tant que la chaîne est tendue. L’approche depuis la mer de Marmara reste soumise au trajet naval. Utiliser le chantier naval pour compléter la flotte. Une coque doit atteindre la sortie vivante. Une réservation est rendue si une coque sombre ou si son ordre est annulé avant la traction. La flotte d’essai de douze navires est réservée au diagnostic.
 
 L’objectif de halage compte douze navires distincts. Le stade **8/12** de la référence est une étape intermédiaire. Un ordre sur la chaîne cible la courtine d’ancrage et permet de rouvrir le chenal par bombardement. Cette voie directe ne crédite aucune traversée terrestre. Après cette ouverture, viser la piste pour continuer le halage. Le douzième passage lève aussi le barrage.
 
@@ -30,7 +30,7 @@ Les neuf points locaux sont (91,17), (85,17), (78,15), (70,14), (62,15), (56,19)
 | État | Déclencheur et sortie |
 |---|---|
 | Approche | Ordre accepté et route navale valide vers le Bosphore. Un autre ordre valide peut annuler l’approche. |
-| Attente | Le navire attend que la cale soit dégagée. Espacement minimum de 15 m sur la piste. |
+| Attente | Le navire attend que la cale soit dégagée. Espacement minimum de 28,5 m sur la piste. |
 | Traction | 30 cm par pas à 5 Hz, soit 1,5 m/s contre 3,6 ou 5,1 m/s sur l’eau. La pente suit la tangente sur 5,6 m. Les nouveaux ordres ne peuvent détourner la coque sur la terre. |
 | Mise à l’eau | Les 7,4 derniers mètres ramènent la coque à la mer. Les pertes en transit ne rapportent aucun point. |
 | Libre | Passage compté une seule fois à la sortie, puis dégagement vers un mouillage et retour à la navigation normale. |
@@ -56,3 +56,5 @@ Exécutable Development Win64 dans le paquet temporaire. Ajouter à la commande 
 - `-TestHalage50` vérifie le verrou sur le chemin naval, la réouverture sous les tirs, le convoi, l’inclinaison des coques et la destruction d’une courtine. Attendre `HALAGE50 OK 12/12 pente=1 chaine=0 breche=1 secteur=1`, `RTS_PORT 1` et `RTS_TEST 1 civ=0 map=3`. Les galères en supplément sont créées uniquement dans l’essai. La simulation normale garde ses deux bateaux de départ.
 
 Sur la version de référence d52f58e, le journal de campagne Galata contient déjà des avertissements d’usage Nanite portant sur 37 matériaux. La campagne utilise alors des matériaux de substitution. Une comparaison visuelle définitive exige le traitement de ces ressources en dehors du périmètre de la carte. Les graphes partagés et les outils QA restent inchangés par cette intervention.
+
+L’essai Win64 du 26 décembre 2026 lancé via le raccourci Bureau a confirmé le verrou, la destruction de l’ancrage, le refus du treizième ordre, la place récupérée après perte, l’annulation et les deux jalons. La huitième galère est arrivée au pas 1 172 et la douzième au pas 1 560 de la simulation de contrôle. La sape a libéré le secteur. La régression du port et l’assaut du palais passent également. Les éléments de preuve locaux sont `Saved/Halage50-Bureau.log` et `Saved/Halage50-Bureau.png`. Voir [l’audit avant et après](absence_agent3_report.md).

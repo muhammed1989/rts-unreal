@@ -24,6 +24,13 @@ bool FEmpire::OrdreHalage50(int Index,int But)
         Alerte=TEXT("Traversée déjà comptée");
         return true;
     }
+    int Reserves=H.Passes.Num();
+    for(const auto& Pair:H.Convoi)
+        if(Pair.Key!=Index && Pions[Pair.Key].PV>0 && Pair.Value.Etat!=EEtat50::Libre)++Reserves;
+    if(Reserves>=H.Objectif){
+        Alerte=TEXT("Les douze places du convoi sont réservées");
+        return true;
+    }
     if(!Cap(B,P.Depart,0)){Alerte=TEXT("Rejoignez le Bosphore pour commencer le halage");return true;}
     B.Mur=-1;B.Cible=-1;
     H.Convoi.Add(Index,FTransit50{});
@@ -40,13 +47,26 @@ bool FEmpire::AvancerHalage50(int Index)
     const auto& P=H.Plan;
     if(T->Etat==EEtat50::Libre){H.Convoi.Remove(Index);return false;}
     if(T->Etat==EEtat50::Approche){
-        if(B.CaseIndex!=P.Depart)return false;
+        if(B.CaseIndex!=P.Depart){
+            // Retenir les suivants en rade, pas sur le premier rondin.
+            const int Reste=B.Chemin.Num()-B.Prochain;
+            if(Reste<=6)for(const auto& Pair:H.Convoi){
+                const FPion& Autre=Pions[Pair.Key];
+                if(Autre.PV<=0 || Pair.Key==Index)continue;
+                if(Pair.Value.SurRails() && Pair.Value.S<2040.)return true;
+                if(Pair.Value.Etat==EEtat50::Attente)return true;
+                if(Pair.Value.Etat!=EEtat50::Approche)continue;
+                const int Dist=Autre.Chemin.Num()-Autre.Prochain;
+                if(Dist<Reste || (Dist==Reste && Pair.Key<Index))return true;
+            }
+            return false;
+        }
         T->Etat=EEtat50::Attente;
         B.Chemin.Reset();
     }
     if(T->Etat==EEtat50::Attente){
         for(const auto& Pair:H.Convoi)
-            if(Pair.Value.SurRails() && Pions[Pair.Key].PV>0 && Pair.Value.S<1500.)return true;
+            if(Pair.Value.SurRails() && Pions[Pair.Key].PV>0 && Pair.Value.S<2880.)return true;
         T->Etat=EEtat50::Traction;
     }
     T->Avant=T->S;
@@ -120,13 +140,25 @@ bool FEmpire::TesterHalage50(bool Panorama)
     Essai.Ordre(Flotte,P.Arrivee);
     auto& H=Essai.Halage50;
     if(H.Convoi.Num()!=12)return false;
+    Essai.Ordre({Id},P.Arrivee);
+    if(H.Convoi.Contains(Id))return false;
+    FEmpire Perte=Essai;
+    Perte.Pas();
+    Perte.Pions[Flotte[0]].PV=0;
+    Perte.Ordre({Id},P.Arrivee);
+    if(!Perte.Halage50.Convoi.Contains(Id) || !Perte.Halage50.Passes.IsEmpty())return false;
+    Perte.Ordre({Id},P.Case(95,10));
+    if(Perte.Halage50.Convoi.Contains(Id))return false;
+    UE_LOG(LogTemp,Display,TEXT("HALAGE50 limite=12 perte=1 remplacement=1 annulation=1"));
     bool Huit=false,Incline=false;
-    for(int K=0;K<1500 && H.Passes.Num()<12;++K){
+    for(int K=0;K<2200 && H.Passes.Num()<12;++K){
         Essai.Pas();
         for(const auto& Tr:H.Convoi)if(Tr.Value.SurRails()){
             FVector V;FRotator Angle;
             if(!H.Pose(Tr.Key,1.,V,Angle) || V.ContainsNaN() || Angle.ContainsNaN() || Tr.Value.S-Tr.Value.Avant>30.001)return false;
             Incline|=FMath::Abs(Angle.Pitch)>3.;
+            for(const auto& Autre:H.Convoi)
+                if(Autre.Key!=Tr.Key && Autre.Value.SurRails() && FMath::Abs(Tr.Value.S-Autre.Value.S)<2850.)return false;
         }
         if(H.Passes.Num()==8 && !Huit){
             Huit=H.Fermee && !H.SecteurLibre;
