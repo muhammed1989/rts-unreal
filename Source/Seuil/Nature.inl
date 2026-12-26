@@ -136,7 +136,7 @@ void Affleurement(FGeometrie& G, FRandomStream& Alea, FVector Pied, double Rayon
 // pour conserver les jambes des fantassins visibles en contre-plongée.
 void Glacis(FGeometrie& G, const TArray<int32>& Hauteur, int X, int Y)
 {
-    constexpr int Origine=FPaysage::CaseLocale(0,0);
+    const int Origine=FPaysage::CaseLocale(0,0);
     const int Rang=Y-Origine/Largeur;
     if(Rang<29 || Rang>75)return;
     const FVector2D Cellule(X,Y);

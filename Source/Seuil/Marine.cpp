@@ -5,8 +5,9 @@
 #include "Misc/Paths.h"
 
 namespace {
-constexpr int32 NX=FPaysage::Largeur;
-constexpr int32 Chantiers[] = {FPaysage::CaseLocale(-22,63), FPaysage::CaseLocale(78,67)};
+const int32& NX=FPaysage::Largeur;
+// These two docks only exist in the 224-wide siege.
+constexpr int32 Chantiers[] = {30+84*224,130+88*224};
 int32 EcartMer(int32 A,int32 B){return FMath::Abs(A%NX-B%NX)+FMath::Abs(A/NX-B/NX);}
 FVector2D XYMer(int32 I){return FVector2D(I%NX,I/NX);}
 }

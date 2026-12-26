@@ -7,9 +7,9 @@
 
 namespace
 {
-    constexpr int32 Largeur = FPaysage::Largeur;
-    constexpr int32 HauteurGrille = FPaysage::Profondeur;
-    constexpr int32 NombreCases = Largeur * HauteurGrille;
+    const int32& Largeur = FPaysage::Largeur;
+    const int32& HauteurGrille = FPaysage::Profondeur;
+    const int32& NombreCases = FPaysage::Surface;
     const TCHAR* Ressources[] = {TEXT("vivres"), TEXT("bois"), TEXT("or"), TEXT("pierre")};
     const TCHAR* Ages[] = {TEXT("Village"), TEXT("Bourgs"), TEXT("Forteresses"), TEXT("Empires")};
 
@@ -172,7 +172,7 @@ bool FEmpire::Init(int32 Civ, const TArray<int32>& InSol, const TArray<int32>& I
         Solo.Equipes[2]=Solo.Allie?1:2;
     }
     NbCamps=FMath::Clamp(Solo.Joueurs,2,8);
-    if(Solo.Taille<0 || Solo.Taille>2 || Solo.Difficulte<0 || Solo.Difficulte>2)return false;
+    if(Solo.Taille<0 || Solo.Taille>3 || Solo.Difficulte<0 || Solo.Difficulte>2)return false;
     const int Rival=ListePeuples.IsValidIndex(Solo.Rival)?Solo.Rival:(Civ+1)%ListePeuples.Num();
     bool Opposition=false;
     for(int C=1;C<8;++C){

@@ -293,3 +293,9 @@ Essais reproductibles avec -EssaiRTS -Equipes35 -Vallee=N pour N de 0 à 6. Les 
 ## U36 et U37 — Huit peuples et dépôts
 
 Menu Un joueur, Escarmouche, Métropoles, salon. F5 enregistre une escarmouche et Partie enregistrée la recharge. Les essais Huit36 et Reprise36 retrouvent 76 pions au pas 210 avec file active. Les fiches additionnelles Nations37.csv et Unites37.csv complètent les tables du jeu au chargement depuis Content/Osmanli. Le lot U37 valide 32 livraisons, 17 bâtiments ottomans, 22 unités et quatre âges. Les captures VillesU37, SalonU37, BourgU37 et TroupeauU37 sont dans Saved.
+
+## U38 — Carte immense et commandes
+
+Partie libre, terrain Immense. Les sept cartes admettent un chemin terrestre entre les deux bases sur leur grille élargie. La vallée a été lancée avec huit camps sur 320 × 240 cases et la reprise a retrouvé 76 pions au pas 210. Le siège reste sur sa grille initiale. Les essais utilisent -EssaiRTS -Huit36 -Grande38, puis -EssaiRTS -Reprise36. La sauvegarde des essais reste séparée.
+
+Le portail propose des listes pour les empires, les équipes et les paramètres. En partie les ressources sont cliquables en bas à gauche. Les équipes sont visibles à droite. Les attaques sont signalées par une alerte cliquable et un anneau sur la minicarte. F10 ouvre les options.

@@ -5,7 +5,7 @@
 // Un fond cartographique mis en cache. Les unités sont tracées séparément.
 inline UTexture2D* AtlasTactique(const FPaysage& Pays)
 {
-    constexpr int W=8*FPaysage::Largeur,H=8*FPaysage::Profondeur;
+    const int W=8*FPaysage::Largeur,H=8*FPaysage::Profondeur;
     UTexture2D* T=UTexture2D::CreateTransient(W,H,PF_B8G8R8A8);
     T->SRGB=true;
     auto* Pixels=static_cast<FColor*>(T->GetPlatformData()->Mips[0].BulkData.Lock(LOCK_READ_WRITE));

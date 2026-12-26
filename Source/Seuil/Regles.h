@@ -96,8 +96,8 @@ struct FPartieSolo
     int32 Plafond=200, Taille=0, Rival=-1;
     int32 Joueurs=2, Difficulte=1, Vitesse=1;
     int32 Couleurs[8]={0,1,2,3,4,5,6,7}, Equipes[8]={1,2,1,2,1,2,1,2}, Peuples[8]={-1,-1,-1,-1,-1,-1,-1,-1};
-    int32 MargeX() const { return Taille*16; }
-    int32 MargeY() const { return Taille*12; }
+    int32 MargeX() const { return Taille==3?0:Taille*16; }
+    int32 MargeY() const { return Taille==3?0:Taille*12; }
 };
 class FEmpire
 {

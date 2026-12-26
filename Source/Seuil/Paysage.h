@@ -8,12 +8,19 @@ class UWorld;
 class FPaysage
 {
 public:
-    static constexpr int32 Largeur = 224;
-    static constexpr int32 Profondeur = 168;
+    // One active match per game process. Set before building terrain and simulation.
+    inline static int32 Largeur=224, Profondeur=168, Surface=224*168;
+    static void Format(bool Immense){
+        Largeur=Immense?320:224;
+        Profondeur=Immense?240:168;
+        Surface=Largeur*Profondeur;
+        BaseOuest=FIntPoint(64,Immense?90:63);
+        BaseEst=FIntPoint(Immense?247:151,BaseOuest.Y);
+    }
     static constexpr int32 Pas = 300;
-    inline static const FIntPoint BaseOuest{64, 63};
-    inline static const FIntPoint BaseEst{151, 63};
-    static constexpr int32 CaseLocale(int32 X,int32 Y){return X+52+(Y+21)*Largeur;}
+    inline static FIntPoint BaseOuest{64, 63};
+    inline static FIntPoint BaseEst{151, 63};
+    static int32 CaseLocale(int32 X,int32 Y){return X+52+(Y+BaseOuest.Y-42)*Largeur;}
 
     static int32 DebutMarches(){return BaseOuest.X+(BaseEst.X-BaseOuest.X)/3;}
     static int32 FinMarches(){return BaseEst.X-(BaseEst.X-BaseOuest.X)/3+1;}

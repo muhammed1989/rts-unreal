@@ -52,7 +52,7 @@ struct FExploration
     }
 
 private:
-    static constexpr int32 NombreCases = FPaysage::Largeur * FPaysage::Profondeur;
+    inline static const int32& NombreCases=FPaysage::Surface;
     TBitArray<> Courante{false, NombreCases};
     TBitArray<> Memoire{false, NombreCases};
 };

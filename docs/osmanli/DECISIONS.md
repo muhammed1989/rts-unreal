@@ -35,3 +35,7 @@ Le salon ouvre deux à huit places avec une IA par place hors joueur. La difficu
 À six cases au maximum du centre ou du moulin, la brebis reste sur place. Au-delà le berger cherche un point accessible proche du côté d’arrivée. La valeur de 200 vivres vient de la mise à jour 11.0.782 d’AoE IV. Le moulin, le camp de bûcherons et le camp minier acceptent les livraisons de tous côtés. Le camp forestier prend le nom et le modèle de scierie à l’âge II sans nouvelle construction.
 
 Les cinq choix initiaux sont maison, caserne, moulin et les deux camps. Le second centre ottoman et le port passent à l’âge II pour alléger le départ. Ce choix prévaut sur la fiche historique du projet. Les cinq nouvelles civilisations partagent les modèles et les règles de base européennes. Les statistiques des élites et monuments sont des choix de conception à équilibrer.
+
+## U38 — Géographie
+
+Le format immense fixe la grille active avant le chargement du monde. Le processus du jeu héberge une seule partie à la fois. Les clairières de départ sont préservées. On ajoute 96 colonnes entre les deux villages et on étend les lisières au nord et au sud. La distance entre les deux centres principaux passe de 87 à 183 cases. Cette option réemploie le relief central des cartes existantes. La campagne et les trois anciens formats gardent les dimensions précédentes.

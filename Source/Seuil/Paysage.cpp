@@ -19,9 +19,9 @@
 
 namespace
 {
-constexpr int32 Largeur = FPaysage::Largeur;
-constexpr int32 Profondeur = FPaysage::Profondeur;
-constexpr int32 Total = Largeur * Profondeur;
+const int32& Largeur = FPaysage::Largeur;
+const int32& Profondeur = FPaysage::Profondeur;
+const int32& Total = FPaysage::Surface;
 constexpr double Pas = FPaysage::Pas;
 constexpr double NiveauEau = -60.0;
 enum class EAspect { Vallee, Plateaux, Salines, Istanbul, Rome, Athenes, Paris };
@@ -113,7 +113,11 @@ bool Munir(TArray<int32>& Sol, TArray<int32>& Hauteur, const FString& Fichier)
     Sol.SetNumUninitialized(Total);
     Hauteur.SetNumUninitialized(Total);
     for(int32 Y=0;Y<Profondeur;++Y)for(int32 X=0;X<Largeur;++X){
-        const int32 U=X-52,V=Y-21,I=X+Y*Largeur;
+        // Keep both starting clearings intact. Insert 96 columns between the villages.
+        const int XLocal=X-52;
+        const int32 U=Largeur==224?XLocal:XLocal<=24?XLocal:XLocal>=184?XLocal-96:
+            24+FMath::RoundToInt((XLocal-24)*.4);
+        const int32 V=Y-FPaysage::BaseOuest.Y+42,I=X+Y*Largeur;
         const int32 D=FMath::Max(FMath::Max(-U,U-111),FMath::Max(-V,V-83));
         if(D<=0){
             Sol[I]=Ancien[U+112*V]; Hauteur[I]=ReliefInitial[U+112*V];continue;
@@ -391,7 +395,7 @@ void TriangleEau(FGeometrie& Riviere, const FVector& A, const FVector& B, const 
 // Coordonnées de campagne. Interpolation du tracé de Theodose.inl entre les tours.
 double DistanceEnceinte(const FVector2D& Q)
 {
-    constexpr int Origine=FPaysage::CaseLocale(0,0);
+    const int Origine=FPaysage::CaseLocale(0,0);
     const double Y=Q.Y-Origine/Largeur;
     const auto Limite=[](int J){return J<44?27+(44-J)*2/3:J<57?27-(J-44)/3:23-(J-57)/7;};
     const int I=FMath::FloorToInt(Y);
@@ -455,8 +459,8 @@ void Modeler(const TArray<int32>& Sol, const TArray<int32>& Hauteur, const TBitA
     }
 
     constexpr int32 Resolution = 3;
-    constexpr int32 Colonnes = (Largeur+10) * Resolution + 1;
-    constexpr int32 Lignes = (Profondeur+10) * Resolution + 1;
+    const int32 Colonnes = (Largeur+10) * Resolution + 1;
+    const int32 Lignes = (Profondeur+10) * Resolution + 1;
     constexpr double Ecart = Pas / Resolution;
     TArray<float> Immersion;
     Immersion.Reserve(Colonnes * Lignes);
@@ -1449,25 +1453,25 @@ bool FPaysage::Creer(UWorld* Monde, int32 Carte, bool Siege)
     // Une surface de navigation par bloc, sans les détails des berges et du couvert végétal.
     constexpr int BlocNav=24;
     for(int Y0=0;Y0<Profondeur;Y0+=BlocNav)for(int X0=0;X0<Largeur;X0+=BlocNav){
-        FGeometrie Surface;
+        FGeometrie MaillageNav;
         int W=FMath::Min(BlocNav,Largeur-X0),H=FMath::Min(BlocNav,Profondeur-Y0);
         for(int Y=0;Y<=H;++Y)for(int X=0;X<=W;++X){
             double U=X0+X-.5,V=Y0+Y-.5;
-            Surface.Ajouter({U*Pas,V*Pas,AltitudeVisuelle({U,V})},FVector::UpVector,FLinearColor::White);
+            MaillageNav.Ajouter({U*Pas,V*Pas,AltitudeVisuelle({U,V})},FVector::UpVector,FLinearColor::White);
         }
         for(int Y=0;Y<H;++Y)for(int X=0;X<W;++X){
             int Code=Sol[Index(X0+X,Y0+Y)];
             if(Code!=0 && Code!=3)continue;
             int Q=Y*(W+1)+X;
-            Surface.Triangle(Q,Q+1,Q+W+2);Surface.Triangle(Q,Q+W+2,Q+W+1);
+            MaillageNav.Triangle(Q,Q+1,Q+W+2);MaillageNav.Triangle(Q,Q+W+2,Q+W+1);
         }
-        if(!Surface.Triangles.Num())continue;
+        if(!MaillageNav.Triangles.Num())continue;
         auto* NavSol=NewObject<UProceduralMeshComponent>(Support);
         NavSol->SetupAttachment(Maillage);NavSol->SetVisibility(false);NavSol->SetCastShadow(false);
         NavSol->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
         NavSol->SetCollisionResponseToAllChannels(ECR_Ignore);
         NavSol->SetCollisionResponseToChannel(ECC_Pawn,ECR_Block);
-        Surface.Envoyer(*NavSol,0,nullptr,true);
+        MaillageNav.Envoyer(*NavSol,0,nullptr,true);
         Support->AddInstanceComponent(NavSol);NavSol->RegisterComponent();
     }
     if(auto* Navigation=FNavigationSystem::GetCurrent<UNavigationSystemV1>(Support->GetWorld())){
